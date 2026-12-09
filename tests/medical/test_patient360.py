@@ -9,7 +9,9 @@ from src.medical.patient360 import build_patient_360
 def test_patient_360_contains_required_sections() -> None:
     dash = build_patient_360(seed=42)
     assert "SYNTHETIC" in dash["synthetic_label"]
-    assert dash["laboratory_results"]
+    assert len(dash["laboratory_results"]) >= 2
+    assert dash["patient_timeline"]
+    assert dash["clinical_evidence"]["human_review_required"] is True
     assert dash["medications"]
     assert dash["allergies"]
     assert dash["radiology_summary"]["conclusion"]

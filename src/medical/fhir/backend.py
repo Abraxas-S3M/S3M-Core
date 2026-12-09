@@ -1,0 +1,94 @@
+"""FHIR backend contracts — Medplum primary; HAPI reference; synthetic-only Phase 2."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from typing import Any, Dict, Optional
+
+from src.medical.config import load_fhir_backend_config
+from src.medical.fhir.synthetic import SyntheticPatientBundle, generate_synthetic_bundle
+
+
+@dataclass(frozen=True)
+class FhirBackendDescriptor:
+    backend_id: str
+    pinned_commit: str
+    license: str
+    role: str
+    live_connection: bool
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "backend_id": self.backend_id,
+            "pinned_commit": self.pinned_commit,
+            "license": self.license,
+            "role": self.role,
+            "live_connection": self.live_connection,
+        }
+
+
+class FhirBackend(ABC):
+    """Read-only FHIR access for synthetic Patient 360 — no outbound clinical network."""
+
+    @abstractmethod
+    def descriptor(self) -> FhirBackendDescriptor:
+        ...
+
+    @abstractmethod
+    def read_synthetic_bundle(self, *, seed: int) -> SyntheticPatientBundle:
+        ...
+
+
+class MedplumSyntheticBackend(FhirBackend):
+    """Medplum-aligned contract; serves in-process synthetic bundles until server admission."""
+
+    def descriptor(self) -> FhirBackendDescriptor:
+        cfg = load_fhir_backend_config().get("primary_backend") or {}
+        return FhirBackendDescriptor(
+            backend_id=str(cfg.get("id") or "medplum"),
+            pinned_commit=str(cfg.get("pinned_commit") or ""),
+            license=str(cfg.get("license") or ""),
+            role="primary_fhir_staging",
+            live_connection=False,
+        )
+
+    def read_synthetic_bundle(self, *, seed: int) -> SyntheticPatientBundle:
+        return generate_synthetic_bundle(seed)
+
+
+class HapiFhirReferenceBackend(FhirBackend):
+    """Enterprise interoperability reference — not wired to runtime in Phase 2."""
+
+    def descriptor(self) -> FhirBackendDescriptor:
+        cfg = load_fhir_backend_config().get("alternate_reference") or {}
+        return FhirBackendDescriptor(
+            backend_id=str(cfg.get("id") or "hapi_fhir"),
+            pinned_commit=str(cfg.get("pinned_commit") or ""),
+            license=str(cfg.get("license") or ""),
+            role=str(cfg.get("role") or "reference"),
+            live_connection=False,
+        )
+
+    def read_synthetic_bundle(self, *, seed: int) -> SyntheticPatientBundle:
+        return generate_synthetic_bundle(seed)
+
+
+def get_primary_fhir_backend() -> FhirBackend:
+    cfg = load_fhir_backend_config()
+    primary_id = str((cfg.get("primary_backend") or {}).get("id") or "medplum")
+    if primary_id == "hapi_fhir":
+        return HapiFhirReferenceBackend()
+    return MedplumSyntheticBackend()
+
+
+def fhir_backend_summary() -> Dict[str, Any]:
+    primary = get_primary_fhir_backend().descriptor().to_dict()
+    alt = HapiFhirReferenceBackend().descriptor().to_dict()
+    synthetic = load_fhir_backend_config().get("synthetic_mode") or {}
+    return {
+        "primary": primary,
+        "alternate_reference": alt,
+        "synthetic_mode": synthetic,
+        "execution_enabled": bool(load_fhir_backend_config().get("execution_enabled")),
+    }

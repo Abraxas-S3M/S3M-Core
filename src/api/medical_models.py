@@ -28,10 +28,15 @@ class Patient360Response(BaseModel):
     patient_id: str
     demographics: Dict[str, Any]
     medical_history: Dict[str, Any]
+    patient_timeline: List[Dict[str, Any]]
     laboratory_results: List[Dict[str, Any]]
     medications: List[Dict[str, Any]]
     allergies: List[Dict[str, Any]]
     radiology_summary: Dict[str, Any]
+    radiology_reports: List[Dict[str, Any]]
+    clinical_evidence: Dict[str, Any]
+    fhir_backend: Dict[str, Any]
+    integration_snapshot: Dict[str, Any]
     ai_insights: Dict[str, Any]
     provenance: Dict[str, Any]
 

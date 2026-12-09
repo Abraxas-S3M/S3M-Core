@@ -1,0 +1,23 @@
+# Primary FHIR persistence target for MEDX Phase 2 — synthetic lab only until hospital review.
+domain: medx
+phase: 2
+execution_enabled: false
+primary_backend:
+  id: medplum
+  url: https://github.com/medplum/medplum
+  pinned_commit: cbd3db1e9785ffcda952f44687bd837471097d05
+  license: Apache-2.0
+  rationale: >
+    Medplum provides a modern FHIR R4 REST API, OAuth2, and TypeScript SDK suited to
+    sovereign hospital deployments with lower JVM operational overhead than a full HAPI stack
+    for Phase 2 synthetic Patient 360 staging. No live server is started from S3M-Core.
+alternate_reference:
+  id: hapi_fhir
+  url: https://github.com/hapifhir/hapi-fhir
+  pinned_commit: af37885feef45ce579c2c306dbd5a08f5052e4ce
+  license: Apache-2.0
+  role: enterprise_interop_reference
+synthetic_mode:
+  enabled: true
+  source: medx_synthetic_generator
+  allow_phi: false

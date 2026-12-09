@@ -1,0 +1,114 @@
+# Catalog-only upstream audits — metadata from public GitHub at pinned SHAs (2026-12-09).
+# No upstream code execution, dependency install, or model downloads performed in CI.
+product: Abraxas S3M MEDX
+audit_method: public_github_metadata_and_spdx
+upstream_execution: prohibited
+audits:
+  - name: medgemma_examples
+    upstream_commit: "311b0458271d1b632995b1167ac7475741ed8415"
+    commit_verified: true
+    license_spdx: Apache-2.0
+    dependency_profile: "Python notebooks; Jupyter; references gated HF weights separately"
+    security_notes: "Example notebooks only — run only in isolated review sandbox after manual scan"
+    s3m_compatibility: compatible_reference
+    integration_tier: model_examples
+    auto_execute: false
+  - name: synthea
+    upstream_commit: "0857400eacbbecc5a67c7d05740efa227d22db39"
+    commit_verified: true
+    license_spdx: Apache-2.0
+    dependency_profile: "Java Gradle; FHIR export pipeline"
+    security_notes: "Use offline for synthetic patient generation; never feed real PHI"
+    s3m_compatibility: compatible_synthetic_data
+    integration_tier: fhir_fixture_producer
+    auto_execute: false
+  - name: hapi_fhir
+    upstream_commit: "af37885feef45ce579c2c306dbd5a08f5052e4ce"
+    commit_verified: true
+    license_spdx: Apache-2.0
+    dependency_profile: "Java Maven multi-module; Spring; PostgreSQL typical"
+    security_notes: "Enterprise FHIR server — deploy only after hardening review"
+    s3m_compatibility: compatible_reference_backend
+    integration_tier: fhir_reference
+    auto_execute: false
+  - name: medplum
+    upstream_commit: "cbd3db1e9785ffcda952f44687bd837471097d05"
+    commit_verified: true
+    license_spdx: Apache-2.0
+    dependency_profile: "TypeScript monorepo; Node; PostgreSQL; Redis"
+    security_notes: "Primary FHIR backend candidate — OAuth and audit logs required in deploy"
+    s3m_compatibility: compatible_primary_backend
+    integration_tier: fhir_primary_staging
+    auto_execute: false
+  - name: ohif
+    upstream_commit: "57804a90ae6e67951ca4a2c23421a82619a2f191"
+    commit_verified: true
+    license_spdx: MIT
+    dependency_profile: "JavaScript; React; DICOMweb viewer"
+    security_notes: "Browser imaging UI — pair with synthetic DICOM lab only in Phase 2"
+    s3m_compatibility: compatible_imaging_ui
+    integration_tier: imaging_viewer
+    auto_execute: false
+  - name: monai
+    upstream_commit: "b20a4798c6e8b5e5120a1f678e7570f2177bb2ab"
+    commit_verified: true
+    license_spdx: Apache-2.0
+    dependency_profile: "Python PyTorch; CUDA optional; medical imaging transforms"
+    security_notes: "GPU inference isolated from clinical routes; weights scanned before use"
+    s3m_compatibility: compatible_imaging_ml
+    integration_tier: imaging_analysis
+    auto_execute: false
+  - name: atlas3
+    upstream_commit: "394e6821e13d03e20b68f2d9286130ee37ca1f83"
+    commit_verified: true
+    license_spdx: Apache-2.0
+    dependency_profile: "JavaScript; OHDSI cohort definitions; WebAPI dependency"
+    security_notes: "Research cohort tool — no live patient identifiers"
+    s3m_compatibility: compatible_research
+    integration_tier: clinical_research_ohdsi
+    auto_execute: false
+  - name: cbioportal
+    upstream_commit: "40e3581eccf11c7360b40e85906ea7ccebaf6a6c"
+    commit_verified: true
+    license_spdx: Apache-2.0
+    dependency_profile: "Java Spring; MySQL; genomics portal"
+    security_notes: "Public research genomics — adapter uses API contract stubs in Phase 2"
+    s3m_compatibility: compatible_oncology_research
+    integration_tier: oncology_genomics
+    auto_execute: false
+  - name: civic_v2
+    upstream_commit: "51292dcbc336aa9352f43805078de61bc5cc9247"
+    commit_verified: true
+    license_spdx: MIT
+    dependency_profile: "Ruby on Rails; GraphQL API"
+    security_notes: "Variant evidence research — citations only, no treatment orders"
+    s3m_compatibility: compatible_molecular_evidence
+    integration_tier: molecular_evidence
+    auto_execute: false
+  - name: pyhealth
+    upstream_commit: "0908f8073b50c5806d75889ed4b4cfcce319fe73"
+    commit_verified: true
+    license_spdx: MIT
+    dependency_profile: "Python PyTorch; MIMIC-oriented benchmarks"
+    security_notes: "Research ML — never connect to production EHR without governance"
+    s3m_compatibility: compatible_predictive_research
+    integration_tier: predictive_analytics
+    auto_execute: false
+  - name: scgpt
+    upstream_commit: "cebd6fae655b9c585a4807daa3ac31bb764f06b4"
+    commit_verified: true
+    license_spdx: MIT
+    dependency_profile: "Python PyTorch; single-cell transformers"
+    security_notes: "Experimental molecular research — segregated from Patient 360 clinical path"
+    s3m_compatibility: experimental_molecular
+    integration_tier: experimental_single_cell
+    auto_execute: false
+  - name: boltz
+    upstream_commit: "b1ebfc46ecf57f5414e0d1a6f9027bbb122c53bc"
+    commit_verified: true
+    license_spdx: MIT
+    dependency_profile: "Python PyTorch; protein-ligand structure prediction"
+    security_notes: "Experimental molecular research — no clinical decision support"
+    s3m_compatibility: experimental_molecular
+    integration_tier: experimental_structure
+    auto_execute: false

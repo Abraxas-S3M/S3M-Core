@@ -53,7 +53,7 @@ def generate_synthetic_bundle(seed: int = 42) -> SyntheticPatientBundle:
     }
 
     obs_id = f"obs-{patient_id}-hba1c"
-    observation: Dict[str, Any] = {
+    observation_hba1c: Dict[str, Any] = {
         "resourceType": "Observation",
         "id": obs_id,
         "status": "final",
@@ -69,6 +69,25 @@ def generate_synthetic_bundle(seed: int = 42) -> SyntheticPatientBundle:
         "subject": {"reference": f"Patient/{patient_id}"},
         "valueQuantity": {"value": round(5.4 + rng.random() * 2.0, 1), "unit": "%"},
         "effectiveDateTime": "2024-01-10",
+    }
+
+    obs_creat_id = f"obs-{patient_id}-creat"
+    observation_creat: Dict[str, Any] = {
+        "resourceType": "Observation",
+        "id": obs_creat_id,
+        "status": "final",
+        "code": {
+            "coding": [
+                {
+                    "system": "http://loinc.org",
+                    "code": "2160-0",
+                    "display": "Creatinine [Mass/volume] in Serum or Plasma",
+                }
+            ]
+        },
+        "subject": {"reference": f"Patient/{patient_id}"},
+        "valueQuantity": {"value": round(0.7 + rng.random() * 0.6, 2), "unit": "mg/dL"},
+        "effectiveDateTime": "2024-01-08",
     }
 
     condition_id = f"cond-{patient_id}"
@@ -136,7 +155,8 @@ def generate_synthetic_bundle(seed: int = 42) -> SyntheticPatientBundle:
     entries: List[Dict[str, Any]] = [
         {"resource": patient},
         {"resource": encounter},
-        {"resource": observation},
+        {"resource": observation_hba1c},
+        {"resource": observation_creat},
         {"resource": condition},
         {"resource": medication_request},
         {"resource": allergy},

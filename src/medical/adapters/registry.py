@@ -28,7 +28,17 @@ class _YamlBackedAdapter(MedxUpstreamAdapter):
             target_prefix=target,
             upstream_commit=commit,
             license_review=str(self._row.get("license_review") or "pending"),
-            integrated=False,
+            integrated=name in {
+                "medplum",
+                "ohif",
+                "monai",
+                "cbioportal",
+                "civic_v2",
+                "atlas3",
+                "pyhealth",
+                "scgpt",
+                "boltz",
+            },
             auto_execute=False,
         )
 
