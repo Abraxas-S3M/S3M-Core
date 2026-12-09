@@ -28,7 +28,7 @@ class _YamlBackedAdapter(MedxUpstreamAdapter):
             target_prefix=target,
             upstream_commit=commit,
             license_review=str(self._row.get("license_review") or "pending"),
-            integrated=name in {
+            integrated=self.name in {
                 "medplum",
                 "ohif",
                 "monai",

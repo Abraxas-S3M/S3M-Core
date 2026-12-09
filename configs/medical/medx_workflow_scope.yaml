@@ -1,0 +1,3 @@
+# MEDX workflow scope for GUI JWT subjects (S3M_GUI_USERS_FILE usernames).
+# Request bodies cannot add capabilities; only this file (or fixture demo headers) grants access.
+actors: {}
