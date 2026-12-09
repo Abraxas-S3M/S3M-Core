@@ -60,3 +60,48 @@ class RoleDeniedResponse(BaseModel):
     error: str
     role: str
     allowed_roles: List[str]
+
+
+class FhirBundleImportRequest(BaseModel):
+    envelope: Dict[str, Any] = Field(description="MEDX intake envelope v1 with embedded collection Bundle")
+
+
+class FollowUpWorkflowActionRequest(BaseModel):
+    """Typed clinician follow-up command; action-specific fields carried in the body."""
+
+    action: str = Field(..., max_length=64)
+    actor_id: str = Field(default="", max_length=128)
+    role: str = Field(default="clinician", max_length=64)
+    viewer_id: str = Field(default="", max_length=128)
+    obligation_id: str = Field(default="", max_length=128)
+    command_key: str = Field(default="", max_length=128)
+    expected_revision: int = Field(default=0, ge=0)
+    finding_id: str = Field(default="", max_length=128)
+    patient_id: str = Field(default="", max_length=128)
+    owner_id: str = Field(default="", max_length=128)
+    proposed_owner_id: str = Field(default="", max_length=128)
+    result_id: str = Field(default="", max_length=128)
+    result_version: int = Field(default=0, ge=0)
+    review_id: str = Field(default="", max_length=128)
+    impact_id: str = Field(default="", max_length=128)
+    kind: str = Field(default="", max_length=64)
+    finding_revision: int = Field(default=0, ge=0)
+    conclusion: str = Field(default="", max_length=2000)
+    finding_type: str = Field(default="", max_length=256)
+    recommendation: str = Field(default="", max_length=2000)
+    summary: str = Field(default="", max_length=4000)
+    revision: int = Field(default=1, ge=1)
+    status: str = Field(default="", max_length=32)
+    overdue_only: bool = False
+    prior_conclusion: str = Field(default="", max_length=2000)
+    new_conclusion: str = Field(default="", max_length=2000)
+    corrected_result_id: str = Field(default="", max_length=128)
+    corrected_result_version: int = Field(default=0, ge=0)
+    withdrawn: bool = False
+
+
+class FollowUpInboxResponse(BaseModel):
+    items: List[Dict[str, Any]]
+    totals: Dict[str, Any]
+    viewer_id: str
+    role: str

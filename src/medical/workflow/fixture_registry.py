@@ -13,25 +13,25 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
     "care-team-radiologist": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment"],
-        "patient_grants": ["synthetic-*"],
-        "source_grants": ["medplum", "ohif", "synthetic-radiology-pacs"],
+        "patient_grants": ["synthetic-*", "patient-demo-*"],
+        "source_grants": ["medplum", "ohif", "medplum_synthetic_staging", "synthetic-radiology-pacs"],
     },
     "care-team-coordinator": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment"],
-        "patient_grants": ["synthetic-*"],
-        "source_grants": ["medplum", "ohif", "synthetic-radiology-pacs"],
+        "patient_grants": ["synthetic-*", "patient-demo-*"],
+        "source_grants": ["medplum", "ohif", "medplum_synthetic_staging", "synthetic-radiology-pacs"],
     },
     "demo-clinician": {
         "tenant_id": "synthetic-tenant-a",
-        "capabilities": ["medx:read", "medx:review", "medx:assignment"],
-        "patient_grants": ["synthetic-*"],
-        "source_grants": ["medplum", "ohif", "synthetic-radiology-pacs"],
+        "capabilities": ["medx:read", "medx:review", "medx:assignment", "medx:import"],
+        "patient_grants": ["synthetic-*", "patient-demo-*"],
+        "source_grants": ["medplum", "ohif", "medplum_synthetic_staging", "synthetic-radiology-pacs", "*"],
     },
     "care-team-revoked-imaging": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review"],
-        "patient_grants": ["synthetic-*"],
+        "patient_grants": ["synthetic-*", "patient-demo-*"],
         "source_grants": ["medplum"],
     },
     "demo-auditor": {
