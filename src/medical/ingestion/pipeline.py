@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from src.medical.fhir.validate import validate_bundle_minimum
+from src.medical.fhir.validate import validate_bundle_minimum, validate_intake_bundle_shape
 from src.medical.persistence.store import MedxPersistenceStore, revision_key, _utc_now
 
 
@@ -84,6 +84,7 @@ def ingest_fhir_delivery(
     learned_at: Optional[str] = None,
     reference_map_resolved: bool = True,
     source_accessible: bool = True,
+    bundle_validation: str = "full",
 ) -> IngestResult:
     """Apply one FHIR bundle delivery with fail-closed validation and idempotent retries."""
     content_sha256 = _bundle_sha256(bundle)
@@ -139,7 +140,10 @@ def ingest_fhir_delivery(
             messages=["awaiting_reference_map"],
         )
 
-    validation_errors = validate_bundle_minimum(bundle)
+    if bundle_validation == "intake":
+        validation_errors = validate_intake_bundle_shape(bundle)
+    else:
+        validation_errors = validate_bundle_minimum(bundle)
     if validation_errors:
         reason = ";".join(validation_errors)
         with store.transaction() as conn:

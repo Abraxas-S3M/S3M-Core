@@ -27,6 +27,7 @@ from src.medical.synthetic_case.constants import (
     DEMO06_TENANT_ID,
     WORKFLOW_FINDING_ID,
 )
+from src.medical.synthetic_case.fhir_observations import hba1c_observations_from_bundle, pet_hba1c_payload
 from src.medical.synthetic_case.handoff_store import SyntheticCaseHandoffStore
 from src.medical.workflow.citation import span_fingerprint
 from src.medical.workflow.comparator import SourceLifecycle
@@ -92,7 +93,51 @@ def consume_pet_source_revision(
         store_name=f"intake:{payload['intake_key']}",
         external_id=str(intake.revision_id),
     )
-    return {"revision_id": str(intake.revision_id), "outcome": intake.outcome}
+    if intake.commit_seq is not None:
+        handoff.map_identifier(
+            case_id=DEMO06_CASE_ID,
+            logical_role="pet_head_commit_seq",
+            store_name=f"intake:{payload['intake_key']}",
+            external_id=str(intake.commit_seq),
+        )
+
+    hba1c_rows = hba1c_observations_from_bundle(bundle)
+    hba1c_commit: Optional[int] = None
+    for row in hba1c_rows:
+        lab = evidence.intake(
+            principal,
+            patient_id=DEMO06_PATIENT_ID,
+            source_namespace="urn:medx:intake:lab",
+            resource_type="Observation",
+            upstream_id=str(row["upstream_id"]),
+            payload=pet_hba1c_payload(value=float(row["value"]), unit=str(row["unit"])),
+            upstream_version=str(row["upstream_version"]),
+            clinical_time=ClinicalTime(str(row["effective"]), "date", False),
+            predecessor_upstream_version=predecessor if predecessor else None,
+            amended=bool(predecessor),
+        )
+        if lab.commit_seq is not None:
+            hba1c_commit = int(lab.commit_seq)
+        handoff.map_identifier(
+            case_id=DEMO06_CASE_ID,
+            logical_role="hba1c_evidence_revision",
+            store_name=f"intake:{payload['intake_key']}",
+            external_id=str(lab.revision_id),
+        )
+    if hba1c_commit is not None:
+        handoff.map_identifier(
+            case_id=DEMO06_CASE_ID,
+            logical_role="hba1c_commit_seq",
+            store_name=f"intake:{payload['intake_key']}",
+            external_id=str(hba1c_commit),
+        )
+
+    return {
+        "revision_id": str(intake.revision_id),
+        "outcome": intake.outcome,
+        "commit_seq": intake.commit_seq,
+        "hba1c_commit_seq": hba1c_commit,
+    }
 
 
 def consume_workflow_finding(
@@ -314,6 +359,7 @@ def consume_persistence_delivery(
     *,
     payload: Dict[str, Any],
     persistence: MedxPersistenceStore,
+    handoff: SyntheticCaseHandoffStore,
 ) -> Dict[str, Any]:
     """Compatibility projection for /workflow/ingest/fhir — same bundle, idempotent delivery_id."""
     envelope = payload["envelope"]
@@ -329,7 +375,15 @@ def consume_persistence_delivery(
         bundle=bundle,
         revision_seq=int(payload.get("revision_seq") or 1),
         learned_at=payload.get("learned_at"),
+        bundle_validation="intake",
     )
+    if result.source_revision_key:
+        handoff.map_identifier(
+            case_id=DEMO06_CASE_ID,
+            logical_role="persistence_source_revision",
+            store_name=f"intake:{intake_key}",
+            external_id=str(result.source_revision_key),
+        )
     return result.to_dict()
 
 

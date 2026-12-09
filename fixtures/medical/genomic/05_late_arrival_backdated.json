@@ -1,0 +1,24 @@
+{
+  "fixture_format": "medx.synthetic_germline_report.v1",
+  "delivery_id": "del-genomic-005",
+  "patient_id": "synthetic-patient-genomic-alpha",
+  "source_id": "synthetic_genomics_lab_a",
+  "source_namespace": "urn:medx:synthetic:genomics:lab-a",
+  "report_id": "SYN-GR-2024-0300",
+  "upstream_version": "1",
+  "learned_at": "2024-05-20T07:00:00+00:00",
+  "amended": false,
+  "original_report_text": "RETRO REPORT SYN-CFTR-2200Q CFTR likely pathogenic (late file arrival).",
+  "variant": {
+    "namespace": "urn:medx:synthetic:genomics:lab-a",
+    "reported_variant_id": "SYN-CFTR-2200Q",
+    "reference_assembly": "GRCh38",
+    "transcript_id": "NM_000492.4"
+  },
+  "lab_interpretation": {
+    "classification": "likely_pathogenic",
+    "summary": "Late-arriving synthetic report with earlier clinical effective date.",
+    "citations": []
+  },
+  "limitations": "Demonstrates learned_at ordering vs wall-clock intake in tests."
+}

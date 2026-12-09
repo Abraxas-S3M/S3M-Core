@@ -128,3 +128,13 @@ async def demo06_history_at_checkpoint(
 ) -> Dict[str, Any]:
     del principal
     return get_synthetic_case_service().historical_snapshot_at_checkpoint(checkpoint_id)
+
+
+@synthetic_case_router.post("/verification/run")
+async def demo06_run_verification_checkpoint(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    del principal
+    from src.medical.synthetic_case.verification import MedxCrossFeatureVerification
+
+    return MedxCrossFeatureVerification(get_synthetic_case_service()).run().to_dict()

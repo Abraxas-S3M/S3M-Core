@@ -1,0 +1,31 @@
+{
+  "fixture_format": "medx.synthetic_germline_report.v1",
+  "delivery_id": "del-genomic-002",
+  "patient_id": "synthetic-patient-genomic-alpha",
+  "source_id": "synthetic_genomics_lab_a",
+  "source_namespace": "urn:medx:synthetic:genomics:lab-a",
+  "report_id": "SYN-GR-2024-0100",
+  "upstream_version": "2",
+  "learned_at": "2024-06-15T09:30:00+00:00",
+  "predecessor_upstream_version": "1",
+  "amended": true,
+  "original_report_text": "AMENDED REPORT SYN-BRCA1-9999X BRCA1 pathogenic per synthetic lab protocol revision 2.",
+  "variant": {
+    "namespace": "urn:medx:synthetic:genomics:lab-a",
+    "reported_variant_id": "SYN-BRCA1-9999X",
+    "reference_assembly": "GRCh38",
+    "transcript_id": "NM_007294.4"
+  },
+  "lab_interpretation": {
+    "classification": "pathogenic",
+    "summary": "Amended classification pathogenic after director review.",
+    "citations": [
+      {
+        "passage_field": "original_report_text",
+        "start": 37,
+        "end": 47
+      }
+    ]
+  },
+  "limitations": "Corrects version 1 wording; prior reviews remain on immutable revision 1."
+}

@@ -1,0 +1,30 @@
+{
+  "fixture_format": "medx.synthetic_germline_report.v1",
+  "delivery_id": "del-genomic-004",
+  "patient_id": "synthetic-patient-genomic-alpha",
+  "source_id": "synthetic_genomics_lab_b",
+  "source_namespace": "urn:medx:synthetic:genomics:lab-b",
+  "report_id": "SYN-GR-B-8801",
+  "upstream_version": "1",
+  "learned_at": "2024-06-03T11:00:00+00:00",
+  "amended": false,
+  "original_report_text": "EXTERNAL LAB REPORT SYN-BRCA1-9999X BRCA1 benign per synthetic confirmation panel.",
+  "variant": {
+    "namespace": "urn:medx:synthetic:genomics:lab-b",
+    "reported_variant_id": "SYN-BRCA1-9999X",
+    "reference_assembly": "GRCh38",
+    "transcript_id": "NM_007294.4"
+  },
+  "lab_interpretation": {
+    "classification": "benign",
+    "summary": "Conflicting benign assertion from second synthetic laboratory namespace.",
+    "citations": [
+      {
+        "passage_field": "original_report_text",
+        "start": 42,
+        "end": 48
+      }
+    ]
+  },
+  "limitations": "Independent namespace; not merged with lab-a without explicit reconciliation."
+}

@@ -76,9 +76,50 @@ Auth: workflow fixture headers (`X-Medx-Fixture-Actor`, `X-Medx-Fixture-Token`).
 
 ```bash
 cd S3M-Core
+export PYTHONPATH=.
+
+# Authoritative demo06 route sequence
 python3 -m pytest tests/medical/test_synthetic_case_e2e.py -q
+
+# Cross-feature checkpoint (FHIR → PET → snapshot → specialist → review → forecast → amendment → replay)
+python3 -m pytest tests/medical/test_medx_cross_feature_verification.py -q
+PYTHONPATH=. python3 scripts/medical/run_medx_verification_checkpoint.py
+
+# Full MEDX suite
 python3 -m pytest tests/medical/ -q
 ```
+
+### Recorded checkout (verification run)
+
+| Item | Value |
+|------|--------|
+| Reviewed reference (producer snapshot design) | `db7ab5cd72eac9304340dfe474f337250ea4d058` |
+| Integration HEAD (this checkpoint) | `ce29dba49bd5b745468d39d53af350690e26c0ee` at authoring time |
+
+Measured on authoring VM: **181 passed** in `tests/medical/`; verification CLI **Overall: PASS** with default isolated temp DBs.
+
+### Cross-feature API
+
+| Step | Route |
+|------|--------|
+| Run full checkpoint | `POST /api/medx/workflow/synthetic-case/demo06/verification/run` |
+
+Server-backed producer snapshots use `register_trusted_snapshot` on `MEDX_DB_PATH` with revision keys from the `persistence_delivery` handoff consumer (`bundle_validation=intake` for demo06-shaped bundles).
+
+### Extension points
+
+| Future capability | Hook |
+|-------------------|------|
+| **Genomics reinterpretation** | Add PET `source_revisions` via handoff consumer; map `logical_role=genomic_revision` in `synthetic_case_identifier_map`; issue forecasts with `revision_cause=new_evidence`. |
+| **Patient-submitted artifacts** | New FHIR intake envelope + handoff consumer; reuse `import_envelope` and snapshot issuance from persistence revision keys. |
+| **Research / cohort exports** | Read-only grants on `MedxViewerGrants` and forecast `granted_binding_ids`; never widen workflow writes beyond `synthetic_case` handoff queue. |
+
+### Features still on standalone fixtures (not authoritative demo06 path)
+
+- `POST /api/medx/fhir/intake/demo06` — in-memory intake reset
+- `POST /api/medx/workflow/seed-demo` — workflow seed without FHIR handoff queue
+- `scripts/medical/medx_forecast_demo.py` — `patient-synthetic-forecast-001` rehearsal patient
+- `S3M_MEDX_DEMO_DB` personal baseline demo observations (workflow timeline UI)
 
 ## Environment overrides (tests / local)
 
