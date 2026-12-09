@@ -4,9 +4,16 @@ from __future__ import annotations
 
 import json
 import os
+import uuid
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+from src.medical.fhir.synthetic import generate_synthetic_bundle
+from src.medical.ingestion.pipeline import ingest_fhir_delivery
+from src.medical.synthetic_case.fhir_observations import conclusion_from_bundle
+from src.medical.task_router.service import register_trusted_snapshot, route_specialist_task
+from src.medical.workflow.fixture_registry import MEDX_FIXTURE_DEMO_TOKEN, resolve_fixture_principal
 
 from src.medical.case.events import MedxEventType
 from src.medical.case.replay import MedxCaseReplayService
@@ -25,6 +32,7 @@ from src.medical.synthetic_case.constants import (
     DEMO06_FOLLOWUP_REVIEW_ID,
     DEMO06_IMPACT_ID,
     DEMO06_PATIENT_ID,
+    DEMO06_SOURCE_ADAPTER,
     DEMO06_TENANT_ID,
     FIXTURE_AMENDED,
     FIXTURE_ORIGINAL,
@@ -223,7 +231,7 @@ class SyntheticCaseService:
                 elif consumer == "case_ledger":
                     handler(payload=job["payload"], case_store=case_store, handoff=self._handoff)
                 elif consumer == "persistence_delivery":
-                    handler(payload=job["payload"], persistence=persistence)
+                    handler(payload=job["payload"], persistence=persistence, handoff=self._handoff)
                 elif consumer == "change_brief_compat":
                     out = handler(
                         payload=job["payload"],
@@ -388,11 +396,242 @@ class SyntheticCaseService:
             "reviews_accessible": legacy is not None and mapped is not None,
         }
 
-    def historical_snapshot_at_checkpoint(self, checkpoint_id: str) -> Dict[str, Any]:
+    def historical_snapshot_at_checkpoint(
+        self,
+        checkpoint_id: str,
+        *,
+        grants: Optional[Any] = None,
+    ) -> Dict[str, Any]:
         from src.medical.case.authz import MedxViewerGrants
 
+        viewer = grants if grants is not None else MedxViewerGrants.from_role("clinician")
         replay = MedxCaseReplayService(get_medx_case_store())
-        return replay.snapshot_at_checkpoint(checkpoint_id, MedxViewerGrants.from_role("clinician"))
+        return replay.snapshot_at_checkpoint(checkpoint_id, viewer)
+
+    def _pet_evidence_service(self):
+        return get_patient_evidence_service()
+
+    def _workflow_fixture_principal(self, *, actor_id: str = "demo-clinician"):
+        principal = resolve_fixture_principal(actor_id, MEDX_FIXTURE_DEMO_TOKEN)
+        if principal is None:
+            raise RuntimeError("fixture principal unavailable")
+        return principal
+
+    def forecast_checkpoint_commit_seq(self, *, intake_key: str) -> int:
+        raw = (
+            self._handoff.resolve_identifier(
+                case_id=DEMO06_CASE_ID,
+                logical_role="hba1c_commit_seq",
+                store_name=f"intake:{intake_key}",
+            )
+            or self._handoff.resolve_identifier(
+                case_id=DEMO06_CASE_ID,
+                logical_role="pet_head_commit_seq",
+                store_name=f"intake:{intake_key}",
+            )
+        )
+        if not raw:
+            raise RuntimeError("PET checkpoint commit not mapped for intake")
+        return int(raw)
+
+    def issue_trusted_evidence_snapshot(self, *, intake_key: str) -> Dict[str, Any]:
+        """Server-backed snapshot aligned to persistence delivery revision keys."""
+        rev_key = self._handoff.resolve_identifier(
+            case_id=DEMO06_CASE_ID,
+            logical_role="persistence_source_revision",
+            store_name=f"intake:{intake_key}",
+        )
+        if not rev_key:
+            raise RuntimeError("persistence projection missing source_revision_key")
+
+        envelope = load_fixture_envelope(str(FIXTURE_ORIGINAL))
+        conclusion = conclusion_from_bundle(envelope["bundle"])
+        snapshot_id = f"demo06-snap-{uuid.uuid5(uuid.NAMESPACE_URL, intake_key).hex[:16]}"
+        hba1c_commit = self._handoff.resolve_identifier(
+            case_id=DEMO06_CASE_ID,
+            logical_role="hba1c_commit_seq",
+            store_name=f"intake:{intake_key}",
+        )
+
+        store = get_medx_store()
+        register_trusted_snapshot(
+            store,
+            snapshot_id=snapshot_id,
+            tenant_id=DEMO06_TENANT_ID,
+            patient_id=DEMO06_PATIENT_ID,
+            modalities=["fhir_diagnostic_report"],
+            source_revision_keys=[rev_key],
+            source_ids=[DEMO06_SOURCE_ADAPTER],
+            payload={
+                "amended_impression": conclusion,
+                "intake_key": intake_key,
+                "synthetic_only": True,
+                "checkpoint_commit_seq": hba1c_commit,
+            },
+        )
+        self._handoff.map_identifier(
+            case_id=DEMO06_CASE_ID,
+            logical_role="producer_evidence_snapshot",
+            store_name=f"intake:{intake_key}",
+            external_id=snapshot_id,
+        )
+        return {
+            "snapshot_id": snapshot_id,
+            "source_revision_keys": [rev_key],
+            "conclusion_excerpt": conclusion[:120],
+        }
+
+    def route_deterministic_specialist(
+        self, *, snapshot_id: str, conclusion_text: str = ""
+    ) -> Dict[str, Any]:
+        principal = self._workflow_fixture_principal()
+        out = route_specialist_task(
+            principal=principal,
+            task_id="summarize_amended_report",
+            purpose="clinician_review_queue",
+            authorized_snapshot_id=snapshot_id,
+            patient_id=DEMO06_PATIENT_ID,
+            available_modalities=["fhir_diagnostic_report"],
+            store=get_medx_store(),
+        )
+        return out
+
+    def verify_cross_tenant_external_id_isolation(self, *, seed: int) -> Dict[str, Any]:
+        """Same synthetic external delivery id must not leak across tenants in persistence."""
+        store = get_medx_store()
+        synth = generate_synthetic_bundle(seed)
+        ext_id = "shared-external-delivery"
+        rev = f"rev-shared-{seed}"
+        ingest_fhir_delivery(
+            store,
+            tenant_id="synthetic-tenant-a",
+            source_id=DEMO06_SOURCE_ADAPTER,
+            delivery_id=ext_id,
+            opaque_revision=rev,
+            bundle=synth.bundle,
+            revision_seq=1,
+        )
+        ingest_fhir_delivery(
+            store,
+            tenant_id="synthetic-tenant-b",
+            source_id=DEMO06_SOURCE_ADAPTER,
+            delivery_id=ext_id,
+            opaque_revision=rev,
+            bundle=synth.bundle,
+            revision_seq=1,
+        )
+        row_a = store.get_delivery(tenant_id="synthetic-tenant-a", delivery_id=ext_id)
+        row_b = store.get_delivery(tenant_id="synthetic-tenant-b", delivery_id=ext_id)
+        isolated = (
+            row_a is not None
+            and row_b is not None
+            and row_a.tenant_id != row_b.tenant_id
+            and row_a.content_sha256 == row_b.content_sha256
+        )
+        return {"isolated": isolated, "delivery_id": ext_id}
+
+    def verify_snapshot_revocation_blocks_routing(
+        self, *, snapshot_id: str, forecast_commit_seq: int
+    ) -> Dict[str, Any]:
+        from src.medical.case.authz import MedxViewerGrants
+        from src.medical.forecast.service import MedxForecastService
+        from src.medical.task_router.models import RouteOutcome
+
+        store = get_medx_store()
+        probe_id = f"{snapshot_id}-revocation-probe"
+        row = store.get_evidence_snapshot(snapshot_id=snapshot_id)
+        snap_body = (row or {}).get("snapshot") or {}
+        register_trusted_snapshot(
+            store,
+            snapshot_id=probe_id,
+            tenant_id=DEMO06_TENANT_ID,
+            patient_id=DEMO06_PATIENT_ID,
+            modalities=list(snap_body.get("modalities") or ["fhir_diagnostic_report"]),
+            source_revision_keys=list(snap_body.get("source_revision_keys") or []),
+            source_ids=list(snap_body.get("source_ids") or [DEMO06_SOURCE_ADAPTER]),
+            payload=dict(snap_body.get("payload") or snap_body),
+        )
+        store.revoke_evidence_snapshot(snapshot_id=probe_id)
+        route = self.route_deterministic_specialist(snapshot_id=probe_id)
+
+        principal = self.demo_principal()
+        forecast_svc = MedxForecastService(self._pet_evidence_service())
+        issued = forecast_svc.issue_forecast(
+            principal,
+            patient_id=DEMO06_PATIENT_ID,
+            evidence_checkpoint_commit_seq=forecast_commit_seq,
+        )
+        fc = issued.get("forecast") or {}
+        binding_ids = set((fc.get("input_coverage") or {}).get("binding_ids") or [])
+        hist_full = forecast_svc.list_forecast_history(
+            principal, patient_id=DEMO06_PATIENT_ID, granted_binding_ids=binding_ids
+        )
+        hist_partial = forecast_svc.list_forecast_history(
+            principal,
+            patient_id=DEMO06_PATIENT_ID,
+            granted_binding_ids=set(list(binding_ids)[:-1]) if len(binding_ids) > 1 else set(),
+        )
+        replay_redacted = any(
+            f.get("input_coverage", {}).get("redacted") for f in hist_partial.get("forecasts") or []
+        ) and not any(
+            f.get("input_coverage", {}).get("redacted") for f in hist_full.get("forecasts") or []
+        )
+
+        checkpoint_id = None
+        for cp in get_medx_case_store().list_checkpoints(DEMO06_CASE_ID):
+            if cp.label == DEMO06_CHECKPOINT_LABEL:
+                checkpoint_id = cp.checkpoint_id
+                break
+        case_replay_redacted = False
+        if checkpoint_id:
+            allowed = MedxViewerGrants(
+                role="clinician",
+                source_ids_allowed={DEMO06_SOURCE_ADAPTER},
+                denied_source_ids=set(),
+            )
+            denied = MedxViewerGrants(
+                role="clinician",
+                source_ids_allowed={DEMO06_SOURCE_ADAPTER},
+                denied_source_ids={DEMO06_SOURCE_ADAPTER},
+            )
+            full = self.historical_snapshot_at_checkpoint(checkpoint_id, grants=allowed)
+            revoked = self.historical_snapshot_at_checkpoint(checkpoint_id, grants=denied)
+            full_ev = (full.get("chart") or {}).get("evidence") or {}
+            rev_ev = (revoked.get("chart") or {}).get("evidence") or {}
+            case_replay_redacted = any(v.get("redacted") for v in rev_ev.values()) and not any(
+                v.get("redacted") for v in full_ev.values()
+            )
+
+        return {
+            "routing_blocked": route.get("outcome") == RouteOutcome.INSUFFICIENT_EVIDENCE,
+            "route_detail": route.get("detail"),
+            "replay_redacted": replay_redacted or case_replay_redacted,
+        }
+
+    def verify_process_restart_persistence(self) -> Dict[str, Any]:
+        """Drop singletons and confirm durable obligation state survives reopen."""
+        ob_id = self._handoff.resolve_identifier(
+            case_id=DEMO06_CASE_ID,
+            logical_role="follow_up_obligation",
+            store_name="follow_up_inbox",
+        )
+        status_before = None
+        if ob_id:
+            status_before = get_follow_up_inbox_service()._repo.get_obligation(ob_id).status.value
+        clear_medx_store_singleton()
+        from src.medical.fhir.store import clear_intake_store_singleton
+        from src.medical.case.service import clear_medx_case_service_caches
+
+        clear_intake_store_singleton()
+        get_synthetic_case_service.cache_clear()  # type: ignore[attr-defined]
+        clear_medx_case_service_caches()
+        svc2 = get_synthetic_case_service()
+        state = svc2.unified_state()
+        status_after = (state.get("follow_up_obligation") or {}).get("status")
+        return {
+            "ok": status_before == status_after == "open",
+            "obligation_status": status_after,
+        }
 
 
 @lru_cache(maxsize=1)
