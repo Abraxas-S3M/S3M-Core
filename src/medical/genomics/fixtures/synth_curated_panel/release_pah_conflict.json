@@ -1,0 +1,32 @@
+{
+  "synthetic_label": "SYNTHETIC — NOT FOR CLINICAL USE",
+  "source": {
+    "release_version": "2026.04.2",
+    "effective_date": "2026-04-10",
+    "release_kind": "patch",
+    "content_digest_sha256": "005384acf0f04060a444a073e36e17ef96abd10b4d20e46e56b1eec92558e709",
+    "source_id": "synthetic-curated-germline-panel",
+    "source_display_name": "SYNTHETIC Curated Germline Panel"
+  },
+  "receipt": {
+    "receipt_date": "2026-04-11T08:00:00Z"
+  },
+  "assertions": [
+    {
+      "variant_key": "NM_000277.2:c.1319G>A",
+      "gene_symbol": "PAH",
+      "classification": "benign",
+      "conflicts_with_prior": true,
+      "references": [
+        {
+          "ref_id": "SYN-PAH-CA",
+          "citation": "SYNTHETIC contradictory panel row (§7.1)"
+        },
+        {
+          "ref_id": "SYN-PAH-CB",
+          "citation": "SYNTHETIC contradictory panel row (§7.2)"
+        }
+      ]
+    }
+  ]
+}

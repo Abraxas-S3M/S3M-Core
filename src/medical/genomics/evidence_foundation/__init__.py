@@ -1,0 +1,1 @@
+"""Prompt 22 — immutable curated evidence releases and verified variant mappings."""

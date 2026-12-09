@@ -1,0 +1,39 @@
+{
+  "synthetic_label": "SYNTHETIC — NOT FOR CLINICAL USE",
+  "source": {
+    "release_version": "2026.03.1-reissue",
+    "effective_date": "2026-03-01",
+    "release_kind": "reissue",
+    "content_digest_sha256": "bdb60e042b9dbd88cbc16d1c575d1729847d8147c03dabb2bd8fbc6f79f29ee4",
+    "source_id": "synthetic-curated-germline-panel",
+    "source_display_name": "SYNTHETIC Curated Germline Panel"
+  },
+  "receipt": {
+    "receipt_date": "2026-03-06T11:00:00Z"
+  },
+  "assertions": [
+    {
+      "variant_key": "NM_000277.2:c.1319G>A",
+      "gene_symbol": "PAH",
+      "classification": "pathogenic",
+      "previous_classification": "likely_pathogenic",
+      "references": [
+        {
+          "ref_id": "SYN-PAH-002",
+          "citation": "SYNTHETIC reclassification addendum (§4.2)"
+        }
+      ]
+    },
+    {
+      "variant_key": "NM_000138.4:c.8051G>A",
+      "gene_symbol": "FBN1",
+      "classification": "likely_pathogenic",
+      "references": [
+        {
+          "ref_id": "SYN-FBN1-001",
+          "citation": "SYNTHETIC Marfan spectrum note (§1.4)"
+        }
+      ]
+    }
+  ]
+}
