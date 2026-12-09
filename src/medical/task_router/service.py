@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, FrozenSet, Optional
+from typing import Any, Dict, Optional
 
 from src.medical.persistence.store import MedxPersistenceStore, get_medx_store
 from src.medical.task_router.models import MedxSpecialistTaskRequest, default_policy_version

@@ -36,7 +36,7 @@ from src.medical.workflow.handoff import (
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 from src.medical.task_router.execution import get_model_execution_gate
 from src.medical.task_router.models import default_policy_version
-from src.medical.task_router.service import register_trusted_snapshot, route_specialist_task
+from src.medical.task_router.service import route_specialist_task
 from src.medical.workflow.service import (
     build_authorized_patient_360,
     import_gate_stub,

@@ -28,7 +28,6 @@ from src.medical.patient360 import build_patient_360
 from src.medical.registry import MedxModelRegistry
 from src.medical.task_router import MedxSpecialistTaskRequest, MedxTaskRouter, get_medx_task_router
 from src.medical.task_router.models import default_policy_version
-from src.medical.task_router.service import register_trusted_snapshot, route_specialist_task
 
 
 class MedxOrchestrator:

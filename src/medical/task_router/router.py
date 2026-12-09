@@ -15,7 +15,7 @@ from src.medical.handoff.specialist_producer import SpecialistProducerContract, 
 from src.medical.persistence.store import MedxPersistenceStore, get_medx_store
 from src.medical.registry import MedxModelRegistry
 from src.medical.task_router.execution import get_model_execution_gate
-from src.medical.task_router.models import MedxSpecialistTaskRequest, RouteOutcome, default_policy_version
+from src.medical.task_router.models import MedxSpecialistTaskRequest, RouteOutcome
 from src.medical.task_router.producers import dispatch_deterministic_producer
 from src.medical.task_router.registry import MedxProducerRegistry, ProducerEligibility, ProducerRegistration
 from src.medical.task_router.snapshots import (
