@@ -203,7 +203,7 @@ def _migrate_v2_to_v3(conn: sqlite3.Connection) -> None:
 
 
 def _migrate_v3_to_v4(conn: sqlite3.Connection) -> None:
-    """Producer-bound evidence snapshots and submission audit columns."""
+    """Producer evidence snapshots, arbitration workflow tables, and submission audit columns."""
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS producer_evidence_snapshots (
@@ -241,6 +241,92 @@ def _migrate_v3_to_v4(conn: sqlite3.Connection) -> None:
         CREATE UNIQUE INDEX IF NOT EXISTS idx_producer_submission_dedupe
         ON producer_submissions(tenant_id, snapshot_id, dedupe_key)
         WHERE snapshot_id IS NOT NULL AND dedupe_key IS NOT NULL;
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS arbitration_batches (
+            batch_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            checkpoint TEXT NOT NULL,
+            snapshot_keys_json TEXT NOT NULL,
+            task_subjects_json TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS specialist_validated_outputs (
+            output_id TEXT PRIMARY KEY,
+            batch_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            producer_id TEXT NOT NULL,
+            producer_version TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_validated_outputs_batch
+        ON specialist_validated_outputs(batch_id);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS arbitration_comparisons (
+            comparison_id TEXT PRIMARY KEY,
+            batch_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            status TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE(batch_id, comparison_id)
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_arbitration_patient_status
+        ON arbitration_comparisons(tenant_id, patient_id, status);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS arbitration_records (
+            record_id TEXT PRIMARY KEY,
+            comparison_id TEXT NOT NULL,
+            batch_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            authorized_by TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            authorized_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS arbitration_reconsideration (
+            flag_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            source_revision_key TEXT NOT NULL,
+            comparison_id TEXT,
+            reason TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_reconsideration_source
+        ON arbitration_reconsideration(tenant_id, source_revision_key);
         """
     )
 
@@ -294,6 +380,11 @@ def export_preservation_snapshot(conn: sqlite3.Connection) -> Dict[str, List[dic
         "specialist_task_runs",
         "specialist_route_decisions",
         "specialist_proposals",
+        "arbitration_batches",
+        "specialist_validated_outputs",
+        "arbitration_comparisons",
+        "arbitration_records",
+        "arbitration_reconsideration",
     )
     out: Dict[str, List[dict]] = {}
     for table in tables:

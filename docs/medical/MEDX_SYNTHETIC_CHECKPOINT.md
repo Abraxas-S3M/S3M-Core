@@ -52,6 +52,13 @@ uvicorn src.medical.workflow.demo_app:create_medx_demo_app --factory --host 0.0.
   - `POST /api/medx/workflow/producer/fixture`
 - Handoff detail: `docs/medical/PRODUCER_EVIDENCE_SNAPSHOT_HANDOFF.md`
 
-## Next S3M integration point
+## Evidence arbitration (Prompt 14)
 
-Route validated producer payloads into specialist arbitration (`src/medical/handoff/`) once S3M Core emits signed producer bundles — no MedGemma weights required for routing tests.
+- Modules: `src/medical/handoff/claim_types.py`, `arbitration_engine.py`, `arbitration_service.py`
+- Synthetic radiology batch: `src/medical/handoff/radiology_arbitration_fixture.py`
+- Persistence: schema version **4** (`arbitration_batches`, `arbitration_comparisons`, `arbitration_records`; v3 remains specialist task router)
+- API (workflow flag on):  
+  `POST /api/medx/workflow/evidence-arbitration/synthetic-radiology-fixture`  
+  `GET /api/medx/workflow/evidence-arbitration/comparisons/{comparison_id}`  
+  `POST /api/medx/workflow/evidence-arbitration/comparisons/{comparison_id}/authorize`
+- Tests: `tests/medical/test_evidence_arbitration.py`
