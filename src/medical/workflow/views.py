@@ -9,6 +9,7 @@ from fastapi import HTTPException
 
 from src.medical.workflow.db import get_medx_workflow_connection, migrate_schema
 from src.medical.workflow.principal import MedxWorkflowPrincipal
+from src.medical.pet.personal_baseline_service import get_personal_baseline_service
 from src.medical.workflow.seed_demo import (
     CITED_TEXT,
     DEMO_SYNTHETIC_SEED,
@@ -79,11 +80,20 @@ def patient_timeline_view(*, principal: MedxWorkflowPrincipal) -> Dict[str, Any]
             }
         )
 
+    baseline_timeline: List[Dict[str, Any]] = []
+    try:
+        baseline_timeline = get_personal_baseline_service().timeline_payload(
+            principal=principal, patient_id=patient_id
+        )
+    except PermissionError:
+        baseline_timeline = []
+
     return {
         "synthetic": True,
         "patient_id": patient_id,
         "display_name": patient["display_name"] if patient else patient_id,
         "records": records,
+        "personal_baselines": baseline_timeline,
         "principal_actor": principal.actor_id,
     }
 

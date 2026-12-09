@@ -118,6 +118,79 @@ function renderReview(data) {
   });
 }
 
+function renderBaselineChart(timelineData) {
+  const region = document.getElementById("baseline-chart-region");
+  const baselines = timelineData.personal_baselines || [];
+  if (!baselines.length) {
+    region.innerHTML = "<p><strong>Personal baseline:</strong> not computed yet.</p>";
+    return;
+  }
+  const bl = baselines[0];
+  const chart = bl.chart || {};
+  const points = chart.points || [];
+  if (!points.length) {
+    region.innerHTML = `<p><strong>${chart.accessible_summary || "Baseline unavailable."}</strong></p>`;
+    return;
+  }
+  const width = 520;
+  const height = 200;
+  const pad = 30;
+  const xs = points.map((p) => new Date(p.effective_at).getTime());
+  const ys = points.map((p) => p.value);
+  const xmin = Math.min(...xs);
+  const xmax = Math.max(...xs);
+  const ymin = Math.min(...ys) - 0.3;
+  const ymax = Math.max(...ys) + 0.3;
+  const xScale = (t) => pad + ((t - xmin) / (xmax - xmin || 1)) * (width - pad * 2);
+  const yScale = (v) => height - pad - ((v - ymin) / (ymax - ymin || 1)) * (height - pad * 2);
+  const poly = points
+    .sort((a, b) => new Date(a.effective_at) - new Date(b.effective_at))
+    .map((p) => `${xScale(new Date(p.effective_at).getTime())},${yScale(p.value)}`)
+    .join(" ");
+  const median = chart.baseline_median;
+  const medianY = median ? yScale(parseFloat(median)) : null;
+  region.innerHTML = `
+    <div class="baseline-chart" role="img" aria-label="${chart.accessible_summary || "HbA1c baseline chart"}">
+      <h3>${bl.title || "Personal baseline"}</h3>
+      <p id="baseline-summary">${chart.accessible_summary || ""}</p>
+      <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-labelledby="baseline-summary">
+        <text x="${pad}" y="16" fill="#c8d6e5" font-size="12">${chart.display || ""} (${chart.unit || ""})</text>
+        ${medianY !== null ? `<line x1="${pad}" y1="${medianY}" x2="${width - pad}" y2="${medianY}" stroke="#5dade2" stroke-dasharray="4 3" />` : ""}
+        <polyline fill="none" stroke="#58d68d" stroke-width="2" points="${poly}" />
+        ${points
+          .map(
+            (p) => `
+          <circle cx="${xScale(new Date(p.effective_at).getTime())}" cy="${yScale(p.value)}" r="4" fill="#f7dc6f">
+            <title>${p.effective_at}: ${p.value}${p.unit} (${p.source_id})</title>
+          </circle>`
+          )
+          .join("")}
+      </svg>
+      <div class="baseline-evidence-list" aria-label="Observation evidence links">
+        ${points
+          .map(
+            (p) =>
+              `<button type="button" data-revision="${p.revision_id}" aria-label="Open evidence for ${p.effective_at}">Evidence ${p.revision_id.slice(-6)}</button>`
+          )
+          .join("")}
+      </div>
+      <pre id="baseline-evidence-detail" class="hidden" aria-live="polite"></pre>
+    </div>`;
+  region.querySelectorAll("button[data-revision]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const rev = btn.getAttribute("data-revision");
+      try {
+        const detail = await api(`/observations/${encodeURIComponent(rev)}`);
+        const pre = document.getElementById("baseline-evidence-detail");
+        pre.classList.remove("hidden");
+        pre.textContent = JSON.stringify(detail, null, 2);
+      } catch (e) {
+        setStatus(String(e.message), "error");
+      }
+    });
+  });
+}
+
 async function loadReviewPanel() {
   if (!meta.default_route_decision_id) {
     setStatus("Review route id missing from meta.", "error");
@@ -130,6 +203,7 @@ async function loadReviewPanel() {
 
 function renderTimeline(data) {
   const root = document.getElementById("timeline-content");
+  renderBaselineChart(data);
   if (!data.records || !data.records.length) {
     root.innerHTML = "<p>Empty — seed the demo to populate synthetic records.</p>";
     return;

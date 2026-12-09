@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any, Dict
 
 from src.medical.fhir.synthetic import generate_synthetic_bundle
+from src.medical.pet.personal_baseline_service import get_personal_baseline_service
+from src.medical.workflow.principal import MedxWorkflowPrincipal
 from src.medical.workflow.db import (
     get_medx_workflow_connection,
     medx_demo_db_path,
@@ -294,11 +296,33 @@ def seed_demo_workflow(*, db_path: str | Path | None = None) -> Dict[str, Any]:
     conn.commit()
 
     change_brief_seed = seed_demo_change_brief_baseline(report_body=body)
+    pet = get_personal_baseline_service()
+    pet.store.conn.execute("DELETE FROM pet_timeline_baseline")
+    pet.store.conn.execute("DELETE FROM pet_baseline_snapshot")
+    pet.store.conn.execute("DELETE FROM pet_observation_revision")
+    pet.store.conn.commit()
+    pet.seed_demo_observations(patient_id, include_bad_unit=False)
+    baseline_checkpoint = _utc_iso(now)
+    seed_principal = MedxWorkflowPrincipal(
+        actor_id="care-team-seed",
+        tenant_id="synthetic-tenant-a",
+        capabilities=frozenset(),
+        patient_grants=frozenset({patient_id}),
+        source_grants=frozenset({"*"}),
+        auth_source="demo_seed",
+    )
+    baseline = pet.compute_and_persist(
+        principal=seed_principal,
+        patient_id=patient_id,
+        checkpoint_at=baseline_checkpoint,
+        change_trigger="demo_seed",
+    )
 
     return {
         "synthetic": True,
         "database": str(medx_demo_db_path().resolve()),
         "patient_id": patient_id,
+        "personal_baseline_snapshot_id": baseline.get("snapshot_id"),
         "imaging_record_id": IMAGING_RECORD_ID,
         "followup_record_id": FOLLOWUP_RECORD_ID,
         "task_id": STABLE_TASK_ID,
