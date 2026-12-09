@@ -502,7 +502,7 @@ async function renderPatientCompanion() {
   const actor = escapeHtml(document.getElementById("actor-select").value);
   const el = document.getElementById("patient-companion-content");
   try {
-    const home = await api(`/patient-companion/home?patient_id=${encodeURIComponent(PATIENT_COMPANION_PATIENT_ID)}`);
+    const home = await api(`/patient-companion/follow-up/home?patient_id=${encodeURIComponent(PATIENT_COMPANION_PATIENT_ID)}`);
     const rows = (home.information_requests || [])
       .map((item) => {
         const r = item.request;
@@ -537,7 +537,7 @@ document.getElementById("nav-patient-companion").addEventListener("click", (ev) 
 document.getElementById("btn-pc-refresh").addEventListener("click", () => runAction(renderPatientCompanion));
 document.getElementById("btn-pc-grant-device").addEventListener("click", () =>
   runAction(() =>
-    api(`/patient-companion/sharing/grant?patient_id=${encodeURIComponent(PATIENT_COMPANION_PATIENT_ID)}`, {
+    api(`/patient-companion/follow-up/sharing/grant?patient_id=${encodeURIComponent(PATIENT_COMPANION_PATIENT_ID)}`, {
       method: "POST",
       body: JSON.stringify({ scope: "device", command_key: `grant-${Date.now()}` }),
     }).then(renderPatientCompanion)

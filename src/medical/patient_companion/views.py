@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from src.medical.patient_companion.models import (
+from src.medical.patient_companion.follow_up_domain_models import (
     InformationRequest,
     InformationRequestStatus,
     PatientResponse,

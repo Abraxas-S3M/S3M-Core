@@ -10,6 +10,7 @@ class MedxCapability(StrEnum):
     REVIEW = "medx:review"
     ASSIGNMENT = "medx:assignment"
     IMPORT = "medx:import"
+    PATIENT_CONTRIBUTE = "medx:patient-contribute"
     PATIENT_RESPOND = "medx:patient_respond"
 
 

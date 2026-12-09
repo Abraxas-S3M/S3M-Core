@@ -1,0 +1,28 @@
+# Approved cohort definitions (Prompt 26 registry) — synthetic demonstration only.
+registry_version: medx.approved_cohorts.v1
+cohorts:
+  - cohort_id: synthetic_cohort_imaging_followup_v1
+    revision: "2026-01"
+    description: >-
+      SYNTHETIC — Patients with index pulmonary nodule imaging finding and
+      eligible follow-up CT window per site policy fixture.
+    inclusion_synthetic_flags:
+      - index_nodule_imaging
+      - followup_window_open
+    approved_query_templates:
+      - Q_FOLLOWUP_OUTCOME_RATE_V1
+    default_outcome_definition: synthetic_outcome_followup_ct_completed_v1
+    approved_dimensions:
+      - cohort_revision
+      - outcome_definition_version
+
+query_templates:
+  Q_FOLLOWUP_OUTCOME_RATE_V1:
+    description: >-
+      SYNTHETIC — Proportion with observed follow-up CT outcome before window close.
+    permitted_aggregates:
+      - eligible_count
+      - observed_outcome_count
+      - mean_days_to_followup
+    combine_rule: sum_counts_if_compatible
+    mean_combine_rule: weighted_by_eligible_count

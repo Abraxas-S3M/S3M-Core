@@ -1,0 +1,28 @@
+{
+  "synthetic_label": "SYNTHETIC — NOT FOR CLINICAL USE",
+  "source": {
+    "release_version": "2026.04.1",
+    "effective_date": "2026-04-01",
+    "release_kind": "withdrawal",
+    "content_digest_sha256": "ca95e259e4efc7500a60421605ff22f6734e1506c54f4c25d0046a22711c4234",
+    "source_id": "synthetic-curated-germline-panel",
+    "source_display_name": "SYNTHETIC Curated Germline Panel"
+  },
+  "receipt": {
+    "receipt_date": "2026-04-03T09:00:00Z"
+  },
+  "assertions": [
+    {
+      "variant_key": "NM_000138.4:c.8051G>A",
+      "gene_symbol": "FBN1",
+      "classification": "likely_pathogenic",
+      "withdrawn": true,
+      "references": [
+        {
+          "ref_id": "SYN-FBN1-WD",
+          "citation": "SYNTHETIC withdrawal notice (§9)"
+        }
+      ]
+    }
+  ]
+}

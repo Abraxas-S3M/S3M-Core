@@ -8,7 +8,7 @@ from typing import Dict, List
 
 import yaml
 
-from src.medical.patient_companion.models import PermittedResponseType, SharingScope
+from src.medical.patient_companion.follow_up_domain_models import PermittedResponseType, SharingScope
 
 
 @dataclass(frozen=True)

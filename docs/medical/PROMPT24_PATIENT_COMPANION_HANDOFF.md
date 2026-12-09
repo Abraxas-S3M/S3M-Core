@@ -13,9 +13,10 @@ Synthetic two-way channel linking **clinician-owned follow-up obligations** (Pro
 | `configs/medical/patient_companion_policy_v1.yaml` | Consent, result kind mapping |
 | `configs/medical/follow_up_policy_v1.yaml` | Adds `patient_report` eligible kind |
 
-## HTTP (`/api/medx/workflow/patient-companion/*`)
+## HTTP (`/api/medx/workflow/patient-companion/follow-up/*`)
 
-Demo fixture mount mirrors under `/api/medx/workflow/demo/patient-companion/*`.
+Coexists with Prompt 24 PET contribution routes at `/api/medx/workflow/patient-companion/demo/*`.
+Demo fixture mount mirrors under `/api/medx/workflow/demo/patient-companion/follow-up/*`.
 
 | Method | Path | Principal |
 |--------|------|-----------|

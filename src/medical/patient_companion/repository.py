@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from threading import Lock
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
-from src.medical.patient_companion.models import (
+from src.medical.patient_companion.follow_up_domain_models import (
     InformationRequest,
     InformationRequestStatus,
     PatientResponse,

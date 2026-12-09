@@ -51,7 +51,16 @@ from src.medical.workflow.models import ClinicianReviewAction
 from src.medical.workflow.review_factory import get_demo_specialist_review_service
 from src.medical.workflow.specialist_review_service import STABLE_ROUTE_DECISION_ID, refresh_proposal_comparisons
 from src.medical.workflow.views import change_brief_view, follow_up_inbox_view, patient_timeline_view
-from src.medical.workflow.views import resolve_demo_patient_id
+from src.medical.workflow.demo_patient import resolve_demo_patient_id
+from src.medical.genomics.constants import PATIENT_GENOMICS_PRIMARY
+from src.medical.genomics.genetics_view import (
+    genetics_queue_summary,
+    genetics_review_item_before_update,
+    genetics_review_panel,
+)
+from src.medical.genomics.review_bridge import apply_reviewer_action
+from src.medical.genomics.seed import seed_genomics_demo_case
+from src.medical.genomics.watch_service import GenomicReinterpretationWatchService
 
 demo_router = APIRouter(prefix="/demo", tags=["MEDX Workflow Demo"])
 
@@ -425,7 +434,7 @@ async def medx_demo_submit_review(
     )
 
 
-@demo_router.get("/patient-companion/home")
+@demo_router.get("/patient-companion/follow-up/home")
 async def medx_demo_patient_companion_home(
     patient_id: str,
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
@@ -435,7 +444,7 @@ async def medx_demo_patient_companion_home(
     return await medx_patient_companion_home(patient_id=patient_id, principal=principal)
 
 
-@demo_router.post("/patient-companion/requests")
+@demo_router.post("/patient-companion/follow-up/requests")
 async def medx_demo_patient_companion_create(
     req: PatientCompanionCreateRequest,
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
@@ -445,7 +454,7 @@ async def medx_demo_patient_companion_create(
     return await medx_patient_companion_create_request(req=req, principal=principal)
 
 
-@demo_router.post("/patient-companion/requests/{request_id}/responses")
+@demo_router.post("/patient-companion/follow-up/requests/{request_id}/responses")
 async def medx_demo_patient_companion_respond(
     request_id: str,
     req: PatientCompanionResponseSubmit,
@@ -456,7 +465,7 @@ async def medx_demo_patient_companion_respond(
     return await medx_patient_companion_submit_response(request_id=request_id, req=req, principal=principal)
 
 
-@demo_router.post("/patient-companion/sharing/grant")
+@demo_router.post("/patient-companion/follow-up/sharing/grant")
 async def medx_demo_patient_companion_sharing_grant(
     patient_id: str,
     req: PatientCompanionSharingRequest,
@@ -467,7 +476,7 @@ async def medx_demo_patient_companion_sharing_grant(
     return await medx_patient_companion_sharing_grant(patient_id=patient_id, req=req, principal=principal)
 
 
-@demo_router.post("/patient-companion/responses/{response_id}/review")
+@demo_router.post("/patient-companion/follow-up/responses/{response_id}/review")
 async def medx_demo_patient_companion_review(
     response_id: str,
     req: PatientCompanionReviewRequest,
@@ -476,6 +485,87 @@ async def medx_demo_patient_companion_review(
     from src.api.medical_workflow_routes import medx_patient_companion_review_response
 
     return await medx_patient_companion_review_response(response_id=response_id, req=req, principal=principal)
+
+
+class GenomicsIngestRequest(BaseModel):
+    fixture_name: str = Field(..., min_length=1, max_length=256)
+
+
+class GenomicsReviewActionRequest(BaseModel):
+    action: str = Field(..., pattern="^(acknowledge|defer|request_clarification|record_interpretation)$")
+    notes: str = Field(default="", max_length=4096)
+
+
+@demo_router.post("/genomics/seed")
+async def medx_demo_genomics_seed(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    migrate_schema()
+    conn = get_medx_workflow_connection()
+    summary = seed_genomics_demo_case(conn)
+    return {"synthetic": True, "principal": principal.actor_id, **summary}
+
+
+@demo_router.post("/genomics/ingest-release")
+async def medx_demo_genomics_ingest(
+    req: GenomicsIngestRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    watch = GenomicReinterpretationWatchService()
+    result = await asyncio.to_thread(watch.ingest_release_fixture, req.fixture_name)
+    return {"synthetic": True, "ingested_by": principal.actor_id, **result}
+
+
+@demo_router.get("/genomics/queue-summary")
+async def medx_demo_genomics_queue_summary(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return await asyncio.to_thread(genetics_queue_summary, principal=principal)
+
+
+@demo_router.get("/genomics/review-panel")
+async def medx_demo_genomics_review_panel(
+    patient_id: str = PATIENT_GENOMICS_PRIMARY,
+    review_item_id: Optional[str] = None,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return await asyncio.to_thread(
+        genetics_review_panel,
+        principal=principal,
+        patient_id=patient_id,
+        review_item_id=review_item_id,
+    )
+
+
+@demo_router.get("/genomics/review-panel/before-update")
+async def medx_demo_genomics_before_update(
+    patient_id: str = PATIENT_GENOMICS_PRIMARY,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return await asyncio.to_thread(
+        genetics_review_item_before_update,
+        principal=principal,
+        patient_id=patient_id,
+    )
+
+
+@demo_router.post("/genomics/review-items/{review_item_id}/actions")
+async def medx_demo_genomics_review_action(
+    review_item_id: str,
+    req: GenomicsReviewActionRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    conn = get_medx_workflow_connection()
+    item = await asyncio.to_thread(
+        apply_reviewer_action,
+        conn,
+        review_item_id=review_item_id,
+        actor_id=principal.actor_id,
+        action=req.action,
+        notes=req.notes,
+    )
+    conn.commit()
+    return {"synthetic": True, "review_item": item}
 
 
 @demo_router.post("/controls/revoke-restricted-source")

@@ -16,7 +16,7 @@ from src.medical.follow_up.errors import (
 )
 from src.medical.follow_up.models import ImpactKind, ObligationStatus
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
-from src.medical.patient_companion.service import build_patient_companion_service
+from src.medical.patient_companion.follow_up_exchange import build_follow_up_exchange_service
 from src.medical.workflow.fixture_registry import MEDX_FIXTURE_DEMO_TOKEN
 
 FIXTURE_ACTOR_HEADER = "X-Medx-Fixture-Actor"
@@ -34,7 +34,7 @@ def clock() -> FixedClock:
 
 @pytest.fixture
 def stack(clock: FixedClock):
-    svc = build_patient_companion_service(db_path=":memory:", clock=clock)
+    svc = build_follow_up_exchange_service(db_path=":memory:", clock=clock)
     router = FollowUpWorkflowRouter(svc._follow_up)
     return svc, router
 
@@ -360,7 +360,7 @@ def test_sharing_consent_device_diary(stack) -> None:
 def test_process_restart_same_db_path(tmp_path) -> None:
     db = str(tmp_path / "pc.db")
     clock = FixedClock(datetime(2026, 6, 1, 12, 0, 0, tzinfo=timezone.utc))
-    svc1 = build_patient_companion_service(db_path=db, clock=clock)
+    svc1 = build_follow_up_exchange_service(db_path=db, clock=clock)
     router = FollowUpWorkflowRouter(svc1._follow_up)
     seeded = _seed_obligation(router)
     ob_id = seeded["obligation"]["obligation_id"]
@@ -374,7 +374,7 @@ def test_process_restart_same_db_path(tmp_path) -> None:
         command_key="req-restart",
         expected_revision=1,
     )
-    svc2 = build_patient_companion_service(db_path=db, clock=clock)
+    svc2 = build_follow_up_exchange_service(db_path=db, clock=clock)
     home = svc2.patient_home(PATIENT_ID)
     assert home["information_requests"][0]["request"]["request_id"] == req["request"]["request_id"]
 
@@ -390,11 +390,11 @@ def test_demo_http_patient_companion(monkeypatch) -> None:
     monkeypatch.setenv("S3M_MEDX_FOLLOW_UP_DB", db)
 
     from src.medical.follow_up.service import get_follow_up_inbox_service
-    from src.medical.patient_companion.service import get_patient_companion_service
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
     from src.medical.workflow.demo_app import create_medx_demo_app
 
     get_follow_up_inbox_service.cache_clear()
-    get_patient_companion_service.cache_clear()
+    get_follow_up_exchange_service.cache_clear()
 
     client = TestClient(create_medx_demo_app())
     headers = {
@@ -406,12 +406,12 @@ def test_demo_http_patient_companion(monkeypatch) -> None:
         FIXTURE_TOKEN_HEADER: MEDX_FIXTURE_DEMO_TOKEN,
     }
 
-    stack = build_patient_companion_service(db_path=db)
+    stack = build_follow_up_exchange_service(db_path=db)
     router = FollowUpWorkflowRouter(stack._follow_up)
     seeded = _seed_obligation(router)
     ob_id = seeded["obligation"]["obligation_id"]
     create = client.post(
-        "/api/medx/workflow/demo/patient-companion/requests",
+        "/api/medx/workflow/demo/patient-companion/follow-up/requests",
         headers=headers,
         json={
             "obligation_id": ob_id,
@@ -426,7 +426,7 @@ def test_demo_http_patient_companion(monkeypatch) -> None:
     assert create.status_code == 200, create.text
     request_id = create.json()["request"]["request_id"]
     home = client.get(
-        f"/api/medx/workflow/demo/patient-companion/home?patient_id={PATIENT_ID}",
+        f"/api/medx/workflow/demo/patient-companion/follow-up/home?patient_id={PATIENT_ID}",
         headers=patient_headers,
     )
     assert home.status_code == 200

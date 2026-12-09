@@ -76,6 +76,10 @@
 
 See **`docs/medical/MEDX_FORECAST_LEDGER_HANDOFF.md`** for issuance, outcomes, cohort Brier, demo routes, and extension points.
 
+## Federated research (two-site synthetic)
+
+Approved cohort registry: `configs/medical/federated_research_cohorts_v1.yaml`. Operator handoff: **`docs/medical/MEDX_RESEARCH_HANDOFF.md`**.
+
 ## Verification
 
 ```bash

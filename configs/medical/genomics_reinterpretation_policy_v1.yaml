@@ -1,0 +1,38 @@
+# Versioned comparison policy for genomic reinterpretation watch (synthetic staging).
+policy_id: "genomics_reinterpretation_compare"
+policy_version: 1
+revision: "2026-12-09"
+comparison_rules:
+  classification_change:
+    description: "Curated source classification differs from lab-reported class for mapped variant"
+    rule_id: "rule.classification_delta"
+    creates_review_item: true
+  source_withdrawal:
+    description: "Release withdraws prior assertion for a mapped variant"
+    rule_id: "rule.source_withdrawal"
+    creates_review_item: true
+  conflicting_assertion:
+    description: "New release contradicts prior curated assertion for same variant_key"
+    rule_id: "rule.conflicting_assertion"
+    creates_review_item: true
+  unchanged_reissue:
+    description: "Digest or version label changed but assertion unchanged for mapped variant"
+    rule_id: "rule.unchanged_reissue"
+    creates_review_item: false
+  ambiguous_mapping:
+    description: "Variant present in release but no verified patient mapping — curator queue only"
+    rule_id: "rule.ambiguous_mapping"
+    creates_review_item: false
+    assert_patient_impact: false
+deduplication:
+  identity_fields:
+    - source_id
+    - release_version
+    - content_digest_sha256
+    - patient_id
+    - lab_finding_id
+    - outcome_rule_id
+follow_up:
+  policy_ref: "follow_up_policy_v1"
+  owner_actor_id: "care-team-genetics"
+  obligation_prefix: "genomics-reinterpret"

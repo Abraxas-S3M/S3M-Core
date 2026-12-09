@@ -1,0 +1,27 @@
+{
+  "synthetic_label": "SYNTHETIC — NOT FOR CLINICAL USE",
+  "source": {
+    "release_version": "2026.05.1",
+    "effective_date": "2026-05-01",
+    "release_kind": "full",
+    "content_digest_sha256": "bbaed92d666f9d2797179595fa17b33ed34ba71b74772112a1a4d12a063ceeaf",
+    "source_id": "synthetic-curated-germline-panel",
+    "source_display_name": "SYNTHETIC Curated Germline Panel"
+  },
+  "receipt": {
+    "receipt_date": "2026-05-02T12:00:00Z"
+  },
+  "assertions": [
+    {
+      "variant_key": "NM_004333.6:c.1799T>A",
+      "gene_symbol": "BRAF",
+      "classification": "pathogenic",
+      "references": [
+        {
+          "ref_id": "SYN-BRAF-001",
+          "citation": "SYNTHETIC oncology association (§3)"
+        }
+      ]
+    }
+  ]
+}

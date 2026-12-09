@@ -1,135 +1,108 @@
-"""Domain types for patient-visible information requests and clinician-linked responses."""
+"""Request/response models and validation for patient companion contributions."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from decimal import Decimal, InvalidOperation
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel, Field, field_validator
+
+from src.medical.patient_companion.constants import (
+    COMPATIBLE_HBA1C_UNITS,
+    CONTRIBUTION_CORRECTION,
+    CONTRIBUTION_HOME_MEASUREMENT,
+    CONTRIBUTION_SYMPTOM_DIARY,
+    HOME_MEASUREMENT_LOINC_HBA1C,
+)
 
 
-class InformationRequestStatus(str, Enum):
-    ACTIVE = "active"
-    WITHDRAWN = "withdrawn"
-    EXPIRED = "expired"
+class SymptomDiaryBody(BaseModel):
+    symptom_label: str = Field(..., min_length=1, max_length=128)
+    severity: int = Field(..., ge=0, le=10)
+    notes: str = Field(default="", max_length=4096)
 
 
-class PermittedResponseType(str, Enum):
-    TEXT = "text"
-    SYMPTOM_SCALE = "symptom_scale"
-    DEVICE_DIARY = "device_diary"
+class HomeMeasurementBody(BaseModel):
+    loinc_code: str = Field(default=HOME_MEASUREMENT_LOINC_HBA1C, min_length=1, max_length=32)
+    value: str = Field(..., min_length=1, max_length=32)
+    unit: str = Field(..., min_length=1, max_length=32)
+    device_label: str = Field(default="", max_length=256)
+    stated_source: str = Field(default="home_glucometer", max_length=128)
+
+    @field_validator("loinc_code")
+    @classmethod
+    def _supported_loinc(cls, value: str) -> str:
+        code = value.strip()
+        if code != HOME_MEASUREMENT_LOINC_HBA1C:
+            raise ValueError(f"unsupported_loinc:{code}")
+        return code
+
+    @field_validator("unit")
+    @classmethod
+    def _known_unit(cls, value: str) -> str:
+        unit = value.strip()
+        if unit not in COMPATIBLE_HBA1C_UNITS:
+            raise ValueError(f"unsupported_unit:{unit}")
+        return unit
+
+    def parsed_value(self) -> Decimal:
+        try:
+            return Decimal(self.value.strip())
+        except (InvalidOperation, ValueError) as exc:
+            raise ValueError("invalid_numeric_value") from exc
 
 
-class PatientResponseStatus(str, Enum):
-    SUBMITTED = "submitted"
-    UNDER_REVIEW = "under_review"
-    RECORDED = "recorded"
-    SUPERSEDED = "superseded"
-    REJECTED_EXPIRED = "rejected_expired"
+class CorrectionBody(BaseModel):
+    targets_contribution_id: str = Field(..., min_length=1, max_length=64)
+    correction_text: str = Field(..., min_length=1, max_length=4096)
+    # Optional corrected measurement fields when fixing a home reading.
+    corrected_value: Optional[str] = Field(default=None, max_length=32)
+    corrected_unit: Optional[str] = Field(default=None, max_length=32)
+
+    @field_validator("corrected_unit")
+    @classmethod
+    def _corr_unit(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        unit = value.strip()
+        if unit and unit not in COMPATIBLE_HBA1C_UNITS:
+            raise ValueError(f"unsupported_unit:{unit}")
+        return unit or None
 
 
-class PatientVisiblePhase(str, Enum):
-    """Limited status surface for the patient companion UI — no clinician-only fields."""
+class ContributionSubmitRequest(BaseModel):
+    """Browser supplies timing and payload only — patient_id is never authoritative."""
 
-    RECEIVED = "received"
-    UNDER_REVIEW = "under_review"
-    RECORDED = "recorded"
+    client_request_id: str = Field(..., min_length=8, max_length=128)
+    contribution_type: Literal[
+        CONTRIBUTION_SYMPTOM_DIARY, CONTRIBUTION_HOME_MEASUREMENT, CONTRIBUTION_CORRECTION
+    ]
+    occurred_at: str = Field(..., min_length=10, max_length=64)
+    stated_source: str = Field(default="patient_portal", max_length=128)
+    symptom_diary: Optional[SymptomDiaryBody] = None
+    home_measurement: Optional[HomeMeasurementBody] = None
+    correction: Optional[CorrectionBody] = None
+    patient_id: Optional[str] = Field(default=None, max_length=256)
 
-
-class SharingScope(str, Enum):
-    DEVICE = "device"
-    DIARY = "diary"
-
-
-@dataclass
-class InformationRequest:
-    request_id: str
-    obligation_id: str
-    patient_id: str
-    purpose: str
-    permitted_response_type: PermittedResponseType
-    issuing_actor_id: str
-    due_at: str
-    version: int
-    patient_visible_wording: str
-    status: InformationRequestStatus
-    created_at: str
-    updated_at: str
-    clinician_notes: str = ""
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "request_id": self.request_id,
-            "obligation_id": self.obligation_id,
-            "patient_id": self.patient_id,
-            "purpose": self.purpose,
-            "permitted_response_type": self.permitted_response_type.value,
-            "issuing_actor_id": self.issuing_actor_id,
-            "due_at": self.due_at,
-            "version": self.version,
-            "patient_visible_wording": self.patient_visible_wording,
-            "status": self.status.value,
-            "created_at": self.created_at,
-            "updated_at": self.updated_at,
-            "clinician_notes": self.clinician_notes,
-        }
+    def body_for_type(self) -> dict[str, Any]:
+        if self.contribution_type == CONTRIBUTION_SYMPTOM_DIARY:
+            if self.symptom_diary is None:
+                raise ValueError("symptom_diary_required")
+            return self.symptom_diary.model_dump()
+        if self.contribution_type == CONTRIBUTION_HOME_MEASUREMENT:
+            if self.home_measurement is None:
+                raise ValueError("home_measurement_required")
+            return self.home_measurement.model_dump()
+        if self.correction is None:
+            raise ValueError("correction_required")
+        return self.correction.model_dump()
 
 
-@dataclass
-class PatientResponse:
-    response_id: str
-    request_id: str
-    obligation_id: str
-    patient_id: str
-    request_version: int
-    response_revision: int
-    body: str
-    patient_actor_id: str
-    status: PatientResponseStatus
-    submitted_at: str
-    result_id: Optional[str] = None
-    result_version: Optional[int] = None
-    review_id: Optional[str] = None
-    prior_review_snapshots: List[Dict[str, Any]] = field(default_factory=list)
-    supersedes_response_id: Optional[str] = None
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "response_id": self.response_id,
-            "request_id": self.request_id,
-            "obligation_id": self.obligation_id,
-            "patient_id": self.patient_id,
-            "request_version": self.request_version,
-            "response_revision": self.response_revision,
-            "body": self.body,
-            "patient_actor_id": self.patient_actor_id,
-            "status": self.status.value,
-            "submitted_at": self.submitted_at,
-            "result_id": self.result_id,
-            "result_version": self.result_version,
-            "review_id": self.review_id,
-            "prior_review_snapshots": list(self.prior_review_snapshots),
-            "supersedes_response_id": self.supersedes_response_id,
-        }
-
-
-@dataclass
-class SharingConsentGrant:
-    grant_id: str
-    patient_id: str
-    scope: SharingScope
-    purpose: str
-    grant_version: int
-    effective_at: str
-    revoked_at: Optional[str] = None
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "grant_id": self.grant_id,
-            "patient_id": self.patient_id,
-            "scope": self.scope.value,
-            "purpose": self.purpose,
-            "grant_version": self.grant_version,
-            "effective_at": self.effective_at,
-            "revoked_at": self.revoked_at,
-            "active": self.revoked_at is None,
-        }
+class ClinicianReviewRequest(BaseModel):
+    expected_revision_id: str = Field(..., min_length=1, max_length=64)
+    decision: Literal["accepted", "rejected", "discrepancy_noted"]
+    reason: str = Field(default="", max_length=2048)
+    verify_for_calculation: bool = Field(
+        default=False,
+        description="When true, marks linked PET observation clinician-verified for baseline math.",
+    )

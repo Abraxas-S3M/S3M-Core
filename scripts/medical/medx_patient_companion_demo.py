@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.medical.follow_up.clock import FixedClock
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
-from src.medical.patient_companion.service import build_patient_companion_service
+from src.medical.patient_companion.follow_up_exchange import build_follow_up_exchange_service
 
 PATIENT_ID = "patient-demo-alex"
 CLINICIAN = "care-team-coordinator"
@@ -24,7 +24,7 @@ PATIENT_ACTOR = "demo-patient-alex"
 def main() -> int:
     db = os.environ.get("S3M_MEDX_FOLLOW_UP_DB") or str(ROOT / "data/medical/patient_companion_demo.db")
     clock = FixedClock(datetime(2026, 6, 1, 12, 0, 0, tzinfo=timezone.utc))
-    svc = build_patient_companion_service(db_path=db, clock=clock)
+    svc = build_follow_up_exchange_service(db_path=db, clock=clock)
     router = FollowUpWorkflowRouter(svc._follow_up)
     transitions: list[str] = []
 
