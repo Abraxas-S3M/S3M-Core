@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320">
+  <rect width="100%" height="100%" fill="#1a2332"/>
+  <text x="24" y="48" fill="#f4c542" font-size="20" font-family="monospace">SYNTHETIC CURRENT CT — STABLE RUL NODULE</text>
+  <text x="24" y="280" fill="#9fb3c8" font-size="14" font-family="monospace">NOT FOR CLINICAL USE</text>
+  <circle cx="320" cy="160" r="18" fill="none" stroke="#e85d4c" stroke-width="3"/>
+</svg>

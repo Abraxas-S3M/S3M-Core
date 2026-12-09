@@ -14,6 +14,7 @@
         <a href="#timeline" id="nav-timeline" class="active">Patient Timeline</a>
         <a href="#change-brief" id="nav-change-brief">Change Brief</a>
         <a href="#inbox" id="nav-inbox">Follow-up Inbox</a>
+        <a href="#multimodal-review" id="nav-multimodal-review">Multimodal Review</a>
         <a href="#review" id="nav-review">Clinician Review</a>
       </nav>
     </header>
@@ -24,6 +25,7 @@
         <select id="actor-select">
           <option value="care-team-radiologist">care-team-radiologist</option>
           <option value="care-team-coordinator">care-team-coordinator</option>
+          <option value="care-team-revoked-imaging">care-team-revoked-imaging</option>
         </select>
       </label>
       <button type="button" id="btn-reset" accesskey="r">Reset demo (R)</button>
@@ -45,6 +47,18 @@
       <section id="view-change-brief" class="view hidden" aria-labelledby="nav-change-brief">
         <h2>Change Brief</h2>
         <div id="change-brief-content" class="panel"></div>
+      </section>
+
+      <section id="view-multimodal-review" class="view hidden" aria-labelledby="nav-multimodal-review">
+        <h2>Multimodal Review</h2>
+        <div class="multimodal-toolbar">
+          <label>
+            Study
+            <select id="study-select"></select>
+          </label>
+          <button type="button" id="btn-refresh-multimodal" accesskey="i">Refresh imaging (I)</button>
+        </div>
+        <div id="multimodal-review-content" class="panel multimodal-panel"></div>
       </section>
 
       <section id="view-inbox" class="view hidden" aria-labelledby="nav-inbox">

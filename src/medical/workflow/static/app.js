@@ -40,10 +40,99 @@ async function api(path, options = {}) {
 }
 
 function showView(name) {
-  for (const v of ["timeline", "change-brief", "inbox", "review"]) {
+  for (const v of ["timeline", "change-brief", "inbox", "multimodal-review", "review"]) {
     document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
     document.getElementById("nav-" + v).classList.toggle("active", v === name);
   }
+}
+
+let multimodalState = null;
+
+function authHeadersOnly() {
+  const actor = document.getElementById("actor-select").value;
+  return {
+    "X-Medx-Fixture-Actor": actor,
+    "X-Medx-Fixture-Token": FIXTURE_TOKEN,
+  };
+}
+
+async function authedImageSrc(mediaUrl) {
+  const res = await fetch(mediaUrl, { headers: authHeadersOnly() });
+  if (!res.ok) return null;
+  const blob = await res.blob();
+  return URL.createObjectURL(blob);
+}
+
+async function renderMultimodalReview(data) {
+  multimodalState = data;
+  const root = document.getElementById("multimodal-review-content");
+  const studySelect = document.getElementById("study-select");
+  studySelect.innerHTML = (data.studies || [])
+    .map(
+      (s) =>
+        `<option value="${s.study_key}" ${s.study_key === data.selected_study.study_key ? "selected" : ""}>${s.label_display || s.local_id}</option>`
+    )
+    .join("");
+
+  const comp = data.comparison_instances || {};
+  const frameDefs = [
+    ["Prior study", (comp.prior || [])[0]],
+    ["Current study", (comp.current || [])[0]],
+  ];
+  const frameParts = [];
+  for (const [title, inst] of frameDefs) {
+    if (!inst) {
+      frameParts.push(`<div class="imaging-card"><p>No instance for ${title}</p></div>`);
+      continue;
+    }
+    const vs = inst.viewer_state || {};
+    if (!vs.available) {
+      frameParts.push(
+        `<div class="imaging-card unavailable"><h4>${title}</h4><pre>${JSON.stringify(vs, null, 2)}</pre></div>`
+      );
+      continue;
+    }
+    const blobUrl = await authedImageSrc(vs.media_url);
+    if (!blobUrl) {
+      frameParts.push(`<div class="imaging-card unavailable"><h4>${title}</h4><p>Media fetch denied or missing.</p></div>`);
+      continue;
+    }
+    frameParts.push(`<div class="imaging-card"><h4>${title}</h4><img alt="${title}" src="${blobUrl}" /></div>`);
+  }
+  const frames = frameParts.join("");
+
+  const amendment = data.report?.amendment_explanation
+    ? `<div class="amendment-banner" role="note">${data.report.amendment_explanation}</div>`
+    : "";
+
+  const pin = data.review_version_pin
+    ? `<p><strong>Clinician reviewed at:</strong> report revision ${data.review_version_pin.report_revision_id}, annotation v${data.review_version_pin.annotation_version}, study v${data.review_version_pin.study_version}</p>`
+    : "";
+
+  root.innerHTML = `
+    <div class="imaging-meta">
+      <p><strong>Selected study:</strong> ${data.selected_study.study_key}</p>
+      <p><strong>Report revision:</strong> ${data.report.active_revision_id}</p>
+      <p><strong>Evidence checkpoint:</strong> ${data.evidence_checkpoint.checkpoint_id} (seq ${data.evidence_checkpoint.evidence_seq})</p>
+    </div>
+    ${amendment}
+    <h3>Cited report passage</h3>
+    <div id="cited-passage" class="passage cited" data-testid="cited-passage">${data.report.cited_passage}</div>
+    <h3>Prior and current synthetic imagery</h3>
+    <div class="imaging-frame">${frames}</div>
+    ${pin}
+    <h3>Nearby observations</h3>
+    <ul>${(data.nearby_observations || []).map((o) => `<li>${o.title} — ${o.event_time}</li>`).join("")}</ul>
+    <h3>Annotations (version history)</h3>
+    <pre>${JSON.stringify((data.instances || []).flatMap((i) => i.annotations || []), null, 2)}</pre>
+  `;
+}
+
+async function loadMultimodalReview(studyKey) {
+  const qs = studyKey ? `?selected_study_key=${encodeURIComponent(studyKey)}` : "";
+  const data = await api("/multimodal-review" + qs);
+  await renderMultimodalReview(data);
+  return data;
 }
 
 function statePill(state) {
@@ -266,14 +355,16 @@ function renderInbox(data) {
 async function refreshAll() {
   setStatus("Loading…");
   try {
-    const [timeline, brief, inbox] = await Promise.all([
+    const [timeline, brief, inbox, multimodal] = await Promise.all([
       api("/timeline"),
       api("/change-brief"),
       api("/follow-up-inbox"),
+      api("/multimodal-review"),
     ]);
     renderTimeline(timeline);
     renderChangeBrief(brief);
     renderInbox(inbox);
+    await renderMultimodalReview(multimodal);
     setStatus("Loaded synthetic workflow state.", "ok");
   } catch (e) {
     if (e.stale) {
@@ -309,6 +400,18 @@ document.getElementById("nav-inbox").addEventListener("click", (e) => {
   e.preventDefault();
   showView("inbox");
 });
+document.getElementById("nav-multimodal-review").addEventListener("click", (e) => {
+  e.preventDefault();
+  showView("multimodal-review");
+});
+
+document.getElementById("study-select")?.addEventListener("change", () =>
+  runAction(() => loadMultimodalReview(document.getElementById("study-select").value))
+);
+document.getElementById("btn-refresh-multimodal")?.addEventListener("click", () =>
+  runAction(() => loadMultimodalReview(document.getElementById("study-select").value))
+);
+
 document.getElementById("nav-review").addEventListener("click", (e) => {
   e.preventDefault();
   showView("review");
@@ -410,6 +513,7 @@ document.addEventListener("keydown", (ev) => {
     a: "btn-ack",
     t: "btn-transfer",
     c: "btn-close",
+    i: "btn-refresh-multimodal",
     v: "btn-load-review",
     f: "btn-refresh-comparison",
     x: "btn-submit-correct",
