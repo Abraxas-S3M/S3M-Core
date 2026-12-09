@@ -11,6 +11,7 @@ class MedxCapability(StrEnum):
     ASSIGNMENT = "medx:assignment"
     IMPORT = "medx:import"
     PATIENT_CONTRIBUTE = "medx:patient-contribute"
+    GENOMIC_REVIEW = "medx:genomic_review"
 
 
 ALL_CAPABILITIES = frozenset(MedxCapability)

@@ -24,6 +24,13 @@ tasks:
       - clinician_review_queue
     required_modalities:
       - review_checkpoint_pair
+  review_germline_laboratory_report:
+    description: Review immutable synthetic germline laboratory source assertions and citations.
+    allowed_purposes:
+      - review_germline_laboratory_evidence
+      - audit_trail
+    required_modalities:
+      - synthetic_germline_report
 
 producers:
   - producer_id: s3m.det.summarize_amended_report
