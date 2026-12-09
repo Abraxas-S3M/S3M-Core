@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, Union
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 
 from src.api.medical_models import (
     FhirBundleImportRequest,
@@ -16,6 +16,10 @@ from src.api.medical_models import (
     RegistryResponse,
     RoleDeniedResponse,
 )
+from src.medical.case.authz import MedxViewerGrants
+from src.medical.case.demo_view import render_historical_demo_page
+from src.medical.case.service import get_medx_case_replay_service
+from src.medical.clinical_safety import assert_role_allowed
 from src.medical.flags import medx_api_enabled
 from src.medical.orchestrator import get_medx_orchestrator
 from src.medical.registry import MedxModelRegistry
@@ -200,3 +204,96 @@ async def medx_pet_review(
 async def medx_pet_change_brief(role: str = "auditor") -> Dict[str, Any]:
     _ensure_api_enabled()
     return get_medx_orchestrator().pet_change_brief(role=role)
+
+
+_HISTORY_ROLES = ("clinician", "researcher", "auditor", "medx_demo")
+
+
+def _history_grants(role: str, revoked_sources: str = "") -> MedxViewerGrants:
+    revoked = [s.strip() for s in revoked_sources.split(",") if s.strip()]
+    return MedxViewerGrants.from_role(role, revoked_sources=revoked)
+
+
+def _ensure_history_role(role: str) -> None:
+    if not assert_role_allowed(role, _HISTORY_ROLES):
+        raise HTTPException(status_code=403, detail={"error": "role_denied", "role": role})
+
+
+@medical_router.get("/cases/{case_id}/checkpoints")
+async def medx_case_checkpoints(case_id: str, role: str = "medx_demo") -> Dict[str, Any]:
+    """List durable review checkpoints for authorized historical replay."""
+    _ensure_api_enabled()
+    _ensure_history_role(role)
+    service = get_medx_case_replay_service()
+    try:
+        return {"case_id": case_id, "checkpoints": service.list_checkpoints(case_id)}
+    except Exception as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@medical_router.get("/cases/{case_id}/history")
+async def medx_case_history(
+    case_id: str,
+    checkpoint_id: str,
+    role: str = "medx_demo",
+    revoked_sources: str = "",
+) -> Dict[str, Any]:
+    """Read-only projection fenced at the selected checkpoint."""
+    _ensure_api_enabled()
+    _ensure_history_role(role)
+    grants = _history_grants(role, revoked_sources)
+    service = get_medx_case_replay_service()
+    try:
+        return service.snapshot_at_checkpoint(checkpoint_id, grants)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@medical_router.get("/cases/{case_id}/history/demo", response_class=Response)
+async def medx_case_history_demo(
+    case_id: str,
+    checkpoint_id: str,
+    role: str = "medx_demo",
+    revoked_sources: str = "",
+) -> Response:
+    """HTML demo view for historical checkpoint inspection."""
+    _ensure_api_enabled()
+    _ensure_history_role(role)
+    grants = _history_grants(role, revoked_sources)
+    snapshot = get_medx_case_replay_service().snapshot_at_checkpoint(checkpoint_id, grants)
+    html = render_historical_demo_page(snapshot)
+    return Response(content=html, media_type="text/html")
+
+
+@medical_router.get("/cases/{case_id}/current")
+async def medx_case_current(
+    case_id: str, role: str = "medx_demo", revoked_sources: str = ""
+) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    _ensure_history_role(role)
+    grants = _history_grants(role, revoked_sources)
+    try:
+        return get_medx_case_replay_service().current_chart(case_id, grants)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@medical_router.get("/cases/{case_id}/compare")
+async def medx_case_compare(
+    case_id: str,
+    from_checkpoint_id: str,
+    to_checkpoint_id: str,
+    role: str = "medx_demo",
+) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    _ensure_history_role(role)
+    grants = MedxViewerGrants.from_role(role)
+    try:
+        payload = get_medx_case_replay_service().compare_checkpoints(
+            from_checkpoint_id, to_checkpoint_id, grants
+        )
+        if payload.get("case_id") != case_id:
+            raise HTTPException(status_code=400, detail="case_id mismatch")
+        return payload
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
