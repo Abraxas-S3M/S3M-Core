@@ -24,6 +24,8 @@ from src.medical.workflow.access import (
     require_source,
 )
 from src.medical.persistence.store import get_medx_store
+from src.medical.genomic.authz import GENOMIC_REVIEW_PURPOSE
+from src.medical.genomic.service import get_genomic_evidence_service
 from src.medical.pet.personal_baseline_service import get_personal_baseline_service
 from src.medical.workflow.change_brief_service import get_medx_change_brief_service
 from src.medical.workflow.review_factory import get_workflow_specialist_review_service
@@ -42,7 +44,10 @@ from src.medical.workflow.checkpoint_service import (
 )
 from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.comparator import SourceLifecycle
-from src.medical.workflow.dependencies import get_medx_workflow_principal
+from src.medical.workflow.dependencies import (
+    get_medx_workflow_fixture_principal,
+    get_medx_workflow_principal,
+)
 from src.medical.workflow.handoff import (
     ACCEPT_SOURCE_REVISION_ROUTE,
     MARK_BRIEF_READ_ROUTE,
@@ -149,6 +154,14 @@ class ReadCheckpointBody(BaseModel):
     event_seq: int = Field(..., ge=0)
 
 
+class GenomicFixtureIntakeBody(BaseModel):
+    fixture: Dict[str, Any]
+    purpose: str = Field(default=GENOMIC_REVIEW_PURPOSE, max_length=128)
+
+
+class GenomicClinicianReviewBody(BaseModel):
+    summary: str = Field(..., min_length=1, max_length=4000)
+    citations: list[Dict[str, Any]] = Field(default_factory=list)
 @workflow_router.get("/status")
 async def medx_workflow_status(
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
@@ -221,6 +234,117 @@ async def replay_personal_baseline(
     if stored is None:
         raise HTTPException(status_code=404, detail="baseline_snapshot_not_found")
     return stored
+
+
+@workflow_router.get("/patients/{patient_id}/genomic/timeline")
+async def patient_genomic_timeline(
+    patient_id: str,
+    purpose: str = Query(default=GENOMIC_REVIEW_PURPOSE, max_length=128),
+    learned_before: Optional[str] = Query(default=None, max_length=64),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    require_patient(principal, patient_id)
+    svc = get_genomic_evidence_service()
+    try:
+        entries = svc.timeline(
+            principal, patient_id, purpose=purpose, learned_before=learned_before
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    return {"patient_id": patient_id, "purpose": purpose, "entries": entries}
+
+
+@workflow_router.get("/patients/{patient_id}/genomic/reports/{revision_id}")
+async def patient_genomic_report_card(
+    patient_id: str,
+    revision_id: str,
+    purpose: str = Query(default=GENOMIC_REVIEW_PURPOSE, max_length=128),
+    as_of_learned_at: Optional[str] = Query(default=None, max_length=64),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    require_patient(principal, patient_id)
+    svc = get_genomic_evidence_service()
+    try:
+        card = svc.report_card(
+            principal,
+            revision_id=revision_id,
+            purpose=purpose,
+            as_of_learned_at=as_of_learned_at,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    if card.get("patient_id") != patient_id:
+        raise HTTPException(status_code=404, detail="report_revision_not_found")
+    return card
+
+
+@workflow_router.get("/patients/{patient_id}/genomic/audit-summary")
+async def patient_genomic_audit_summary(
+    patient_id: str,
+    purpose: str = Query(default=GENOMIC_REVIEW_PURPOSE, max_length=128),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    require_patient(principal, patient_id)
+    return get_genomic_evidence_service().audit_summary(principal, patient_id, purpose=purpose)
+
+
+@workflow_router.get("/patients/{patient_id}/genomic/export")
+async def patient_genomic_export(
+    patient_id: str,
+    purpose: str = Query(default=GENOMIC_REVIEW_PURPOSE, max_length=128),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    require_patient(principal, patient_id)
+    return get_genomic_evidence_service().export_bundle(principal, patient_id, purpose=purpose)
+
+
+@workflow_router.post("/patients/{patient_id}/genomic/intake")
+async def patient_genomic_intake(
+    patient_id: str,
+    body: GenomicFixtureIntakeBody,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    require_patient(principal, patient_id)
+    doc = dict(body.fixture)
+    if str(doc.get("patient_id", patient_id)).strip() != patient_id:
+        raise HTTPException(status_code=400, detail="wrong_patient_binding")
+    svc = get_genomic_evidence_service()
+    try:
+        return svc.intake_fixture_document(principal, doc, purpose=body.purpose)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@workflow_router.post("/patients/{patient_id}/genomic/reports/{revision_id}/clinician-review")
+async def patient_genomic_clinician_review(
+    patient_id: str,
+    revision_id: str,
+    body: GenomicClinicianReviewBody,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    require_patient(principal, patient_id)
+    svc = get_genomic_evidence_service()
+    try:
+        return svc.record_clinician_review(
+            principal, revision_id=revision_id, summary=body.summary, citations=body.citations
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+
+@workflow_router.post("/demo/patients/{patient_id}/genomic/seed-catalog")
+async def demo_genomic_seed_catalog(
+    patient_id: str,
+    purpose: str = Query(default=GENOMIC_REVIEW_PURPOSE, max_length=128),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    require_patient(principal, patient_id)
+    results = get_genomic_evidence_service().seed_catalog(principal, purpose=purpose)
+    return {"patient_id": patient_id, "intake_results": results}
 
 
 @workflow_router.get("/patients/{patient_id}/observations/{revision_id}")
