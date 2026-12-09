@@ -1,0 +1,16 @@
+# MEDX object-storage layout — model artifacts only; no PHI or patient records in vault keys.
+product: "Abraxas S3M MEDX"
+vault_bucket: s3m-vault
+stage_prefix: medx/
+prefixes:
+  manifests: medx/00-manifests/
+  quarantine_original: medx/01-quarantine-original/
+  security_audited: medx/02-security-audited/
+  quantized: medx/03-quantized/
+  deployment_ready: medx/04-deployment-ready/
+source_checkouts: medx/sources/
+transfer:
+  resumable: true
+  sha256_on_upload: true
+  preserve_quarantine_original: true
+  security_scan_before_promotion: true

@@ -214,6 +214,10 @@ try:
 except Exception:
     quad_engine_router = None
 try:
+    from src.api.medical_routes import medical_router
+except Exception:
+    medical_router = None
+try:
     from src.edge_runtime.bootstrap import get_edge_runtime
 except Exception:
     get_edge_runtime = lambda: None
@@ -455,6 +459,8 @@ if cop_router:
     app.include_router(cop_router)
 if quad_engine_router:
     app.include_router(quad_engine_router)
+if medical_router:
+    app.include_router(medical_router, tags=["MEDX Healthcare"])
 # Bootstrap austere runtime before optional edge service managers are mounted.
 try:
     get_edge_runtime()

@@ -1,0 +1,25 @@
+# MEDX inference engines — isolated from military quad-engine bindings; execution disabled in Phase 1.
+domain: medx
+execution_enabled: false
+feature_flag:
+  name: S3M_MEDX_INFERENCE_ENABLED
+  default: false
+engines:
+  - engine_id: medgemma_2_e4b
+    manifest: configs/model_manifests/medgemma_2_e4b.yaml
+    admission_status: not_acquired
+    role: synthetic_patient_360
+  - engine_id: medgemma_2_26b
+    manifest: configs/model_manifests/medgemma_2_26b.yaml
+    admission_status: not_acquired
+    role: hospital_language_evaluation
+  - engine_id: cellgemma_e4b
+    manifest: configs/model_manifests/cellgemma_e4b.yaml
+    admission_status: not_acquired
+    role: research_only_cellular
+# Operational security: reuse existing S3M quarantine weights; never duplicate download.
+references:
+  lechonk_fp8:
+    manifest_ref: configs/model_manifests/mistral_large_4.yaml
+    r2_prefix: mistral-le-chonk/01-quarantine-original/fp8/
+    medx_inference_allowed: false
