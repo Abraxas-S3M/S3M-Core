@@ -9,6 +9,7 @@ import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import os
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Mapping, Optional
 
@@ -412,14 +413,27 @@ _DEFAULT_STORE: Optional[MedxIntakeStore] = None
 _STORE_LOCK = threading.Lock()
 
 
+def default_intake_db_path() -> str:
+    override = (os.environ.get("S3M_MEDX_FHIR_INTAKE_DB") or "").strip()
+    if override:
+        return override
+    return str(Path("data/medical/medx_fhir_intake.db"))
+
+
 def get_intake_store(*, db_path: Optional[str] = None) -> MedxIntakeStore:
     global _DEFAULT_STORE
     if db_path is not None:
         return MedxIntakeStore(db_path=db_path)
     with _STORE_LOCK:
         if _DEFAULT_STORE is None:
-            _DEFAULT_STORE = MedxIntakeStore()
+            _DEFAULT_STORE = MedxIntakeStore(db_path=default_intake_db_path())
         return _DEFAULT_STORE
+
+
+def clear_intake_store_singleton() -> None:
+    global _DEFAULT_STORE
+    with _STORE_LOCK:
+        _DEFAULT_STORE = None
 
 
 def reset_default_intake_store() -> MedxIntakeStore:

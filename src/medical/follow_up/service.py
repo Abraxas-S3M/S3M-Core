@@ -700,6 +700,18 @@ def build_follow_up_service(
     )
 
 
+def _follow_up_db_path() -> str:
+    import os
+    from pathlib import Path
+
+    override = (os.environ.get("S3M_MEDX_FOLLOW_UP_DB") or "").strip()
+    if override:
+        return override
+    path = Path("data/medical/follow_up_inbox.db")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return str(path)
+
+
 @lru_cache(maxsize=1)
 def get_follow_up_inbox_service() -> FollowUpInboxService:
-    return build_follow_up_service(db_path="data/medical/follow_up_inbox.db")
+    return build_follow_up_service(db_path=_follow_up_db_path())

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-CURRENT_SCHEMA_VERSION = 3
+CURRENT_SCHEMA_VERSION = 4
 
 MIGRATIONS: dict[int, list[str]] = {
     1: [
@@ -203,6 +203,46 @@ MIGRATIONS: dict[int, list[str]] = {
         """,
         """
         INSERT OR IGNORE INTO global_commit_seq (id, next_value) VALUES (1, 1);
+        """,
+    ],
+    4: [
+        """
+        CREATE TABLE IF NOT EXISTS synthetic_case_handoff (
+            job_id TEXT PRIMARY KEY,
+            case_id TEXT NOT NULL,
+            intake_key TEXT NOT NULL,
+            consumer TEXT NOT NULL,
+            idempotency_key TEXT NOT NULL,
+            state TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            error_message TEXT,
+            created_at TEXT NOT NULL,
+            completed_at TEXT,
+            UNIQUE (idempotency_key)
+        );
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_synthetic_handoff_pending
+        ON synthetic_case_handoff(state, created_at);
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS synthetic_case_identifier_map (
+            case_id TEXT NOT NULL,
+            logical_role TEXT NOT NULL,
+            store_name TEXT NOT NULL,
+            external_id TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            PRIMARY KEY (case_id, logical_role, store_name)
+        );
+        """,
+        """
+        INSERT OR IGNORE INTO synthetic_case_identifier_map
+            (case_id, logical_role, store_name, external_id, updated_at)
+        VALUES
+            ('demo06-synthetic-case', 'finding_legacy_seed', 'workflow_findings',
+             'finding-followup-nodule-001', '2026-01-01T00:00:00+00:00'),
+            ('demo06-synthetic-case', 'finding_legacy_seed', 'workflow_findings_mapped',
+             'finding-demo06-pulm-nodule', '2026-01-01T00:00:00+00:00');
         """,
     ],
 }
