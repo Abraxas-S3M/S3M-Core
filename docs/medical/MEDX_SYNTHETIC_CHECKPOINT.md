@@ -20,10 +20,15 @@ export S3M_MEDX_WORKFLOW_ENABLED=true
 export MEDX_DB_PATH=data/medx_workflow.db
 PYTHONPATH=. python3 scripts/medical/medx_synthetic_demo.py --fresh --seed 42
 
-# Shared API server (documented entry)
+# Shared API server (persistent workflow; JWT / scope file auth)
+export S3M_MEDX_WORKFLOW_ENABLED=true
 uvicorn src.api.server:app --host 0.0.0.0 --port 8000
 # Legacy: GET /api/medx/patient360/demo
-# Workflow (flag on): POST /api/medx/workflow/ingest/fhir, GET /api/medx/workflow/brief
+# Workflow: POST /api/medx/workflow/ingest/fhir, GET /api/medx/workflow/brief, findings, follow-up
+
+# Isolated synthetic demo (fixture headers + mutation controls)
+uvicorn src.medical.workflow.demo_app:create_medx_demo_app --factory --host 0.0.0.0 --port 8001
+# Demo: /api/medx/workflow/demo/*, /demo/seed-demo, /demo/producer/fixture
 ```
 
 ## Persistence

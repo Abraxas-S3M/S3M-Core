@@ -4,11 +4,21 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from src.api.medx_workflow_models import WorkflowSeedRequest
+from src.medical.handoff.producer_fixture import build_deterministic_producer_contract
+from src.medical.persistence.store import get_medx_store
+from src.medical.workflow.checkpoint_service import submit_producer_contract
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
+from src.medical.workflow.findings_service import get_findings_workflow_service
+from src.medical.workflow.principal_adapter import to_pet_principal
+from src.medical.pet.errors import MedxPetForbiddenError
+from src.medical.workflow.service import build_authorized_patient_360
 from src.medical.workflow.intake import submit_report_amendment
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 from src.medical.workflow.db import get_medx_workflow_connection, migrate_schema
@@ -64,6 +74,45 @@ class ClinicianReviewRequest(BaseModel):
     propose_follow_up: bool = False
     follow_up_reason: Optional[str] = Field(default=None, max_length=2048)
     follow_up_owner_actor_id: Optional[str] = Field(default=None, max_length=128)
+
+
+@demo_router.get("/patient360")
+async def medx_workflow_demo_patient_360(
+    seed: int = 42,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return build_authorized_patient_360(principal=principal, seed=seed)
+
+
+@demo_router.post("/seed-demo")
+async def medx_demo_findings_seed(
+    req: WorkflowSeedRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    pet = to_pet_principal(principal)
+    service = get_findings_workflow_service()
+
+    def _run() -> Dict[str, Any]:
+        try:
+            return service.seed_demo(pet, patient_id=req.patient_id)
+        except MedxPetForbiddenError as exc:
+            from fastapi import HTTPException
+
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+    return await asyncio.to_thread(_run)
+
+
+@demo_router.post("/producer/fixture")
+async def medx_workflow_producer_fixture(
+    seed: int = 42,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    store = get_medx_store()
+    contract = build_deterministic_producer_contract(tenant_id=principal.tenant_id, seed=seed)
+    return submit_producer_contract(
+        principal=principal, store=store, contract_body=contract.to_dict()
+    )
 
 
 @demo_router.post("/seed")
