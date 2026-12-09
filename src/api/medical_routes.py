@@ -8,6 +8,8 @@ from typing import Any, Dict, Union
 from fastapi import APIRouter, HTTPException
 
 from src.api.medical_models import (
+    FollowUpInboxResponse,
+    FollowUpWorkflowActionRequest,
     MedxStatusResponse,
     Patient360Request,
     Patient360Response,
@@ -15,6 +17,8 @@ from src.api.medical_models import (
     RegistryResponse,
     RoleDeniedResponse,
 )
+from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
+from src.medical.follow_up.service import get_follow_up_inbox_service
 from src.medical.flags import medx_api_enabled
 from src.medical.orchestrator import get_medx_orchestrator
 from src.medical.registry import MedxModelRegistry
@@ -89,3 +93,49 @@ async def medx_model_admission() -> Dict[str, Any]:
 async def medx_fhir_backend() -> Dict[str, Any]:
     _ensure_api_enabled()
     return get_medx_orchestrator().status()["fhir_backend"]
+
+
+def _follow_up_router() -> FollowUpWorkflowRouter:
+    return FollowUpWorkflowRouter(get_follow_up_inbox_service())
+
+
+@medical_router.get("/workflow/follow-up/inbox", response_model=FollowUpInboxResponse)
+async def medx_follow_up_inbox(
+    viewer_id: str,
+    role: str = "clinician",
+    status: str | None = None,
+    patient_id: str | None = None,
+    overdue_only: bool = False,
+) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return _follow_up_router().query_inbox(
+        {
+            "viewer_id": viewer_id,
+            "role": role,
+            "status": status,
+            "patient_id": patient_id,
+            "overdue_only": overdue_only,
+        }
+    )
+
+
+@medical_router.get("/workflow/follow-up/obligations/{obligation_id}")
+async def medx_follow_up_obligation(obligation_id: str) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return _follow_up_router().get_obligation(obligation_id)
+
+
+@medical_router.post("/workflow/follow-up/actions")
+async def medx_follow_up_action(req: FollowUpWorkflowActionRequest) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    payload = req.model_dump(exclude_none=True)
+    return _follow_up_router().dispatch(payload)
+
+
+@medical_router.get("/workflow/follow-up/notifications/{recipient_id}")
+async def medx_follow_up_notifications(recipient_id: str) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return {
+        "recipient_id": recipient_id,
+        "notifications": get_follow_up_inbox_service().list_notifications(recipient_id),
+    }
