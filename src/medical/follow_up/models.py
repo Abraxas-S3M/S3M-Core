@@ -24,6 +24,10 @@ class ObligationAction(str, Enum):
     CLOSE = "close"
     REOPEN = "reopen"
     IMPACT_RECORDED = "impact_recorded"
+    INFORMATION_REQUEST_ISSUED = "information_request_issued"
+    INFORMATION_REQUEST_WITHDRAWN = "information_request_withdrawn"
+    PATIENT_RESPONSE_RECEIVED = "patient_response_received"
+    PATIENT_RESPONSE_REVIEWED = "patient_response_reviewed"
 
 
 class ImpactKind(str, Enum):

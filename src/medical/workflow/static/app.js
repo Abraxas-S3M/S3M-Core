@@ -39,8 +39,10 @@ async function api(path, options = {}) {
   return res.json();
 }
 
+const PATIENT_COMPANION_PATIENT_ID = "patient-demo-alex";
+
 function showView(name) {
-  for (const v of ["timeline", "change-brief", "inbox", "multimodal-review", "review"]) {
+  for (const v of ["timeline", "change-brief", "inbox", "multimodal-review", "review", "patient-companion"]) {
     document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
     document.getElementById("nav-" + v).classList.toggle("active", v === name);
   }
@@ -487,6 +489,44 @@ document.getElementById("btn-transfer").addEventListener("click", () =>
     })
   )
 );
+async function renderPatientCompanion() {
+  const actor = document.getElementById("actor-select").value;
+  const el = document.getElementById("patient-companion-content");
+  try {
+    const home = await api(`/patient-companion/home?patient_id=${encodeURIComponent(PATIENT_COMPANION_PATIENT_ID)}`);
+    const rows = (home.information_requests || [])
+      .map((item) => {
+        const r = item.request;
+        const resps = (item.responses || []).map((x) => `<li>rev ${x.response_revision}: ${x.body} (${x.status})</li>`).join("");
+        return `<article class="pc-card"><h3>${r.patient_visible_wording}</h3>
+          <p>Phase: <strong>${r.patient_phase}</strong> · due ${r.due_at} · type ${r.permitted_response_type}</p>
+          <ul>${resps || "<li>No response yet</li>"}</ul></article>`;
+      })
+      .join("");
+    const consents = (home.sharing_consents || [])
+      .map((g) => `<li>${g.scope} v${g.grant_version} — ${g.active ? "active" : "revoked"}</li>`)
+      .join("");
+    el.innerHTML = `<p>Actor: ${actor}</p>${rows || "<p>No requests for this patient.</p>"}<h4>Sharing</h4><ul>${consents || "<li>None</li>"}</ul>`;
+  } catch (e) {
+    el.textContent = e.message;
+  }
+}
+
+document.getElementById("nav-patient-companion").addEventListener("click", (ev) => {
+  ev.preventDefault();
+  showView("patient-companion");
+  renderPatientCompanion();
+});
+document.getElementById("btn-pc-refresh").addEventListener("click", () => runAction(renderPatientCompanion));
+document.getElementById("btn-pc-grant-device").addEventListener("click", () =>
+  runAction(() =>
+    api(`/patient-companion/sharing/grant?patient_id=${encodeURIComponent(PATIENT_COMPANION_PATIENT_ID)}`, {
+      method: "POST",
+      body: JSON.stringify({ scope: "device", command_key: `grant-${Date.now()}` }),
+    }).then(renderPatientCompanion)
+  )
+);
+
 document.getElementById("btn-close").addEventListener("click", () =>
   runAction(async () => {
     const inbox = await api("/follow-up-inbox");
@@ -515,6 +555,7 @@ document.addEventListener("keydown", (ev) => {
     c: "btn-close",
     i: "btn-refresh-multimodal",
     v: "btn-load-review",
+    y: "btn-pc-refresh",
     f: "btn-refresh-comparison",
     x: "btn-submit-correct",
   };

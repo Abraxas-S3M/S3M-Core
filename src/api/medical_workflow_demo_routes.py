@@ -10,6 +10,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from src.api.medical_models import (
+    PatientCompanionCreateRequest,
+    PatientCompanionResponseSubmit,
+    PatientCompanionReviewRequest,
+    PatientCompanionSharingRequest,
+)
 from src.api.medx_workflow_models import WorkflowSeedRequest
 from src.medical.handoff.producer_fixture import build_deterministic_producer_contract
 from src.medical.persistence.store import get_medx_store
@@ -417,6 +423,59 @@ async def medx_demo_submit_review(
         idempotency_key=req.idempotency_key,
         follow_up=follow_up,
     )
+
+
+@demo_router.get("/patient-companion/home")
+async def medx_demo_patient_companion_home(
+    patient_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.api.medical_workflow_routes import medx_patient_companion_home
+
+    return await medx_patient_companion_home(patient_id=patient_id, principal=principal)
+
+
+@demo_router.post("/patient-companion/requests")
+async def medx_demo_patient_companion_create(
+    req: PatientCompanionCreateRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.api.medical_workflow_routes import medx_patient_companion_create_request
+
+    return await medx_patient_companion_create_request(req=req, principal=principal)
+
+
+@demo_router.post("/patient-companion/requests/{request_id}/responses")
+async def medx_demo_patient_companion_respond(
+    request_id: str,
+    req: PatientCompanionResponseSubmit,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.api.medical_workflow_routes import medx_patient_companion_submit_response
+
+    return await medx_patient_companion_submit_response(request_id=request_id, req=req, principal=principal)
+
+
+@demo_router.post("/patient-companion/sharing/grant")
+async def medx_demo_patient_companion_sharing_grant(
+    patient_id: str,
+    req: PatientCompanionSharingRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.api.medical_workflow_routes import medx_patient_companion_sharing_grant
+
+    return await medx_patient_companion_sharing_grant(patient_id=patient_id, req=req, principal=principal)
+
+
+@demo_router.post("/patient-companion/responses/{response_id}/review")
+async def medx_demo_patient_companion_review(
+    response_id: str,
+    req: PatientCompanionReviewRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.api.medical_workflow_routes import medx_patient_companion_review_response
+
+    return await medx_patient_companion_review_response(response_id=response_id, req=req, principal=principal)
 
 
 @demo_router.post("/controls/revoke-restricted-source")

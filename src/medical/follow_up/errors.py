@@ -27,3 +27,15 @@ class InvalidActionError(FollowUpError):
 
 class NotFoundError(FollowUpError):
     """Finding, obligation, or result not found."""
+
+
+class ExpiredRequestError(FollowUpError):
+    """Patient information request past due time."""
+
+
+class DuplicateResponseError(FollowUpError):
+    """Second active response when policy does not allow duplicates."""
+
+
+class WithdrawnRequestError(FollowUpError):
+    """Action blocked because the information request was withdrawn."""

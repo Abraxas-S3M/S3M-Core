@@ -16,6 +16,7 @@
         <a href="#inbox" id="nav-inbox">Follow-up Inbox</a>
         <a href="#multimodal-review" id="nav-multimodal-review">Multimodal Review</a>
         <a href="#review" id="nav-review">Clinician Review</a>
+        <a href="#patient-companion" id="nav-patient-companion">Patient Companion</a>
       </nav>
     </header>
 
@@ -26,6 +27,7 @@
           <option value="care-team-radiologist">care-team-radiologist</option>
           <option value="care-team-coordinator">care-team-coordinator</option>
           <option value="care-team-revoked-imaging">care-team-revoked-imaging</option>
+          <option value="demo-patient-alex">demo-patient-alex</option>
         </select>
       </label>
       <button type="button" id="btn-reset" accesskey="r">Reset demo (R)</button>
@@ -69,6 +71,16 @@
           <button type="button" id="btn-transfer" accesskey="t">Transfer to coordinator (T)</button>
           <button type="button" id="btn-close" accesskey="c">Close with review (C)</button>
         </div>
+      </section>
+
+      <section id="view-patient-companion" class="view hidden" aria-labelledby="nav-patient-companion">
+        <h2>Patient Companion — Information Requests</h2>
+        <p class="synthetic-tag">Patient-visible phases only; clinician notes never shown here.</p>
+        <div class="task-actions">
+          <button type="button" id="btn-pc-refresh" accesskey="y">Refresh companion (Y)</button>
+          <button type="button" id="btn-pc-grant-device">Grant device sharing</button>
+        </div>
+        <div id="patient-companion-content" class="panel"></div>
       </section>
 
       <section id="view-review" class="view hidden" aria-labelledby="nav-review">

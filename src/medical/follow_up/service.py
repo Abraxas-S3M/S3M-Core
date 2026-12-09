@@ -686,6 +686,35 @@ class FollowUpInboxService:
     def list_notifications(self, recipient_id: str) -> List[Dict[str, Any]]:
         return self._notifications.list_for(recipient_id)
 
+    def record_companion_event(
+        self,
+        *,
+        obligation_id: str,
+        actor_id: str,
+        action: ObligationAction,
+        detail: Dict[str, Any],
+        expected_revision: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Append obligation history for patient-companion actions without closing the obligation."""
+        obligation = self._repo.get_obligation(obligation_id)
+        if obligation is None:
+            raise NotFoundError(f"obligation not found: {obligation_id}")
+        self._assert_revision(obligation, expected_revision)
+        from_rev = obligation.revision
+        obligation.revision += 1
+        transition = ObligationTransition(
+            transition_id=str(uuid4()),
+            obligation_id=obligation_id,
+            action=action,
+            actor_id=actor_id,
+            occurred_at=self._now_iso(),
+            from_revision=from_rev,
+            to_revision=obligation.revision,
+            detail=dict(detail),
+        )
+        updated = self._commit_change(obligation, transition, phase="after_state")
+        return self._obligation_view(updated)
+
 
 def build_follow_up_service(
     *,

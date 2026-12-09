@@ -1,0 +1,23 @@
+# Patient companion fixture policy — ties patient responses to follow-up closure evidence.
+policy_id: medx.patient_companion.synthetic
+policy_version: 1
+description: >
+  Synthetic two-way information requests linked to clinician obligations (demo only).
+  Military/tactical context: patient channel is untrusted input; closure still requires
+  clinician review of the exact registered result version.
+
+response:
+  default_permitted_types:
+    - text
+    - symptom_scale
+  device_diary_requires_consent: true
+  consent_scopes:
+    device: "Wearable or connected device vitals (synthetic demo feed)"
+    diary: "Self-reported symptom diary entries (synthetic demo feed)"
+  allow_late_submission: false
+  allow_correction_after_review: true
+  map_result_kind: patient_report
+
+sharing:
+  grant_version_start: 1
+  prospective_only: true
