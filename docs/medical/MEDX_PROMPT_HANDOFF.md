@@ -79,13 +79,8 @@ cd /agent/repos/S3M-Core
 pytest tests/medical/test_pet_repository.py tests/medical/test_workflow_repository.py tests/medical/test_workflow_api.py tests/medical/test_api_medical_routes.py -q
 ```
 
-**Local verification (2026-12-09):**
-
-```
-14 passed, 3 warnings in 2.40s
-```
-
-Command: `python3 -m pytest tests/medical/test_pet_repository.py tests/medical/test_workflow_repository.py tests/medical/test_workflow_api.py tests/medical/test_api_medical_routes.py -q`
+**Local verification (2026-12-09):** `14 passed, 3 warnings in 2.40s` —  
+`python3 -m pytest tests/medical/test_pet_repository.py tests/medical/test_workflow_repository.py tests/medical/test_workflow_api.py tests/medical/test_api_medical_routes.py -q`
 
 ## Patient 360 compatibility
 
