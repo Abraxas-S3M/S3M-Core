@@ -34,6 +34,9 @@ from src.medical.workflow.handoff import (
     PATIENT_CHANGES_ROUTE,
 )
 from src.medical.workflow.principal import MedxWorkflowPrincipal
+from src.medical.task_router.execution import get_model_execution_gate
+from src.medical.task_router.models import default_policy_version
+from src.medical.task_router.service import register_trusted_snapshot, route_specialist_task
 from src.medical.workflow.service import (
     build_authorized_patient_360,
     import_gate_stub,
@@ -76,6 +79,18 @@ class TaskReopenRequest(BaseModel):
 
 class ProducerSubmitRequest(BaseModel):
     contract: Dict[str, Any]
+
+
+class SpecialistRouteRequest(BaseModel):
+    task_id: str = Field(..., min_length=1, max_length=128)
+    purpose: str = Field(..., min_length=1, max_length=128)
+    authorized_snapshot_id: str = Field(..., min_length=1, max_length=256)
+    patient_id: str = Field(..., min_length=1, max_length=256)
+    available_modalities: list[str] = Field(..., min_length=1)
+    policy_version: str = Field(default_factory=default_policy_version, max_length=64)
+    task_params: Dict[str, Any] = Field(default_factory=dict)
+    preferred_producer_id: str | None = Field(default=None, max_length=256)
+    force_primary_timeout: bool = False
 
 
 class WorkflowPatient360Request(BaseModel):
@@ -303,6 +318,45 @@ async def medx_workflow_producer_submit(
     return submit_producer_contract(
         principal=principal, store=get_medx_store(), contract_body=req.contract
     )
+
+
+@workflow_router.post("/specialist/route")
+async def medx_specialist_route(
+    req: SpecialistRouteRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    if not principal.allows_patient(req.patient_id):
+        raise HTTPException(status_code=403, detail="Patient grant denied")
+    return route_specialist_task(
+        principal=principal,
+        task_id=req.task_id,
+        purpose=req.purpose,
+        authorized_snapshot_id=req.authorized_snapshot_id,
+        patient_id=req.patient_id,
+        available_modalities=req.available_modalities,
+        task_params=req.task_params,
+        preferred_producer_id=req.preferred_producer_id,
+        store=get_medx_store(),
+        force_primary_timeout=req.force_primary_timeout,
+    )
+
+
+@workflow_router.get("/specialist/runs/{run_id}")
+async def medx_specialist_run_audit(
+    run_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    from src.medical.task_router.router import MedxTaskRouter
+
+    audit = MedxTaskRouter(store=get_medx_store()).get_run_audit(run_id=run_id)
+    if audit is None:
+        raise HTTPException(status_code=404, detail="run not found")
+    if audit["run"]["tenant_id"] != principal.tenant_id:
+        raise HTTPException(status_code=403, detail="Tenant mismatch")
+    audit["model_execution_calls"] = get_model_execution_gate().call_count
+    return audit
 
 
 @workflow_router.post("/producer/fixture")

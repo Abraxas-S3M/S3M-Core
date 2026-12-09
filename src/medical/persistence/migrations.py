@@ -6,7 +6,7 @@ import json
 import sqlite3
 from typing import Callable, Dict, List, Tuple
 
-CURRENT_SCHEMA_VERSION = 2
+CURRENT_SCHEMA_VERSION = 3
 
 MigrationFn = Callable[[sqlite3.Connection], None]
 
@@ -135,9 +135,77 @@ def _apply_v1_bootstrap(conn: sqlite3.Connection) -> None:
     )
 
 
+def _migrate_v2_to_v3(conn: sqlite3.Connection) -> None:
+    """Specialist task router — durable runs, audit decisions, validated proposals."""
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS evidence_snapshots (
+            snapshot_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            snapshot_json TEXT NOT NULL,
+            revoked_at TEXT,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_evidence_snapshots_tenant_patient
+        ON evidence_snapshots(tenant_id, patient_id);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS specialist_task_runs (
+            run_id TEXT PRIMARY KEY,
+            request_fingerprint TEXT NOT NULL UNIQUE,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            task_id TEXT NOT NULL,
+            snapshot_id TEXT NOT NULL,
+            policy_version TEXT NOT NULL,
+            status TEXT NOT NULL,
+            outcome TEXT,
+            proposal_id TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS specialist_route_decisions (
+            decision_id TEXT PRIMARY KEY,
+            run_id TEXT NOT NULL,
+            decision_json TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_specialist_decisions_run
+        ON specialist_route_decisions(run_id, created_at);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS specialist_proposals (
+            proposal_id TEXT PRIMARY KEY,
+            run_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            contract_json TEXT NOT NULL,
+            stored_at TEXT NOT NULL
+        );
+        """
+    )
+
+
 MIGRATIONS: Dict[int, MigrationFn] = {
     1: _apply_v1_bootstrap,
     2: _migrate_v1_to_v2,
+    3: _migrate_v2_to_v3,
 }
 
 
@@ -177,6 +245,10 @@ def export_preservation_snapshot(conn: sqlite3.Connection) -> Dict[str, List[dic
         "follow_up_tasks",
         "task_reviews",
         "producer_submissions",
+        "evidence_snapshots",
+        "specialist_task_runs",
+        "specialist_route_decisions",
+        "specialist_proposals",
     )
     out: Dict[str, List[dict]] = {}
     for table in tables:

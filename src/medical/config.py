@@ -14,6 +14,7 @@ _STORAGE_PATH = _REPO / "configs" / "medical" / "medx_storage.yaml"
 _ENGINES_PATH = _REPO / "configs" / "medical" / "medx_engines.yaml"
 _FHIR_BACKEND_PATH = _REPO / "configs" / "medical" / "medx_fhir_backend.yaml"
 _UPSTREAM_AUDITS_PATH = _REPO / "configs" / "medical" / "medx_upstream_audits.yaml"
+_TASK_ROUTER_PATH = _REPO / "configs" / "medical" / "medx_task_router.yaml"
 
 
 def _load_yaml(path: Path) -> Dict[str, Any]:
@@ -36,6 +37,11 @@ def load_storage_layout() -> Dict[str, Any]:
 @lru_cache(maxsize=1)
 def load_engines_config() -> Dict[str, Any]:
     return _load_yaml(_ENGINES_PATH)
+
+
+@lru_cache(maxsize=1)
+def load_task_router_config() -> Dict[str, Any]:
+    return _load_yaml(_TASK_ROUTER_PATH)
 
 
 def list_catalog_models() -> List[Dict[str, Any]]:

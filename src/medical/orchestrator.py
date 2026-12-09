@@ -26,6 +26,9 @@ from src.medical.evidence_twin.fixtures import (
 )
 from src.medical.patient360 import build_patient_360
 from src.medical.registry import MedxModelRegistry
+from src.medical.task_router import MedxSpecialistTaskRequest, MedxTaskRouter, get_medx_task_router
+from src.medical.task_router.models import default_policy_version
+from src.medical.task_router.service import register_trusted_snapshot, route_specialist_task
 
 
 class MedxOrchestrator:
@@ -34,8 +37,13 @@ class MedxOrchestrator:
     CLINICAL_ROLES = ("clinician", "researcher", "auditor", "medx_demo")
     PET_REVIEW_ROLES = ("clinician", "auditor")
 
-    def __init__(self, registry: Optional[MedxModelRegistry] = None) -> None:
+    def __init__(
+        self,
+        registry: Optional[MedxModelRegistry] = None,
+        task_router: Optional[MedxTaskRouter] = None,
+    ) -> None:
         self._registry = registry or MedxModelRegistry.from_config()
+        self._task_router = task_router or get_medx_task_router()
 
     def status(self) -> Dict[str, Any]:
         return {
@@ -47,6 +55,7 @@ class MedxOrchestrator:
             "registry": self._registry.summary(),
             "adapters": adapter_status_map(),
             "fhir_backend": fhir_backend_summary(),
+            "task_router_policy": default_policy_version(),
         }
 
     def upstream_audits(self) -> Dict[str, Any]:
@@ -171,6 +180,50 @@ class MedxOrchestrator:
         if not assert_role_allowed(role, self.CLINICAL_ROLES):
             return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
         return {"entries": get_pet_service().change_brief()}
+
+    def specialist_task_route(
+        self,
+        *,
+        role: str,
+        request_body: Dict[str, Any],
+        principal_tenant_id: str,
+        source_grants: Optional[set[str]] = None,
+    ) -> Dict[str, Any]:
+        """Route a bounded MEDX specialist task using trusted snapshots (no model weights)."""
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        from src.medical.workflow.capabilities import normalize_capabilities
+        from src.medical.workflow.principal import MedxWorkflowPrincipal
+
+        principal = MedxWorkflowPrincipal(
+            actor_id=str(request_body.get("actor_id") or role),
+            tenant_id=principal_tenant_id,
+            capabilities=frozenset(normalize_capabilities(["medx:read", "medx:review"])),
+            patient_grants=frozenset({str(request_body.get("patient_id") or "*")}),
+            source_grants=frozenset(source_grants or {"*"}),
+            auth_source="orchestrator",
+        )
+        modalities = request_body.get("available_modalities") or []
+        request = MedxSpecialistTaskRequest(
+            task_id=str(request_body.get("task_id") or ""),
+            purpose=str(request_body.get("purpose") or ""),
+            authorized_snapshot_id=str(request_body.get("authorized_snapshot_id") or ""),
+            available_modalities=frozenset(str(m) for m in modalities),
+            policy_version=str(request_body.get("policy_version") or default_policy_version()),
+            tenant_id=principal_tenant_id,
+            patient_id=str(request_body.get("patient_id") or ""),
+            task_params=dict(request_body.get("task_params") or {}),
+            preferred_producer_id=request_body.get("preferred_producer_id"),
+        )
+        return self._task_router.route(request, principal=principal)
+
+    def specialist_run_audit(self, *, role: str, run_id: str) -> Dict[str, Any]:
+        if not assert_role_allowed(role, ("auditor", "clinician", "medx_demo")):
+            return {"error": "role_denied", "role": role}
+        audit = self._task_router.get_run_audit(run_id=run_id)
+        if audit is None:
+            return {"error": "run_not_found", "run_id": run_id}
+        return audit
 
 
 def _parse_feed_scope(granted_feeds: Optional[str]) -> set[str]:
