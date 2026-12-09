@@ -12,6 +12,8 @@ _REPO = Path(__file__).resolve().parents[2]
 _SOURCES_PATH = _REPO / "configs" / "medical" / "medx_sources.yaml"
 _STORAGE_PATH = _REPO / "configs" / "medical" / "medx_storage.yaml"
 _ENGINES_PATH = _REPO / "configs" / "medical" / "medx_engines.yaml"
+_FHIR_BACKEND_PATH = _REPO / "configs" / "medical" / "medx_fhir_backend.yaml"
+_UPSTREAM_AUDITS_PATH = _REPO / "configs" / "medical" / "medx_upstream_audits.yaml"
 
 
 def _load_yaml(path: Path) -> Dict[str, Any]:
@@ -46,3 +48,19 @@ def list_source_repos() -> List[Dict[str, Any]]:
     doc = load_sources_catalog()
     repos = doc.get("source_repos") or []
     return [r for r in repos if isinstance(r, dict)]
+
+
+@lru_cache(maxsize=1)
+def load_fhir_backend_config() -> Dict[str, Any]:
+    return _load_yaml(_FHIR_BACKEND_PATH)
+
+
+@lru_cache(maxsize=1)
+def load_upstream_audits_doc() -> Dict[str, Any]:
+    return _load_yaml(_UPSTREAM_AUDITS_PATH)
+
+
+def list_upstream_audits() -> List[Dict[str, Any]]:
+    doc = load_upstream_audits_doc()
+    rows = doc.get("audits") or []
+    return [r for r in rows if isinstance(r, dict)]

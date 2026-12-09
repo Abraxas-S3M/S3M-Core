@@ -4,7 +4,7 @@
 # revalidate SHA against upstream and scan source before installation. Cloned != integrated.
 # All weight paths refer to MODEL artifacts only. No patient or PHI data belongs in this vault.
 product: "Abraxas S3M MEDX"
-stage: "catalog_only"
+stage: "phase2_staging"
 models:
   - id: medgemma_2_e4b
     upstream_repo: google/medgemma-2-E4B-it
@@ -60,25 +60,25 @@ source_repos:
     target: "medx/sources/medgemma/"
     purpose: "medical model notebook reference"
     upstream_commit: "311b0458271d1b632995b1167ac7475741ed8415"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: synthea
     url: https://github.com/synthetichealth/synthea
     target: "medx/sources/synthea/"
     purpose: "synthetic FHIR patients"
     upstream_commit: "0857400eacbbecc5a67c7d05740efa227d22db39"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: hapi_fhir
     url: https://github.com/hapifhir/hapi-fhir
     target: "medx/sources/hapi-fhir/"
     purpose: "FHIR interoperability reference"
     upstream_commit: "af37885feef45ce579c2c306dbd5a08f5052e4ce"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: medplum
     url: https://github.com/medplum/medplum
     target: "medx/sources/medplum/"
     purpose: "FHIR backend alternative"
     upstream_commit: "cbd3db1e9785ffcda952f44687bd837471097d05"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: ohif
     url: https://github.com/OHIF/Viewers
     target: "medx/sources/ohif/"
@@ -90,40 +90,40 @@ source_repos:
     target: "medx/sources/monai/"
     purpose: "medical imaging ML framework; later imaging lab"
     upstream_commit: "b20a4798c6e8b5e5120a1f678e7570f2177bb2ab"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: atlas3
     url: https://github.com/OHDSI/Atlas3
     target: "medx/sources/atlas3/"
     purpose: "cohort research prototype; evaluate maturity"
     upstream_commit: "394e6821e13d03e20b68f2d9286130ee37ca1f83"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: cbioportal
     url: https://github.com/cBioPortal/cbioportal
     target: "medx/sources/cbioportal/"
     purpose: "cancer genomics, research adapter"
     upstream_commit: "40e3581eccf11c7360b40e85906ea7ccebaf6a6c"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: civic_v2
     url: https://github.com/griffithlab/civic-v2
     target: "medx/sources/civic_v2/"
     purpose: "variant-evidence research adapter"
     upstream_commit: "51292dcbc336aa9352f43805078de61bc5cc9247"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: pyhealth
     url: https://github.com/sunlabuiuc/PyHealth
     target: "medx/sources/pyhealth/"
     purpose: "healthcare ML research and benchmarks"
     upstream_commit: "0908f8073b50c5806d75889ed4b4cfcce319fe73"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: scgpt
     url: https://github.com/bowang-lab/scGPT
     target: "medx/sources/scgpt/"
     purpose: "single-cell research; no clinical decisions"
     upstream_commit: "cebd6fae655b9c585a4807daa3ac31bb764f06b4"
-    license_review: pending
+    license_review: catalog_audited_phase2
   - name: boltz
     url: https://github.com/jwohlwend/boltz
     target: "medx/sources/boltz/"
     purpose: "molecular interaction research; no clinical decisions"
     upstream_commit: "b1ebfc46ecf57f5414e0d1a6f9027bbb122c53bc"
-    license_review: pending
+    license_review: catalog_audited_phase2

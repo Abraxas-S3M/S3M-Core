@@ -65,3 +65,27 @@ async def medx_patient_360(req: Patient360Request) -> Dict[str, Any]:
 async def medx_patient_360_demo(seed: int = 42) -> Dict[str, Any]:
     _ensure_api_enabled()
     return await medx_patient_360(Patient360Request(seed=seed, role="medx_demo"))
+
+
+@medical_router.get("/audits")
+async def medx_upstream_audits() -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().upstream_audits()
+
+
+@medical_router.get("/integrations")
+async def medx_integrations(patient_id: str = "synthetic-demo") -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().integrations(patient_id=patient_id)
+
+
+@medical_router.get("/admission")
+async def medx_model_admission() -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().model_admission()
+
+
+@medical_router.get("/fhir/backend")
+async def medx_fhir_backend() -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().status()["fhir_backend"]
