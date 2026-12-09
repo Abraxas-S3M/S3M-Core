@@ -10,8 +10,11 @@ from src.medical.clinical_safety import evaluate_clinical_output
 from src.medical.registry import MedxModelRegistry
 
 CONTRACT_VERSION = "s3m.medx.specialist_producer.v1"
+CONTRACT_VERSION_V1 = CONTRACT_VERSION
+CONTRACT_VERSION_V2 = "s3m.medx.specialist_producer.v2"
 
 CitationEdgeType = Literal["supports", "contradicts", "derived_from", "same_source_cluster"]
+ProducerKind = Literal["fixture", "model"]
 
 
 @dataclass
@@ -40,14 +43,19 @@ class SourceAnchor:
 class CitationEdge:
     edge_type: CitationEdgeType
     from_finding_external_id: str
-    to_anchor_path: str
+    to_anchor_path: str = ""
+    to_anchor_id: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        payload = {
             "edge_type": self.edge_type,
             "from_finding_external_id": self.from_finding_external_id,
-            "to_anchor_path": self.to_anchor_path,
         }
+        if self.to_anchor_id:
+            payload["to_anchor_id"] = self.to_anchor_id
+        if self.to_anchor_path:
+            payload["to_anchor_path"] = self.to_anchor_path
+        return payload
 
 
 @dataclass
@@ -56,14 +64,18 @@ class CandidateFinding:
     summary: str
     confidence: float
     restricted: bool = False
+    claim_type: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        payload = {
             "external_id": self.external_id,
             "summary": self.summary,
             "confidence": self.confidence,
             "restricted": self.restricted,
         }
+        if self.claim_type:
+            payload["claim_type"] = self.claim_type
+        return payload
 
 
 @dataclass
@@ -95,9 +107,11 @@ class SpecialistProducerContract:
     abstention_reasons: List[str] = field(default_factory=list)
     validation_results: List[ValidationResult] = field(default_factory=list)
     requested_model_id: Optional[str] = None
+    producer_kind: Optional[str] = None
+    model_run_provenance: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        payload = {
             "contract_version": self.contract_version,
             "bounded_task": self.bounded_task,
             "purpose": self.purpose,
@@ -116,6 +130,11 @@ class SpecialistProducerContract:
             "validation_results": [v.to_dict() for v in self.validation_results],
             "requested_model_id": self.requested_model_id,
         }
+        if self.producer_kind:
+            payload["producer_kind"] = self.producer_kind
+        if self.model_run_provenance:
+            payload["model_run_provenance"] = dict(self.model_run_provenance)
+        return payload
 
 
 def validate_producer_contract(
@@ -126,9 +145,13 @@ def validate_producer_contract(
     """Run deterministic validation — manifest registration alone never grants inference."""
     results: List[ValidationResult] = []
 
-    if contract.contract_version != CONTRACT_VERSION:
+    if contract.contract_version not in (CONTRACT_VERSION_V1, CONTRACT_VERSION_V2):
         results.append(
-            ValidationResult("contract_version", False, f"expected {CONTRACT_VERSION}")
+            ValidationResult(
+                "contract_version",
+                False,
+                f"expected {CONTRACT_VERSION_V1} or {CONTRACT_VERSION_V2}",
+            )
         )
     else:
         results.append(ValidationResult("contract_version", True, "ok"))

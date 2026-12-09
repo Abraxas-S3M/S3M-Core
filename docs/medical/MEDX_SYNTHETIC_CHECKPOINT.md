@@ -34,15 +34,23 @@ uvicorn src.medical.workflow.demo_app:create_medx_demo_app --factory --host 0.0.
 ## Persistence
 
 - SQLite WAL at `MEDX_DB_PATH` (default `data/medx_workflow.db`)
-- Schema version **2** with migration from v1 `deliveries` only
+- Schema version **3** with migrations from v1 `deliveries` (see `src/medical/persistence/migrations.py`)
 - Reopen: new `MedxPersistenceStore` path reconnects after restart
 
 ## S3M specialist producer contract
 
-- Module: `src/medical/handoff/specialist_producer.py` (`CONTRACT_VERSION = s3m.medx.specialist_producer.v1`)
-- Deterministic fixture: `src/medical/handoff/producer_fixture.py`
+- Module: `src/medical/handoff/specialist_producer.py`
+  - v1: `s3m.medx.specialist_producer.v1` (legacy envelope; cannot materialize findings)
+  - v2: `s3m.medx.specialist_producer.v2` (server-issued `evidence_snapshot_id` required)
+- Snapshot issuance: `src/medical/handoff/evidence_snapshot.py`
+- Server boundary validation: `src/medical/handoff/producer_validation.py`
+- Deterministic fixture: `src/medical/handoff/producer_fixture.py` (`s3m.fixture.*` identity)
 - `admitted` vs `inference_allowed`: enforced via `src/medical/admission.py` (manifest alone does not authorize execution)
-- API: `POST /api/medx/workflow/producer/submit`, `POST /api/medx/workflow/producer/fixture`
+- API:
+  - `POST /api/medx/workflow/producer/evidence-snapshot`
+  - `POST /api/medx/workflow/producer/submit`
+  - `POST /api/medx/workflow/producer/fixture`
+- Handoff detail: `docs/medical/PRODUCER_EVIDENCE_SNAPSHOT_HANDOFF.md`
 
 ## Evidence arbitration (Prompt 14)
 

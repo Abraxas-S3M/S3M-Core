@@ -454,17 +454,148 @@ class MedxPersistenceStore:
             )
         return out
 
+    def get_accepted_delivery_by_revision_key(
+        self, *, tenant_id: str, source_revision_key: str
+    ) -> Optional[Dict[str, Any]]:
+        """Resolve an immutable revision key to the accepted delivery row and bundle payload."""
+        rows = self._conn.execute(
+            """
+            SELECT tenant_id, delivery_id, source_id, opaque_revision, revision_seq,
+                   content_sha256, bundle_json, patient_id, learned_at
+            FROM deliveries
+            WHERE tenant_id = ? AND status = 'accepted';
+            """,
+            (tenant_id,),
+        ).fetchall()
+        for row in rows:
+            key = revision_key(
+                tenant_id=str(row["tenant_id"]),
+                source_id=str(row["source_id"]),
+                opaque_revision=str(row["opaque_revision"]),
+                content_sha256=str(row["content_sha256"]),
+            )
+            if key != source_revision_key:
+                continue
+            return {
+                "tenant_id": str(row["tenant_id"]),
+                "delivery_id": str(row["delivery_id"]),
+                "source_id": str(row["source_id"]),
+                "opaque_revision": str(row["opaque_revision"]),
+                "revision_seq": row["revision_seq"],
+                "content_sha256": str(row["content_sha256"]),
+                "bundle": json.loads(str(row["bundle_json"])),
+                "patient_id": row["patient_id"],
+                "learned_at": row["learned_at"],
+                "source_revision_key": key,
+            }
+        return None
+
+    def insert_producer_evidence_snapshot(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        snapshot_id: str,
+        tenant_id: str,
+        patient_id: str,
+        bounded_task: str,
+        purpose: str,
+        committed_revision_key: str,
+        snapshot_version: str,
+        policy_version: str,
+        issued_at: str,
+        anchors: List[Dict[str, Any]],
+    ) -> None:
+        conn.execute(
+            """
+            INSERT INTO producer_evidence_snapshots (
+                snapshot_id, tenant_id, patient_id, bounded_task, purpose,
+                committed_revision_key, snapshot_version, policy_version, issued_at, anchors_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """,
+            (
+                snapshot_id,
+                tenant_id,
+                patient_id,
+                bounded_task,
+                purpose,
+                committed_revision_key,
+                snapshot_version,
+                policy_version,
+                issued_at,
+                json.dumps(anchors, sort_keys=True),
+            ),
+        )
+
+    def get_producer_evidence_snapshot(self, *, tenant_id: str, snapshot_id: str) -> Optional[Dict[str, Any]]:
+        row = self._conn.execute(
+            """
+            SELECT snapshot_id, tenant_id, patient_id, bounded_task, purpose,
+                   committed_revision_key, snapshot_version, policy_version, issued_at,
+                   anchors_json, invalidated_at
+            FROM producer_evidence_snapshots
+            WHERE tenant_id = ? AND snapshot_id = ?;
+            """,
+            (tenant_id, snapshot_id),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "snapshot_id": str(row["snapshot_id"]),
+            "tenant_id": str(row["tenant_id"]),
+            "patient_id": str(row["patient_id"]),
+            "bounded_task": str(row["bounded_task"]),
+            "purpose": str(row["purpose"]),
+            "committed_revision_key": str(row["committed_revision_key"]),
+            "snapshot_version": str(row["snapshot_version"]),
+            "policy_version": str(row["policy_version"]),
+            "issued_at": str(row["issued_at"]),
+            "anchors": json.loads(str(row["anchors_json"])),
+            "invalidated_at": row["invalidated_at"],
+        }
+
+    def find_producer_submission_by_dedupe(
+        self, *, tenant_id: str, snapshot_id: str, dedupe_key: str
+    ) -> Optional[str]:
+        row = self._conn.execute(
+            """
+            SELECT submission_id FROM producer_submissions
+            WHERE tenant_id = ? AND snapshot_id = ? AND dedupe_key = ?
+            LIMIT 1;
+            """,
+            (tenant_id, snapshot_id, dedupe_key),
+        ).fetchone()
+        return str(row["submission_id"]) if row else None
+
     def save_producer_submission(
-        self, *, tenant_id: str, contract: Dict[str, Any], validated_at: Optional[str] = None
+        self,
+        *,
+        tenant_id: str,
+        contract: Dict[str, Any],
+        validated_at: Optional[str] = None,
+        status: str = "recorded",
+        snapshot_id: Optional[str] = None,
+        dedupe_key: Optional[str] = None,
+        rejection_reasons: Optional[List[str]] = None,
     ) -> str:
         submission_id = str(uuid.uuid4())
         with self.transaction() as conn:
             conn.execute(
                 """
-                INSERT INTO producer_submissions (submission_id, tenant_id, contract_json, validated_at)
-                VALUES (?, ?, ?, ?);
+                INSERT INTO producer_submissions (
+                    submission_id, tenant_id, contract_json, validated_at,
+                    status, snapshot_id, dedupe_key, rejection_reasons_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
                 """,
-                (submission_id, tenant_id, json.dumps(contract, sort_keys=True), validated_at or _utc_now()),
+                (
+                    submission_id,
+                    tenant_id,
+                    json.dumps(contract, sort_keys=True),
+                    validated_at or _utc_now(),
+                    status,
+                    snapshot_id,
+                    dedupe_key,
+                    json.dumps(rejection_reasons or [], ensure_ascii=True),
+                ),
             )
         return submission_id
 
@@ -824,6 +955,7 @@ class MedxPersistenceStore:
                 "specialist_proposals",
                 "specialist_route_decisions",
                 "specialist_task_runs",
+                "producer_evidence_snapshots",
                 "evidence_snapshots",
                 "producer_submissions",
                 "task_reviews",

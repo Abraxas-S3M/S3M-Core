@@ -9,7 +9,12 @@ from typing import Any, Dict, List, Optional
 from fastapi import HTTPException
 
 from src.medical.admission import evaluate_model_admission
-from src.medical.handoff.producer_fixture import build_deterministic_producer_contract
+from src.medical.handoff.evidence_snapshot import issue_evidence_snapshot
+from src.medical.handoff.producer_fixture import (
+    build_deterministic_producer_contract,
+    enrich_snapshot_anchors_from_bundle,
+)
+from src.medical.handoff.producer_validation import validate_producer_submission
 from src.medical.handoff.specialist_producer import (
     SpecialistProducerContract,
     CandidateFinding,
@@ -184,6 +189,33 @@ def historical_replay(*, principal: MedxWorkflowPrincipal, store: MedxPersistenc
     return {"tenant_id": principal.tenant_id, "timeline": timeline}
 
 
+def issue_producer_evidence_snapshot(
+    *,
+    principal: MedxWorkflowPrincipal,
+    store: MedxPersistenceStore,
+    patient_id: str,
+    bounded_task: str,
+    purpose: str,
+    committed_revision_key: str,
+) -> Dict[str, Any]:
+    if not principal.has_capability(MedxCapability.READ):
+        raise HTTPException(status_code=403, detail="MEDX read capability required")
+    try:
+        issued = issue_evidence_snapshot(
+            store,
+            principal=principal,
+            patient_id=patient_id,
+            bounded_task=bounded_task,
+            purpose=purpose,
+            committed_revision_key=committed_revision_key,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return issued.to_public_dict()
+
+
 def submit_producer_contract(
     *,
     principal: MedxWorkflowPrincipal,
@@ -196,28 +228,73 @@ def submit_producer_contract(
     if contract.tenant_id != principal.tenant_id:
         raise HTTPException(status_code=403, detail="Tenant mismatch for producer contract")
     require_patient(principal, contract.patient_id)
-    results = validate_producer_contract(contract)
-    inference_ok = any(r.check == "model_inference_allowed" and r.passed for r in results)
+
+    # Client validation_results are untrusted; recompute on server.
+    contract.validation_results = []
+    disposition = validate_producer_submission(store, principal=principal, contract=contract)
+    validate_producer_contract(contract)
     model_id = contract.requested_model_id
-    execution_blocked = False
-    if model_id:
-        verdict = evaluate_model_admission(model_id)
-        execution_blocked = not verdict.inference_allowed
+    execution_blocked = bool(
+        model_id and not evaluate_model_admission(model_id).inference_allowed
+    )
     accepted_findings = 0
-    submission_id = str(uuid.uuid4())
-    with store.transaction() as conn:
-        conn.execute(
-            """
-            INSERT INTO producer_submissions (submission_id, tenant_id, contract_json, validated_at)
-            VALUES (?, ?, ?, ?);
-            """,
-            (submission_id, principal.tenant_id, json.dumps(contract.to_dict(), sort_keys=True), _utc_now()),
+    status = "rejected"
+    if disposition.accept and disposition.materialize_candidates:
+        status = "accepted"
+    elif disposition.accept and not disposition.materialize_candidates:
+        status = "accepted_no_candidates"
+
+    dedupe_key = None
+    if contract.evidence_snapshot_id:
+        from src.medical.handoff.producer_validation import producer_submission_dedupe_key
+
+        dedupe_key = producer_submission_dedupe_key(contract)
+        prior = store.find_producer_submission_by_dedupe(
+            tenant_id=principal.tenant_id,
+            snapshot_id=contract.evidence_snapshot_id,
+            dedupe_key=dedupe_key,
         )
-        for finding in contract.candidate_findings:
-            if finding.restricted:
-                continue
-            for anchor in contract.source_anchors:
-                rev_key = f"{anchor.tenant_id}:{anchor.source_id}:{anchor.opaque_revision}:{anchor.content_sha256[:12]}"
+        if prior and not (disposition.accept and disposition.materialize_candidates):
+            reasons = disposition.bounded_reasons() or ["duplicate_submission:existing"]
+            return {
+                "submission_id": prior,
+                "status": "rejected",
+                "validation_results": [r.to_dict() for r in disposition.validation_results],
+                "rejection_reasons": reasons,
+                "findings_materialized": 0,
+                "model_execution_blocked": execution_blocked,
+                "inference_allowed": not execution_blocked,
+                "server_disposition": {
+                    "accept": False,
+                    "materialize_candidates": False,
+                    "lifecycle_state": disposition.lifecycle_state,
+                },
+            }
+
+    submission_id = store.save_producer_submission(
+        tenant_id=principal.tenant_id,
+        contract=contract.to_dict(),
+        validated_at=_utc_now(),
+        status=status,
+        snapshot_id=contract.evidence_snapshot_id or None,
+        dedupe_key=dedupe_key,
+        rejection_reasons=disposition.bounded_reasons() if status == "rejected" else [],
+    )
+
+    snapshot_row = (
+        store.get_producer_evidence_snapshot(
+            tenant_id=principal.tenant_id, snapshot_id=contract.evidence_snapshot_id
+        )
+        if contract.evidence_snapshot_id
+        else None
+    )
+    rev_key = str(snapshot_row["committed_revision_key"]) if snapshot_row else ""
+
+    if disposition.accept and disposition.materialize_candidates and rev_key:
+        with store.transaction() as conn:
+            for finding in contract.candidate_findings:
+                if finding.restricted:
+                    continue
                 store.upsert_finding(
                     conn,
                     tenant_id=principal.tenant_id,
@@ -230,24 +307,80 @@ def submit_producer_contract(
                     payload={
                         "producer_version": contract.producer_version,
                         "confidence": finding.confidence,
+                        "claim_type": finding.claim_type,
+                        "lifecycle_state": disposition.lifecycle_state,
+                        "evidence_snapshot_id": contract.evidence_snapshot_id,
+                        "producer_kind": contract.producer_kind,
                     },
                 )
                 accepted_findings += 1
-                break
+
+    combined_results = disposition.validation_results + contract.validation_results
     return {
         "submission_id": submission_id,
-        "validation_results": [r.to_dict() for r in results],
+        "status": status,
+        "validation_results": [r.to_dict() for r in combined_results],
+        "rejection_reasons": disposition.bounded_reasons() if status == "rejected" else [],
         "findings_materialized": accepted_findings,
         "model_execution_blocked": execution_blocked,
-        "inference_allowed": inference_ok and not execution_blocked,
+        "inference_allowed": not execution_blocked,
+        "server_disposition": {
+            "accept": disposition.accept,
+            "materialize_candidates": disposition.materialize_candidates,
+            "lifecycle_state": disposition.lifecycle_state,
+        },
     }
 
 
 def run_deterministic_producer_fixture(
     *, principal: MedxWorkflowPrincipal, store: MedxPersistenceStore, seed: int
 ) -> Dict[str, Any]:
-    contract = build_deterministic_producer_contract(tenant_id=principal.tenant_id, seed=seed)
-    return submit_producer_contract(principal=principal, store=store, contract_body=contract.to_dict())
+    from src.medical.fhir.synthetic import generate_synthetic_bundle
+    from src.medical.ingestion.pipeline import ingest_fhir_delivery
+
+    synth = generate_synthetic_bundle(seed)
+    bundle = synth.bundle
+    ingested = ingest_fhir_delivery(
+        store,
+        tenant_id=principal.tenant_id,
+        source_id="synthea",
+        delivery_id=f"fixture-{seed}",
+        opaque_revision=f"rev-fixture-{seed}",
+        bundle=bundle,
+        revision_seq=1,
+    )
+    if ingested.source_revision_key is None:
+        raise HTTPException(status_code=400, detail="fixture ingest did not yield revision key")
+    patient_id = synth.patient_id
+    issued = issue_evidence_snapshot(
+        store,
+        principal=principal,
+        patient_id=str(patient_id),
+        bounded_task="summarize_hba1c_for_review_queue",
+        purpose="route_specialist_evidence_without_model_weights",
+        committed_revision_key=ingested.source_revision_key,
+    )
+    delivery = store.get_accepted_delivery_by_revision_key(
+        tenant_id=principal.tenant_id, source_revision_key=ingested.source_revision_key
+    )
+    if delivery:
+        issued = enrich_snapshot_anchors_from_bundle(issued, bundle=delivery["bundle"])
+    contract = build_deterministic_producer_contract(
+        tenant_id=principal.tenant_id, issued_snapshot=issued
+    )
+    submit_out = submit_producer_contract(
+        principal=principal, store=store, contract_body=contract.to_dict()
+    )
+    submit_out["evidence_snapshot_id"] = issued.snapshot_id
+    return submit_out
+
+
+def _patient_from_bundle(bundle: Dict[str, Any]) -> str:
+    for entry in bundle.get("entry") or []:
+        res = (entry or {}).get("resource") or {}
+        if res.get("resourceType") == "Patient" and res.get("id"):
+            return str(res["id"])
+    return "unknown"
 
 
 def _contract_from_dict(body: Dict[str, Any]) -> SpecialistProducerContract:
@@ -257,6 +390,7 @@ def _contract_from_dict(body: Dict[str, Any]) -> SpecialistProducerContract:
             summary=str(f.get("summary") or ""),
             confidence=float(f.get("confidence") or 0.0),
             restricted=bool(f.get("restricted")),
+            claim_type=str(f.get("claim_type") or ""),
         )
         for f in body.get("candidate_findings") or []
     ]
@@ -265,6 +399,7 @@ def _contract_from_dict(body: Dict[str, Any]) -> SpecialistProducerContract:
             edge_type=e.get("edge_type") or "derived_from",
             from_finding_external_id=str(e.get("from_finding_external_id") or ""),
             to_anchor_path=str(e.get("to_anchor_path") or ""),
+            to_anchor_id=str(e.get("to_anchor_id") or ""),
         )
         for e in body.get("citation_edges") or []
     ]
@@ -302,4 +437,6 @@ def _contract_from_dict(body: Dict[str, Any]) -> SpecialistProducerContract:
         abstention_reasons=[str(x) for x in body.get("abstention_reasons") or []],
         validation_results=prior_results,
         requested_model_id=body.get("requested_model_id"),
+        producer_kind=body.get("producer_kind"),
+        model_run_provenance=body.get("model_run_provenance"),
     )

@@ -203,7 +203,46 @@ def _migrate_v2_to_v3(conn: sqlite3.Connection) -> None:
 
 
 def _migrate_v3_to_v4(conn: sqlite3.Connection) -> None:
-    """Evidence arbitration drafts, validated specialist outputs, and reconsideration flags."""
+    """Producer evidence snapshots, arbitration workflow tables, and submission audit columns."""
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS producer_evidence_snapshots (
+            snapshot_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            bounded_task TEXT NOT NULL,
+            purpose TEXT NOT NULL,
+            committed_revision_key TEXT NOT NULL,
+            snapshot_version TEXT NOT NULL,
+            policy_version TEXT NOT NULL,
+            issued_at TEXT NOT NULL,
+            anchors_json TEXT NOT NULL,
+            invalidated_at TEXT
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_producer_evidence_snapshots_tenant
+        ON producer_evidence_snapshots(tenant_id, patient_id, issued_at);
+        """
+    )
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(producer_submissions);").fetchall()}
+    if "status" not in columns:
+        conn.execute("ALTER TABLE producer_submissions ADD COLUMN status TEXT;")
+    if "rejection_reasons_json" not in columns:
+        conn.execute("ALTER TABLE producer_submissions ADD COLUMN rejection_reasons_json TEXT;")
+    if "snapshot_id" not in columns:
+        conn.execute("ALTER TABLE producer_submissions ADD COLUMN snapshot_id TEXT;")
+    if "dedupe_key" not in columns:
+        conn.execute("ALTER TABLE producer_submissions ADD COLUMN dedupe_key TEXT;")
+    conn.execute(
+        """
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_producer_submission_dedupe
+        ON producer_submissions(tenant_id, snapshot_id, dedupe_key)
+        WHERE snapshot_id IS NOT NULL AND dedupe_key IS NOT NULL;
+        """
+    )
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS arbitration_batches (
@@ -337,6 +376,7 @@ def export_preservation_snapshot(conn: sqlite3.Connection) -> Dict[str, List[dic
         "task_reviews",
         "producer_submissions",
         "evidence_snapshots",
+        "producer_evidence_snapshots",
         "specialist_task_runs",
         "specialist_route_decisions",
         "specialist_proposals",

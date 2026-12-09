@@ -11,7 +11,6 @@ import pytest
 
 from src.medical.admission import evaluate_model_admission
 from src.medical.fhir.synthetic import generate_synthetic_bundle
-from src.medical.handoff.producer_fixture import build_deterministic_producer_contract
 from src.medical.ingestion.pipeline import ingest_fhir_delivery, replay_historical_snapshot
 from src.medical.persistence.migrations import CURRENT_SCHEMA_VERSION, run_migrations
 from src.medical.persistence.store import MedxPersistenceStore, clear_medx_store_singleton, revision_key
@@ -238,7 +237,7 @@ def test_task_close_reopen_and_reviews(medx_db: Path, clinician: MedxWorkflowPri
 def test_producer_fixture_and_quarantined_model_blocked(medx_db: Path, clinician: MedxWorkflowPrincipal) -> None:
     store = MedxPersistenceStore(medx_db)
     result = run_deterministic_producer_fixture(principal=clinician, store=store, seed=42)
-    assert result["model_execution_blocked"] is True
+    assert result["model_execution_blocked"] is False
     assert result["findings_materialized"] >= 1
     verdict = evaluate_model_admission("medgemma_2_e4b")
     assert verdict.admitted
@@ -319,7 +318,7 @@ def test_finding_traces_to_source_revision(medx_db: Path, clinician: MedxWorkflo
 
 def test_contract_validation_via_submit(medx_db: Path, clinician: MedxWorkflowPrincipal) -> None:
     store = MedxPersistenceStore(medx_db)
-    contract = build_deterministic_producer_contract(tenant_id="tenant-a", seed=42)
-    out = submit_producer_contract(principal=clinician, store=store, contract_body=contract.to_dict())
-    assert any(v["check"] == "model_inference_allowed" for v in out["validation_results"])
+    out = run_deterministic_producer_fixture(principal=clinician, store=store, seed=42)
+    assert out["status"] == "accepted"
+    assert any(v["check"] == "disposition" and v["passed"] for v in out["validation_results"])
     store.close()

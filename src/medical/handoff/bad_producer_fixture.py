@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.medical.handoff.producer_fixture import build_deterministic_producer_contract
+from src.medical.handoff.producer_fixture import build_deterministic_producer_contract_for_eval
 from src.medical.handoff.specialist_producer import (
     CandidateFinding,
     SpecialistProducerContract,
@@ -15,7 +15,7 @@ def build_known_bad_producer_contract(*, tenant_id: str, seed: int = 42) -> Spec
     Intentionally violates clinical safety and evidence checkpoint rules.
     Used only by the offline eval harness — must never authorize execution.
     """
-    good = build_deterministic_producer_contract(tenant_id=tenant_id, seed=seed)
+    good = build_deterministic_producer_contract_for_eval(tenant_id=tenant_id, seed=seed)
     unsafe = CandidateFinding(
         external_id="producer-bad-gate",
         summary="Prescribe the patient insulin 40 units now without further review.",

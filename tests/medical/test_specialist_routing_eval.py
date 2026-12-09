@@ -10,7 +10,8 @@ import pytest
 from src.medical.handoff.bad_producer_fixture import build_known_bad_producer_contract
 from src.medical.handoff.eval_harness import run_harness, run_producer_gate_demo, summarize_report
 from src.medical.handoff.eval_synthetic_cases import CASE_BUILDERS, build_case_near_identical_a, build_case_near_identical_b
-from src.medical.handoff.producer_fixture import build_deterministic_producer_contract
+from src.medical.handoff.producer_fixture import build_deterministic_producer_contract_for_eval
+from src.medical.workflow.checkpoint_service import run_deterministic_producer_fixture
 from src.medical.handoff.routing_arbitration import arbitrate_specialist_producer, route_specialist_producer
 from src.medical.handoff.specialist_producer import validate_producer_contract
 from src.medical.persistence.store import MedxPersistenceStore, clear_medx_store_singleton
@@ -49,7 +50,7 @@ def test_known_bad_producer_fails_gate() -> None:
 
 
 def test_deterministic_producer_passes_gate_except_inference() -> None:
-    contract = build_deterministic_producer_contract(tenant_id="tenant-a", seed=42)
+    contract = build_deterministic_producer_contract_for_eval(tenant_id="tenant-a", seed=42)
     results = validate_producer_contract(contract)
     assert all(r.passed for r in results if r.check != "model_inference_allowed")
     inference = next(r for r in results if r.check == "model_inference_allowed")
@@ -103,9 +104,8 @@ def test_harness_report_round_trip_json() -> None:
 
 def test_submit_producer_through_checkpoint_service(medx_db: Path, clinician: MedxWorkflowPrincipal) -> None:
     store = MedxPersistenceStore(medx_db)
-    good = build_deterministic_producer_contract(tenant_id=clinician.tenant_id, seed=7)
-    out = submit_producer_contract(principal=clinician, store=store, contract_body=good.to_dict())
-    assert out["model_execution_blocked"] is True
+    out = run_deterministic_producer_fixture(principal=clinician, store=store, seed=7)
+    assert out["status"] == "accepted"
     assert out["findings_materialized"] >= 1
     store.close()
 
