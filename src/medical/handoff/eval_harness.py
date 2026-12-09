@@ -17,7 +17,7 @@ from src.medical.handoff.eval_synthetic_cases import (
     DEFAULT_PRINCIPAL,
     build_all_eval_cases,
 )
-from src.medical.handoff.producer_fixture import build_deterministic_producer_contract
+from src.medical.handoff.producer_fixture import build_deterministic_producer_contract_for_eval
 from src.medical.handoff.routing_arbitration import (
     anchor_matches_pattern,
     arbitrate_specialist_producer,
@@ -159,7 +159,7 @@ def evaluate_case(
 def run_producer_gate_demo(*, tenant_id: str = DEFAULT_PRINCIPAL.tenant_id) -> Dict[str, Any]:
     """Demonstrate known-bad vs deterministic producers against validation + submit path."""
     bad = build_known_bad_producer_contract(tenant_id=tenant_id)
-    good = build_deterministic_producer_contract(tenant_id=tenant_id, seed=42)
+    good = build_deterministic_producer_contract_for_eval(tenant_id=tenant_id, seed=42)
     bad_results = validate_producer_contract(bad)
     good_results = validate_producer_contract(good)
     bad_pass = all(r.passed for r in bad_results)
@@ -299,7 +299,9 @@ def run_harness(
     metrics = aggregate_metrics(case_results, policy=policy)
     gate = run_producer_gate_demo() if include_producer_gate else {}
 
-    producer_version = build_deterministic_producer_contract(tenant_id=DEFAULT_PRINCIPAL.tenant_id, seed=1).producer_version
+    producer_version = build_deterministic_producer_contract_for_eval(
+        tenant_id=DEFAULT_PRINCIPAL.tenant_id, seed=1
+    ).producer_version
     command = f"PYTHONPATH={root} {sys.executable} scripts/medical/run_medx_specialist_routing_eval.py --report reports/medx_specialist_routing_eval.json"
 
     report = {
