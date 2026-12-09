@@ -21,6 +21,7 @@ from src.medical.handoff.specialist_producer import (
 from src.medical.ingestion.pipeline import ingest_fhir_delivery, replay_historical_snapshot
 from src.medical.persistence.store import MedxPersistenceStore, get_medx_store, _utc_now
 from src.medical.redaction import public_inbox_counts, redact_finding_for_brief, redact_text_surface
+from src.medical.workflow.access import load_scoped_follow_up_task, require_patient, require_source
 from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
@@ -69,6 +70,8 @@ def findings_brief(
     raw = store.list_findings(tenant_id=principal.tenant_id, include_restricted=include_restricted)
     visible: List[Dict[str, Any]] = []
     for row in raw:
+        if not principal.allows_patient(str(row.get("patient_id") or "")):
+            continue
         redacted = redact_finding_for_brief(row)
         if redacted is not None:
             visible.append(redacted)
@@ -100,6 +103,7 @@ def assign_task_owner(
 ) -> Dict[str, Any]:
     if not principal.has_capability(MedxCapability.ASSIGNMENT):
         raise HTTPException(status_code=403, detail="MEDX assignment capability required")
+    load_scoped_follow_up_task(store, principal=principal, task_id=task_id)
     now = _utc_now()
     with store.transaction() as conn:
         store.update_task_state(conn, task_id=task_id, state="open", owner_actor_id=principal.actor_id, now=now)
@@ -115,6 +119,7 @@ def record_task_review(
 ) -> Dict[str, Any]:
     if not principal.has_capability(MedxCapability.REVIEW):
         raise HTTPException(status_code=403, detail="MEDX review capability required")
+    load_scoped_follow_up_task(store, principal=principal, task_id=task_id)
     with store.transaction() as conn:
         review_id = store.add_review(
             conn,
@@ -135,6 +140,7 @@ def close_task(
 ) -> Dict[str, Any]:
     if not principal.has_capability(MedxCapability.ASSIGNMENT):
         raise HTTPException(status_code=403, detail="MEDX assignment capability required")
+    load_scoped_follow_up_task(store, principal=principal, task_id=task_id)
     now = _utc_now()
     with store.transaction() as conn:
         store.update_task_state(
@@ -156,6 +162,7 @@ def reopen_task_after_invalidated_closure(
 ) -> Dict[str, Any]:
     if not principal.has_capability(MedxCapability.REVIEW):
         raise HTTPException(status_code=403, detail="MEDX review capability required")
+    load_scoped_follow_up_task(store, principal=principal, task_id=task_id)
     now = _utc_now()
     with store.transaction() as conn:
         store.update_task_state(conn, task_id=task_id, state="reopened", closure_revision_key=None, now=now)
@@ -188,6 +195,7 @@ def submit_producer_contract(
     contract = _contract_from_dict(contract_body)
     if contract.tenant_id != principal.tenant_id:
         raise HTTPException(status_code=403, detail="Tenant mismatch for producer contract")
+    require_patient(principal, contract.patient_id)
     results = validate_producer_contract(contract)
     inference_ok = any(r.check == "model_inference_allowed" and r.passed for r in results)
     model_id = contract.requested_model_id
