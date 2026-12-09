@@ -47,6 +47,16 @@ def get_integration_registry() -> List[MedxIntegrationInterface]:
     return registry
 
 
+def imaging_integration_contracts() -> Dict[str, Any]:
+    """OHIF and MONAI staging contracts for multimodal review — no live execution."""
+    out: Dict[str, Any] = {}
+    for iface in get_integration_registry():
+        c = iface.contract()
+        if c.category in {"imaging_viewer", "imaging_analysis"}:
+            out[c.integration_id] = c.to_dict()
+    return out
+
+
 def integration_snapshot(*, patient_id: str = "synthetic-unknown") -> Dict[str, Any]:
     integrations: Dict[str, Any] = {}
   # Mission: operators see staged adapters before any sandbox wire-up.

@@ -283,6 +283,17 @@ def seed_demo_workflow(*, db_path: str | Path | None = None) -> Dict[str, Any]:
         ),
     )
 
+    from src.medical.imaging.seed import seed_multimodal_imaging_case
+
+    imaging_summary = seed_multimodal_imaging_case(
+        conn,
+        patient_id=patient_id,
+        event_prior=event_imaging,
+        event_current=event_followup,
+        reviewed_at=_utc_iso(reviewed_at),
+        review_id=review_id,
+    )
+
     conn.commit()
 
     return {
@@ -293,4 +304,5 @@ def seed_demo_workflow(*, db_path: str | Path | None = None) -> Dict[str, Any]:
         "followup_record_id": FOLLOWUP_RECORD_ID,
         "task_id": STABLE_TASK_ID,
         "recommendation_span": {"start": rec_start, "end": rec_end},
+        "multimodal_imaging": imaging_summary,
     }

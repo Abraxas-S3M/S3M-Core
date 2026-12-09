@@ -112,6 +112,7 @@ def submit_report_amendment(
     if not principal.allows_patient(patient_id):
         raise HTTPException(status_code=403, detail="Patient access denied")
 
+    imaging_revision = None
     prior_body = str(row["body_text"])
     if not isinstance(new_body, str) or not new_body.strip():
         raise HTTPException(status_code=400, detail="new_body required")
@@ -263,6 +264,15 @@ def submit_report_amendment(
             if str(task_row["status"]) == "closed":
                 task_stayed_closed = True
 
+    if not replay:
+        from src.medical.imaging.revisions import sync_imaging_after_amendment
+
+        imaging_revision = sync_imaging_after_amendment(
+            record_id=record_id,
+            new_body=new_body,
+            replay=replay,
+        )
+
     conn.commit()
 
     effective_impacts = conn.execute(
@@ -291,6 +301,7 @@ def submit_report_amendment(
         "task_stayed_closed": task_stayed_closed,
         "effective_impact_count": int(effective_impacts["c"] if effective_impacts else 0),
         "open_task_count": int(open_tasks["c"] if open_tasks else 0),
+        "imaging_report_revision": imaging_revision,
     }
 
 

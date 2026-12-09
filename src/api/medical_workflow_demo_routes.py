@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
@@ -25,6 +26,11 @@ from src.medical.workflow.tasks_service import (
     default_demo_task_id,
     transfer_task,
 )
+from src.medical.imaging.connector import connector_snapshot
+from src.medical.imaging.media import load_media_bytes
+from src.medical.imaging.review_service import access_probe_study, multimodal_review_panel
+from src.medical.imaging.store import ensure_imaging_schema, fetch_instance, fetch_study
+from src.medical.workflow.db import get_medx_workflow_connection
 from src.medical.workflow.views import change_brief_view, follow_up_inbox_view, patient_timeline_view
 
 demo_router = APIRouter(prefix="/demo", tags=["MEDX Workflow Demo"])
@@ -180,4 +186,83 @@ async def medx_demo_meta(
         "default_record_id": IMAGING_RECORD_ID,
         "followup_record_id": FOLLOWUP_RECORD_ID,
         "fixture_actor": principal.actor_id,
+        "multimodal_review_path": "/api/medx/workflow/demo/multimodal-review",
+        "imaging_connectors": connector_snapshot(),
     }
+
+
+@demo_router.get("/multimodal-review")
+async def medx_demo_multimodal_review(
+    selected_study_key: Optional[str] = None,
+    report_revision_id: Optional[str] = None,
+    checkpoint_id: Optional[str] = None,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return multimodal_review_panel(
+        principal=principal,
+        selected_study_key=selected_study_key,
+        report_revision_id=report_revision_id,
+        checkpoint_id=checkpoint_id,
+    )
+
+
+@demo_router.get("/imaging/access/{study_key:path}")
+async def medx_demo_imaging_access_probe(
+    study_key: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return access_probe_study(principal=principal, study_key=study_key)
+
+
+def _serve_instance_media(
+    *,
+    principal: MedxWorkflowPrincipal,
+    instance_key: str,
+    thumbnail: bool,
+) -> Response:
+    ensure_imaging_schema()
+    conn = get_medx_workflow_connection()
+    inst = fetch_instance(conn, instance_key)
+    if inst is None:
+        raise HTTPException(status_code=404, detail="Instance not found")
+    study = fetch_study(conn, str(inst["study_key"]))
+    if study is None:
+        raise HTTPException(status_code=404, detail="Study not found")
+    rel = inst["thumbnail_relative_path"] if thumbnail else inst["media_relative_path"]
+    data, content_type, meta = load_media_bytes(
+        principal=principal,
+        bound_patient_id=str(study["patient_id"]),
+        patient_binding_verified=bool(study["patient_binding_verified"]),
+        source_system=str(inst["source_system"]),
+        relative_path=str(rel) if rel else None,
+        entity_kind="instance",
+        entity_key=instance_key,
+    )
+    if data is None:
+        import json
+
+        reasons = meta.get("reasons") or []
+        missing = any(r.get("reason_code") == "media_missing" for r in reasons)
+        status_code = 404 if missing else 403
+        return Response(
+            content=json.dumps(meta),
+            media_type="application/json",
+            status_code=status_code,
+        )
+    return Response(content=data, media_type=content_type)
+
+
+@demo_router.get("/imaging/media/{instance_key:path}")
+async def medx_demo_imaging_media(
+    instance_key: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Response:
+    return _serve_instance_media(principal=principal, instance_key=instance_key, thumbnail=False)
+
+
+@demo_router.get("/imaging/thumbnail/{instance_key:path}")
+async def medx_demo_imaging_thumbnail(
+    instance_key: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Response:
+    return _serve_instance_media(principal=principal, instance_key=instance_key, thumbnail=True)
