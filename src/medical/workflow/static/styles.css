@@ -1,0 +1,90 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+body {
+  margin: 0;
+  padding: 0 1rem 2rem;
+  max-width: 960px;
+}
+
+.banner {
+  border-bottom: 2px solid #c62828;
+  padding-bottom: 0.5rem;
+}
+
+.synthetic-tag {
+  color: #c62828;
+  font-weight: 700;
+  margin: 0.5rem 0 0;
+}
+
+.nav-tabs a {
+  margin-right: 1rem;
+}
+
+.nav-tabs a.active {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px dashed #888;
+}
+
+.view.hidden {
+  display: none;
+}
+
+.panel {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 1rem;
+  min-height: 120px;
+}
+
+.status.stale {
+  color: #b26a00;
+}
+
+.status.error {
+  color: #c62828;
+}
+
+.status.ok {
+  color: #2e7d32;
+}
+
+.task-actions {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid #1976d2;
+  outline-offset: 2px;
+}
+
+.record-card {
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.passage {
+  background: #fff8e1;
+  padding: 0.5rem;
+  border-left: 4px solid #ffa000;
+}

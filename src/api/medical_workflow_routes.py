@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal, get_medx_workflow_principal
 from src.medical.workflow.principal import MedxWorkflowPrincipal
+from src.api.medical_workflow_demo_routes import demo_router
 from src.medical.workflow.service import (
     build_authorized_patient_360,
     import_gate_stub,
@@ -17,6 +18,7 @@ from src.medical.workflow.service import (
 )
 
 workflow_router = APIRouter(prefix="/workflow", tags=["MEDX Workflow"])
+workflow_router.include_router(demo_router)
 
 
 class WorkflowPatient360Request(BaseModel):
