@@ -489,22 +489,39 @@ document.getElementById("btn-transfer").addEventListener("click", () =>
     })
   )
 );
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 async function renderPatientCompanion() {
-  const actor = document.getElementById("actor-select").value;
+  const actor = escapeHtml(document.getElementById("actor-select").value);
   const el = document.getElementById("patient-companion-content");
   try {
     const home = await api(`/patient-companion/home?patient_id=${encodeURIComponent(PATIENT_COMPANION_PATIENT_ID)}`);
     const rows = (home.information_requests || [])
       .map((item) => {
         const r = item.request;
-        const resps = (item.responses || []).map((x) => `<li>rev ${x.response_revision}: ${x.body} (${x.status})</li>`).join("");
-        return `<article class="pc-card"><h3>${r.patient_visible_wording}</h3>
-          <p>Phase: <strong>${r.patient_phase}</strong> · due ${r.due_at} · type ${r.permitted_response_type}</p>
+        const resps = (item.responses || [])
+          .map(
+            (x) =>
+              `<li>rev ${escapeHtml(x.response_revision)}: ${escapeHtml(x.body)} (${escapeHtml(x.status)})</li>`
+          )
+          .join("");
+        return `<article class="pc-card"><h3>${escapeHtml(r.patient_visible_wording)}</h3>
+          <p>Phase: <strong>${escapeHtml(r.patient_phase)}</strong> · due ${escapeHtml(r.due_at)} · type ${escapeHtml(r.permitted_response_type)}</p>
           <ul>${resps || "<li>No response yet</li>"}</ul></article>`;
       })
       .join("");
     const consents = (home.sharing_consents || [])
-      .map((g) => `<li>${g.scope} v${g.grant_version} — ${g.active ? "active" : "revoked"}</li>`)
+      .map(
+        (g) =>
+          `<li>${escapeHtml(g.scope)} v${escapeHtml(g.grant_version)} — ${g.active ? "active" : "revoked"}</li>`
+      )
       .join("");
     el.innerHTML = `<p>Actor: ${actor}</p>${rows || "<p>No requests for this patient.</p>"}<h4>Sharing</h4><ul>${consents || "<li>None</li>"}</ul>`;
   } catch (e) {
