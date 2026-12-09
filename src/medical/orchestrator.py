@@ -16,6 +16,14 @@ from src.medical.fhir.store import get_intake_store, reset_default_intake_store
 from src.medical.integrations.catalog import integration_snapshot
 from src.medical.flags import medx_api_enabled, medx_inference_enabled
 from src.medical.insights import build_clinician_insights
+from src.medical.evidence_twin import get_pet_service
+from src.medical.evidence_twin.fixtures import (
+    CASE_AMBIGUOUS,
+    CASE_VERIFIED,
+    FEED_LAB_A,
+    FEED_LAB_B,
+
+)
 from src.medical.patient360 import build_patient_360
 from src.medical.registry import MedxModelRegistry
 
@@ -24,6 +32,7 @@ class MedxOrchestrator:
     """Healthcare domain coordinator isolated from military quad-engine routing."""
 
     CLINICAL_ROLES = ("clinician", "researcher", "auditor", "medx_demo")
+    PET_REVIEW_ROLES = ("clinician", "auditor")
 
     def __init__(self, registry: Optional[MedxModelRegistry] = None) -> None:
         self._registry = registry or MedxModelRegistry.from_config()
@@ -68,6 +77,107 @@ class MedxOrchestrator:
         """Reset in-memory intake database for deterministic demonstrations."""
         reset_default_intake_store()
         return {"reset": True}
+
+    def pet_handoff(self, *, role: str = "clinician") -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        return get_pet_service().handoff_examples()
+
+    def pet_deliver_case(
+        self, *, case_id: str, role: str = "clinician", feed_b_first: bool = False
+    ) -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        if case_id not in {CASE_VERIFIED, CASE_AMBIGUOUS}:
+            return {"error": "unknown_case", "allowed": [CASE_VERIFIED, CASE_AMBIGUOUS]}
+        return get_pet_service().deliver_deterministic_case(case_id, feed_b_first=feed_b_first)
+
+    def pet_timeline(
+        self,
+        *,
+        role: str,
+        tenant_id: str,
+        internal_patient_id: str,
+        granted_feeds: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        feeds = _parse_feed_scope(granted_feeds)
+        return {
+            "timeline": get_pet_service().evidence_timeline(
+                tenant_id=tenant_id,
+                internal_patient_id=internal_patient_id,
+                granted_feed_ids=feeds,
+            )
+        }
+
+    def pet_candidates(
+        self,
+        *,
+        role: str,
+        tenant_id: str,
+        internal_patient_id: str,
+        feed_id: Optional[str] = None,
+        granted_feeds: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        feeds = _parse_feed_scope(granted_feeds)
+        return {
+            "candidates": get_pet_service().search_candidates(
+                tenant_id=tenant_id,
+                internal_patient_id=internal_patient_id,
+                feed_id=feed_id,
+                granted_feed_ids=feeds,
+            )
+        }
+
+    def pet_review(
+        self,
+        *,
+        action: str,
+        relationship_id: str,
+        role: str,
+        tenant_id: str,
+        internal_patient_id: str,
+        reviewer_id: str,
+        left_version: str,
+        right_version: str,
+        granted_feeds: Optional[str] = None,
+        finding_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.PET_REVIEW_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.PET_REVIEW_ROLES)}
+        feeds = _parse_feed_scope(granted_feeds)
+        svc = get_pet_service()
+        kwargs = {
+            "relationship_id": relationship_id,
+            "tenant_id": tenant_id,
+            "internal_patient_id": internal_patient_id,
+            "granted_feed_ids": feeds,
+            "reviewer_id": reviewer_id,
+            "left_version": left_version,
+            "right_version": right_version,
+        }
+        if action == "confirm":
+            return svc.review_confirm(finding_id=finding_id, **kwargs)
+        if action == "reject":
+            return svc.review_reject(**kwargs)
+        if action == "reverse":
+            return svc.review_reverse(**kwargs)
+        return {"error": "unknown_action", "allowed": ["confirm", "reject", "reverse"]}
+
+    def pet_change_brief(self, *, role: str = "auditor") -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        return {"entries": get_pet_service().change_brief()}
+
+
+def _parse_feed_scope(granted_feeds: Optional[str]) -> set[str]:
+    if not granted_feeds:
+        return {FEED_LAB_A, FEED_LAB_B}
+    parts = {p.strip() for p in granted_feeds.split(",") if p.strip()}
+    return parts or {FEED_LAB_A, FEED_LAB_B}
 
 
 @lru_cache(maxsize=1)

@@ -116,3 +116,87 @@ async def medx_fhir_intake_demo06() -> Dict[str, Any]:
     first = orch.import_fhir_bundle(json.loads(original))
     second = orch.import_fhir_bundle(json.loads(amended))
     return {"original_import": first, "amended_import": second}
+
+
+@medical_router.get("/pet/handoff")
+async def medx_pet_handoff(role: str = "clinician") -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().pet_handoff(role=role)
+
+
+@medical_router.post("/pet/deliver")
+async def medx_pet_deliver(
+    case_id: str, role: str = "clinician", feed_b_first: bool = False
+) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().pet_deliver_case(
+        case_id=case_id, role=role, feed_b_first=feed_b_first
+    )
+
+
+@medical_router.get("/pet/timeline")
+async def medx_pet_timeline(
+    role: str = "clinician",
+    tenant_id: str = "tenant-alpha-synthetic",
+    internal_patient_id: str = "urn:medx:internal:patient:verified-001",
+    granted_feeds: str | None = None,
+) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().pet_timeline(
+        role=role,
+        tenant_id=tenant_id,
+        internal_patient_id=internal_patient_id,
+        granted_feeds=granted_feeds,
+    )
+
+
+@medical_router.get("/pet/candidates")
+async def medx_pet_candidates(
+    role: str = "clinician",
+    tenant_id: str = "tenant-alpha-synthetic",
+    internal_patient_id: str = "urn:medx:internal:patient:verified-001",
+    feed_id: str | None = None,
+    granted_feeds: str | None = None,
+) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().pet_candidates(
+        role=role,
+        tenant_id=tenant_id,
+        internal_patient_id=internal_patient_id,
+        feed_id=feed_id,
+        granted_feeds=granted_feeds,
+    )
+
+
+@medical_router.post("/pet/review")
+async def medx_pet_review(
+    action: str,
+    relationship_id: str,
+    role: str = "clinician",
+    tenant_id: str = "tenant-alpha-synthetic",
+    internal_patient_id: str = "urn:medx:internal:patient:verified-001",
+    reviewer_id: str = "synthetic-reviewer",
+    left_version: str = "v1",
+    right_version: str = "v1",
+    granted_feeds: str | None = None,
+    finding_id: str | None = None,
+) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().pet_review(
+        action=action,
+        relationship_id=relationship_id,
+        role=role,
+        tenant_id=tenant_id,
+        internal_patient_id=internal_patient_id,
+        reviewer_id=reviewer_id,
+        left_version=left_version,
+        right_version=right_version,
+        granted_feeds=granted_feeds,
+        finding_id=finding_id,
+    )
+
+
+@medical_router.get("/pet/change-brief")
+async def medx_pet_change_brief(role: str = "auditor") -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().pet_change_brief(role=role)
