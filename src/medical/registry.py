@@ -70,7 +70,7 @@ class MedxModelRegistry:
 
     @classmethod
     def from_config(cls, repo_root: Optional[Path] = None) -> "MedxModelRegistry":
-        root = repo_root or Path(__file__).resolve().parents[2]
+        _ = repo_root  # reserved for alternate config roots in isolated test fixtures
         engines = load_engines_config()
         manifest_by_id = {
             str(e.get("engine_id")): str(e.get("manifest") or "")
