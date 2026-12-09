@@ -1,0 +1,10 @@
+# MEDX research cohort policy — bounded windows, allowlisted DSL, small-cell suppression.
+policy_version: medx_cohort_policy_v1
+allowed_dialect: medx_cohort_dsl_v1
+max_time_window_days: 3650
+suppression_threshold: 5
+atlas3_integration_tier: clinical_research_ohdsi
+upstream_execution: prohibited
+note: >
+  Cohort definitions are versioned and approval-gated. Execution binds to site checkpoint
+  and compatible_data_profile_version; patient-level rows remain at the originating site.
