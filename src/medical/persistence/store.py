@@ -446,9 +446,221 @@ class MedxPersistenceStore:
             )
         return submission_id
 
+    def upsert_evidence_snapshot(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        snapshot_id: str,
+        tenant_id: str,
+        patient_id: str,
+        snapshot: Dict[str, Any],
+        created_at: Optional[str] = None,
+    ) -> None:
+        conn.execute(
+            """
+            INSERT INTO evidence_snapshots (snapshot_id, tenant_id, patient_id, snapshot_json, revoked_at, created_at)
+            VALUES (?, ?, ?, ?, NULL, ?)
+            ON CONFLICT(snapshot_id) DO UPDATE SET
+                tenant_id = excluded.tenant_id,
+                patient_id = excluded.patient_id,
+                snapshot_json = excluded.snapshot_json;
+            """,
+            (
+                snapshot_id,
+                tenant_id,
+                patient_id,
+                json.dumps(snapshot, sort_keys=True),
+                created_at or _utc_now(),
+            ),
+        )
+
+    def get_evidence_snapshot(self, *, snapshot_id: str) -> Optional[Dict[str, Any]]:
+        row = self._conn.execute(
+            """
+            SELECT snapshot_id, tenant_id, patient_id, snapshot_json, revoked_at, created_at
+            FROM evidence_snapshots WHERE snapshot_id = ?;
+            """,
+            (snapshot_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "snapshot_id": str(row["snapshot_id"]),
+            "tenant_id": str(row["tenant_id"]),
+            "patient_id": str(row["patient_id"]),
+            "snapshot": json.loads(str(row["snapshot_json"])),
+            "revoked_at": row["revoked_at"],
+            "created_at": str(row["created_at"]),
+        }
+
+    def revoke_evidence_snapshot(self, *, snapshot_id: str) -> bool:
+        with self.transaction() as conn:
+            cur = conn.execute(
+                """
+                UPDATE evidence_snapshots SET revoked_at = ? WHERE snapshot_id = ? AND revoked_at IS NULL;
+                """,
+                (_utc_now(), snapshot_id),
+            )
+            return cur.rowcount > 0
+
+    def get_specialist_run_by_fingerprint(self, *, request_fingerprint: str) -> Optional[Dict[str, Any]]:
+        row = self._conn.execute(
+            """
+            SELECT run_id, request_fingerprint, tenant_id, patient_id, task_id, snapshot_id,
+                   policy_version, status, outcome, proposal_id, created_at, updated_at
+            FROM specialist_task_runs WHERE request_fingerprint = ?;
+            """,
+            (request_fingerprint,),
+        ).fetchone()
+        return self._row_to_specialist_run(row) if row else None
+
+    def get_specialist_run(self, *, run_id: str) -> Optional[Dict[str, Any]]:
+        row = self._conn.execute(
+            """
+            SELECT run_id, request_fingerprint, tenant_id, patient_id, task_id, snapshot_id,
+                   policy_version, status, outcome, proposal_id, created_at, updated_at
+            FROM specialist_task_runs WHERE run_id = ?;
+            """,
+            (run_id,),
+        ).fetchone()
+        return self._row_to_specialist_run(row) if row else None
+
+    @staticmethod
+    def _row_to_specialist_run(row: sqlite3.Row) -> Dict[str, Any]:
+        return {
+            "run_id": str(row["run_id"]),
+            "request_fingerprint": str(row["request_fingerprint"]),
+            "tenant_id": str(row["tenant_id"]),
+            "patient_id": str(row["patient_id"]),
+            "task_id": str(row["task_id"]),
+            "snapshot_id": str(row["snapshot_id"]),
+            "policy_version": str(row["policy_version"]),
+            "status": str(row["status"]),
+            "outcome": row["outcome"],
+            "proposal_id": row["proposal_id"],
+            "created_at": str(row["created_at"]),
+            "updated_at": str(row["updated_at"]),
+        }
+
+    def insert_specialist_run(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        run_id: str,
+        request_fingerprint: str,
+        tenant_id: str,
+        patient_id: str,
+        task_id: str,
+        snapshot_id: str,
+        policy_version: str,
+        status: str,
+        outcome: Optional[str] = None,
+        proposal_id: Optional[str] = None,
+        created_at: Optional[str] = None,
+    ) -> None:
+        ts = created_at or _utc_now()
+        conn.execute(
+            """
+            INSERT INTO specialist_task_runs (
+                run_id, request_fingerprint, tenant_id, patient_id, task_id, snapshot_id,
+                policy_version, status, outcome, proposal_id, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """,
+            (
+                run_id,
+                request_fingerprint,
+                tenant_id,
+                patient_id,
+                task_id,
+                snapshot_id,
+                policy_version,
+                status,
+                outcome,
+                proposal_id,
+                ts,
+                ts,
+            ),
+        )
+
+    def update_specialist_run(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        run_id: str,
+        status: str,
+        outcome: Optional[str],
+        proposal_id: Optional[str] = None,
+    ) -> None:
+        conn.execute(
+            """
+            UPDATE specialist_task_runs
+            SET status = ?, outcome = ?, proposal_id = COALESCE(?, proposal_id), updated_at = ?
+            WHERE run_id = ?;
+            """,
+            (status, outcome, proposal_id, _utc_now(), run_id),
+        )
+
+    def append_route_decision(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        run_id: str,
+        decision: Dict[str, Any],
+        decision_id: Optional[str] = None,
+    ) -> str:
+        did = decision_id or str(uuid.uuid4())
+        conn.execute(
+            """
+            INSERT INTO specialist_route_decisions (decision_id, run_id, decision_json, created_at)
+            VALUES (?, ?, ?, ?);
+            """,
+            (did, run_id, json.dumps(decision, sort_keys=True), _utc_now()),
+        )
+        return did
+
+    def list_route_decisions(self, *, run_id: str) -> List[Dict[str, Any]]:
+        rows = self._conn.execute(
+            """
+            SELECT decision_id, decision_json, created_at
+            FROM specialist_route_decisions WHERE run_id = ? ORDER BY created_at;
+            """,
+            (run_id,),
+        ).fetchall()
+        out: List[Dict[str, Any]] = []
+        for row in rows:
+            out.append(
+                {
+                    "decision_id": str(row["decision_id"]),
+                    "decision": json.loads(str(row["decision_json"])),
+                    "created_at": str(row["created_at"]),
+                }
+            )
+        return out
+
+    def store_specialist_proposal(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        proposal_id: str,
+        run_id: str,
+        tenant_id: str,
+        contract: Dict[str, Any],
+    ) -> None:
+        conn.execute(
+            """
+            INSERT INTO specialist_proposals (proposal_id, run_id, tenant_id, contract_json, stored_at)
+            VALUES (?, ?, ?, ?, ?);
+            """,
+            (proposal_id, run_id, tenant_id, json.dumps(contract, sort_keys=True), _utc_now()),
+        )
+
     def reset_all(self) -> None:
         with self.transaction() as conn:
             for table in (
+                "specialist_proposals",
+                "specialist_route_decisions",
+                "specialist_task_runs",
+                "evidence_snapshots",
                 "producer_submissions",
                 "task_reviews",
                 "follow_up_tasks",
