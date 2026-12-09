@@ -1,0 +1,42 @@
+# MedGemma 2 26B — gated MoE weights; NOT APPROVED FOR INFERENCE
+model_id: medgemma_2_26b
+display_name: "Google MedGemma 2 26B"
+provider: "Google"
+family: medgemma
+purpose: "Hospital-server clinical language evaluation (post-license)"
+execution_enabled: false
+status: quarantine
+admission:
+  status: not_acquired
+  format: safetensors
+  sha256_verified: false
+  pinned_sha256: ""
+  scanner_passed: false
+  evals_passed: false
+  signature: ""
+  require_shard_inventory: true
+variants:
+  - tag: base_checkpoint
+    runtime_format: safetensors
+    device: gpu
+    status: not_acquired
+    source_repo: google/medgemma-2-26B-A4B-it
+    source_revision: ""
+    r2_prefix: medx/01-quarantine-original/medgemma-2-26b/
+    expected_inventory_objects: 0
+    inventory_ref: ""
+    license: health-ai-developer-foundations
+    gated_access: true
+feature_flag:
+  name: S3M_MEDX_INFERENCE_ENABLED
+  default: false
+security:
+  preserve_quarantine: true
+  allow_model_execution: false
+  allow_external_api_calls: false
+  allow_unsafe_remote_code: false
+  require_complete_shard_hash_audit: true
+  require_independent_license_review: true
+  require_security_scan: true
+  require_signed_admission: true
+  require_runtime_evaluation: true
