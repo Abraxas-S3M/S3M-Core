@@ -1,0 +1,1 @@
+"""Local synthetic MEDX patient companion — server-bound grants, PET-linked contributions."""

@@ -22,6 +22,7 @@ from src.medical.workflow.demo_change_brief_bridge import (
     reset_demo_change_brief_store,
     seed_demo_change_brief_baseline,
 )
+from src.medical.patient_companion.binding import seed_companion_binding_for_demo_patient
 from src.medical.workflow.review_factory import reset_review_service_caches
 
 from src.medical.workflow.demo_constants import (
@@ -129,6 +130,10 @@ def seed_demo_workflow(*, db_path: str | Path | None = None) -> Dict[str, Any]:
     conn.execute("DELETE FROM medx_clinical_review")
     conn.execute("DELETE FROM medx_finding")
     conn.execute("DELETE FROM medx_record")
+    conn.execute("DELETE FROM patient_contribution_review")
+    conn.execute("DELETE FROM patient_contribution_revision")
+    conn.execute("DELETE FROM patient_contribution")
+    conn.execute("DELETE FROM medx_verified_patient_binding")
     conn.execute("DELETE FROM medx_patient")
     conn.execute("DELETE FROM medx_actor")
 
@@ -329,10 +334,15 @@ def seed_demo_workflow(*, db_path: str | Path | None = None) -> Dict[str, Any]:
         change_trigger="demo_seed",
     )
 
+    companion_binding = seed_companion_binding_for_demo_patient(
+        patient_id=patient_id, tenant_id="synthetic-tenant-a"
+    )
+
     return {
         "synthetic": True,
         "database": str(medx_demo_db_path().resolve()),
         "patient_id": patient_id,
+        "patient_companion_binding": companion_binding,
         "personal_baseline_snapshot_id": baseline.get("snapshot_id"),
         "imaging_record_id": IMAGING_RECORD_ID,
         "followup_record_id": FOLLOWUP_RECORD_ID,

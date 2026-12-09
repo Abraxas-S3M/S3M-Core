@@ -26,7 +26,14 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment", "medx:import"],
         "patient_grants": ["synthetic-*", "patient-demo-*"],
-        "source_grants": ["medplum", "ohif", "medplum_synthetic_staging", "synthetic-radiology-pacs", "*"],
+        "source_grants": [
+            "medplum",
+            "ohif",
+            "medplum_synthetic_staging",
+            "synthetic-radiology-pacs",
+            "medx.patient_companion",
+            "*",
+        ],
     },
     "care-team-revoked-imaging": {
         "tenant_id": "synthetic-tenant-a",
@@ -45,6 +52,12 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "capabilities": ["medx:read", "medx:import"],
         "patient_grants": ["synthetic-73475cb40a56"],
         "source_grants": ["monai"],
+    },
+    "synthetic-patient-demo": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:patient-contribute"],
+        "patient_grants": [],
+        "source_grants": ["medx.patient_companion"],
     },
 }
 

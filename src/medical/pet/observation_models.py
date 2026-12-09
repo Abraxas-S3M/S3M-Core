@@ -29,6 +29,7 @@ class ExclusionReason(str, Enum):
     INCOMPATIBLE_CODE = "incompatible_code"
     INCOMPATIBLE_METHOD = "incompatible_method"
     MISSING_VALUE = "missing_value"
+    PATIENT_REPORTED_UNREVIEWED = "patient_reported_unreviewed"
 
 
 @dataclass(frozen=True)

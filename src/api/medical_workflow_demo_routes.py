@@ -45,7 +45,7 @@ from src.medical.workflow.models import ClinicianReviewAction
 from src.medical.workflow.review_factory import get_demo_specialist_review_service
 from src.medical.workflow.specialist_review_service import STABLE_ROUTE_DECISION_ID, refresh_proposal_comparisons
 from src.medical.workflow.views import change_brief_view, follow_up_inbox_view, patient_timeline_view
-from src.medical.workflow.views import resolve_demo_patient_id
+from src.medical.workflow.demo_patient import resolve_demo_patient_id
 
 demo_router = APIRouter(prefix="/demo", tags=["MEDX Workflow Demo"])
 
