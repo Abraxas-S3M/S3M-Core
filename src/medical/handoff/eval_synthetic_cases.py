@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from src.medical.fhir.synthetic import generate_synthetic_bundle
-from src.medical.handoff.producer_fixture import build_deterministic_producer_contract
+from src.medical.handoff.producer_fixture import build_deterministic_producer_contract_for_eval
 from src.medical.handoff.specialist_producer import (
     CONTRACT_VERSION,
     CandidateFinding,

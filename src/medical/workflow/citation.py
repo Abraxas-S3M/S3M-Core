@@ -101,3 +101,83 @@ def verify_text_span_citation(
 
 def locator_from_dict(data: dict[str, Any]) -> dict[str, Any]:
     return dict(data)
+
+
+def _json_pointer_get(node: Any, pointer: str) -> Any:
+    """Resolve RFC6901-style pointer against a FHIR resource dict (fail closed on escape)."""
+    if not pointer.startswith("/"):
+        raise ValueError("json_pointer must start with /")
+    if pointer == "/":
+        return node
+    cur = node
+    for part in pointer.lstrip("/").split("/"):
+        if not isinstance(cur, dict):
+            raise KeyError(f"cannot traverse {pointer!r}")
+        key = part.replace("~1", "/").replace("~0", "~")
+        if key not in cur:
+            raise KeyError(f"missing segment {key!r} in {pointer!r}")
+        cur = cur[key]
+    return cur
+
+
+@dataclass(frozen=True)
+class ResolvedAnchor:
+    resource_type: str
+    resource_id: str
+    resource_path: str
+    field_locator: dict[str, Any]
+    value: Any
+
+    def anchor_path(self) -> str:
+        return self.resource_path
+
+
+def find_resources(bundle: dict[str, Any], *, resource_type: str) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for entry in bundle.get("entry") or []:
+        res = (entry or {}).get("resource") or {}
+        if str(res.get("resourceType") or "") == resource_type:
+            out.append(res)
+    return out
+
+
+def resolve_field_anchor(
+    bundle: dict[str, Any],
+    *,
+    resource_type: str,
+    resource_id: str,
+    json_pointer: str,
+) -> ResolvedAnchor:
+    """Map an immutable resource revision + field path to the cited value."""
+    matches = [
+        res
+        for res in find_resources(bundle, resource_type=resource_type)
+        if str(res.get("id") or "") == resource_id
+    ]
+    if not matches:
+        raise ValueError(f"resource {resource_type}/{resource_id} not in bundle")
+    resource = matches[0]
+    value = _json_pointer_get(resource, json_pointer)
+    path = f"{resource_type}/{resource_id}"
+    return ResolvedAnchor(
+        resource_type=resource_type,
+        resource_id=resource_id,
+        resource_path=path,
+        field_locator={"kind": "field", "json_pointer": json_pointer},
+        value=value,
+    )
+
+
+def match_anchors_for_path(
+    anchors: list[dict[str, Any]], *, resource_path: str, json_pointer: str
+) -> list[dict[str, Any]]:
+    """Detect ambiguous locator collisions across resources in one snapshot."""
+    matches: list[dict[str, Any]] = []
+    for anchor in anchors:
+        loc = anchor.get("field_locator") or {}
+        if str(anchor.get("resource_path") or "") != resource_path:
+            continue
+        if str(loc.get("json_pointer") or "") != json_pointer:
+            continue
+        matches.append(anchor)
+    return matches

@@ -35,6 +35,8 @@ from src.medical.workflow.checkpoint_service import (
     ingest_fhir_for_principal,
     record_task_review,
     reopen_task_after_invalidated_closure,
+    issue_producer_evidence_snapshot,
+    run_deterministic_producer_fixture,
     submit_producer_contract,
 )
 from src.medical.workflow.capabilities import MedxCapability
@@ -98,6 +100,13 @@ class SpecialistRouteRequest(BaseModel):
     task_params: Dict[str, Any] = Field(default_factory=dict)
     preferred_producer_id: str | None = Field(default=None, max_length=256)
     force_primary_timeout: bool = False
+
+
+class ProducerSnapshotIssueRequest(BaseModel):
+    patient_id: str = Field(..., min_length=1, max_length=128)
+    bounded_task: str = Field(..., min_length=1, max_length=256)
+    purpose: str = Field(..., min_length=1, max_length=256)
+    committed_revision_key: str = Field(..., min_length=8, max_length=128)
 
 
 class WorkflowPatient360Request(BaseModel):
@@ -415,6 +424,21 @@ async def medx_workflow_task_reopen(
         store=get_medx_store(),
         task_id=task_id,
         reason=req.reason,
+    )
+
+
+@workflow_router.post("/producer/evidence-snapshot")
+async def medx_workflow_producer_snapshot(
+    req: ProducerSnapshotIssueRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return issue_producer_evidence_snapshot(
+        principal=principal,
+        store=get_medx_store(),
+        patient_id=req.patient_id,
+        bounded_task=req.bounded_task,
+        purpose=req.purpose,
+        committed_revision_key=req.committed_revision_key,
     )
 
 
