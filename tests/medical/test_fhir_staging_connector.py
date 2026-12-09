@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import copy
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 import pytest
 
-from src.medical.fhir.fixture_service import FixtureServiceError, LocalFixtureFhirService
+from src.medical.fhir.fixture_service import LocalFixtureFhirService
 from src.medical.fhir.staging_checkpoint import MedxFhirStagingCheckpointStore
 from src.medical.fhir.staging_config import clear_fhir_staging_local_config_cache, load_fhir_staging_local_config
 from src.medical.fhir.staging_connector import (
@@ -170,11 +170,10 @@ def test_trusted_source_catalog_mismatch_raises(staging_stores):
 
 def test_fixture_replay_page_returns_digest(staging_stores):
     _intake, _checkpoint, fixture = staging_stores
-    from src.medical.fhir.store import content_digest
+    from src.medical.fhir.fixture_service import fixture_replay_summary
 
     page_id = fixture.catalog.pages[0].page_id
-    payload = fixture.replay_page(page_id, authorization_header=f"Bearer {fixture.bearer_token}")
-    bundle = payload["envelope"]["bundle"]
-    assert content_digest(bundle)
+    summary = fixture_replay_summary(fixture, page_id)
+    assert summary["bundle_digest"]
     clear_fhir_staging_local_config_cache()
     assert resolve_profile_db_path().name == "profile.db"

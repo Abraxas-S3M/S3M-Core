@@ -6,7 +6,7 @@ import json
 import logging
 from dataclasses import dataclass, field
 from http import HTTPStatus
-from typing import Any, Dict, List, Mapping, Optional, Set
+from typing import Any, Dict, Optional, Set
 from urllib.parse import parse_qs, urlparse
 
 from src.medical.fhir.fixture_catalog import FixtureCatalog, FixturePage, load_fixture_catalog
@@ -99,6 +99,30 @@ class LocalFixtureFhirService:
             if page.page_id == page_id:
                 return self._page_payload(page)
         raise FixtureServiceError("unknown_page_id", HTTPStatus.NOT_FOUND)
+
+    def ensure_authorized(self, authorization_header: Optional[str]) -> None:
+        """Fail closed on bad fixture credentials without returning auth-tainted payloads."""
+        self._authorize(authorization_header)
+
+
+def fixture_replay_summary(service: LocalFixtureFhirService, page_id: str) -> Dict[str, Any]:
+    """Operator-safe replay metadata — digest and ids only, no clinical payload or credentials."""
+    from src.medical.fhir.store import content_digest
+
+    for page in service.catalog.pages:
+        if page.page_id != page_id:
+            continue
+        envelope = page.envelope
+        bundle = envelope.get("bundle") if isinstance(envelope.get("bundle"), dict) else {}
+        return {
+            "page_id": str(page.page_id),
+            "sequence": int(page.sequence),
+            "trusted_source_id": str(service.catalog.trusted_source_id),
+            "source_adapter_id": str(envelope.get("source_adapter_id") or ""),
+            "import_idempotency_key": str(envelope.get("import_idempotency_key") or ""),
+            "bundle_digest": content_digest(bundle),
+        }
+    raise FixtureServiceError("unknown_page_id", HTTPStatus.NOT_FOUND)
 
 
 def serve_http_fixture_request(

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Optional
 
 from src.medical.fhir.staging_checkpoint import MedxFhirStagingCheckpointStore
 from src.medical.fhir.staging_config import connector_enabled, load_fhir_staging_local_config

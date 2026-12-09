@@ -12,9 +12,12 @@ _REPO = Path(__file__).resolve().parents[2]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
-from src.medical.fhir.fixture_service import FixtureServiceError, LocalFixtureFhirService
+from src.medical.fhir.fixture_service import (
+    FixtureServiceError,
+    LocalFixtureFhirService,
+    fixture_replay_summary,
+)
 from src.medical.fhir.staging_config import apply_pilot_database_env, resolve_fixture_bearer_token
-from src.medical.fhir.store import content_digest
 
 
 def main() -> int:
@@ -33,21 +36,11 @@ def main() -> int:
     service = LocalFixtureFhirService.from_config()
     auth = f"Bearer {resolve_fixture_bearer_token()}"
     try:
-        payload = service.replay_page(args.page_id, authorization_header=auth)
+        service.ensure_authorized(auth)
+        out = fixture_replay_summary(service, args.page_id)
     except FixtureServiceError as exc:
         print(json.dumps({"error": exc.code, "status": exc.status}, indent=2))
         return 1
-    envelope = payload.get("envelope") or {}
-    bundle = envelope.get("bundle") or {}
-    digest = content_digest(bundle if isinstance(bundle, dict) else {})
-    out = {
-        "page_id": payload.get("page_id"),
-        "sequence": payload.get("sequence"),
-        "trusted_source_id": payload.get("trusted_source_id"),
-        "source_adapter_id": envelope.get("source_adapter_id"),
-        "import_idempotency_key": envelope.get("import_idempotency_key"),
-        "bundle_digest": digest,
-    }
     print(json.dumps(out, indent=2))
     return 0
 
