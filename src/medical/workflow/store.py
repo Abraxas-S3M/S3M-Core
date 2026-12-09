@@ -17,9 +17,12 @@ from src.medical.workflow.comparator import SourceLifecycle
 from src.medical.workflow.constants import COMPARATOR_VERSION
 from src.medical.workflow.models import (
     AmendmentProcessingState,
+    ClinicianReviewAction,
     EvidenceRole,
     FindingReviewState,
     ImpactReasonCode,
+    RouteDecisionStatus,
+    SpecialistProposalState,
 )
 
 
@@ -173,6 +176,67 @@ class MedxWorkflowStore:
                     impact_id TEXT NOT NULL,
                     assignee TEXT,
                     created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS route_decisions (
+                    route_decision_id TEXT PRIMARY KEY,
+                    patient_id TEXT NOT NULL,
+                    change_amendment_id TEXT NOT NULL,
+                    demo_amendment_id TEXT,
+                    demo_impact_id TEXT,
+                    status TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_route_decisions_patient
+                    ON route_decisions(patient_id, status);
+
+                CREATE TABLE IF NOT EXISTS specialist_proposals (
+                    candidate_id TEXT PRIMARY KEY,
+                    route_decision_id TEXT NOT NULL,
+                    producer_id TEXT NOT NULL,
+                    producer_version TEXT NOT NULL,
+                    candidate_revision INTEGER NOT NULL DEFAULT 1,
+                    summary TEXT NOT NULL,
+                    abstained INTEGER NOT NULL DEFAULT 0,
+                    comparison_state TEXT NOT NULL,
+                    pinned_evidence_revision_id TEXT NOT NULL,
+                    source_anchors_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    UNIQUE(route_decision_id, producer_id)
+                );
+
+                CREATE TABLE IF NOT EXISTS clinician_review_commands (
+                    command_id TEXT PRIMARY KEY,
+                    route_decision_id TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    reviewed_at TEXT NOT NULL,
+                    idempotency_key TEXT UNIQUE,
+                    expected_candidate_id TEXT,
+                    expected_candidate_revision INTEGER,
+                    expected_evidence_revision_id TEXT NOT NULL,
+                    comparison_disposition TEXT,
+                    evidence_checkpoint_event_seq INTEGER,
+                    producer_version TEXT,
+                    accepted_source_anchors_json TEXT,
+                    payload_json TEXT NOT NULL,
+                    resulting_finding_revision_id TEXT
+                );
+                CREATE INDEX IF NOT EXISTS idx_review_cmds_route
+                    ON clinician_review_commands(route_decision_id, reviewed_at);
+
+                CREATE TABLE IF NOT EXISTS review_history (
+                    history_id TEXT PRIMARY KEY,
+                    route_decision_id TEXT NOT NULL,
+                    finding_id TEXT NOT NULL,
+                    finding_revision_id TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL,
+                    snapshot_json TEXT NOT NULL,
+                    read_only INTEGER NOT NULL DEFAULT 1
                 );
                 """
             )
@@ -545,3 +609,347 @@ class MedxWorkflowStore:
                 (task_id, impact_id, assignee, _utc_now()),
             )
         return task_id
+
+    def upsert_route_decision(
+        self,
+        *,
+        route_decision_id: str,
+        patient_id: str,
+        change_amendment_id: str,
+        demo_amendment_id: Optional[str],
+        demo_impact_id: Optional[str],
+        status: RouteDecisionStatus = RouteDecisionStatus.OPEN,
+    ) -> dict[str, Any]:
+        now = _utc_now()
+        with self.transaction() as conn:
+            conn.execute(
+                """
+                INSERT INTO route_decisions (
+                    route_decision_id, patient_id, change_amendment_id, demo_amendment_id,
+                    demo_impact_id, status, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(route_decision_id) DO UPDATE SET
+                    status = excluded.status,
+                    demo_amendment_id = COALESCE(excluded.demo_amendment_id, route_decisions.demo_amendment_id),
+                    demo_impact_id = COALESCE(excluded.demo_impact_id, route_decisions.demo_impact_id),
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    route_decision_id,
+                    patient_id,
+                    change_amendment_id,
+                    demo_amendment_id,
+                    demo_impact_id,
+                    status.value,
+                    now,
+                    now,
+                ),
+            )
+        return self.get_route_decision(route_decision_id) or {}
+
+    def get_route_decision(self, route_decision_id: str) -> Optional[dict[str, Any]]:
+        row = self._conn.execute(
+            "SELECT * FROM route_decisions WHERE route_decision_id = ?",
+            (route_decision_id,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def list_route_decisions(self, patient_id: str) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            """
+            SELECT * FROM route_decisions WHERE patient_id = ?
+            ORDER BY updated_at DESC
+            """,
+            (patient_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def set_route_decision_status(self, route_decision_id: str, status: RouteDecisionStatus) -> None:
+        with self.transaction() as conn:
+            conn.execute(
+                "UPDATE route_decisions SET status = ?, updated_at = ? WHERE route_decision_id = ?",
+                (status.value, _utc_now(), route_decision_id),
+            )
+
+    def upsert_specialist_proposal(
+        self,
+        *,
+        candidate_id: str,
+        route_decision_id: str,
+        producer_id: str,
+        producer_version: str,
+        summary: str,
+        pinned_evidence_revision_id: str,
+        source_anchors: list[dict[str, Any]],
+        abstained: bool = False,
+        comparison_state: SpecialistProposalState = SpecialistProposalState.READY,
+        candidate_revision: int = 1,
+    ) -> dict[str, Any]:
+        now = _utc_now()
+        with self.transaction() as conn:
+            conn.execute(
+                """
+                INSERT INTO specialist_proposals (
+                    candidate_id, route_decision_id, producer_id, producer_version,
+                    candidate_revision, summary, abstained, comparison_state,
+                    pinned_evidence_revision_id, source_anchors_json, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(route_decision_id, producer_id) DO UPDATE SET
+                    producer_version = excluded.producer_version,
+                    candidate_revision = specialist_proposals.candidate_revision + 1,
+                    summary = excluded.summary,
+                    abstained = excluded.abstained,
+                    comparison_state = excluded.comparison_state,
+                    pinned_evidence_revision_id = excluded.pinned_evidence_revision_id,
+                    source_anchors_json = excluded.source_anchors_json,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    candidate_id,
+                    route_decision_id,
+                    producer_id,
+                    producer_version,
+                    candidate_revision,
+                    summary,
+                    1 if abstained else 0,
+                    comparison_state.value,
+                    pinned_evidence_revision_id,
+                    json.dumps(source_anchors, ensure_ascii=True, sort_keys=True),
+                    now,
+                    now,
+                ),
+            )
+        return self.get_specialist_proposal(candidate_id) or {}
+
+    def get_specialist_proposal(self, candidate_id: str) -> Optional[dict[str, Any]]:
+        row = self._conn.execute(
+            "SELECT * FROM specialist_proposals WHERE candidate_id = ?",
+            (candidate_id,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def list_proposals_for_route(self, route_decision_id: str) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            """
+            SELECT * FROM specialist_proposals WHERE route_decision_id = ?
+            ORDER BY producer_id
+            """,
+            (route_decision_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def bump_candidate_revision(self, candidate_id: str, *, comparison_state: SpecialistProposalState) -> int:
+        now = _utc_now()
+        with self.transaction() as conn:
+            row = conn.execute(
+                "SELECT candidate_revision FROM specialist_proposals WHERE candidate_id = ?",
+                (candidate_id,),
+            ).fetchone()
+            if row is None:
+                raise ValueError("candidate_not_found")
+            new_rev = int(row["candidate_revision"]) + 1
+            conn.execute(
+                """
+                UPDATE specialist_proposals
+                SET candidate_revision = ?, comparison_state = ?, updated_at = ?
+                WHERE candidate_id = ?
+                """,
+                (new_rev, comparison_state.value, now, candidate_id),
+            )
+        return new_rev
+
+    def list_finding_revisions(self, finding_id: str) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            """
+            SELECT * FROM finding_revisions WHERE finding_id = ?
+            ORDER BY revision_number ASC
+            """,
+            (finding_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def append_finding_revision(
+        self,
+        *,
+        finding_id: str,
+        finding_revision_id: str,
+        summary: str,
+        review_state: FindingReviewState,
+        clinician_id: str,
+        rationale: str,
+        predecessor_revision_id: Optional[str] = None,
+    ) -> dict[str, Any]:
+        revisions = self.list_finding_revisions(finding_id)
+        next_number = (int(revisions[-1]["revision_number"]) + 1) if revisions else 1
+        now = _utc_now()
+        with self.transaction() as conn:
+            conn.execute(
+                """
+                INSERT INTO finding_revisions (
+                    finding_revision_id, finding_id, revision_number, summary, review_state, committed_at
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (finding_revision_id, finding_id, next_number, summary, review_state.value, now),
+            )
+            conn.execute(
+                """
+                INSERT INTO finding_decisions (decision_id, finding_revision_id, clinician_id, rationale, decided_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (str(uuid4()), finding_revision_id, clinician_id, rationale, now),
+            )
+            if predecessor_revision_id is not None:
+                prev = self.get_finding_revision(predecessor_revision_id)
+                if prev is not None:
+                    conn.execute(
+                        """
+                        UPDATE finding_revisions SET review_state = ?
+                        WHERE finding_revision_id = ? AND review_state = ?
+                        """,
+                        (FindingReviewState.PENDING_REVIEW.value, predecessor_revision_id, FindingReviewState.APPROVED.value),
+                    )
+        return self.get_finding_revision(finding_revision_id) or {}
+
+    def copy_edges_to_revision(self, *, from_revision_id: str, to_revision_id: str) -> None:
+        rows = self._conn.execute(
+            "SELECT * FROM evidence_edges WHERE finding_revision_id = ?",
+            (from_revision_id,),
+        ).fetchall()
+        with self.transaction() as conn:
+            for row in rows:
+                conn.execute(
+                    """
+                    INSERT INTO evidence_edges (
+                        edge_id, finding_revision_id, source_id, field_path, span_anchor,
+                        evidence_role, restricted, pinned_source_revision_id
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        f"{row['edge_id']}-{to_revision_id[-6:]}",
+                        to_revision_id,
+                        row["source_id"],
+                        row["field_path"],
+                        row["span_anchor"],
+                        row["evidence_role"],
+                        row["restricted"],
+                        row["pinned_source_revision_id"],
+                    ),
+                )
+
+    def update_edge_pinned_revision(self, edge_id: str, pinned_source_revision_id: str) -> None:
+        with self.transaction() as conn:
+            conn.execute(
+                "UPDATE evidence_edges SET pinned_source_revision_id = ? WHERE edge_id = ?",
+                (pinned_source_revision_id, edge_id),
+            )
+
+    def set_edge_restricted(self, edge_id: str, restricted: bool) -> None:
+        with self.transaction() as conn:
+            conn.execute(
+                "UPDATE evidence_edges SET restricted = ? WHERE edge_id = ?",
+                (1 if restricted else 0, edge_id),
+            )
+
+    def record_clinician_review_command(
+        self,
+        *,
+        command_id: str,
+        route_decision_id: str,
+        actor_id: str,
+        action: ClinicianReviewAction,
+        idempotency_key: Optional[str],
+        expected_candidate_id: Optional[str],
+        expected_candidate_revision: Optional[int],
+        expected_evidence_revision_id: str,
+        comparison_disposition: Optional[str],
+        evidence_checkpoint_event_seq: Optional[int],
+        producer_version: Optional[str],
+        accepted_source_anchors: list[dict[str, Any]],
+        payload: dict[str, Any],
+        resulting_finding_revision_id: Optional[str],
+    ) -> dict[str, Any]:
+        now = _utc_now()
+        with self.transaction() as conn:
+            conn.execute(
+                """
+                INSERT INTO clinician_review_commands (
+                    command_id, route_decision_id, actor_id, action, reviewed_at,
+                    idempotency_key, expected_candidate_id, expected_candidate_revision,
+                    expected_evidence_revision_id, comparison_disposition,
+                    evidence_checkpoint_event_seq, producer_version,
+                    accepted_source_anchors_json, payload_json, resulting_finding_revision_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    command_id,
+                    route_decision_id,
+                    actor_id,
+                    action.value,
+                    now,
+                    idempotency_key,
+                    expected_candidate_id,
+                    expected_candidate_revision,
+                    expected_evidence_revision_id,
+                    comparison_disposition,
+                    evidence_checkpoint_event_seq,
+                    producer_version,
+                    json.dumps(accepted_source_anchors, ensure_ascii=True, sort_keys=True),
+                    json.dumps(payload, ensure_ascii=True, sort_keys=True),
+                    resulting_finding_revision_id,
+                ),
+            )
+        return {"command_id": command_id, "reviewed_at": now}
+
+    def get_review_command_by_idempotency(self, idempotency_key: str) -> Optional[dict[str, Any]]:
+        row = self._conn.execute(
+            "SELECT * FROM clinician_review_commands WHERE idempotency_key = ?",
+            (idempotency_key,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def append_review_history(
+        self,
+        *,
+        route_decision_id: str,
+        finding_id: str,
+        finding_revision_id: str,
+        actor_id: str,
+        action: ClinicianReviewAction,
+        snapshot: dict[str, Any],
+    ) -> str:
+        history_id = str(uuid4())
+        with self.transaction() as conn:
+            conn.execute(
+                """
+                INSERT INTO review_history (
+                    history_id, route_decision_id, finding_id, finding_revision_id,
+                    actor_id, action, recorded_at, snapshot_json, read_only
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """,
+                (
+                    history_id,
+                    route_decision_id,
+                    finding_id,
+                    finding_revision_id,
+                    actor_id,
+                    action.value,
+                    _utc_now(),
+                    json.dumps(snapshot, ensure_ascii=True, sort_keys=True),
+                ),
+            )
+        return history_id
+
+    def list_review_history(self, route_decision_id: str) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            """
+            SELECT * FROM review_history WHERE route_decision_id = ?
+            ORDER BY recorded_at ASC
+            """,
+            (route_decision_id,),
+        ).fetchall()
+        out: list[dict[str, Any]] = []
+        for row in rows:
+            item = dict(row)
+            item["snapshot"] = json.loads(item.pop("snapshot_json"))
+            out.append(item)
+        return out

@@ -1,8 +1,10 @@
 const FIXTURE_TOKEN = "medx-synthetic-fixture-v1";
 const API = "/api/medx/workflow/demo";
 
-let meta = { default_task_id: "", default_record_id: "" };
+let meta = { default_task_id: "", default_record_id: "", default_route_decision_id: "" };
 let actionGeneration = 0;
+let reviewView = null;
+let selectedCandidateId = null;
 
 function actorHeaders() {
   const actor = document.getElementById("actor-select").value;
@@ -38,7 +40,7 @@ async function api(path, options = {}) {
 }
 
 function showView(name) {
-  for (const v of ["timeline", "change-brief", "inbox", "multimodal-review"]) {
+  for (const v of ["timeline", "change-brief", "inbox", "multimodal-review", "review"]) {
     document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
     document.getElementById("nav-" + v).classList.toggle("active", v === name);
   }
@@ -133,8 +135,164 @@ async function loadMultimodalReview(studyKey) {
   return data;
 }
 
+function statePill(state) {
+  const map = {
+    ready: "state-ready",
+    stale_evidence: "state-stale",
+    pending_comparison: "state-stale",
+    restricted_evidence: "state-restricted",
+    completed_review: "state-completed",
+    specialist_abstention: "state-abstained",
+  };
+  const cls = map[state] || "state-abstained";
+  return `<span class="state-pill ${cls}">${state.replaceAll("_", " ")}</span>`;
+}
+
+function renderReview(data) {
+  reviewView = data;
+  const statusEl = document.getElementById("review-route-status");
+  const root = document.getElementById("review-content");
+  if (!data || !data.proposals || !data.proposals.length) {
+    statusEl.textContent = "No open route decision — submit a material amendment first.";
+    root.innerHTML = "<p>Review queue empty.</p>";
+    return;
+  }
+  statusEl.textContent = `Route ${data.route_decision_id} — status ${data.status}. Evidence revision ${data.current_evidence_revision_id}.`;
+  const history = (data.review_history || [])
+    .map(
+      (h) =>
+        `<li>${h.recorded_at}: ${h.action} by ${h.actor_id} (read-only snapshot retained)</li>`
+    )
+    .join("");
+  const proposals = data.proposals
+    .map((p) => {
+      const selected = p.candidate_id === selectedCandidateId ? "true" : "false";
+      const passages = (p.passages || [])
+        .map((pass) => {
+          if (pass.restricted) {
+            return `<p><strong>${pass.field_path}:</strong> <em>restricted — passage withheld</em></p>`;
+          }
+          return `<p><strong>${pass.field_path}:</strong> <span class="passage">${pass.passage || "—"}</span></p>`;
+        })
+        .join("");
+      return `<article class="proposal-card" tabindex="0" role="button" data-candidate="${p.candidate_id}" aria-selected="${selected}" aria-label="Proposal ${p.producer_id}">
+      <h3>${p.producer_id} <small>(${p.producer_version})</small></h3>
+      ${statePill(p.comparison_state)}
+      <p>${p.summary}</p>
+      <p><strong>Disposition:</strong> ${p.comparison_disposition || "—"}</p>
+      <div>${passages}</div>
+    </article>`;
+    })
+    .join("");
+  root.innerHTML = `
+    <h3>Prior finding revision</h3>
+    <pre>${data.prior_finding_revision ? JSON.stringify(data.prior_finding_revision, null, 2) : "—"}</pre>
+    <h3>Specialist proposals</h3>
+    ${proposals}
+    <h3>Review history</h3>
+    <ul>${history || "<li>None yet</li>"}</ul>
+  `;
+  root.querySelectorAll(".proposal-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      selectedCandidateId = card.getAttribute("data-candidate");
+      renderReview(reviewView);
+    });
+    card.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        selectedCandidateId = card.getAttribute("data-candidate");
+        renderReview(reviewView);
+      }
+    });
+  });
+}
+
+function renderBaselineChart(timelineData) {
+  const region = document.getElementById("baseline-chart-region");
+  const baselines = timelineData.personal_baselines || [];
+  if (!baselines.length) {
+    region.innerHTML = "<p><strong>Personal baseline:</strong> not computed yet.</p>";
+    return;
+  }
+  const bl = baselines[0];
+  const chart = bl.chart || {};
+  const points = chart.points || [];
+  if (!points.length) {
+    region.innerHTML = `<p><strong>${chart.accessible_summary || "Baseline unavailable."}</strong></p>`;
+    return;
+  }
+  const width = 520;
+  const height = 200;
+  const pad = 30;
+  const xs = points.map((p) => new Date(p.effective_at).getTime());
+  const ys = points.map((p) => p.value);
+  const xmin = Math.min(...xs);
+  const xmax = Math.max(...xs);
+  const ymin = Math.min(...ys) - 0.3;
+  const ymax = Math.max(...ys) + 0.3;
+  const xScale = (t) => pad + ((t - xmin) / (xmax - xmin || 1)) * (width - pad * 2);
+  const yScale = (v) => height - pad - ((v - ymin) / (ymax - ymin || 1)) * (height - pad * 2);
+  const poly = points
+    .sort((a, b) => new Date(a.effective_at) - new Date(b.effective_at))
+    .map((p) => `${xScale(new Date(p.effective_at).getTime())},${yScale(p.value)}`)
+    .join(" ");
+  const median = chart.baseline_median;
+  const medianY = median ? yScale(parseFloat(median)) : null;
+  region.innerHTML = `
+    <div class="baseline-chart" role="img" aria-label="${chart.accessible_summary || "HbA1c baseline chart"}">
+      <h3>${bl.title || "Personal baseline"}</h3>
+      <p id="baseline-summary">${chart.accessible_summary || ""}</p>
+      <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-labelledby="baseline-summary">
+        <text x="${pad}" y="16" fill="#c8d6e5" font-size="12">${chart.display || ""} (${chart.unit || ""})</text>
+        ${medianY !== null ? `<line x1="${pad}" y1="${medianY}" x2="${width - pad}" y2="${medianY}" stroke="#5dade2" stroke-dasharray="4 3" />` : ""}
+        <polyline fill="none" stroke="#58d68d" stroke-width="2" points="${poly}" />
+        ${points
+          .map(
+            (p) => `
+          <circle cx="${xScale(new Date(p.effective_at).getTime())}" cy="${yScale(p.value)}" r="4" fill="#f7dc6f">
+            <title>${p.effective_at}: ${p.value}${p.unit} (${p.source_id})</title>
+          </circle>`
+          )
+          .join("")}
+      </svg>
+      <div class="baseline-evidence-list" aria-label="Observation evidence links">
+        ${points
+          .map(
+            (p) =>
+              `<button type="button" data-revision="${p.revision_id}" aria-label="Open evidence for ${p.effective_at}">Evidence ${p.revision_id.slice(-6)}</button>`
+          )
+          .join("")}
+      </div>
+      <pre id="baseline-evidence-detail" class="hidden" aria-live="polite"></pre>
+    </div>`;
+  region.querySelectorAll("button[data-revision]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const rev = btn.getAttribute("data-revision");
+      try {
+        const detail = await api(`/observations/${encodeURIComponent(rev)}`);
+        const pre = document.getElementById("baseline-evidence-detail");
+        pre.classList.remove("hidden");
+        pre.textContent = JSON.stringify(detail, null, 2);
+      } catch (e) {
+        setStatus(String(e.message), "error");
+      }
+    });
+  });
+}
+
+async function loadReviewPanel() {
+  if (!meta.default_route_decision_id) {
+    setStatus("Review route id missing from meta.", "error");
+    return;
+  }
+  const data = await api(`/route-decisions/${meta.default_route_decision_id}`);
+  renderReview(data);
+  showView("review");
+}
+
 function renderTimeline(data) {
   const root = document.getElementById("timeline-content");
+  renderBaselineChart(data);
   if (!data.records || !data.records.length) {
     root.innerHTML = "<p>Empty — seed the demo to populate synthetic records.</p>";
     return;
@@ -254,6 +412,12 @@ document.getElementById("btn-refresh-multimodal")?.addEventListener("click", () 
   runAction(() => loadMultimodalReview(document.getElementById("study-select").value))
 );
 
+document.getElementById("nav-review").addEventListener("click", (e) => {
+  e.preventDefault();
+  showView("review");
+  if (!reviewView) loadReviewPanel().catch((e) => setStatus(String(e.message), "error"));
+});
+
 document.getElementById("btn-reset").addEventListener("click", () =>
   runAction(() => api("/reset", { method: "POST" }))
 );
@@ -280,6 +444,36 @@ document.getElementById("btn-replay").addEventListener("click", () =>
       body: JSON.stringify({ record_id: meta.default_record_id }),
     })
   )
+);
+document.getElementById("btn-load-review").addEventListener("click", () =>
+  runAction(() => loadReviewPanel())
+);
+document.getElementById("btn-refresh-comparison").addEventListener("click", () =>
+  runAction(async () => {
+    await api(`/route-decisions/${meta.default_route_decision_id}/refresh-comparison`, { method: "POST" });
+    return loadReviewPanel();
+  })
+);
+document.getElementById("btn-submit-correct").addEventListener("click", () =>
+  runAction(async () => {
+    if (!reviewView) await loadReviewPanel();
+    const cand = (reviewView.proposals || []).find((p) => p.candidate_id === selectedCandidateId) ||
+      reviewView.proposals[0];
+    if (!cand) throw new Error("Select a proposal to correct.");
+    const corrected = `Clinician-corrected: ${cand.summary.slice(0, 120)}…`;
+    await api(`/route-decisions/${meta.default_route_decision_id}/review`, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "correct",
+        expected_candidate_id: cand.candidate_id,
+        expected_candidate_revision: cand.candidate_revision,
+        expected_evidence_revision_id: reviewView.current_evidence_revision_id,
+        corrected_summary: corrected,
+        idempotency_key: `ui-${Date.now()}`,
+      }),
+    });
+    await loadReviewPanel();
+  })
 );
 
 document.getElementById("btn-ack").addEventListener("click", () =>
@@ -320,6 +514,9 @@ document.addEventListener("keydown", (ev) => {
     t: "btn-transfer",
     c: "btn-close",
     i: "btn-refresh-multimodal",
+    v: "btn-load-review",
+    f: "btn-refresh-comparison",
+    x: "btn-submit-correct",
   };
   const id = map[key];
   if (id) document.getElementById(id)?.click();

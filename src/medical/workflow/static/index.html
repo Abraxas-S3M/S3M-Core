@@ -15,6 +15,7 @@
         <a href="#change-brief" id="nav-change-brief">Change Brief</a>
         <a href="#inbox" id="nav-inbox">Follow-up Inbox</a>
         <a href="#multimodal-review" id="nav-multimodal-review">Multimodal Review</a>
+        <a href="#review" id="nav-review">Clinician Review</a>
       </nav>
     </header>
 
@@ -31,6 +32,7 @@
       <button type="button" id="btn-unrelated" accesskey="u">Unrelated edit (U)</button>
       <button type="button" id="btn-material" accesskey="m">Material amendment (M)</button>
       <button type="button" id="btn-replay" accesskey="p">Replay amendment (P)</button>
+      <button type="button" id="btn-load-review" accesskey="v">Load review panel (V)</button>
     </aside>
 
     <main id="main" tabindex="-1">
@@ -38,6 +40,7 @@
 
       <section id="view-timeline" class="view" aria-labelledby="nav-timeline">
         <h2>Patient Timeline</h2>
+        <div id="baseline-chart-region" class="panel" aria-label="Personal baseline chart"></div>
         <div id="timeline-content" class="panel"></div>
       </section>
 
@@ -65,6 +68,16 @@
           <button type="button" id="btn-ack" accesskey="a">Acknowledge (A)</button>
           <button type="button" id="btn-transfer" accesskey="t">Transfer to coordinator (T)</button>
           <button type="button" id="btn-close" accesskey="c">Close with review (C)</button>
+        </div>
+      </section>
+
+      <section id="view-review" class="view hidden" aria-labelledby="nav-review">
+        <h2>Clinician Review — Specialist Proposals</h2>
+        <p id="review-route-status" class="review-status" role="status" aria-live="polite"></p>
+        <div id="review-content" class="panel"></div>
+        <div class="review-actions task-actions">
+          <button type="button" id="btn-refresh-comparison" accesskey="f">Refresh comparison (F)</button>
+          <button type="button" id="btn-submit-correct" accesskey="x">Correct &amp; record review (X)</button>
         </div>
       </section>
     </main>

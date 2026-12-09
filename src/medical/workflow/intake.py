@@ -10,7 +10,13 @@ from typing import Any, Dict, List, Optional, Tuple
 from fastapi import HTTPException
 
 from src.medical.workflow.db import get_medx_workflow_connection, migrate_schema
+from src.medical.workflow.demo_change_brief_bridge import (
+    demo_finding_constants,
+    record_demo_report_amendment_in_change_brief,
+)
 from src.medical.workflow.principal import MedxWorkflowPrincipal
+from src.medical.workflow.review_factory import get_demo_specialist_review_service
+from src.medical.workflow.specialist_review_service import STABLE_ROUTE_DECISION_ID
 
 _OBLIGATION_IMAGING_NODULE = "imaging-nodule-followup"
 
@@ -272,6 +278,40 @@ def submit_report_amendment(
             new_body=new_body,
             replay=replay,
         )
+
+    # Sync Prompt 12–15 change-brief persistence and specialist route decisions for demo patients.
+    if material:
+        from src.medical.workflow.demo_change_brief_bridge import _fields_from_report_body
+        from src.medical.workflow.models import RouteDecisionStatus
+
+        review_svc = get_demo_specialist_review_service()
+        existing_route = review_svc.store.get_route_decision(STABLE_ROUTE_DECISION_ID)
+        prior_completed = (
+            existing_route is not None
+            and str(existing_route.get("status")) == RouteDecisionStatus.COMPLETED.value
+        )
+        cb_result = record_demo_report_amendment_in_change_brief(
+            prior_body=prior_body,
+            new_body=new_body,
+            amendment_id=amendment_id,
+        )
+        review_svc.ensure_disagreement_for_material_amendment(
+            change_amendment_id=str(cb_result["amendment_id"]),
+            demo_amendment_id=amendment_id,
+            demo_impact_id=impact_id,
+            evidence_revision_id=str(cb_result["revision_id"]),
+            source_fields=_fields_from_report_body(new_body),
+        )
+        if prior_completed:
+            review_svc.mark_route_for_reconsideration(str(cb_result["amendment_id"]))
+            meta = demo_finding_constants()
+            revisions = review_svc.store.list_finding_revisions(meta["finding_id"])
+            if revisions and revisions[-1]["review_state"] == "approved":
+                review_svc.store._conn.execute(
+                    "UPDATE finding_revisions SET review_state = ? WHERE finding_revision_id = ?",
+                    ("pending_review", revisions[-1]["finding_revision_id"]),
+                )
+                review_svc.store._conn.commit()
 
     conn.commit()
 
