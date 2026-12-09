@@ -25,6 +25,9 @@ from src.medical.workflow.tasks_service import (
     default_demo_task_id,
     transfer_task,
 )
+from src.medical.workflow.models import ClinicianReviewAction
+from src.medical.workflow.review_factory import get_demo_specialist_review_service
+from src.medical.workflow.specialist_review_service import STABLE_ROUTE_DECISION_ID, refresh_proposal_comparisons
 from src.medical.workflow.views import change_brief_view, follow_up_inbox_view, patient_timeline_view
 
 demo_router = APIRouter(prefix="/demo", tags=["MEDX Workflow Demo"])
@@ -41,6 +44,19 @@ class TransferRequest(BaseModel):
 class CloseTaskRequest(BaseModel):
     closing_record_id: str = Field(..., min_length=1, max_length=128)
     review_notes: str = Field(default="", max_length=4096)
+
+
+class ClinicianReviewRequest(BaseModel):
+    action: ClinicianReviewAction
+    expected_candidate_id: Optional[str] = Field(default=None, max_length=128)
+    expected_candidate_revision: Optional[int] = Field(default=None, ge=1)
+    expected_evidence_revision_id: str = Field(..., min_length=1, max_length=128)
+    corrected_summary: Optional[str] = Field(default=None, max_length=4096)
+    dismiss_reason: Optional[str] = Field(default=None, max_length=2048)
+    idempotency_key: Optional[str] = Field(default=None, max_length=128)
+    propose_follow_up: bool = False
+    follow_up_reason: Optional[str] = Field(default=None, max_length=2048)
+    follow_up_owner_actor_id: Optional[str] = Field(default=None, max_length=128)
 
 
 @demo_router.post("/seed")
@@ -179,5 +195,70 @@ async def medx_demo_meta(
         "default_task_id": default_demo_task_id(),
         "default_record_id": IMAGING_RECORD_ID,
         "followup_record_id": FOLLOWUP_RECORD_ID,
+        "default_route_decision_id": STABLE_ROUTE_DECISION_ID,
         "fixture_actor": principal.actor_id,
     }
+
+
+@demo_router.get("/route-decisions/{route_decision_id}")
+async def medx_demo_route_decision(
+    route_decision_id: str,
+    include_restricted: bool = False,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    svc = get_demo_specialist_review_service()
+    return svc.route_decision_view(
+        principal=principal,
+        route_decision_id=route_decision_id,
+        include_restricted=include_restricted,
+    )
+
+
+@demo_router.post("/route-decisions/{route_decision_id}/refresh-comparison")
+async def medx_demo_refresh_route_comparison(
+    route_decision_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    svc = get_demo_specialist_review_service()
+    return refresh_proposal_comparisons(svc, route_decision_id)
+
+
+@demo_router.post("/route-decisions/{route_decision_id}/review")
+async def medx_demo_submit_review(
+    route_decision_id: str,
+    req: ClinicianReviewRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    svc = get_demo_specialist_review_service()
+    follow_up = None
+    if req.propose_follow_up:
+        follow_up = {
+            "propose_follow_up": True,
+            "reason": req.follow_up_reason,
+            "owner_actor_id": req.follow_up_owner_actor_id,
+        }
+    return svc.submit_review_command(
+        principal=principal,
+        route_decision_id=route_decision_id,
+        action=req.action,
+        expected_candidate_id=req.expected_candidate_id,
+        expected_candidate_revision=req.expected_candidate_revision,
+        expected_evidence_revision_id=req.expected_evidence_revision_id,
+        corrected_summary=req.corrected_summary,
+        dismiss_reason=req.dismiss_reason,
+        idempotency_key=req.idempotency_key,
+        follow_up=follow_up,
+    )
+
+
+@demo_router.post("/controls/revoke-restricted-source")
+async def medx_demo_revoke_restricted_source(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    """Demo control: mark contradicting edge restricted to exercise permission boundaries."""
+    from src.medical.workflow.demo_change_brief_bridge import demo_finding_constants
+
+    svc = get_demo_specialist_review_service()
+    meta = demo_finding_constants()
+    svc.store.set_edge_restricted(meta["edge_nodule"], True)
+    return {"synthetic": True, "restricted_edge": meta["edge_nodule"]}
