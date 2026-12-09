@@ -3,7 +3,7 @@
   "reconstructed_review": {
     "mode": "historical",
     "checkpoint": {
-      "checkpoint_id": "a3f21f42-1aa3-4e43-ac29-741f6a665a01",
+      "checkpoint_id": "952c5c30-b75a-47f2-8890-dacb744d4ce9",
       "label": "after_first_review",
       "txn_serial": 2,
       "review_id": "rev-001"
@@ -54,7 +54,7 @@
           "statement": "Suboptimal glycemic control (synthetic)",
           "clinical_event_time": "2026-06-01T09:00:00+00:00",
           "recorded_txn_serial": 1,
-          "event_id": "7dd0acde-fbe0-4a0d-a46d-f6ce30d3e864",
+          "event_id": "d1045d25-e117-40a2-857a-6109418f65e6",
           "superseded": false,
           "amends_revision_id": null
         }
@@ -80,7 +80,7 @@
           "review_id": "rev-001",
           "verdict": "acknowledged",
           "recorded_txn_serial": 2,
-          "event_id": "a0d55a68-6ec5-4ec3-82ae-5955e314ff67",
+          "event_id": "f68efe24-7316-4006-8592-5e219905f711",
           "clinical_event_time": "2026-06-10T14:00:00+00:00"
         }
       ],
@@ -100,11 +100,11 @@
   "before_after_comparison": {
     "case_id": "synthetic-demo-case",
     "from_checkpoint": {
-      "checkpoint_id": "a3f21f42-1aa3-4e43-ac29-741f6a665a01",
+      "checkpoint_id": "952c5c30-b75a-47f2-8890-dacb744d4ce9",
       "label": "after_first_review"
     },
     "to_checkpoint": {
-      "checkpoint_id": "43b43098-b24d-47fe-806d-f05d315c6012",
+      "checkpoint_id": "bfc9ea91-9b1b-4232-b2b1-53181462ab4a",
       "label": "after_closure"
     },
     "changes": [
@@ -119,7 +119,7 @@
           "source_id": "src-radiology",
           "recorded_txn_serial": 5
         },
-        "explaining_event_id": "2f73e54a-118d-4c7c-bf42-10f9545b279b",
+        "explaining_event_id": "7e6e30cc-a92b-429c-aa9c-d685ce194ee0",
         "impact_events": []
       },
       {
@@ -131,7 +131,7 @@
           "statement": "Suboptimal glycemic control (synthetic)",
           "clinical_event_time": "2026-06-01T09:00:00+00:00",
           "recorded_txn_serial": 1,
-          "event_id": "7dd0acde-fbe0-4a0d-a46d-f6ce30d3e864",
+          "event_id": "d1045d25-e117-40a2-857a-6109418f65e6",
           "superseded": false,
           "amends_revision_id": null
         },
@@ -141,11 +141,11 @@
           "statement": "Glycemic control improved per amendment (synthetic)",
           "clinical_event_time": "2026-06-16T09:00:00+00:00",
           "recorded_txn_serial": 6,
-          "event_id": "2bee477f-3a97-4cbd-87d0-f9aa54b6114c",
+          "event_id": "6198beca-0093-4316-aba9-ace7a0c1c6b4",
           "superseded": false,
           "amends_revision_id": "find-glycemic-r1"
         },
-        "explaining_event_id": "2bee477f-3a97-4cbd-87d0-f9aa54b6114c",
+        "explaining_event_id": "6198beca-0093-4316-aba9-ace7a0c1c6b4",
         "impact_events": [
           {
             "impact_id": "imp-001",
@@ -171,7 +171,7 @@
           "status": "closed",
           "owner": "dr-beta"
         },
-        "explaining_event_id": "334edc31-ae03-4dff-ba35-02a4bb7fb75b",
+        "explaining_event_id": "2df73508-e126-43a7-a9e9-d34e6b4c6831",
         "impact_events": []
       }
     ],
