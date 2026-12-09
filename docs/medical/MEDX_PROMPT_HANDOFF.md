@@ -1,0 +1,92 @@
+# MEDX Prompt 01–02 handoff
+
+**Branch:** `cursor/medx-pet-workflow-b310`  
+**Status:** Engineering foundation (synthetic profile only; not clinically validated)
+
+## Durable stores
+
+| Store | Default path | Override |
+|-------|----------------|----------|
+| Patient Evidence Twin + workflow | `data/medx_patient_profile.db` | `S3M_MEDX_PROFILE_DB` |
+| S3M operational GUI state | `data/s3m_operational.db` | (unchanged) |
+| R2 model vault | `medx/*` prefixes | configs/medical/medx_storage.yaml |
+
+**Schema version:** `3` in `schema_meta.version` (migrations in `src/medical/pet/schema.py`).
+
+### Migration path
+
+1. Empty file → apply migrations `1..CURRENT_SCHEMA_VERSION` on first `PatientEvidenceStore()` open.
+2. Future bumps: add `MIGRATIONS[n]` only; never rewrite historical revision rows.
+
+## Prompt 01 — Patient Evidence Twin
+
+- **Principal:** `MedxPrincipal` from headers `X-Medx-Tenant-Id`, `X-Medx-Actor-Id`, `X-Medx-Patient-Scope` (comma list or `*`).
+- **Source identity:** `(tenant_id, source_namespace, resource_type, upstream_id)` → one `patient_id`.
+- **Revisions:** immutable rows in `source_revisions` with semantic digest (`canonicalization_version=1`), clinical time precision, `medx_accepted_at`, monotonic `commit_seq` (`global_commit_seq`).
+- **Intake outcomes:** `accepted`, `duplicate`, `pending` (missing predecessor), `conflicting` (same upstream version, different digest).
+- **Version selection:** `source_authority.precedence_rank` + clinical effective time + commit order; history in `binding_head_history` for as-of replay.
+- **Service:** `PatientEvidenceService` — `intake`, `current_evidence`, `source_history`, `checkpoint`.
+
+## Prompt 02 — Findings & reviews
+
+- **API prefix:** `/api/medx/workflow` (async handlers use `asyncio.to_thread` for SQLite).
+- **Findings:** immutable `finding_revisions`; edges in `finding_evidence_edges` (`supporting` | `contradicting` | `contextual`).
+- **Citations:** Unicode code point offsets `[start, end)` on a passage field; fingerprint `sha256` over `offset_unit:start:end:utf8_text`.
+- **Reviews:** append-only `clinician_reviews`; stale `expected_revision_id` → `409` (`stale_write`).
+- **Synthetic seed:** `POST /api/medx/workflow/seed-demo` — CT report with separate impression / follow-up; finding kind `report_derived_candidate`.
+
+### Example responses (abbreviated)
+
+**Seed:**
+
+```json
+{
+  "synthetic_label": "SYNTHETIC_IMAGING_WORKFLOW_SEED",
+  "evidence_revision_id": "<uuid>",
+  "finding": {
+    "finding_id": "finding-followup-nodule-001",
+    "revision_id": "<uuid>",
+    "revision_number": 1,
+    "commit_seq": 2
+  }
+}
+```
+
+**Finding detail:**
+
+```json
+{
+  "finding_id": "finding-followup-nodule-001",
+  "finding_kind": "report_derived_candidate",
+  "lifecycle_state": "pending_review",
+  "claim": {
+    "verified_observation": false,
+    "derivation": "report_text"
+  },
+  "edges": [
+    {
+      "relationship": "supporting",
+      "cited_excerpt": "SYNTHETIC — Recommend 3-month CT follow-up..."
+    }
+  ]
+}
+```
+
+## Verification
+
+```bash
+cd /agent/repos/S3M-Core
+pytest tests/medical/test_pet_repository.py tests/medical/test_workflow_repository.py tests/medical/test_workflow_api.py tests/medical/test_api_medical_routes.py -q
+```
+
+**Local verification (2026-12-09):**
+
+```
+14 passed, 3 warnings in 2.40s
+```
+
+Command: `python3 -m pytest tests/medical/test_pet_repository.py tests/medical/test_workflow_repository.py tests/medical/test_workflow_api.py tests/medical/test_api_medical_routes.py -q`
+
+## Patient 360 compatibility
+
+`src/medical/evidence.py` `build_clinical_evidence()` is unchanged; workflow persistence is separate from Patient 360 placeholder citations.
