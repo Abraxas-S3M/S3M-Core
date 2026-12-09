@@ -1,0 +1,74 @@
+# MEDX-local hospital staging rehearsal — synthetic fixture service only until hospital review.
+domain: medx
+profile_id: medx_local_pilot
+operational_status: rehearsal  # rehearsal | paused | disabled
+
+pilot:
+  synthetic_tenant_id: tenant-medx-local-pilot
+  site_id: site-synthetic-hospital-01
+  purpose_roles:
+    staging_connector: medx_fhir_staging_reader
+    evidence_bridge: medx_evidence_intake
+    operator_observability: medx_staging_observer
+  isolated_database_paths:
+    fhir_intake_db: data/medical/pilot/medx_fhir_intake.db
+    fhir_staging_checkpoint_db: data/medical/pilot/medx_fhir_staging_checkpoint.db
+    patient_profile_db: data/medical/pilot/medx_patient_profile.db
+  source_grants:
+    - medplum_synthetic_staging
+  patient_grants:
+    - patient-demo-06
+    - patient-demo-07
+
+trusted_source:
+  # Declared identity returned by the fixture service; connector fails closed on mismatch.
+  source_id: urn:medx:fixture:hospital-sim-local-01
+  source_adapter_id: medplum_synthetic_staging
+  adapter_namespace: urn:medx:intake:medplum-staging
+
+connector:
+  enabled: true
+  read_only: true
+  supported_resource_types:
+    - Patient
+    - DiagnosticReport
+    - Observation
+  pagination:
+    page_size: 1
+    # Cursor is an opaque catalog page token; empty means start of catalog.
+    cursor_param: _cursor
+  retry:
+    max_attempts: 3
+    initial_backoff_seconds: 0.05
+    max_backoff_seconds: 0.5
+    retryable_http_status:
+      - 408
+      - 429
+      - 500
+      - 503
+  timeout:
+    connect_seconds: 2.0
+    read_seconds: 5.0
+
+fixture_service:
+  mode: local_in_process  # local_in_process | http
+  base_url: http://127.0.0.1:18765
+  catalog_path: fixtures/medical/fhir/staging_rehearsal/catalog.json
+  auth:
+    bearer_token_ref: local_fixture_rehearsal_token
+    expires_at: "2099-12-31T23:59:59Z"
+  # Test-only overrides (not used in production rehearsal defaults).
+  simulation: {}
+
+evidence_bridge:
+  enabled: true
+
+future_hospital_endpoint:
+  # Placeholder — requires separate security review before any live credentials.
+  enabled: false
+  backend_id: medplum
+  base_url: ""
+  oauth_client_id_ref: ""
+  notes: >
+    Set enabled only after hospital staging appointment approval, credential vault binding,
+    and updated medx_fhir_backend.yaml execution_enabled review.

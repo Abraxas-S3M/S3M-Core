@@ -88,12 +88,24 @@ def get_primary_fhir_backend() -> FhirBackend:
 
 
 def fhir_backend_summary() -> Dict[str, Any]:
+    from src.medical.fhir.staging_config import connector_enabled, load_fhir_staging_local_config
+
     primary = get_primary_fhir_backend().descriptor().to_dict()
     alt = HapiFhirReferenceBackend().descriptor().to_dict()
     synthetic = load_fhir_backend_config().get("synthetic_mode") or {}
+    staging = load_fhir_staging_local_config()
+    future = staging.get("future_hospital_endpoint") or {}
     return {
         "primary": primary,
         "alternate_reference": alt,
         "synthetic_mode": synthetic,
         "execution_enabled": bool(load_fhir_backend_config().get("execution_enabled")),
+        "staging_rehearsal": {
+            "profile_id": str(staging.get("profile_id") or ""),
+            "operational_status": str(staging.get("operational_status") or ""),
+            "connector_enabled": connector_enabled(),
+            "future_hospital_endpoint_enabled": bool(
+                isinstance(future, dict) and future.get("enabled")
+            ),
+        },
     }

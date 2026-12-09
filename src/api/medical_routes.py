@@ -106,6 +106,20 @@ async def medx_fhir_bundle_import(req: FhirBundleImportRequest) -> Dict[str, Any
     return get_medx_orchestrator().import_fhir_bundle(req.envelope)
 
 
+@medical_router.get("/fhir/staging/status")
+async def medx_fhir_staging_status() -> Dict[str, Any]:
+    """Observability for MEDX-local FHIR staging rehearsal (no PHI in payload)."""
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_observability()
+
+
+@medical_router.post("/fhir/staging/sync")
+async def medx_fhir_staging_sync(resume: bool = True) -> Dict[str, Any]:
+    """Run bounded fixture pull into authorized bundle intake — synthetic rehearsal only."""
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_sync(resume=resume)
+
+
 @medical_router.post("/fhir/intake/demo06")
 async def medx_fhir_intake_demo06() -> Dict[str, Any]:
     """Fresh store, import Prompt 06 fixtures — original then amended radiology revision."""
