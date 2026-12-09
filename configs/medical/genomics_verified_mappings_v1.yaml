@@ -1,0 +1,29 @@
+# SYNTHETIC — Prompt 22 verified variant-to-chart mappings (immutable registry version).
+# Watch policy refuses to assert patient impact without a row here.
+registry_version: "genomics.verified_mappings.v1"
+registry_digest_note: "sha256 computed at load time over canonical YAML bytes"
+source_id: "synthetic-curated-germline-panel"
+mappings:
+  - variant_key: "NM_000277.2:c.1319G>A"
+    gene_symbol: "PAH"
+    patient_id: "patient-demo-genomics-primary"
+    lab_finding_id: "gf-pah-primary-001"
+    lab_report_record_id: "rec-lab-genomics-primary"
+    mapping_verified_by: "genetics-mapping-curator"
+    mapping_verified_at: "2026-02-01T12:00:00Z"
+  - variant_key: "NM_000138.4:c.8051G>A"
+    gene_symbol: "FBN1"
+    patient_id: "patient-demo-genomics-secondary"
+    lab_finding_id: "gf-fbn1-secondary-001"
+    lab_report_record_id: "rec-lab-genomics-secondary"
+    mapping_verified_by: "genetics-mapping-curator"
+    mapping_verified_at: "2026-02-01T12:00:00Z"
+  # Deliberately unmapped variant for ambiguous_mapping acceptance tests
+  - variant_key: "NM_004333.6:c.1799T>A"
+    gene_symbol: "BRAF"
+    patient_id: null
+    lab_finding_id: null
+    lab_report_record_id: null
+    mapping_verified_by: null
+    mapping_verified_at: null
+    requires_manual_mapping: true

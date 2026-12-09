@@ -11,6 +11,12 @@ _INTEGRATION_SPECS: List[Dict[str, Any]] = [
     {"integration_id": "ohif", "display_name": "OHIF DICOM Viewer", "category": "imaging_viewer", "upstream_name": "ohif"},
     {"integration_id": "monai", "display_name": "MONAI Imaging ML", "category": "imaging_analysis", "upstream_name": "monai"},
     {"integration_id": "cbioportal", "display_name": "cBioPortal Genomics", "category": "oncology_genomics", "upstream_name": "cbioportal"},
+    {
+        "integration_id": "synthetic_curated_germline_panel",
+        "display_name": "SYNTHETIC Curated Germline Panel",
+        "category": "genomics_evidence_foundation",
+        "upstream_name": "synthetic-curated-germline-panel",
+    },
     {"integration_id": "civic_v2", "display_name": "CIViC Molecular Evidence", "category": "molecular_evidence", "upstream_name": "civic_v2"},
     {"integration_id": "atlas3", "display_name": "OHDSI Atlas Cohorts", "category": "clinical_research", "upstream_name": "atlas3"},
     {"integration_id": "pyhealth", "display_name": "PyHealth Predictive ML", "category": "predictive_analytics", "upstream_name": "pyhealth"},

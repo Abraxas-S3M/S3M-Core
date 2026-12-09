@@ -14,13 +14,25 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment"],
         "patient_grants": ["synthetic-*", "patient-demo-*"],
-        "source_grants": ["medplum", "ohif", "medplum_synthetic_staging", "synthetic-radiology-pacs"],
+        "source_grants": [
+            "medplum",
+            "ohif",
+            "medplum_synthetic_staging",
+            "synthetic-radiology-pacs",
+            "synthetic-curated-germline-panel",
+        ],
     },
     "care-team-coordinator": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment"],
         "patient_grants": ["synthetic-*", "patient-demo-*"],
-        "source_grants": ["medplum", "ohif", "medplum_synthetic_staging", "synthetic-radiology-pacs"],
+        "source_grants": [
+            "medplum",
+            "ohif",
+            "medplum_synthetic_staging",
+            "synthetic-radiology-pacs",
+            "synthetic-curated-germline-panel",
+        ],
     },
     "demo-clinician": {
         "tenant_id": "synthetic-tenant-a",
@@ -40,6 +52,18 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "capabilities": ["medx:read", "medx:review"],
         "patient_grants": ["synthetic-*", "patient-demo-*"],
         "source_grants": ["medplum"],
+    },
+    "care-team-genetics": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:review", "medx:assignment"],
+        "patient_grants": ["synthetic-*", "patient-demo-*", "patient-demo-genomics-*"],
+        "source_grants": ["synthetic-curated-germline-panel", "synthetic-reference-lab"],
+    },
+    "care-team-revoked-genetics": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:review"],
+        "patient_grants": ["synthetic-*", "patient-demo-genomics-*"],
+        "source_grants": ["synthetic-reference-lab"],
     },
     "demo-auditor": {
         "tenant_id": "synthetic-tenant-a",
