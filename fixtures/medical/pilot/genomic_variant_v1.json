@@ -1,0 +1,14 @@
+{
+  "synthetic_label": "SYNTHETIC_GENOMIC_REINTERPRETATION_V1",
+  "patient_id": "patient-demo-06",
+  "variant_id": "var-BRCA1-demo-syn",
+  "gene": "BRCA1",
+  "transcript": "NM_007294.4",
+  "hgvs_c": "c.5266dupC",
+  "hgvs_p": "p.Gln1756ProfsTer74",
+  "classification": "likely_pathogenic",
+  "curator_release": "clinvar-synthetic-2026-01",
+  "evidence_revision_id": "genomic-rev-v1",
+  "review_state": "approved",
+  "summary": "SYNTHETIC — Initial curator release classified variant as likely pathogenic for research context only."
+}

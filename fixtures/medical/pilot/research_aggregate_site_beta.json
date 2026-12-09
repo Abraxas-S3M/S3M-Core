@@ -1,0 +1,19 @@
+{
+  "synthetic_label": "SYNTHETIC_RESEARCH_AGGREGATE_SITE_BETA",
+  "site_id": "research-site-beta",
+  "cohort_id": "cohort-demo06-pulm-nodule",
+  "approved_at": "2026-06-01T00:00:00+00:00",
+  "aggregate_version": 1,
+  "metrics": {
+    "eligible_subjects": 95,
+    "included_subjects": 80,
+    "suppressed_subjects": 15,
+    "suppression_reasons": {
+      "k_anonymity": 9,
+      "site_policy": 6
+    },
+    "mean_nodule_mm": 7.1,
+    "three_month_followup_rate": 0.58
+  },
+  "reproducibility_digest": "sha256:beta-demo06-v1"
+}

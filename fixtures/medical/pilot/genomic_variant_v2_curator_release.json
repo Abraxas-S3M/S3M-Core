@@ -1,0 +1,16 @@
+{
+  "synthetic_label": "SYNTHETIC_GENOMIC_REINTERPRETATION_V2",
+  "patient_id": "patient-demo-06",
+  "variant_id": "var-BRCA1-demo-syn",
+  "gene": "BRCA1",
+  "transcript": "NM_007294.4",
+  "hgvs_c": "c.5266dupC",
+  "hgvs_p": "p.Gln1756ProfsTer74",
+  "classification": "pathogenic",
+  "curator_release": "clinvar-synthetic-2026-06",
+  "prior_curator_release": "clinvar-synthetic-2026-01",
+  "evidence_revision_id": "genomic-rev-v2",
+  "prior_evidence_revision_id": "genomic-rev-v1",
+  "review_required_reason": "curator_release_reclassified_variant",
+  "summary": "SYNTHETIC — New curator release upgraded classification; genetics review must be repeated before clinical use."
+}
