@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-CURRENT_SCHEMA_VERSION = 4
+CURRENT_SCHEMA_VERSION = 5
 
 MIGRATIONS: dict[int, list[str]] = {
     1: [
@@ -243,6 +243,82 @@ MIGRATIONS: dict[int, list[str]] = {
              'finding-followup-nodule-001', '2026-01-01T00:00:00+00:00'),
             ('demo06-synthetic-case', 'finding_legacy_seed', 'workflow_findings_mapped',
              'finding-demo06-pulm-nodule', '2026-01-01T00:00:00+00:00');
+        """,
+    ],
+    5: [
+        """
+        CREATE TABLE IF NOT EXISTS authorized_evidence_snapshots (
+            snapshot_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            evidence_checkpoint_commit_seq INTEGER NOT NULL,
+            evidence_digest TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_auth_snap_patient
+        ON authorized_evidence_snapshots(tenant_id, patient_id, evidence_checkpoint_commit_seq);
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS medx_personal_baselines (
+            baseline_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            evidence_checkpoint_commit_seq INTEGER NOT NULL,
+            baseline_json TEXT NOT NULL,
+            computed_at TEXT NOT NULL,
+            policy_version TEXT NOT NULL
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS medx_forecast_ledger (
+            forecast_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            forecast_target TEXT NOT NULL,
+            horizon_days INTEGER NOT NULL,
+            issued_at TEXT NOT NULL,
+            evidence_snapshot_id TEXT NOT NULL,
+            evidence_checkpoint_commit_seq INTEGER NOT NULL,
+            producer_id TEXT NOT NULL,
+            producer_version TEXT NOT NULL,
+            policy_version TEXT NOT NULL,
+            input_coverage_json TEXT NOT NULL,
+            score REAL,
+            abstention_reason TEXT,
+            synthetic_cohort_id TEXT NOT NULL,
+            revision_cause TEXT NOT NULL,
+            prior_evidence_checkpoint_commit_seq INTEGER,
+            FOREIGN KEY (evidence_snapshot_id) REFERENCES authorized_evidence_snapshots(snapshot_id)
+        );
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_forecast_patient
+        ON medx_forecast_ledger(tenant_id, patient_id, issued_at);
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS medx_forecast_outcomes (
+            outcome_record_id TEXT PRIMARY KEY,
+            forecast_id TEXT NOT NULL,
+            linkage_state TEXT NOT NULL,
+            outcome_definition_id TEXT NOT NULL,
+            source_event_revision_id TEXT,
+            observed_value_json TEXT,
+            evaluated_at TEXT NOT NULL,
+            corrects_outcome_record_id TEXT,
+            FOREIGN KEY (forecast_id) REFERENCES medx_forecast_ledger(forecast_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS medx_forecast_outcome_evaluations (
+            evaluation_id TEXT PRIMARY KEY,
+            outcome_record_id TEXT NOT NULL,
+            brier_contribution REAL,
+            metric_json TEXT NOT NULL,
+            recorded_at TEXT NOT NULL,
+            FOREIGN KEY (outcome_record_id) REFERENCES medx_forecast_outcomes(outcome_record_id)
+        );
         """,
     ],
 }
