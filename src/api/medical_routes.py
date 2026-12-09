@@ -24,6 +24,7 @@ from src.medical.flags import medx_api_enabled
 from src.medical.orchestrator import get_medx_orchestrator
 from src.medical.registry import MedxModelRegistry
 from src.api.medical_forecast_routes import forecast_router
+from src.api.medical_federated_research_routes import research_router
 from src.api.medical_workflow_routes import workflow_router
 
 LOGGER = logging.getLogger(__name__)
@@ -31,6 +32,7 @@ LOGGER = logging.getLogger(__name__)
 medical_router = APIRouter(prefix="/api/medx", tags=["MEDX Healthcare"])
 medical_router.include_router(workflow_router)
 medical_router.include_router(forecast_router)
+medical_router.include_router(research_router)
 
 
 def _ensure_api_enabled() -> None:

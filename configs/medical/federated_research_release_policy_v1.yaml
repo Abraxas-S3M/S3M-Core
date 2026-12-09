@@ -1,0 +1,14 @@
+# Release policy for federated synthetic research — limits of protection documented in MEDX_RESEARCH_HANDOFF.
+policy_version: medx.federated_release.v1
+k_anonymity_min_cell: 5
+max_equivalent_queries_per_run: 3
+suppress_diagnostic_on_release: true
+coordinator_may_combine_only_when:
+  - matching_outcome_definition_version
+  - matching_combination_group
+  - site_status_completed
+  - comparable_denominators
+limits_note: >-
+  Policy prevents releasing small-cell counts and blocks retries from refining a
+  suppressed cell; it does not cryptographically prevent a malicious site operator
+  from leaking row-level data outside this API.
