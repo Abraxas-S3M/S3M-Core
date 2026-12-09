@@ -8,7 +8,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from src.api.medical_findings_routes import findings_router
+from src.api.medical_models import FollowUpInboxResponse, FollowUpWorkflowActionRequest
 from src.api.medical_workflow_demo_routes import demo_router
+from src.medical.flags import medx_api_enabled
+from src.medical.follow_up.service import get_follow_up_inbox_service
+from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
 from src.medical.persistence.store import get_medx_store
 from src.medical.workflow.change_brief_service import get_medx_change_brief_service
 from src.medical.workflow.checkpoint_service import (
@@ -40,6 +44,15 @@ from src.medical.workflow.service import (
 workflow_router = APIRouter(prefix="/workflow", tags=["MEDX Workflow"])
 workflow_router.include_router(demo_router)
 workflow_router.include_router(findings_router)
+
+
+def _ensure_medx_api_enabled() -> None:
+    if not medx_api_enabled():
+        raise HTTPException(status_code=503, detail="MEDX API disabled by S3M_MEDX_API_ENABLED")
+
+
+def _follow_up_router() -> FollowUpWorkflowRouter:
+    return FollowUpWorkflowRouter(get_follow_up_inbox_service())
 
 
 class FhirIngestRequest(BaseModel):
@@ -300,3 +313,45 @@ async def medx_workflow_producer_fixture(
     return run_deterministic_producer_fixture(
         principal=principal, store=get_medx_store(), seed=seed
     )
+
+
+@workflow_router.get("/follow-up/inbox", response_model=FollowUpInboxResponse)
+async def medx_follow_up_inbox(
+    viewer_id: str,
+    role: str = "clinician",
+    status: str | None = None,
+    patient_id: str | None = None,
+    overdue_only: bool = False,
+) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    return _follow_up_router().query_inbox(
+        {
+            "viewer_id": viewer_id,
+            "role": role,
+            "status": status,
+            "patient_id": patient_id,
+            "overdue_only": overdue_only,
+        }
+    )
+
+
+@workflow_router.get("/follow-up/obligations/{obligation_id}")
+async def medx_follow_up_obligation(obligation_id: str) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    return _follow_up_router().get_obligation(obligation_id)
+
+
+@workflow_router.post("/follow-up/actions")
+async def medx_follow_up_action(req: FollowUpWorkflowActionRequest) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    payload = req.model_dump(exclude_none=True)
+    return _follow_up_router().dispatch(payload)
+
+
+@workflow_router.get("/follow-up/notifications/{recipient_id}")
+async def medx_follow_up_notifications(recipient_id: str) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    return {
+        "recipient_id": recipient_id,
+        "notifications": get_follow_up_inbox_service().list_notifications(recipient_id),
+    }

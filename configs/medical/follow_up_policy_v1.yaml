@@ -1,0 +1,32 @@
+# Versioned synthetic follow-up policy — timing, closure, and reopen rules for MEDX demo.
+# Military/tactical context: treat like a controlled workflow SOP; changes require new policy_version.
+policy_id: medx.follow_up.synthetic
+policy_version: 1
+revision: "2026-12-09T00:00:00Z"
+description: Synthetic clinician follow-up obligations for abnormal findings (demo only).
+
+timing:
+  default_due_hours: 72
+  overdue_grace_hours: 0
+
+closure:
+  require_result_for_same_patient: true
+  require_review_of_exact_result_version: true
+  eligible_result_kinds:
+    - lab
+    - imaging
+
+reopen:
+  on_finding_amendment: true
+  on_result_correction: true
+  on_result_withdrawal: true
+  retain_prior_closure_evidence: true
+  distinguish:
+    recommendation_changed: finding_conclusion_amended
+    closure_invalidated: closure_result_corrected_or_withdrawn
+
+transfer:
+  incumbent_accountable_until_accepted: true
+  authorized_recipient_roles:
+    - clinician
+    - medx_demo
