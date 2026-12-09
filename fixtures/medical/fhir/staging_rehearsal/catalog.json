@@ -1,0 +1,25 @@
+{
+  "catalog_version": "1",
+  "trusted_source_id": "urn:medx:fixture:hospital-sim-local-01",
+  "source_adapter_id": "medplum_synthetic_staging",
+  "pages": [
+    {
+      "page_id": "page-demo06-original",
+      "sequence": 1,
+      "cursor_after": "cursor-page-demo06-amended",
+      "envelope_fixture": "demo06/demo06_original.envelope.json"
+    },
+    {
+      "page_id": "page-demo06-amended",
+      "sequence": 2,
+      "cursor_after": "cursor-page-demo07-original",
+      "envelope_fixture": "demo06/demo06_amended.envelope.json"
+    },
+    {
+      "page_id": "page-demo07-original",
+      "sequence": 3,
+      "cursor_after": null,
+      "envelope_fixture": "staging_rehearsal/demo07_original.envelope.json"
+    }
+  ]
+}

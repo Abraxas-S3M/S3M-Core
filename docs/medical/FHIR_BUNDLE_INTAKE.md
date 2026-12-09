@@ -65,6 +65,10 @@ Checked-in fixtures under `fixtures/medical/fhir/demo06/`:
 
 Evidence, change brief, and follow-up questions route through `src/medical/fhir/workflow.py` into the same intake store tables used by the demo API.
 
+## MEDX-local staging rehearsal
+
+See `docs/medical/MEDX_FHIR_STAGING_REHEARSAL.md` for the synthetic fixture simulator, bounded read-only connector, checkpoint resume, and operator commands (`scripts/medical/medx_fhir_fixture_replay.py`).
+
 ## Future Medplum staging adapter
 
 A Medplum staging connector should:
