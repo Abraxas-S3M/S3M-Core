@@ -60,3 +60,7 @@ class RoleDeniedResponse(BaseModel):
     error: str
     role: str
     allowed_roles: List[str]
+
+
+class FhirBundleImportRequest(BaseModel):
+    envelope: Dict[str, Any] = Field(description="MEDX intake envelope v1 with embedded collection Bundle")

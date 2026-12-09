@@ -39,6 +39,11 @@ class FhirBackend(ABC):
     def read_synthetic_bundle(self, *, seed: int) -> SyntheticPatientBundle:
         ...
 
+    def intake_interface_target(self) -> str:
+        """Phase 2 designation for staging adapters (Medplum) feeding bundle intake."""
+        cfg = load_fhir_backend_config().get("bundle_intake") or {}
+        return str(cfg.get("interface_target") or "medplum")
+
 
 class MedplumSyntheticBackend(FhirBackend):
     """Medplum-aligned contract; serves in-process synthetic bundles until server admission."""

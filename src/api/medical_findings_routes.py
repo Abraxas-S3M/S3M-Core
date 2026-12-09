@@ -1,4 +1,4 @@
-"""MEDX clinician workflow routes — server-derived principal required."""
+"""MEDX durable findings routes — header-derived MedxPrincipal (profile store)."""
 
 from __future__ import annotations
 
@@ -17,11 +17,11 @@ from src.medical.pet.errors import (
     MedxPetStaleWriteError,
 )
 from src.medical.pet.principal import MedxPrincipal
-from src.medical.workflow.service import get_workflow_service
+from src.medical.workflow.findings_service import get_findings_workflow_service
 
 LOGGER = logging.getLogger(__name__)
 
-workflow_router = APIRouter(prefix="/api/medx/workflow", tags=["MEDX Workflow"])
+findings_router = APIRouter(tags=["MEDX Findings"])
 
 
 def _ensure_api_enabled() -> None:
@@ -56,7 +56,7 @@ def _map_repo_error(exc: Exception) -> HTTPException:
     return HTTPException(status_code=500, detail=str(exc))
 
 
-@workflow_router.post("/seed-demo")
+@findings_router.post("/seed-demo")
 async def workflow_seed_demo(
     req: WorkflowSeedRequest,
     x_medx_tenant_id: Optional[str] = Header(default=None, alias="X-Medx-Tenant-Id"),
@@ -65,7 +65,7 @@ async def workflow_seed_demo(
 ) -> Dict[str, Any]:
     _ensure_api_enabled()
     principal = _principal_from_headers(x_medx_tenant_id, x_medx_actor_id, x_medx_patient_scope)
-    service = get_workflow_service()
+    service = get_findings_workflow_service()
     try:
         return await asyncio.to_thread(service.seed_demo, principal, patient_id=req.patient_id)
     except Exception as exc:
@@ -73,7 +73,7 @@ async def workflow_seed_demo(
         raise _map_repo_error(exc) from exc
 
 
-@workflow_router.get("/findings")
+@findings_router.get("/findings")
 async def workflow_list_findings(
     patient_id: str = Query(..., min_length=1),
     x_medx_tenant_id: Optional[str] = Header(default=None, alias="X-Medx-Tenant-Id"),
@@ -82,14 +82,14 @@ async def workflow_list_findings(
 ) -> List[Dict[str, Any]]:
     _ensure_api_enabled()
     principal = _principal_from_headers(x_medx_tenant_id, x_medx_actor_id, x_medx_patient_scope)
-    service = get_workflow_service()
+    service = get_findings_workflow_service()
     try:
         return await asyncio.to_thread(service.list_findings, principal, patient_id=patient_id)
     except Exception as exc:
         raise _map_repo_error(exc) from exc
 
 
-@workflow_router.get("/findings/{finding_id}")
+@findings_router.get("/findings/{finding_id}")
 async def workflow_finding_detail(
     finding_id: str,
     at_revision_id: Optional[str] = Query(default=None),
@@ -99,7 +99,7 @@ async def workflow_finding_detail(
 ) -> Dict[str, Any]:
     _ensure_api_enabled()
     principal = _principal_from_headers(x_medx_tenant_id, x_medx_actor_id, x_medx_patient_scope)
-    service = get_workflow_service()
+    service = get_findings_workflow_service()
     try:
         return await asyncio.to_thread(
             service.get_finding_detail,
@@ -111,7 +111,7 @@ async def workflow_finding_detail(
         raise _map_repo_error(exc) from exc
 
 
-@workflow_router.post("/findings/{finding_id}/reviews")
+@findings_router.post("/findings/{finding_id}/reviews")
 async def workflow_submit_review(
     finding_id: str,
     req: FindingReviewRequest,
@@ -121,7 +121,7 @@ async def workflow_submit_review(
 ) -> Dict[str, Any]:
     _ensure_api_enabled()
     principal = _principal_from_headers(x_medx_tenant_id, x_medx_actor_id, x_medx_patient_scope)
-    service = get_workflow_service()
+    service = get_findings_workflow_service()
     try:
         return await asyncio.to_thread(
             service.submit_review,

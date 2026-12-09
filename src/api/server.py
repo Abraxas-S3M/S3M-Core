@@ -218,10 +218,6 @@ try:
 except Exception:
     medical_router = None
 try:
-    from src.api.medx_workflow_routes import workflow_router as medx_workflow_router
-except Exception:
-    medx_workflow_router = None
-try:
     from src.edge_runtime.bootstrap import get_edge_runtime
 except Exception:
     get_edge_runtime = lambda: None
@@ -465,8 +461,6 @@ if quad_engine_router:
     app.include_router(quad_engine_router)
 if medical_router:
     app.include_router(medical_router, tags=["MEDX Healthcare"])
-if medx_workflow_router:
-    app.include_router(medx_workflow_router, tags=["MEDX Workflow"])
 # Bootstrap austere runtime before optional edge service managers are mounted.
 try:
     get_edge_runtime()
@@ -478,6 +472,10 @@ mount_edge_compute(app)
 dashboard_dir = os.path.join(os.path.dirname(__file__), "..", "dashboard", "frontend")
 if os.path.exists(dashboard_dir):
     app.mount("/dashboard", StaticFiles(directory=dashboard_dir, html=True), name="dashboard")
+
+medx_demo_dir = os.path.join(os.path.dirname(__file__), "..", "medical", "workflow", "static")
+if os.path.exists(medx_demo_dir):
+    app.mount("/medx-demo", StaticFiles(directory=medx_demo_dir, html=True), name="medx-demo")
 
 # ── State Management ─────────────────────────────────────────
 

@@ -1,0 +1,28 @@
+"""MEDX workflow capability labels — hospital RBAC separate from request-body role strings."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class MedxCapability(StrEnum):
+    READ = "medx:read"
+    REVIEW = "medx:review"
+    ASSIGNMENT = "medx:assignment"
+    IMPORT = "medx:import"
+
+
+ALL_CAPABILITIES = frozenset(MedxCapability)
+
+
+def normalize_capabilities(values: object) -> frozenset[MedxCapability]:
+    if not isinstance(values, (list, tuple, set, frozenset)):
+        return frozenset()
+    out: set[MedxCapability] = set()
+    for raw in values:
+        token = str(raw).strip().lower()
+        for cap in MedxCapability:
+            if cap.value == token or cap.name.lower() == token:
+                out.add(cap)
+                break
+    return frozenset(out)

@@ -1,0 +1,76 @@
+{
+  "medx_intake_envelope": "1",
+  "source_adapter_id": "medplum_synthetic_staging",
+  "patient_binding_id": "patient-demo-06",
+  "import_idempotency_key": "demo06-amended-v2",
+  "predecessor": {
+    "resource_type": "DiagnosticReport",
+    "upstream_id": "rad-demo-06",
+    "immutable_revision": "DiagnosticReport/rad-demo-06/_history/1",
+    "binding": "DiagnosticReport/rad-demo-06/_history/1"
+  },
+  "bundle": {
+    "resourceType": "Bundle",
+    "type": "collection",
+    "timestamp": "2026-03-02T14:30:00Z",
+    "entry": [
+      {
+        "fullUrl": "urn:uuid:22222222-2222-4222-8222-222222222201",
+        "resource": {
+          "resourceType": "Patient",
+          "id": "patient-demo-06",
+          "meta": {
+            "versionId": "1",
+            "tag": [{ "system": "urn:medx:synthetic", "code": "synthetic" }]
+          },
+          "name": [{ "family": "DemoSix", "given": ["Avery"] }],
+          "gender": "female",
+          "birthDate": "1968-04-12"
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:22222222-2222-4222-8222-222222222202",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-demo-06-hba1c",
+          "meta": { "versionId": "1" },
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "4548-4",
+                "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+              }
+            ]
+          },
+          "subject": { "reference": "Patient/patient-demo-06" },
+          "valueQuantity": { "value": 6.1, "unit": "%" },
+          "effectiveDateTime": "2026-02-20"
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:22222222-2222-4222-8222-222222222203",
+        "resource": {
+          "resourceType": "DiagnosticReport",
+          "id": "rad-demo-06",
+          "meta": { "versionId": "2" },
+          "status": "amended",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "18748-4",
+                "display": "Diagnostic imaging study"
+              }
+            ]
+          },
+          "subject": { "reference": "urn:medx:intake:medplum-staging/Patient/patient-demo-06" },
+          "effectiveDateTime": "2026-02-18",
+          "result": [{ "reference": "Observation/obs-demo-06-hba1c" }],
+          "conclusion": "SYNTHETIC CHEST X-RAY AMENDED: Interval development of 8 mm right upper lobe nodule. Recommend CT follow-up per incidental nodule protocol. Clinician correlation required."
+        }
+      }
+    ]
+  }
+}

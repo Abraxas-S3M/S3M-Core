@@ -1,158 +1,71 @@
-"""Authorized workflow responses — redacts restricted evidence from API payloads."""
+"""MEDX workflow actions — authorization uses principal grants, never request-supplied role or tenant."""
 
 from __future__ import annotations
 
-import os
-from functools import lru_cache
-from typing import Any, Optional
+from typing import Any, Dict
 
-from src.medical.pet.errors import MedxPetForbiddenError, MedxPetNotFoundError
-from src.medical.pet.principal import MedxPrincipal
-from src.medical.pet.service import PatientEvidenceService, get_patient_evidence_service, get_profile_store
-from src.medical.workflow.repository import WorkflowRepository
-from src.medical.workflow.synthetic_seed import seed_synthetic_imaging_workflow
+from fastapi import HTTPException
 
-_REVOKED_EVIDENCE_KEY = "S3M_MEDX_REVOKED_EVIDENCE_IDS"
+from src.medical.fhir.synthetic import generate_synthetic_bundle
+from src.medical.insights import build_clinician_insights
+from src.medical.patient360 import build_patient_360
+from src.medical.workflow.capabilities import MedxCapability
+from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 
-def _revoked_ids() -> set[str]:
-    raw = (os.environ.get(_REVOKED_EVIDENCE_KEY) or "").strip()
-    if not raw:
-        return set()
-    return {part.strip() for part in raw.split(",") if part.strip()}
+def _patient_id_for_seed(seed: int) -> str:
+    return generate_synthetic_bundle(seed).patient_id
 
 
-class WorkflowService:
-    def __init__(
-        self,
-        evidence: PatientEvidenceService,
-        repo: WorkflowRepository,
-    ) -> None:
-        self._evidence = evidence
-        self._repo = repo
-
-    def seed_demo(self, principal: MedxPrincipal, *, patient_id: str) -> dict[str, Any]:
-        principal.require_patient(patient_id)
-        return seed_synthetic_imaging_workflow(
-            principal=principal,
-            patient_id=patient_id,
-            evidence_service=self._evidence,
-            workflow_repo=self._repo,
-        )
-
-    def list_findings(self, principal: MedxPrincipal, *, patient_id: str) -> list[dict[str, Any]]:
-        principal.require_patient(patient_id)
-        rows = self._repo.list_findings(tenant_id=principal.tenant_id, patient_id=patient_id)
-        return [self._public_finding_summary(r) for r in rows]
-
-    def get_finding_detail(
-        self, principal: MedxPrincipal, *, finding_id: str, at_revision_id: Optional[str] = None
-    ) -> dict[str, Any]:
-        if at_revision_id:
-            detail = self._repo.get_finding_revision(
-                tenant_id=principal.tenant_id, revision_id=at_revision_id
-            )
-        else:
-            detail = self._repo.latest_finding_revision(tenant_id=principal.tenant_id, finding_id=finding_id)
-        principal.require_patient(str(detail["patient_id"]))
-        return self._authorized_finding_detail(principal, detail)
-
-    def submit_review(
-        self,
-        principal: MedxPrincipal,
-        *,
-        finding_id: str,
-        expected_revision_id: str,
-        decision: str,
-        reason: Optional[str] = None,
-        evidence_viewed: Optional[list[str]] = None,
-    ) -> dict[str, Any]:
-        detail = self._repo.latest_finding_revision(tenant_id=principal.tenant_id, finding_id=finding_id)
-        principal.require_patient(str(detail["patient_id"]))
-        viewed = evidence_viewed or [e["evidence_revision_id"] for e in detail["edges"]]
-        for rev_id in viewed:
-            self._assert_evidence_access(principal, rev_id)
-        return self._repo.append_review(
-            tenant_id=principal.tenant_id,
-            finding_id=finding_id,
-            expected_revision_id=expected_revision_id,
-            actor_id=principal.actor_id,
-            decision=decision,
-            reason=reason,
-            evidence_viewed=viewed,
-        )
-
-    def _assert_evidence_access(self, principal: MedxPrincipal, revision_id: str) -> None:
-        if revision_id in _revoked_ids():
-            raise MedxPetForbiddenError(f"evidence revision {revision_id!r} access revoked")
-        rev = self._evidence.get_revision_for_authorization(principal, revision_id=revision_id)
-
-    def _authorized_finding_detail(self, principal: MedxPrincipal, detail: dict[str, Any]) -> dict[str, Any]:
-        edges_out: list[dict[str, Any]] = []
-        for edge in detail["edges"]:
-            rev_id = str(edge["evidence_revision_id"])
-            if rev_id in _revoked_ids():
-                raise MedxPetForbiddenError("dependent evidence access revoked")
-            try:
-                rev = self._evidence.get_revision_for_authorization(principal, revision_id=rev_id)
-            except MedxPetNotFoundError:
-                raise MedxPetForbiddenError("dependent evidence not accessible") from None
-            payload = rev["payload"]
-            excerpt: Optional[str] = None
-            loc = edge["locator"]
-            if loc.get("kind") == "text_span" and isinstance(payload, dict):
-                field = str(loc.get("passage_field") or "body")
-                text = str(payload.get(field) or "")
-                excerpt = text[int(loc["start"]) : int(loc["end"])]
-            edges_out.append(
-                {
-                    "edge_id": edge["edge_id"],
-                    "relationship": edge["relationship"],
-                    "evidence_revision_id": rev_id,
-                    "locator": loc,
-                    "citation_validation": edge["citation_validation"],
-                    "cited_excerpt": excerpt,
-                    "evidence_upstream_version": rev.get("upstream_version"),
-                }
-            )
-        return {
-            "finding_id": detail["finding_id"],
-            "revision_id": detail["revision_id"],
-            "revision_number": detail["revision_number"],
-            "claim_type": detail["claim_type"],
-            "claim": detail["claim"],
-            "producer_id": detail["producer_id"],
-            "producer_version": detail["producer_version"],
-            "scope": detail["scope"],
-            "policy_version": detail["policy_version"],
-            "lifecycle_state": detail["lifecycle_state"],
-            "commit_seq": detail["commit_seq"],
-            "finding_kind": self._finding_kind(detail["finding_id"]),
-            "edges": edges_out,
-            "reviews": self._repo.list_reviews(tenant_id=principal.tenant_id, finding_id=detail["finding_id"]),
-        }
-
-    def _finding_kind(self, finding_id: str) -> str:
-        row = self._evidence._store.connection.execute(
-            "SELECT finding_kind FROM findings WHERE finding_id=? LIMIT 1;",
-            (finding_id,),
-        ).fetchone()
-        return str(row["finding_kind"]) if row else "clinical"
-
-    @staticmethod
-    def _public_finding_summary(row: dict[str, Any]) -> dict[str, Any]:
-        return {
-            "finding_id": row["finding_id"],
-            "finding_kind": row.get("finding_kind"),
-            "latest_revision_id": row["latest_revision_id"],
-            "revision_number": row["revision_number"],
-            "lifecycle_state": row["lifecycle_state"],
-            "claim_type": row["claim_type"],
-            "commit_seq": row["commit_seq"],
-        }
+def build_authorized_patient_360(*, principal: MedxWorkflowPrincipal, seed: int) -> Dict[str, Any]:
+    if not principal.has_capability(MedxCapability.READ):
+        raise HTTPException(status_code=403, detail="MEDX read capability required")
+    patient_id = _patient_id_for_seed(seed)
+    if not principal.allows_patient(patient_id):
+        raise HTTPException(status_code=403, detail="Patient access denied for workflow principal")
+    dashboard = build_patient_360(seed=seed)
+    dashboard["ai_insights"] = build_clinician_insights(dashboard)
+    dashboard["workflow"] = {
+        "tenant_id": principal.tenant_id,
+        "actor_id": principal.actor_id,
+        "auth_source": principal.auth_source,
+    }
+    return dashboard
 
 
-@lru_cache(maxsize=1)
-def get_workflow_service() -> WorkflowService:
-    evidence = get_patient_evidence_service()
-    return WorkflowService(evidence, WorkflowRepository(get_profile_store()))
+def workflow_status_payload(*, principal: MedxWorkflowPrincipal) -> Dict[str, Any]:
+    return {
+        "workflow_enabled": True,
+        "inference_required": False,
+        "principal": principal.to_public_dict(),
+        "capabilities": {
+            "read": principal.has_capability(MedxCapability.READ),
+            "review": principal.has_capability(MedxCapability.REVIEW),
+            "assignment": principal.has_capability(MedxCapability.ASSIGNMENT),
+            "import": principal.has_capability(MedxCapability.IMPORT),
+        },
+    }
+
+
+def review_queue_stub(*, principal: MedxWorkflowPrincipal) -> Dict[str, Any]:
+    if not principal.has_capability(MedxCapability.REVIEW):
+        raise HTTPException(status_code=403, detail="MEDX review capability required")
+    return {
+        "tenant_id": principal.tenant_id,
+        "queue": [],
+        "synthetic_only": True,
+        "human_review_required": True,
+    }
+
+
+def import_gate_stub(*, principal: MedxWorkflowPrincipal, source_id: str) -> Dict[str, Any]:
+    if not principal.has_capability(MedxCapability.IMPORT):
+        raise HTTPException(status_code=403, detail="MEDX import capability required")
+    if not principal.allows_source(source_id):
+        raise HTTPException(status_code=403, detail="Source grant denied for workflow principal")
+    return {
+        "source_id": source_id,
+        "staged": True,
+        "auto_execute": False,
+        "tenant_id": principal.tenant_id,
+    }

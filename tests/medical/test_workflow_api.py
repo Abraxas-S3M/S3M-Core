@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from src.api.server import app
 from src.medical.pet import service as pet_service
-from src.medical.workflow import service as workflow_service
+from src.medical.workflow import findings_service as workflow_service
 
 
 @pytest.fixture()
@@ -19,7 +19,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setenv("S3M_MEDX_PROFILE_DB", str(db))
     pet_service.get_profile_store.cache_clear()
     pet_service.get_patient_evidence_service.cache_clear()
-    workflow_service.get_workflow_service.cache_clear()
+    workflow_service.get_findings_workflow_service.cache_clear()
     return TestClient(app)
 
 
