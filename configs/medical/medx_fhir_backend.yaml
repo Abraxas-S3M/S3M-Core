@@ -21,3 +21,28 @@ synthetic_mode:
   enabled: true
   source: medx_synthetic_generator
   allow_phi: false
+# Narrow FHIR collection Bundle intake — same synthetic case path as generated charts.
+bundle_intake:
+  enabled: true
+  interface_target: medplum
+  route: POST /api/medx/fhir/bundles/import
+  supported_bundle_type: collection
+  supported_resource_types:
+    - Patient
+    - DiagnosticReport
+    - Observation
+  authorized_source_adapters:
+    - medplum_synthetic_staging
+  source_namespaces:
+    medplum_synthetic_staging: urn:medx:intake:medplum-staging
+  source_scope_prefix: urn:medx:intake:medplum-staging
+  unresolved_reference_policy: quarantine_receipt
+  reference_rules:
+    bundle_local_fullurl: supported
+    urn_uuid: supported
+    relative_within_source_scope: supported
+    version_history_binding: immutable_revision
+    external_http_urls: inert
+  predecessor_policy: envelope_or_adapter_metadata_only
+  atomicity: all_or_nothing_on_commit
+  idempotency: import_idempotency_key_per_source_adapter
