@@ -7,6 +7,7 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from src.api.medical_findings_routes import findings_router
 from src.api.medical_workflow_demo_routes import demo_router
 from src.medical.persistence.store import get_medx_store
 from src.medical.workflow.change_brief_service import get_medx_change_brief_service
@@ -38,6 +39,7 @@ from src.medical.workflow.service import (
 
 workflow_router = APIRouter(prefix="/workflow", tags=["MEDX Workflow"])
 workflow_router.include_router(demo_router)
+workflow_router.include_router(findings_router)
 
 
 class FhirIngestRequest(BaseModel):
