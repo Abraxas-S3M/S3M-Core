@@ -23,3 +23,11 @@ def test_medx_patient360_demo() -> None:
     body = resp.json()
     assert "SYNTHETIC" in body["synthetic_label"]
     assert body["ai_insights"]["human_review_required"] is True
+
+
+def test_medx_fhir_backend_endpoint() -> None:
+    resp = client.get("/api/medx/fhir/backend")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["primary"]["backend_id"] == "medplum"
+    assert body["primary"]["live_connection"] is False

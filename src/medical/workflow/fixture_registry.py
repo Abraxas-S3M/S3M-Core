@@ -1,0 +1,41 @@
+"""Fixture identities for isolated MEDX workflow demo — not accepted on non-demo routes."""
+
+from __future__ import annotations
+
+from typing import Dict, Optional
+
+from src.medical.workflow.principal import MedxWorkflowPrincipal, principal_from_mapping
+
+# Demo-only shared token; fixture headers are rejected outside /workflow/demo/* handlers.
+MEDX_FIXTURE_DEMO_TOKEN = "medx-synthetic-fixture-v1"
+
+_FIXTURE_ACTORS: Dict[str, dict] = {
+    "demo-clinician": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:review", "medx:assignment"],
+        "patient_grants": ["synthetic-*"],
+        "source_grants": ["medplum", "ohif"],
+    },
+    "demo-auditor": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:review"],
+        "patient_grants": ["synthetic-*"],
+        "source_grants": ["*"],
+    },
+    "demo-import": {
+        "tenant_id": "synthetic-tenant-b",
+        "capabilities": ["medx:read", "medx:import"],
+        "patient_grants": ["synthetic-73475cb40a56"],
+        "source_grants": ["monai"],
+    },
+}
+
+
+def resolve_fixture_principal(actor_id: str, token: str) -> Optional[MedxWorkflowPrincipal]:
+    if (token or "").strip() != MEDX_FIXTURE_DEMO_TOKEN:
+        return None
+    aid = (actor_id or "").strip()
+    mapping = _FIXTURE_ACTORS.get(aid)
+    if mapping is None:
+        return None
+    return principal_from_mapping(aid, mapping, auth_source="medx_fixture_demo")

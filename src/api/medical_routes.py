@@ -18,10 +18,12 @@ from src.api.medical_models import (
 from src.medical.flags import medx_api_enabled
 from src.medical.orchestrator import get_medx_orchestrator
 from src.medical.registry import MedxModelRegistry
+from src.api.medical_workflow_routes import workflow_router
 
 LOGGER = logging.getLogger(__name__)
 
 medical_router = APIRouter(prefix="/api/medx", tags=["MEDX Healthcare"])
+medical_router.include_router(workflow_router)
 
 
 def _ensure_api_enabled() -> None:
