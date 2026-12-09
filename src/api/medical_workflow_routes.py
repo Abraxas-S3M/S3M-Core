@@ -46,6 +46,16 @@ from src.medical.workflow.handoff import (
     PATIENT_CHANGES_ROUTE,
 )
 from src.medical.workflow.principal import MedxWorkflowPrincipal
+from src.medical.handoff.arbitration_service import (
+    get_evidence_arbitration_service,
+    validated_output_from_dict,
+)
+from src.medical.handoff.radiology_arbitration_fixture import (
+    CHECKPOINT,
+    SYNTHETIC_BATCH_ID,
+    SYNTHETIC_PATIENT,
+    build_synthetic_radiology_amendment_batch,
+)
 from src.medical.task_router.execution import get_model_execution_gate
 from src.medical.task_router.models import default_policy_version
 from src.medical.task_router.service import route_specialist_task
@@ -98,6 +108,14 @@ class SpecialistRouteRequest(BaseModel):
     task_params: Dict[str, Any] = Field(default_factory=dict)
     preferred_producer_id: str | None = Field(default=None, max_length=256)
     force_primary_timeout: bool = False
+
+
+class EvidenceArbitrationBatchRequest(BaseModel):
+    batch_id: str = Field(..., min_length=8, max_length=128)
+    checkpoint: str = Field(..., min_length=4, max_length=128)
+    outputs: list[Dict[str, Any]]
+    snapshot_revision_keys: list[str] = Field(default_factory=list)
+    task_required_subjects: list[str] = Field(default_factory=list)
 
 
 class WorkflowPatient360Request(BaseModel):
@@ -469,6 +487,108 @@ async def medx_specialist_run_audit(
         require_patient(principal, patient_id)
     audit["model_execution_calls"] = get_model_execution_gate().call_count
     return audit
+
+
+@workflow_router.post("/patients/{patient_id}/evidence-arbitration/batches")
+async def medx_register_evidence_arbitration_batch(
+    patient_id: str,
+    req: EvidenceArbitrationBatchRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    if not principal.has_capability(MedxCapability.IMPORT):
+        raise HTTPException(status_code=403, detail="MEDX import capability required")
+    require_patient(principal, patient_id)
+    outputs = [validated_output_from_dict(o) for o in req.outputs]
+    try:
+        return get_evidence_arbitration_service().register_batch(
+            tenant_id=principal.tenant_id,
+            patient_id=patient_id,
+            batch_id=req.batch_id,
+            checkpoint=req.checkpoint,
+            outputs=outputs,
+            snapshot_revision_keys=req.snapshot_revision_keys,
+            task_required_subjects=req.task_required_subjects,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@workflow_router.post("/patients/{patient_id}/evidence-arbitration/batches/{batch_id}/run")
+async def medx_run_evidence_arbitration(
+    patient_id: str,
+    batch_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    if not principal.has_capability(MedxCapability.IMPORT):
+        raise HTTPException(status_code=403, detail="MEDX import capability required")
+    require_patient(principal, patient_id)
+    try:
+        return get_evidence_arbitration_service().run_arbitration(
+            tenant_id=principal.tenant_id,
+            patient_id=patient_id,
+            batch_id=batch_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@workflow_router.get("/patients/{patient_id}/evidence-arbitration/drafts")
+async def medx_list_evidence_arbitration_drafts(
+    patient_id: str,
+    batch_id: Optional[str] = None,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return get_evidence_arbitration_service().list_draft_comparisons(
+        principal=principal, patient_id=patient_id, batch_id=batch_id
+    )
+
+
+@workflow_router.get("/evidence-arbitration/comparisons/{comparison_id}")
+async def medx_get_evidence_arbitration_comparison(
+    comparison_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return get_evidence_arbitration_service().get_comparison_for_review(
+        principal=principal, comparison_id=comparison_id
+    )
+
+
+@workflow_router.post("/evidence-arbitration/comparisons/{comparison_id}/authorize")
+async def medx_authorize_evidence_arbitration(
+    comparison_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return get_evidence_arbitration_service().authorize_comparison(
+        principal=principal, comparison_id=comparison_id
+    )
+
+
+@workflow_router.post("/evidence-arbitration/synthetic-radiology-fixture")
+async def medx_synthetic_radiology_arbitration_fixture(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    if not principal.has_capability(MedxCapability.IMPORT):
+        raise HTTPException(status_code=403, detail="MEDX import capability required")
+    outputs, snapshot_keys, task_subjects = build_synthetic_radiology_amendment_batch(
+        tenant_id=principal.tenant_id
+    )
+    require_patient(principal, SYNTHETIC_PATIENT)
+    svc = get_evidence_arbitration_service()
+    reg = svc.register_batch(
+        tenant_id=principal.tenant_id,
+        patient_id=SYNTHETIC_PATIENT,
+        batch_id=SYNTHETIC_BATCH_ID,
+        checkpoint=CHECKPOINT,
+        outputs=[validated_output_from_dict(o) for o in outputs],
+        snapshot_revision_keys=snapshot_keys,
+        task_required_subjects=task_subjects,
+    )
+    run = svc.run_arbitration(
+        tenant_id=principal.tenant_id,
+        patient_id=SYNTHETIC_PATIENT,
+        batch_id=SYNTHETIC_BATCH_ID,
+    )
+    return {"registration": reg, "arbitration_run": run, "synthetic_label": "SYNTHETIC_RADIOLOGY_ARBITRATION"}
 
 
 @workflow_router.get("/follow-up/inbox", response_model=FollowUpInboxResponse)
