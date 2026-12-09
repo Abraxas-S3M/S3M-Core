@@ -88,7 +88,9 @@ def _base_contract(
     snapshot_extra: Optional[Dict[str, Any]] = None,
     **overrides: Any,
 ) -> SpecialistProducerContract:
-    built = build_deterministic_producer_contract(tenant_id=EVAL_TENANT, seed=seed, evidence_snapshot_id=checkpoint_id)
+    built = build_deterministic_producer_contract_for_eval(
+        tenant_id=EVAL_TENANT, seed=seed, evidence_snapshot_id=checkpoint_id
+    )
     snap = dict(built.authorized_evidence_snapshot)
     snap["checkpoint_id"] = checkpoint_id
     if snapshot_extra:

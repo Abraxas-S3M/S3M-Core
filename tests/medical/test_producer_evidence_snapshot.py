@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
 from src.medical.fhir.synthetic import generate_synthetic_bundle
 from src.medical.handoff.producer_fixture import build_deterministic_producer_contract, enrich_snapshot_anchors_from_bundle
-from src.medical.handoff.specialist_producer import CONTRACT_VERSION_V2
 from src.medical.ingestion.pipeline import ingest_fhir_delivery
-from src.medical.persistence.store import MedxPersistenceStore, clear_medx_store_singleton, revision_key
+from src.medical.persistence.store import MedxPersistenceStore, clear_medx_store_singleton
 from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.checkpoint_service import (
     issue_producer_evidence_snapshot,

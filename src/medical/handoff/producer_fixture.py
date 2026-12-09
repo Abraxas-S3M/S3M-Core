@@ -27,8 +27,6 @@ def build_deterministic_producer_contract(
         raise ValueError("snapshot has no anchors")
 
     anchor = issued_snapshot.anchors[0]
-    # Re-resolve display text from the snapshot anchor metadata only (delivery verified at submit).
-    pointer = str((anchor.get("field_locator") or {}).get("json_pointer") or "")
     resource_id = str(anchor.get("resource_id") or "")
     value_hint = anchor.get("resolved_value_hint")
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from src.medical.persistence.store import MedxPersistenceStore, _utc_now
 from src.medical.workflow.citation import resolve_field_anchor
