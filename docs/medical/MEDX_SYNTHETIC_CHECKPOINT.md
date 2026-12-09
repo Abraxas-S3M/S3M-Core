@@ -8,6 +8,9 @@
 # Unit + integration tests
 PYTHONPATH=. python3 -m pytest -q tests/medical
 
+# Specialist routing offline eval (synthetic fixtures, no model weights)
+PYTHONPATH=. python3 scripts/medical/run_medx_specialist_routing_eval.py --report reports/medx_specialist_routing_eval.json
+
 # Reset local SQLite workflow state
 PYTHONPATH=. python3 scripts/medical/medx_db_reset.py --fresh  # use --unlink on existing file
 PYTHONPATH=. python3 scripts/medical/medx_db_reset.py --db data/medx_workflow.db

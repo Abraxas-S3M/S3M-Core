@@ -18,6 +18,25 @@ env:
   PYTHONPATH: ${{ github.workspace }}
 
 jobs:
+  medx-specialist-routing-offline:
+    name: medx-routing-eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install minimal test dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pytest pyyaml fastapi
+      - name: MEDX specialist routing offline eval
+        run: |
+          PYTHONPATH=. pytest tests/medical/test_specialist_routing_eval.py -q --tb=short
+          PYTHONPATH=. python3 scripts/medical/run_medx_specialist_routing_eval.py \
+            --report reports/medx_specialist_routing_eval.json
+
   lint:
     name: lint
     runs-on: ubuntu-latest
