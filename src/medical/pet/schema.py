@@ -1,0 +1,208 @@
+"""SQLite schema definitions and migrations for the MEDX patient profile store."""
+
+from __future__ import annotations
+
+CURRENT_SCHEMA_VERSION = 3
+
+MIGRATIONS: dict[int, list[str]] = {
+    1: [
+        """
+        CREATE TABLE IF NOT EXISTS schema_meta (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            version INTEGER NOT NULL
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS medx_patients (
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (tenant_id, patient_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS source_bindings (
+            binding_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL,
+            source_namespace TEXT NOT NULL,
+            resource_type TEXT NOT NULL,
+            upstream_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (tenant_id, source_namespace, resource_type, upstream_id),
+            FOREIGN KEY (tenant_id, patient_id) REFERENCES medx_patients(tenant_id, patient_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS source_revisions (
+            revision_id TEXT PRIMARY KEY,
+            binding_id INTEGER NOT NULL,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            upstream_version TEXT,
+            payload_json TEXT NOT NULL,
+            semantic_digest TEXT NOT NULL,
+            canonicalization_version INTEGER NOT NULL,
+            clinical_effective_time TEXT,
+            clinical_time_precision TEXT NOT NULL DEFAULT 'missing',
+            clinical_time_inferred INTEGER NOT NULL DEFAULT 0,
+            medx_accepted_at TEXT NOT NULL,
+            commit_seq INTEGER NOT NULL UNIQUE,
+            amended INTEGER NOT NULL DEFAULT 0,
+            intake_outcome TEXT NOT NULL,
+            FOREIGN KEY (binding_id) REFERENCES source_bindings(binding_id)
+        );
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_revisions_binding
+        ON source_revisions(binding_id, commit_seq);
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS revision_predecessors (
+            revision_id TEXT NOT NULL,
+            predecessor_revision_id TEXT NOT NULL,
+            PRIMARY KEY (revision_id, predecessor_revision_id),
+            FOREIGN KEY (revision_id) REFERENCES source_revisions(revision_id),
+            FOREIGN KEY (predecessor_revision_id) REFERENCES source_revisions(revision_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS version_conflicts (
+            conflict_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            binding_id INTEGER NOT NULL,
+            upstream_version TEXT NOT NULL,
+            existing_revision_id TEXT NOT NULL,
+            attempted_digest TEXT NOT NULL,
+            attempted_payload_json TEXT NOT NULL,
+            recorded_at TEXT NOT NULL,
+            commit_seq INTEGER NOT NULL,
+            FOREIGN KEY (binding_id) REFERENCES source_bindings(binding_id),
+            FOREIGN KEY (existing_revision_id) REFERENCES source_revisions(revision_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS chain_resolutions (
+            binding_id INTEGER NOT NULL,
+            revision_id TEXT NOT NULL,
+            resolved_at_commit INTEGER NOT NULL,
+            PRIMARY KEY (revision_id),
+            FOREIGN KEY (binding_id) REFERENCES source_bindings(binding_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS binding_head_history (
+            history_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            binding_id INTEGER NOT NULL,
+            revision_id TEXT NOT NULL,
+            commit_seq INTEGER NOT NULL,
+            superseded_at_commit INTEGER,
+            selection_reason TEXT NOT NULL,
+            FOREIGN KEY (binding_id) REFERENCES source_bindings(binding_id),
+            FOREIGN KEY (revision_id) REFERENCES source_revisions(revision_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS source_authority (
+            tenant_id TEXT NOT NULL,
+            source_namespace TEXT NOT NULL,
+            resource_type TEXT NOT NULL,
+            precedence_rank INTEGER NOT NULL,
+            snapshot_commit INTEGER NOT NULL,
+            PRIMARY KEY (tenant_id, source_namespace, resource_type)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS pending_predecessor_links (
+            revision_id TEXT NOT NULL,
+            missing_predecessor_token TEXT NOT NULL,
+            PRIMARY KEY (revision_id, missing_predecessor_token)
+        );
+        """,
+    ],
+    2: [
+        """
+        CREATE TABLE IF NOT EXISTS findings (
+            finding_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            finding_kind TEXT NOT NULL DEFAULT 'clinical',
+            PRIMARY KEY (tenant_id, finding_id),
+            FOREIGN KEY (tenant_id, patient_id) REFERENCES medx_patients(tenant_id, patient_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS finding_revisions (
+            revision_id TEXT PRIMARY KEY,
+            finding_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            revision_number INTEGER NOT NULL,
+            claim_type TEXT NOT NULL,
+            claim_json TEXT NOT NULL,
+            producer_id TEXT NOT NULL,
+            producer_version TEXT NOT NULL,
+            scope_json TEXT NOT NULL,
+            policy_version TEXT NOT NULL,
+            lifecycle_state TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            commit_seq INTEGER NOT NULL UNIQUE,
+            supersedes_revision_id TEXT,
+            UNIQUE (tenant_id, finding_id, revision_number),
+            FOREIGN KEY (tenant_id, finding_id) REFERENCES findings(tenant_id, finding_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS finding_evidence_edges (
+            edge_id TEXT PRIMARY KEY,
+            finding_revision_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            evidence_revision_id TEXT NOT NULL,
+            relationship TEXT NOT NULL,
+            locator_json TEXT NOT NULL,
+            verification_fingerprint TEXT NOT NULL,
+            citation_valid INTEGER NOT NULL,
+            citation_validation_json TEXT NOT NULL,
+            FOREIGN KEY (finding_revision_id) REFERENCES finding_revisions(revision_id),
+            FOREIGN KEY (evidence_revision_id) REFERENCES source_revisions(revision_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS clinician_reviews (
+            review_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            finding_id TEXT NOT NULL,
+            finding_revision_id TEXT NOT NULL,
+            actor_id TEXT NOT NULL,
+            decision TEXT NOT NULL,
+            reason TEXT,
+            evidence_viewed_json TEXT NOT NULL,
+            reviewed_at TEXT NOT NULL,
+            commit_seq INTEGER NOT NULL,
+            FOREIGN KEY (finding_revision_id) REFERENCES finding_revisions(revision_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS synthetic_imaging_reports (
+            report_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            binding_id INTEGER NOT NULL,
+            headline_revision_id TEXT NOT NULL,
+            seeded_finding_id TEXT,
+            FOREIGN KEY (binding_id) REFERENCES source_bindings(binding_id)
+        );
+        """,
+    ],
+    3: [
+        """
+        CREATE TABLE IF NOT EXISTS global_commit_seq (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            next_value INTEGER NOT NULL
+        );
+        """,
+        """
+        INSERT OR IGNORE INTO global_commit_seq (id, next_value) VALUES (1, 1);
+        """,
+    ],
+}
