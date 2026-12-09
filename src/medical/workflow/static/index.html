@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SYNTHETIC MEDX Workflow Demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="banner" role="banner">
+      <p class="synthetic-tag" aria-live="polite">SYNTHETIC — NOT FOR CLINICAL USE</p>
+      <h1>MEDX Workflow Demo</h1>
+      <nav aria-label="Primary" class="nav-tabs">
+        <a href="#timeline" id="nav-timeline" class="active">Patient Timeline</a>
+        <a href="#change-brief" id="nav-change-brief">Change Brief</a>
+        <a href="#inbox" id="nav-inbox">Follow-up Inbox</a>
+      </nav>
+    </header>
+
+    <aside class="demo-controls" aria-label="Demo controls">
+      <label>
+        Fixture actor
+        <select id="actor-select">
+          <option value="care-team-radiologist">care-team-radiologist</option>
+          <option value="care-team-coordinator">care-team-coordinator</option>
+        </select>
+      </label>
+      <button type="button" id="btn-reset" accesskey="r">Reset demo (R)</button>
+      <button type="button" id="btn-unrelated" accesskey="u">Unrelated edit (U)</button>
+      <button type="button" id="btn-material" accesskey="m">Material amendment (M)</button>
+      <button type="button" id="btn-replay" accesskey="p">Replay amendment (P)</button>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+
+      <section id="view-timeline" class="view" aria-labelledby="nav-timeline">
+        <h2>Patient Timeline</h2>
+        <div id="timeline-content" class="panel"></div>
+      </section>
+
+      <section id="view-change-brief" class="view hidden" aria-labelledby="nav-change-brief">
+        <h2>Change Brief</h2>
+        <div id="change-brief-content" class="panel"></div>
+      </section>
+
+      <section id="view-inbox" class="view hidden" aria-labelledby="nav-inbox">
+        <h2>Follow-up Inbox</h2>
+        <div id="inbox-content" class="panel"></div>
+        <div class="task-actions">
+          <button type="button" id="btn-ack" accesskey="a">Acknowledge (A)</button>
+          <button type="button" id="btn-transfer" accesskey="t">Transfer to coordinator (T)</button>
+          <button type="button" id="btn-close" accesskey="c">Close with review (C)</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

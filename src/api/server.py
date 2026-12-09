@@ -473,6 +473,10 @@ dashboard_dir = os.path.join(os.path.dirname(__file__), "..", "dashboard", "fron
 if os.path.exists(dashboard_dir):
     app.mount("/dashboard", StaticFiles(directory=dashboard_dir, html=True), name="dashboard")
 
+medx_demo_dir = os.path.join(os.path.dirname(__file__), "..", "medical", "workflow", "static")
+if os.path.exists(medx_demo_dir):
+    app.mount("/medx-demo", StaticFiles(directory=medx_demo_dir, html=True), name="medx-demo")
+
 # ── State Management ─────────────────────────────────────────
 
 class ServerState:

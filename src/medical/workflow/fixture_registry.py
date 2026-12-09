@@ -10,6 +10,18 @@ from src.medical.workflow.principal import MedxWorkflowPrincipal, principal_from
 MEDX_FIXTURE_DEMO_TOKEN = "medx-synthetic-fixture-v1"
 
 _FIXTURE_ACTORS: Dict[str, dict] = {
+    "care-team-radiologist": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:review", "medx:assignment"],
+        "patient_grants": ["synthetic-*"],
+        "source_grants": ["medplum", "ohif"],
+    },
+    "care-team-coordinator": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:review", "medx:assignment"],
+        "patient_grants": ["synthetic-*"],
+        "source_grants": ["medplum", "ohif"],
+    },
     "demo-clinician": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment"],

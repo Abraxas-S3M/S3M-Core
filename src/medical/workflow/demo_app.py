@@ -1,0 +1,44 @@
+"""Isolated FastAPI factory for synthetic MEDX workflow demo (no quad-engine subsystems)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+
+from src.api.medical_routes import medical_router
+
+
+def create_medx_demo_app() -> FastAPI:
+    """MEDX-only app: enables workflow flag by default and mounts the synthetic web surface."""
+    os.environ.setdefault("S3M_MEDX_API_ENABLED", "true")
+    os.environ.setdefault("S3M_MEDX_WORKFLOW_ENABLED", "true")
+    os.environ.setdefault("S3M_MEDX_INFERENCE_ENABLED", "false")
+
+    app = FastAPI(
+        title="S3M MEDX Synthetic Workflow Demo",
+        description="SYNTHETIC healthcare workflow rehearsal — not for clinical use.",
+        version="0.1.0-demo",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    app.include_router(medical_router, tags=["MEDX Healthcare"])
+
+    static_dir = Path(__file__).resolve().parent / "static"
+    if static_dir.is_dir():
+        app.mount("/medx-demo", StaticFiles(directory=str(static_dir), html=True), name="medx-demo")
+
+        @app.get("/", include_in_schema=False)
+        async def _root() -> RedirectResponse:
+            return RedirectResponse(url="/medx-demo/")
+
+    return app
