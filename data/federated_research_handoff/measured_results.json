@@ -1,0 +1,69 @@
+{
+  "data_root": "data/federated_research_handoff",
+  "scenarios": {
+    "primary_two_site": {
+      "run_id": "83078b87-2b5f-41e5-b149-ad859e23e656",
+      "alpha_status": "completed",
+      "bravo_status": "completed",
+      "combined_permitted": true,
+      "combined_aggregates": {
+        "eligible_count": 23,
+        "observed_outcome_count": 15,
+        "mean_days_to_followup": 41.913
+      },
+      "audit_violations": []
+    },
+    "suppressed_site": {
+      "status": "suppressed",
+      "aggregates": {}
+    },
+    "unavailable_site": {
+      "status": "unavailable"
+    },
+    "incompatible_outcome": {
+      "alpha_status": "completed",
+      "bravo_status": "incomplete",
+      "combined_permitted": false,
+      "withheld_reason": "distinct combination_group values \u2014 leave site results separate"
+    },
+    "partial_completion": {
+      "status": "incomplete"
+    },
+    "failed_authorization": {
+      "status": "authorization_denied"
+    },
+    "repeated_equivalent_queries": {
+      "statuses": [
+        "completed",
+        "completed",
+        "completed",
+        "suppressed"
+      ]
+    },
+    "idempotent_coordinator_restart": {
+      "first_status": "completed",
+      "replay": true,
+      "aggregates_match": true
+    },
+    "api_envelope_audit": {
+      "reset_status": 200,
+      "dispatch_status": 200,
+      "audit_violations": [],
+      "envelope_keys": [
+        "aggregates",
+        "approved_cohort_id",
+        "approved_cohort_revision",
+        "compatibility",
+        "coverage",
+        "data_checkpoint",
+        "diagnostic_suppressed",
+        "outcome_definition_version",
+        "provenance",
+        "run_id",
+        "schema_version",
+        "site_id",
+        "status"
+      ]
+    }
+  }
+}
