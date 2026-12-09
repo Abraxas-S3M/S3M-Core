@@ -8,7 +8,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from src.api.medical_findings_routes import findings_router
-from src.api.medical_models import FollowUpInboxResponse, FollowUpWorkflowActionRequest
+from src.api.medical_models import (
+    FollowUpInboxResponse,
+    FollowUpWorkflowActionRequest,
+    PatientCompanionCloseRequest,
+    PatientCompanionCreateRequest,
+    PatientCompanionResponseSubmit,
+    PatientCompanionReviewRequest,
+    PatientCompanionSharingRequest,
+    PatientCompanionWithdrawRequest,
+)
 from src.api.medical_workflow_demo_routes import ClinicianReviewRequest
 from src.api.medical_patient_companion_routes import patient_companion_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
@@ -795,4 +804,189 @@ async def medx_follow_up_notifications(
         principal=principal,
         service=get_follow_up_inbox_service(),
         recipient_id=recipient_id,
+    )
+
+
+@workflow_router.get("/patient-companion/follow-up/home")
+async def medx_patient_companion_home(
+    patient_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import assert_patient_actor, require_clinician_review
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
+    from src.medical.workflow.access import require_patient
+    from src.medical.workflow.capabilities import MedxCapability
+
+    require_patient(principal, patient_id)
+    if principal.has_capability(MedxCapability.PATIENT_RESPOND):
+        assert_patient_actor(principal, patient_id)
+    else:
+        require_clinician_review(principal)
+    return get_follow_up_exchange_service().patient_home(patient_id)
+
+
+@workflow_router.get("/patient-companion/follow-up/obligations/{obligation_id}/requests")
+async def medx_patient_companion_clinician_bundle(
+    obligation_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import require_clinician_review
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
+    from src.medical.workflow.access import require_patient
+
+    require_clinician_review(principal)
+    bundle = get_follow_up_exchange_service().clinician_bundle_for_obligation(obligation_id)
+    require_patient(principal, str(bundle["obligation"].get("patient_id") or ""))
+    return bundle
+
+
+@workflow_router.post("/patient-companion/follow-up/requests")
+async def medx_patient_companion_create_request(
+    req: PatientCompanionCreateRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import require_clinician_review
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
+    from src.medical.workflow.access import require_patient
+
+    require_clinician_review(principal)
+    svc = get_follow_up_exchange_service()
+    ob = svc._follow_up.get_obligation(req.obligation_id)
+    require_patient(principal, str(ob.get("patient_id") or ""))
+    return svc.create_information_request(
+        obligation_id=req.obligation_id,
+        issuing_actor_id=principal.actor_id,
+        purpose=req.purpose,
+        patient_visible_wording=req.patient_visible_wording,
+        permitted_response_type=req.permitted_response_type,
+        due_at=req.due_at,
+        clinician_notes=req.clinician_notes,
+        command_key=req.command_key,
+        expected_revision=req.expected_revision,
+    )
+
+
+@workflow_router.post("/patient-companion/follow-up/requests/{request_id}/withdraw")
+async def medx_patient_companion_withdraw(
+    request_id: str,
+    req: PatientCompanionWithdrawRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import require_clinician_review
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
+    from src.medical.workflow.access import require_patient
+
+    require_clinician_review(principal)
+    svc = get_follow_up_exchange_service()
+    stored = svc._repo.get_request(request_id)
+    if stored:
+        require_patient(principal, stored.patient_id)
+    return svc.withdraw_information_request(
+        request_id=request_id,
+        actor_id=principal.actor_id,
+        command_key=req.command_key,
+        expected_revision=req.expected_revision,
+    )
+
+
+@workflow_router.post("/patient-companion/follow-up/requests/{request_id}/responses")
+async def medx_patient_companion_submit_response(
+    request_id: str,
+    req: PatientCompanionResponseSubmit,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import assert_patient_actor
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
+
+    assert_patient_actor(principal, req.patient_id)
+    return get_follow_up_exchange_service().submit_patient_response(
+        request_id=request_id,
+        patient_actor_id=principal.actor_id,
+        patient_id=req.patient_id,
+        body=req.body,
+        command_key=req.command_key,
+        correction_of_response_id=req.correction_of_response_id,
+    )
+
+
+@workflow_router.post("/patient-companion/follow-up/responses/{response_id}/review")
+async def medx_patient_companion_review_response(
+    response_id: str,
+    req: PatientCompanionReviewRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import require_clinician_review
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
+    from src.medical.workflow.access import require_patient
+
+    require_clinician_review(principal)
+    svc = get_follow_up_exchange_service()
+    resp = svc._repo.get_response(response_id)
+    if resp:
+        require_patient(principal, resp.patient_id)
+    return svc.clinician_review_response(
+        response_id=response_id,
+        clinician_actor_id=principal.actor_id,
+        review_id=req.review_id,
+        command_key=req.command_key,
+        expected_obligation_revision=req.expected_obligation_revision,
+        internal_notes=req.internal_notes,
+    )
+
+
+@workflow_router.post("/patient-companion/follow-up/responses/{response_id}/close-obligation")
+async def medx_patient_companion_close(
+    response_id: str,
+    req: PatientCompanionCloseRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import require_clinician_review
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
+    from src.medical.workflow.access import require_patient
+
+    require_clinician_review(principal)
+    svc = get_follow_up_exchange_service()
+    resp = svc._repo.get_response(response_id)
+    if resp:
+        require_patient(principal, resp.patient_id)
+    return svc.close_obligation_with_reviewed_response(
+        response_id=response_id,
+        clinician_actor_id=principal.actor_id,
+        command_key=req.command_key,
+        expected_obligation_revision=req.expected_obligation_revision,
+    )
+
+
+@workflow_router.post("/patient-companion/follow-up/sharing/grant")
+async def medx_patient_companion_sharing_grant(
+    patient_id: str,
+    req: PatientCompanionSharingRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import assert_patient_actor
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
+
+    assert_patient_actor(principal, patient_id)
+    return get_follow_up_exchange_service().grant_sharing_consent(
+        patient_id=patient_id,
+        patient_actor_id=principal.actor_id,
+        scope=req.scope,
+        command_key=req.command_key,
+    )
+
+
+@workflow_router.post("/patient-companion/follow-up/sharing/revoke")
+async def medx_patient_companion_sharing_revoke(
+    patient_id: str,
+    scope: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import assert_patient_actor
+    from src.medical.patient_companion.follow_up_exchange import get_follow_up_exchange_service
+
+    assert_patient_actor(principal, patient_id)
+    return get_follow_up_exchange_service().revoke_sharing_consent(
+        patient_id=patient_id,
+        scope=scope,
+        patient_actor_id=principal.actor_id,
     )

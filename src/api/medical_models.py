@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -105,3 +105,43 @@ class FollowUpInboxResponse(BaseModel):
     totals: Dict[str, Any]
     viewer_id: str
     role: str
+
+
+class PatientCompanionCreateRequest(BaseModel):
+    obligation_id: str = Field(..., min_length=1, max_length=128)
+    purpose: str = Field(..., min_length=1, max_length=2000)
+    patient_visible_wording: str = Field(..., min_length=1, max_length=4000)
+    permitted_response_type: str = Field(default="text", max_length=64)
+    due_at: str = Field(..., min_length=10, max_length=64)
+    clinician_notes: str = Field(default="", max_length=4000)
+    command_key: str = Field(..., min_length=1, max_length=128)
+    expected_revision: int = Field(..., ge=1)
+
+
+class PatientCompanionWithdrawRequest(BaseModel):
+    command_key: str = Field(..., min_length=1, max_length=128)
+    expected_revision: int = Field(..., ge=1)
+
+
+class PatientCompanionResponseSubmit(BaseModel):
+    body: str = Field(..., min_length=1, max_length=8000)
+    command_key: str = Field(..., min_length=1, max_length=128)
+    patient_id: str = Field(..., min_length=1, max_length=128)
+    correction_of_response_id: Optional[str] = Field(default=None, max_length=128)
+
+
+class PatientCompanionReviewRequest(BaseModel):
+    review_id: str = Field(..., min_length=1, max_length=128)
+    command_key: str = Field(..., min_length=1, max_length=128)
+    expected_obligation_revision: int = Field(..., ge=1)
+    internal_notes: str = Field(default="", max_length=4000)
+
+
+class PatientCompanionCloseRequest(BaseModel):
+    command_key: str = Field(..., min_length=1, max_length=128)
+    expected_obligation_revision: int = Field(..., ge=1)
+
+
+class PatientCompanionSharingRequest(BaseModel):
+    scope: str = Field(..., pattern="^(device|diary)$")
+    command_key: str = Field(..., min_length=1, max_length=128)

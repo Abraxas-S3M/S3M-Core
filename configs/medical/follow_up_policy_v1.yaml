@@ -15,6 +15,7 @@ closure:
   eligible_result_kinds:
     - lab
     - imaging
+    - patient_report
 
 reopen:
   on_finding_amendment: true
