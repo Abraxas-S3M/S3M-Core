@@ -11,7 +11,7 @@
 | S3M operational GUI state | `data/s3m_operational.db` | (unchanged) |
 | R2 model vault | `medx/*` prefixes | configs/medical/medx_storage.yaml |
 
-**Schema version:** `3` in `schema_meta.version` (migrations in `src/medical/pet/schema.py`).
+**Schema version:** `5` in `schema_meta.version` (migrations in `src/medical/pet/schema.py`; v5 adds forecast ledger tables).
 
 ### Migration path
 
@@ -72,15 +72,19 @@
 }
 ```
 
+## Prompt 06 — Forecast ledger
+
+See **`docs/medical/MEDX_FORECAST_LEDGER_HANDOFF.md`** for issuance, outcomes, cohort Brier, demo routes, and extension points.
+
 ## Verification
 
 ```bash
 cd /agent/repos/S3M-Core
-pytest tests/medical/test_pet_repository.py tests/medical/test_workflow_repository.py tests/medical/test_workflow_api.py tests/medical/test_api_medical_routes.py -q
+python3 -m pytest tests/medical -q
+python3 scripts/medical/medx_forecast_demo.py --fresh
 ```
 
-**Local verification (2026-12-09):** `14 passed, 3 warnings in 2.40s` —  
-`python3 -m pytest tests/medical/test_pet_repository.py tests/medical/test_workflow_repository.py tests/medical/test_workflow_api.py tests/medical/test_api_medical_routes.py -q`
+**Local verification (2026-12-09):** `133 passed` (full `tests/medical`); forecast demo cohort Brier `0.241942` with 1 eligible observation.
 
 ## Patient 360 compatibility
 
