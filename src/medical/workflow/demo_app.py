@@ -11,6 +11,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.medical_routes import medical_router
+from src.api.medical_workflow_demo_routes import demo_router
 
 
 def create_medx_demo_app() -> FastAPI:
@@ -32,6 +33,7 @@ def create_medx_demo_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(medical_router, tags=["MEDX Healthcare"])
+    app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
 
     static_dir = Path(__file__).resolve().parent / "static"
     if static_dir.is_dir():

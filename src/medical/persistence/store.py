@@ -309,6 +309,28 @@ class MedxPersistenceStore:
         )
         return impact_id
 
+    @staticmethod
+    def patient_id_from_logical_key(logical_key: str) -> Optional[str]:
+        marker = ":condition:"
+        if marker in logical_key:
+            return logical_key.split(marker, 1)[0]
+        return None
+
+    def get_follow_up_task(self, task_id: str) -> Optional[Dict[str, Any]]:
+        row = self._conn.execute(
+            """
+            SELECT task_id, tenant_id, logical_key, state, owner_actor_id,
+                   closure_revision_key, created_at, updated_at
+            FROM follow_up_tasks WHERE task_id = ?;
+            """,
+            (task_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        data = dict(row)
+        data["patient_id"] = self.patient_id_from_logical_key(str(data.get("logical_key") or ""))
+        return data
+
     def get_or_create_task(
         self,
         conn: sqlite3.Connection,

@@ -76,12 +76,24 @@ def test_workflow_status_with_dependency_override(workflow_enabled: None) -> Non
         app.dependency_overrides.pop(get_medx_workflow_principal, None)
 
 
-def test_fixture_demo_patient360(workflow_enabled: None) -> None:
+def test_fixture_demo_routes_not_on_shared_server(workflow_enabled: None) -> None:
     headers = {
         FIXTURE_ACTOR_HEADER: "demo-clinician",
         FIXTURE_TOKEN_HEADER: MEDX_FIXTURE_DEMO_TOKEN,
     }
     resp = client.get("/api/medx/workflow/demo/patient360", params={"seed": 42}, headers=headers)
+    assert resp.status_code == 404
+
+
+def test_fixture_demo_patient360_on_isolated_app(workflow_enabled: None) -> None:
+    from src.medical.workflow.demo_app import create_medx_demo_app
+
+    demo_client = TestClient(create_medx_demo_app())
+    headers = {
+        FIXTURE_ACTOR_HEADER: "demo-clinician",
+        FIXTURE_TOKEN_HEADER: MEDX_FIXTURE_DEMO_TOKEN,
+    }
+    resp = demo_client.get("/api/medx/workflow/demo/patient360", params={"seed": 42}, headers=headers)
     assert resp.status_code == 200
     assert "SYNTHETIC" in resp.json()["synthetic_label"]
 
