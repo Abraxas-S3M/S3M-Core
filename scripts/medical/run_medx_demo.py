@@ -23,7 +23,12 @@ def main() -> int:
         help="SQLite path for workflow persistence (sets S3M_MEDX_DEMO_DB).",
     )
     args = parser.parse_args()
-    os.environ["S3M_MEDX_DEMO_DB"] = str(Path(args.db).expanduser().resolve())
+    demo_db = Path(args.db).expanduser().resolve()
+    os.environ["S3M_MEDX_DEMO_DB"] = str(demo_db)
+    os.environ.setdefault(
+        "MEDX_WORKFLOW_DB_PATH",
+        str(demo_db.parent / "medx_change_brief.sqlite3"),
+    )
     os.environ["S3M_MEDX_WORKFLOW_ENABLED"] = "true"
     os.environ["S3M_MEDX_API_ENABLED"] = "true"
 

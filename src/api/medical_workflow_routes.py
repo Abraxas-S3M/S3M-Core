@@ -9,12 +9,14 @@ from pydantic import BaseModel, Field
 
 from src.api.medical_findings_routes import findings_router
 from src.api.medical_models import FollowUpInboxResponse, FollowUpWorkflowActionRequest
-from src.api.medical_workflow_demo_routes import demo_router
+from src.api.medical_workflow_demo_routes import ClinicianReviewRequest, demo_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
 from src.medical.flags import medx_api_enabled
 from src.medical.follow_up.service import get_follow_up_inbox_service
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
 from src.medical.persistence.store import get_medx_store
+from src.medical.workflow.review_factory import get_workflow_specialist_review_service
+from src.medical.workflow.specialist_review_service import refresh_proposal_comparisons
 from src.medical.workflow.change_brief_service import get_medx_change_brief_service
 from src.medical.workflow.checkpoint_service import (
     assign_task_owner,
@@ -229,6 +231,57 @@ async def process_pending_impacts(
         return get_medx_change_brief_service().process_pending_impact_job(amendment_id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@workflow_router.get("/route-decisions/{route_decision_id}")
+async def workflow_route_decision(
+    route_decision_id: str,
+    include_restricted: bool = Query(default=False),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return get_workflow_specialist_review_service().route_decision_view(
+        principal=principal,
+        route_decision_id=route_decision_id,
+        include_restricted=include_restricted,
+    )
+
+
+@workflow_router.post("/route-decisions/{route_decision_id}/refresh-comparison")
+async def workflow_refresh_route_comparison(
+    route_decision_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_workflow_specialist_review_service()
+    return refresh_proposal_comparisons(svc, route_decision_id)
+
+
+@workflow_router.post("/route-decisions/{route_decision_id}/review")
+async def workflow_submit_review(
+    route_decision_id: str,
+    body: ClinicianReviewRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_workflow_specialist_review_service()
+    follow_up = None
+    if body.propose_follow_up:
+        follow_up = {
+            "propose_follow_up": True,
+            "reason": body.follow_up_reason,
+            "owner_actor_id": body.follow_up_owner_actor_id,
+        }
+    return svc.submit_review_command(
+        principal=principal,
+        route_decision_id=route_decision_id,
+        action=body.action,
+        expected_candidate_id=body.expected_candidate_id,
+        expected_candidate_revision=body.expected_candidate_revision,
+        expected_evidence_revision_id=body.expected_evidence_revision_id,
+        corrected_summary=body.corrected_summary,
+        dismiss_reason=body.dismiss_reason,
+        idempotency_key=body.idempotency_key,
+        follow_up=follow_up,
+        include_restricted=False,
+    )
 
 
 @workflow_router.post("/ingest/fhir")

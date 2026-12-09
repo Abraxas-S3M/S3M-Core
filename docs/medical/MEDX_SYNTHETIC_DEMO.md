@@ -18,6 +18,17 @@ python3 scripts/medical/run_medx_demo.py --db "$DEMO_DB" --port 8765
 
 Open `http://127.0.0.1:8765/medx-demo/`.
 
+### Clinician review demo sequence (browser)
+
+1. Open the demo URL and confirm the **SYNTHETIC** banner and Patient Timeline load.
+2. Click **Material amendment (M)** — this creates disagreeing specialist proposals in the review store.
+3. Open **Clinician Review** (or press **V**) — two proposals should show `ready` with different interval recommendations.
+4. Select a proposal, open cited passages, then **Correct & record review (X)**.
+5. Click **Material amendment (M)** again — route status becomes `reconsideration` and the prior finding moves to `pending_review`.
+6. Use **Refresh comparison (F)** if proposal state shows `stale_evidence` before accepting.
+
+Change-brief persistence for the demo is stored beside the workflow DB (`medx_change_brief.sqlite3` in the same directory unless `MEDX_WORKFLOW_DB_PATH` is set).
+
 Fixture headers (demo routes only):
 
 - `X-Medx-Fixture-Actor`: `care-team-radiologist` or `care-team-coordinator`

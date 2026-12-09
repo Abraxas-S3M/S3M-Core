@@ -31,7 +31,7 @@ def _principal_from_bearer(request: Request) -> Optional[MedxWorkflowPrincipal]:
     sub = str(payload.get("sub") or "").strip()
     if not sub:
         return None
-  # JWT role claim is not used for MEDX grants; scope file defines tenant and capabilities.
+    # JWT role claim is not used for MEDX grants; scope file defines tenant and capabilities.
     return resolve_jwt_principal(sub)
 
 

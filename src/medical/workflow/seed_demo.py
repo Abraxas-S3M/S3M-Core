@@ -16,15 +16,21 @@ from src.medical.workflow.db import (
     migrate_schema,
     reset_connection_cache,
 )
+from src.medical.workflow.demo_change_brief_bridge import (
+    reset_demo_change_brief_store,
+    seed_demo_change_brief_baseline,
+)
+from src.medical.workflow.review_factory import reset_review_service_caches
 
-DEMO_SYNTHETIC_SEED = 42
-OBLIGATION_KEY = "imaging-nodule-followup"
-STABLE_TASK_ID = "fu-imaging-nodule-demo"
-IMAGING_RECORD_ID = "rec-imaging-ct-chest-demo"
-FOLLOWUP_RECORD_ID = "rec-followup-ct-chest-demo"
-
-CITED_TEXT = "8 mm pulmonary nodule in the right upper lobe"
-RECOMMENDATION_LINE = "Recommend CT follow-up in 6 months for 8 mm pulmonary nodule (RUL)."
+from src.medical.workflow.demo_constants import (
+    CITED_TEXT,
+    DEMO_SYNTHETIC_SEED,
+    FOLLOWUP_RECORD_ID,
+    IMAGING_RECORD_ID,
+    OBLIGATION_KEY,
+    RECOMMENDATION_LINE,
+    STABLE_TASK_ID,
+)
 
 
 def _original_report_body() -> str:
@@ -83,6 +89,8 @@ def reset_demo_database(*, db_path: str | Path | None = None) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     os.environ["S3M_MEDX_DEMO_DB"] = str(target.resolve())
     reset_connection_cache()
+    reset_demo_change_brief_store()
+    reset_review_service_caches()
     return target
 
 
@@ -285,6 +293,8 @@ def seed_demo_workflow(*, db_path: str | Path | None = None) -> Dict[str, Any]:
 
     conn.commit()
 
+    change_brief_seed = seed_demo_change_brief_baseline(report_body=body)
+
     return {
         "synthetic": True,
         "database": str(medx_demo_db_path().resolve()),
@@ -293,4 +303,5 @@ def seed_demo_workflow(*, db_path: str | Path | None = None) -> Dict[str, Any]:
         "followup_record_id": FOLLOWUP_RECORD_ID,
         "task_id": STABLE_TASK_ID,
         "recommendation_span": {"start": rec_start, "end": rec_end},
+        "change_brief": change_brief_seed,
     }
