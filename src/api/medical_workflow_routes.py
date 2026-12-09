@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from src.api.medical_findings_routes import findings_router
 from src.api.medical_models import FollowUpInboxResponse, FollowUpWorkflowActionRequest
 from src.api.medical_workflow_demo_routes import ClinicianReviewRequest
+from src.api.medical_patient_companion_routes import patient_companion_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
 from src.medical.follow_up.service import get_follow_up_inbox_service
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
@@ -71,6 +72,7 @@ from src.medical.workflow.service import (
 workflow_router = APIRouter(prefix="/workflow", tags=["MEDX Workflow"])
 workflow_router.include_router(findings_router)
 workflow_router.include_router(synthetic_case_router)
+workflow_router.include_router(patient_companion_router)
 
 
 def _follow_up_router() -> FollowUpWorkflowRouter:

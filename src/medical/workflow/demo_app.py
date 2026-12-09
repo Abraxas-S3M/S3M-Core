@@ -36,8 +36,15 @@ def create_medx_demo_app() -> FastAPI:
     app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
 
     static_dir = Path(__file__).resolve().parent / "static"
+    patient_static = static_dir / "patient"
     if static_dir.is_dir():
         app.mount("/medx-demo", StaticFiles(directory=str(static_dir), html=True), name="medx-demo")
+    if patient_static.is_dir():
+        app.mount(
+            "/medx-patient-demo",
+            StaticFiles(directory=str(patient_static), html=True),
+            name="medx-patient-demo",
+        )
 
         @app.get("/", include_in_schema=False)
         async def _root() -> RedirectResponse:

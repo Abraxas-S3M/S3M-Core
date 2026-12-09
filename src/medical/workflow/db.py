@@ -137,6 +137,64 @@ def migrate_schema(conn: sqlite3.Connection | None = None) -> None:
                 at_time TEXT NOT NULL,
                 payload_json TEXT NOT NULL DEFAULT '{}'
             );
+
+            CREATE TABLE IF NOT EXISTS medx_verified_patient_binding (
+                binding_id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                actor_id TEXT NOT NULL UNIQUE,
+                patient_id TEXT NOT NULL,
+                verified_at TEXT NOT NULL,
+                synthetic_label TEXT NOT NULL,
+                FOREIGN KEY (patient_id) REFERENCES medx_patient(patient_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS patient_contribution (
+                contribution_id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                patient_id TEXT NOT NULL,
+                actor_id TEXT NOT NULL,
+                contribution_type TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (patient_id) REFERENCES medx_patient(patient_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS patient_contribution_revision (
+                revision_id TEXT PRIMARY KEY,
+                contribution_id TEXT NOT NULL REFERENCES patient_contribution(contribution_id),
+                tenant_id TEXT NOT NULL,
+                patient_id TEXT NOT NULL,
+                actor_id TEXT NOT NULL,
+                revision_number INTEGER NOT NULL,
+                client_request_id TEXT NOT NULL,
+                contribution_type TEXT NOT NULL,
+                occurred_at TEXT NOT NULL,
+                submitted_at TEXT NOT NULL,
+                stated_source TEXT NOT NULL,
+                device_label TEXT,
+                payload_json TEXT NOT NULL,
+                submission_status TEXT NOT NULL,
+                review_status TEXT NOT NULL,
+                targets_contribution_id TEXT,
+                pet_revision_id TEXT,
+                validation_errors_json TEXT NOT NULL DEFAULT '[]',
+                UNIQUE (tenant_id, actor_id, client_request_id),
+                UNIQUE (contribution_id, revision_number),
+                FOREIGN KEY (patient_id) REFERENCES medx_patient(patient_id)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_pcr_patient_submitted
+                ON patient_contribution_revision(patient_id, submitted_at DESC);
+
+            CREATE TABLE IF NOT EXISTS patient_contribution_review (
+                review_id TEXT PRIMARY KEY,
+                revision_id TEXT NOT NULL REFERENCES patient_contribution_revision(revision_id),
+                tenant_id TEXT NOT NULL,
+                clinician_actor_id TEXT NOT NULL,
+                decision TEXT NOT NULL,
+                reason TEXT NOT NULL DEFAULT '',
+                reviewed_at TEXT NOT NULL,
+                verify_for_calculation INTEGER NOT NULL DEFAULT 0
+            );
             """
         )
         db.commit()

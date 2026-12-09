@@ -82,6 +82,16 @@ def reconcile_observations(
                 )
             )
             continue
+        if obs.meta.get("patient_reported") and not obs.meta.get("clinician_verified"):
+            excluded.append(
+                EligibilityDecision(
+                    obs,
+                    False,
+                    ExclusionReason.PATIENT_REPORTED_UNREVIEWED,
+                    "patient-reported evidence requires explicit clinician verification for verified-input calculations",
+                )
+            )
+            continue
         if _is_withdrawn(obs.lifecycle):
             reason = (
                 ExclusionReason.WITHDRAWN

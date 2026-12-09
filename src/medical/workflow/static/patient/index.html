@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEDX Patient Companion (Synthetic)</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      .patient-banner {
+        background: #1a3a5c;
+        color: #fff;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+      }
+      .entry-card {
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+      }
+      .entry-card.received { border-left: 4px solid #2e7d32; }
+      .entry-card.pending { border-left: 4px solid #f9a825; }
+      .entry-card.failed { border-left: 4px solid #c62828; }
+      .err { color: #b71c1c; font-size: 0.85rem; }
+      form label { display: block; margin-top: 0.5rem; }
+      form input, form select, form textarea {
+        width: 100%;
+        max-width: 28rem;
+        padding: 0.35rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="patient-banner" role="status">
+      SYNTHETIC patient companion — not for clinical use. Dates shown in local timezone where supported.
+    </div>
+    <header class="toolbar">
+      <h1>My contributions</h1>
+      <div id="session-meta"></div>
+      <div id="status" class="status" aria-live="polite"></div>
+    </header>
+    <main>
+      <section aria-labelledby="new-entry-heading">
+        <h2 id="new-entry-heading">Submit entry</h2>
+        <form id="submit-form">
+          <label for="entry-type">Type</label>
+          <select id="entry-type" name="entry-type">
+            <option value="symptom_diary">Symptom diary</option>
+            <option value="home_measurement">Home measurement</option>
+            <option value="correction">Correction / note</option>
+          </select>
+          <label for="occurred-at">When it happened</label>
+          <input id="occurred-at" name="occurred-at" type="datetime-local" required />
+          <div id="symptom-fields">
+            <label for="symptom-label">Symptom</label>
+            <input id="symptom-label" maxlength="128" />
+            <label for="severity">Severity (0–10)</label>
+            <input id="severity" type="number" min="0" max="10" value="3" />
+            <label for="symptom-notes">Notes</label>
+            <textarea id="symptom-notes" rows="3"></textarea>
+          </div>
+          <div id="measurement-fields" class="hidden">
+            <label for="measure-value">Value</label>
+            <input id="measure-value" />
+            <label for="measure-unit">Unit</label>
+            <select id="measure-unit">
+              <option value="%">% (HbA1c)</option>
+              <option value="mmol/mol">mmol/mol</option>
+            </select>
+            <label for="device-label">Device</label>
+            <input id="device-label" placeholder="Home glucometer" />
+          </div>
+          <div id="correction-fields" class="hidden">
+            <label for="target-id">Contribution to correct</label>
+            <input id="target-id" />
+            <label for="correction-text">Note</label>
+            <textarea id="correction-text" rows="3"></textarea>
+          </div>
+          <button type="submit">Submit</button>
+          <p id="form-errors" class="err" role="alert"></p>
+        </form>
+      </section>
+      <section aria-labelledby="recent-heading">
+        <h2 id="recent-heading">Recent entries</h2>
+        <div id="entries"></div>
+      </section>
+    </main>
+    <script src="patient_app.js"></script>
+  </body>
+</html>

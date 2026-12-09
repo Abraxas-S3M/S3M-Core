@@ -10,6 +10,7 @@ from fastapi import HTTPException
 from src.medical.workflow.db import get_medx_workflow_connection, migrate_schema
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 from src.medical.pet.personal_baseline_service import get_personal_baseline_service
+from src.medical.workflow.demo_patient import resolve_demo_patient_id
 from src.medical.workflow.seed_demo import (
     CITED_TEXT,
     DEMO_SYNTHETIC_SEED,
@@ -21,18 +22,6 @@ from src.medical.workflow.seed_demo import (
 def _require_patient_access(principal: MedxWorkflowPrincipal, patient_id: str) -> None:
     if not principal.allows_patient(patient_id):
         raise HTTPException(status_code=403, detail="Patient access denied")
-
-
-def resolve_demo_patient_id() -> str:
-    migrate_schema()
-    conn = get_medx_workflow_connection()
-    row = conn.execute(
-        "SELECT patient_id FROM medx_patient WHERE synthetic_seed = ? LIMIT 1",
-        (DEMO_SYNTHETIC_SEED,),
-    ).fetchone()
-    if row is None:
-        raise HTTPException(status_code=404, detail="Demo patient not seeded")
-    return str(row["patient_id"])
 
 
 def patient_timeline_view(*, principal: MedxWorkflowPrincipal) -> Dict[str, Any]:
@@ -88,12 +77,19 @@ def patient_timeline_view(*, principal: MedxWorkflowPrincipal) -> Dict[str, Any]
     except PermissionError:
         baseline_timeline = []
 
+    from src.medical.patient_companion.service import get_patient_companion_service
+
+    companion_entries = get_patient_companion_service().timeline_entries_for_clinician(
+        principal=principal, patient_id=patient_id
+    )
+
     return {
         "synthetic": True,
         "patient_id": patient_id,
         "display_name": patient["display_name"] if patient else patient_id,
         "records": records,
         "personal_baselines": baseline_timeline,
+        "patient_companion_entries": companion_entries,
         "principal_actor": principal.actor_id,
     }
 
