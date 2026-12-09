@@ -8,6 +8,7 @@ from typing import Any, Dict, Union
 from fastapi import APIRouter, HTTPException
 
 from src.api.medical_models import (
+    FhirBundleImportRequest,
     MedxStatusResponse,
     Patient360Request,
     Patient360Response,
@@ -91,3 +92,27 @@ async def medx_model_admission() -> Dict[str, Any]:
 async def medx_fhir_backend() -> Dict[str, Any]:
     _ensure_api_enabled()
     return get_medx_orchestrator().status()["fhir_backend"]
+
+
+@medical_router.post("/fhir/bundles/import")
+async def medx_fhir_bundle_import(req: FhirBundleImportRequest) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().import_fhir_bundle(req.envelope)
+
+
+@medical_router.post("/fhir/intake/demo06")
+async def medx_fhir_intake_demo06() -> Dict[str, Any]:
+    """Fresh store, import Prompt 06 fixtures — original then amended radiology revision."""
+    _ensure_api_enabled()
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    orch = get_medx_orchestrator()
+    orch.reset_fhir_intake_store()
+    original = (root / "fixtures/medical/fhir/demo06/demo06_original.envelope.json").read_text(encoding="utf-8")
+    amended = (root / "fixtures/medical/fhir/demo06/demo06_amended.envelope.json").read_text(encoding="utf-8")
+    import json
+
+    first = orch.import_fhir_bundle(json.loads(original))
+    second = orch.import_fhir_bundle(json.loads(amended))
+    return {"original_import": first, "amended_import": second}

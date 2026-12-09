@@ -11,6 +11,8 @@ from src.medical.admission import admission_summary
 from src.medical.audit import audit_report
 from src.medical.clinical_safety import assert_role_allowed
 from src.medical.fhir.backend import fhir_backend_summary
+from src.medical.fhir.intake import import_fhir_bundle_envelope
+from src.medical.fhir.store import get_intake_store, reset_default_intake_store
 from src.medical.integrations.catalog import integration_snapshot
 from src.medical.flags import medx_api_enabled, medx_inference_enabled
 from src.medical.insights import build_clinician_insights
@@ -56,6 +58,16 @@ class MedxOrchestrator:
         dashboard = build_patient_360(seed=seed)
         dashboard["ai_insights"] = build_clinician_insights(dashboard)
         return dashboard
+
+    def import_fhir_bundle(self, envelope: Dict[str, Any]) -> Dict[str, Any]:
+        """Import a checked-in or adapter-supplied FHIR collection Bundle envelope."""
+        result = import_fhir_bundle_envelope(envelope, store=get_intake_store())
+        return result.to_dict()
+
+    def reset_fhir_intake_store(self) -> Dict[str, Any]:
+        """Reset in-memory intake database for deterministic demonstrations."""
+        reset_default_intake_store()
+        return {"reset": True}
 
 
 @lru_cache(maxsize=1)
