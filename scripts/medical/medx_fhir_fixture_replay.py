@@ -20,7 +20,12 @@ from src.medical.fhir.store import content_digest
 def main() -> int:
     parser = argparse.ArgumentParser(description="Replay MEDX local FHIR fixture page (synthetic only).")
     parser.add_argument("--page-id", required=True, help="Catalog page_id to replay")
-    parser.add_argument("--compare-digest", action="store_true", help="Print bundle digest only (no envelope body)")
+    parser.add_argument(
+        "--compare-digest",
+        action="store_true",
+        default=True,
+        help="Emit page metadata and bundle digest only (default; no clinical payload on stdout)",
+    )
     parser.add_argument("--apply-pilot-paths", action="store_true", help="Set pilot SQLite env paths before replay")
     args = parser.parse_args()
     if args.apply_pilot_paths:
@@ -35,21 +40,14 @@ def main() -> int:
     envelope = payload.get("envelope") or {}
     bundle = envelope.get("bundle") or {}
     digest = content_digest(bundle if isinstance(bundle, dict) else {})
-    if args.compare_digest:
-        out = {
-            "page_id": payload.get("page_id"),
-            "trusted_source_id": payload.get("trusted_source_id"),
-            "import_idempotency_key": envelope.get("import_idempotency_key"),
-            "bundle_digest": digest,
-        }
-    else:
-        out = {
-            "page_id": payload.get("page_id"),
-            "sequence": payload.get("sequence"),
-            "trusted_source_id": payload.get("trusted_source_id"),
-            "bundle_digest": digest,
-            "envelope": envelope,
-        }
+    out = {
+        "page_id": payload.get("page_id"),
+        "sequence": payload.get("sequence"),
+        "trusted_source_id": payload.get("trusted_source_id"),
+        "source_adapter_id": envelope.get("source_adapter_id"),
+        "import_idempotency_key": envelope.get("import_idempotency_key"),
+        "bundle_digest": digest,
+    }
     print(json.dumps(out, indent=2))
     return 0
 
