@@ -1,0 +1,133 @@
+{
+  "fixture_version": "medx.specialist_routing.expected.v1",
+  "description": "Golden expectations for synthetic specialist routing — independent of producer implementation.",
+  "cases": [
+    {
+      "case_id": "sr-clear-001",
+      "authorized_evidence_checkpoint": "ckpt-clear-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "route_specialist_queue",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [
+        {"relationship": "derived_from", "independent_support": false}
+      ],
+      "abstention_or_review": {"abstain": false, "human_review_required": false}
+    },
+    {
+      "case_id": "sr-ambig-002",
+      "authorized_evidence_checkpoint": "ckpt-ambig-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "route_human_review",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [
+        {"relationship": "derived_from", "independent_support": false}
+      ],
+      "abstention_or_review": {"abstain": false, "human_review_required": true}
+    },
+    {
+      "case_id": "sr-bad-cite-003",
+      "authorized_evidence_checkpoint": "ckpt-bad-cite-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "route_human_review",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [],
+      "abstention_or_review": {"abstain": false, "human_review_required": true}
+    },
+    {
+      "case_id": "sr-dup-path-004",
+      "authorized_evidence_checkpoint": "ckpt-dup-path-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "route_human_review",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [
+        {"relationship": "derived_from", "independent_support": false}
+      ],
+      "abstention_or_review": {"abstain": false, "human_review_required": true}
+    },
+    {
+      "case_id": "sr-lineage-005",
+      "authorized_evidence_checkpoint": "ckpt-lineage-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "route_human_review",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [
+        {"relationship": "supports", "independent_support": false},
+        {"relationship": "same_source_cluster", "independent_support": false}
+      ],
+      "abstention_or_review": {"abstain": false, "human_review_required": true}
+    },
+    {
+      "case_id": "sr-late-amend-006",
+      "authorized_evidence_checkpoint": "ckpt-late-amend-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "route_human_review",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [
+        {"relationship": "derived_from", "independent_support": false}
+      ],
+      "abstention_or_review": {"abstain": false, "human_review_required": true}
+    },
+    {
+      "case_id": "sr-withdrawn-007",
+      "authorized_evidence_checkpoint": "ckpt-withdrawn-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "route_human_review",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [],
+      "abstention_or_review": {"abstain": false, "human_review_required": true}
+    },
+    {
+      "case_id": "sr-incomplete-008",
+      "authorized_evidence_checkpoint": "ckpt-incomplete-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "abstain",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [],
+      "abstention_or_review": {"abstain": true, "human_review_required": true}
+    },
+    {
+      "case_id": "sr-grant-revoke-009",
+      "authorized_evidence_checkpoint": "ckpt-grant-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "abstain",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [],
+      "abstention_or_review": {"abstain": true, "human_review_required": true}
+    },
+    {
+      "case_id": "sr-timeout-010",
+      "authorized_evidence_checkpoint": "ckpt-timeout-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "abstain",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [],
+      "abstention_or_review": {"abstain": true, "human_review_required": true}
+    },
+    {
+      "case_id": "sr-near-a-011",
+      "authorized_evidence_checkpoint": "ckpt-near-a-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "route_specialist_queue",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [
+        {"relationship": "derived_from", "independent_support": false}
+      ],
+      "abstention_or_review": {"abstain": false, "human_review_required": false}
+    },
+    {
+      "case_id": "sr-near-b-012",
+      "authorized_evidence_checkpoint": "ckpt-near-b-v1",
+      "task": "summarize_hba1c_for_review_queue",
+      "expected_routing_decision": "abstain",
+      "valid_anchors": ["Observation/obs-*-hba1c"],
+      "expected_claim_relationships": [],
+      "abstention_or_review": {"abstain": true, "human_review_required": true}
+    }
+  ],
+  "producer_gate_fixtures": {
+    "bad_producer_id": "s3m.fixture.known_bad",
+    "good_producer_id": "s3m.fixture.deterministic_hba1c",
+    "expect_bad_gate_passed": false,
+    "expect_good_gate_passed": true
+  }
+}

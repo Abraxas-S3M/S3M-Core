@@ -11,20 +11,38 @@ from src.medical.admission import admission_summary
 from src.medical.audit import audit_report
 from src.medical.clinical_safety import assert_role_allowed
 from src.medical.fhir.backend import fhir_backend_summary
+from src.medical.fhir.intake import import_fhir_bundle_envelope
+from src.medical.fhir.store import get_intake_store, reset_default_intake_store
 from src.medical.integrations.catalog import integration_snapshot
 from src.medical.flags import medx_api_enabled, medx_inference_enabled
 from src.medical.insights import build_clinician_insights
+from src.medical.evidence_twin import get_pet_service
+from src.medical.evidence_twin.fixtures import (
+    CASE_AMBIGUOUS,
+    CASE_VERIFIED,
+    FEED_LAB_A,
+    FEED_LAB_B,
+
+)
 from src.medical.patient360 import build_patient_360
 from src.medical.registry import MedxModelRegistry
+from src.medical.task_router import MedxSpecialistTaskRequest, MedxTaskRouter, get_medx_task_router
+from src.medical.task_router.models import default_policy_version
 
 
 class MedxOrchestrator:
     """Healthcare domain coordinator isolated from military quad-engine routing."""
 
     CLINICAL_ROLES = ("clinician", "researcher", "auditor", "medx_demo")
+    PET_REVIEW_ROLES = ("clinician", "auditor")
 
-    def __init__(self, registry: Optional[MedxModelRegistry] = None) -> None:
+    def __init__(
+        self,
+        registry: Optional[MedxModelRegistry] = None,
+        task_router: Optional[MedxTaskRouter] = None,
+    ) -> None:
         self._registry = registry or MedxModelRegistry.from_config()
+        self._task_router = task_router or get_medx_task_router()
 
     def status(self) -> Dict[str, Any]:
         return {
@@ -36,6 +54,7 @@ class MedxOrchestrator:
             "registry": self._registry.summary(),
             "adapters": adapter_status_map(),
             "fhir_backend": fhir_backend_summary(),
+            "task_router_policy": default_policy_version(),
         }
 
     def upstream_audits(self) -> Dict[str, Any]:
@@ -56,6 +75,161 @@ class MedxOrchestrator:
         dashboard = build_patient_360(seed=seed)
         dashboard["ai_insights"] = build_clinician_insights(dashboard)
         return dashboard
+
+    def import_fhir_bundle(self, envelope: Dict[str, Any]) -> Dict[str, Any]:
+        """Import a checked-in or adapter-supplied FHIR collection Bundle envelope."""
+        result = import_fhir_bundle_envelope(envelope, store=get_intake_store())
+        return result.to_dict()
+
+    def reset_fhir_intake_store(self) -> Dict[str, Any]:
+        """Reset in-memory intake database for deterministic demonstrations."""
+        reset_default_intake_store()
+        return {"reset": True}
+
+    def pet_handoff(self, *, role: str = "clinician") -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        return get_pet_service().handoff_examples()
+
+    def pet_deliver_case(
+        self, *, case_id: str, role: str = "clinician", feed_b_first: bool = False
+    ) -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        if case_id not in {CASE_VERIFIED, CASE_AMBIGUOUS}:
+            return {"error": "unknown_case", "allowed": [CASE_VERIFIED, CASE_AMBIGUOUS]}
+        return get_pet_service().deliver_deterministic_case(case_id, feed_b_first=feed_b_first)
+
+    def pet_timeline(
+        self,
+        *,
+        role: str,
+        tenant_id: str,
+        internal_patient_id: str,
+        granted_feeds: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        feeds = _parse_feed_scope(granted_feeds)
+        return {
+            "timeline": get_pet_service().evidence_timeline(
+                tenant_id=tenant_id,
+                internal_patient_id=internal_patient_id,
+                granted_feed_ids=feeds,
+            )
+        }
+
+    def pet_candidates(
+        self,
+        *,
+        role: str,
+        tenant_id: str,
+        internal_patient_id: str,
+        feed_id: Optional[str] = None,
+        granted_feeds: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        feeds = _parse_feed_scope(granted_feeds)
+        return {
+            "candidates": get_pet_service().search_candidates(
+                tenant_id=tenant_id,
+                internal_patient_id=internal_patient_id,
+                feed_id=feed_id,
+                granted_feed_ids=feeds,
+            )
+        }
+
+    def pet_review(
+        self,
+        *,
+        action: str,
+        relationship_id: str,
+        role: str,
+        tenant_id: str,
+        internal_patient_id: str,
+        reviewer_id: str,
+        left_version: str,
+        right_version: str,
+        granted_feeds: Optional[str] = None,
+        finding_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.PET_REVIEW_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.PET_REVIEW_ROLES)}
+        feeds = _parse_feed_scope(granted_feeds)
+        svc = get_pet_service()
+        kwargs = {
+            "relationship_id": relationship_id,
+            "tenant_id": tenant_id,
+            "internal_patient_id": internal_patient_id,
+            "granted_feed_ids": feeds,
+            "reviewer_id": reviewer_id,
+            "left_version": left_version,
+            "right_version": right_version,
+        }
+        if action == "confirm":
+            return svc.review_confirm(finding_id=finding_id, **kwargs)
+        if action == "reject":
+            return svc.review_reject(**kwargs)
+        if action == "reverse":
+            return svc.review_reverse(**kwargs)
+        return {"error": "unknown_action", "allowed": ["confirm", "reject", "reverse"]}
+
+    def pet_change_brief(self, *, role: str = "auditor") -> Dict[str, Any]:
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        return {"entries": get_pet_service().change_brief()}
+
+    def specialist_task_route(
+        self,
+        *,
+        role: str,
+        request_body: Dict[str, Any],
+        principal_tenant_id: str,
+        source_grants: Optional[set[str]] = None,
+    ) -> Dict[str, Any]:
+        """Route a bounded MEDX specialist task using trusted snapshots (no model weights)."""
+        if not assert_role_allowed(role, self.CLINICAL_ROLES):
+            return {"error": "role_denied", "role": role, "allowed_roles": list(self.CLINICAL_ROLES)}
+        from src.medical.workflow.capabilities import normalize_capabilities
+        from src.medical.workflow.principal import MedxWorkflowPrincipal
+
+        principal = MedxWorkflowPrincipal(
+            actor_id=str(request_body.get("actor_id") or role),
+            tenant_id=principal_tenant_id,
+            capabilities=frozenset(normalize_capabilities(["medx:read", "medx:review"])),
+            patient_grants=frozenset({str(request_body.get("patient_id") or "*")}),
+            source_grants=frozenset(source_grants or {"*"}),
+            auth_source="orchestrator",
+        )
+        modalities = request_body.get("available_modalities") or []
+        request = MedxSpecialistTaskRequest(
+            task_id=str(request_body.get("task_id") or ""),
+            purpose=str(request_body.get("purpose") or ""),
+            authorized_snapshot_id=str(request_body.get("authorized_snapshot_id") or ""),
+            available_modalities=frozenset(str(m) for m in modalities),
+            policy_version=str(request_body.get("policy_version") or default_policy_version()),
+            tenant_id=principal_tenant_id,
+            patient_id=str(request_body.get("patient_id") or ""),
+            task_params=dict(request_body.get("task_params") or {}),
+            preferred_producer_id=request_body.get("preferred_producer_id"),
+        )
+        return self._task_router.route(request, principal=principal)
+
+    def specialist_run_audit(self, *, role: str, run_id: str) -> Dict[str, Any]:
+        if not assert_role_allowed(role, ("auditor", "clinician", "medx_demo")):
+            return {"error": "role_denied", "role": role}
+        audit = self._task_router.get_run_audit(run_id=run_id)
+        if audit is None:
+            return {"error": "run_not_found", "run_id": run_id}
+        return audit
+
+
+def _parse_feed_scope(granted_feeds: Optional[str]) -> set[str]:
+    if not granted_feeds:
+        return {FEED_LAB_A, FEED_LAB_B}
+    parts = {p.strip() for p in granted_feeds.split(",") if p.strip()}
+    return parts or {FEED_LAB_A, FEED_LAB_B}
 
 
 @lru_cache(maxsize=1)

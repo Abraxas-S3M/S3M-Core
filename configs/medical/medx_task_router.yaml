@@ -1,0 +1,101 @@
+# MEDX specialist task router — healthcare domain only; deterministic producers for Phase 1.
+domain: medx
+policy_version: medx.task_router.v1
+output_contract_version: s3m.medx.specialist_producer.v1
+
+tasks:
+  summarize_amended_report:
+    description: Summarize a synthetic amended diagnostic report for clinician review.
+    allowed_purposes:
+      - clinician_review_queue
+      - audit_trail
+    required_modalities:
+      - fhir_diagnostic_report
+  identify_structured_source_discrepancy:
+    description: Surface structured dual-feed quantity mismatch for reconciliation review.
+    allowed_purposes:
+      - reconciliation_review
+    required_modalities:
+      - pet_dual_feed
+  summarize_checkpoint_delta:
+    description: Summarize chart differences between two durable review checkpoints.
+    allowed_purposes:
+      - audit_trail
+      - clinician_review_queue
+    required_modalities:
+      - review_checkpoint_pair
+
+producers:
+  - producer_id: s3m.det.summarize_amended_report
+    producer_version: "1.0.0"
+    supported_tasks:
+      - summarize_amended_report
+    input_requirements:
+      modalities:
+        - fhir_diagnostic_report
+      min_source_revision_keys: 1
+    output_contract_version: s3m.medx.specialist_producer.v1
+    execution_mode: deterministic
+    timeout_ms: 5000
+    adapter_id: medplum
+  - producer_id: s3m.det.source_discrepancy
+    producer_version: "1.0.0"
+    supported_tasks:
+      - identify_structured_source_discrepancy
+    input_requirements:
+      modalities:
+        - pet_dual_feed
+      min_source_revision_keys: 2
+    output_contract_version: s3m.medx.specialist_producer.v1
+    execution_mode: deterministic
+    timeout_ms: 5000
+  - producer_id: s3m.det.checkpoint_delta
+    producer_version: "1.0.0"
+    supported_tasks:
+      - summarize_checkpoint_delta
+    input_requirements:
+      modalities:
+        - review_checkpoint_pair
+      min_source_revision_keys: 0
+    output_contract_version: s3m.medx.specialist_producer.v1
+    execution_mode: deterministic
+    timeout_ms: 5000
+  - producer_id: s3m.det.summarize_amended_report_fallback
+    producer_version: "1.0.0"
+    supported_tasks:
+      - summarize_amended_report
+    input_requirements:
+      modalities:
+        - fhir_diagnostic_report
+      min_source_revision_keys: 1
+    output_contract_version: s3m.medx.specialist_producer.v1
+    execution_mode: deterministic
+    timeout_ms: 50
+    adapter_id: medplum
+    fallback_only: true
+  - producer_id: s3m.fixture.model_blocked_probe
+    producer_version: "1.0.0"
+    supported_tasks:
+      - summarize_amended_report
+    input_requirements:
+      modalities:
+        - fhir_diagnostic_report
+      min_source_revision_keys: 1
+    output_contract_version: s3m.medx.specialist_producer.v1
+    execution_mode: model
+    timeout_ms: 5000
+    model_id: medgemma_2_e4b
+    registration_only: true
+  - producer_id: s3m.fixture.invalid_producer_output
+    producer_version: "1.0.0"
+    supported_tasks:
+      - summarize_amended_report
+    input_requirements:
+      modalities:
+        - fhir_diagnostic_report
+      min_source_revision_keys: 1
+    output_contract_version: s3m.medx.specialist_producer.v1
+    execution_mode: deterministic
+    timeout_ms: 5000
+    controlled_failure: invalid_response
+    registration_only: true

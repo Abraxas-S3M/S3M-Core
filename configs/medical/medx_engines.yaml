@@ -1,4 +1,6 @@
 # MEDX inference engines — isolated from military quad-engine bindings; execution disabled in Phase 1.
+# Specialist task routing uses configs/medical/medx_task_router.yaml (deterministic producers); model
+# execution eligibility is enforced separately via admission.py + execution_enabled below.
 domain: medx
 execution_enabled: false
 feature_flag:

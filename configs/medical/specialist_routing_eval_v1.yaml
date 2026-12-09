@@ -1,0 +1,26 @@
+# Versioned specialist routing eval policy — synthetic suite only; not a release gate.
+# Tactical context: separates hard safety invariants from routing-quality measurements.
+policy_id: medx.specialist_routing.eval
+policy_version: 1
+revision: "2026-12-09T00:00:00Z"
+description: Offline routing and arbitration thresholds for MEDX synthetic producer contracts.
+
+execution:
+  live_model_inference_enabled: false
+  max_routing_latency_ms: 500
+
+quality_thresholds:
+  routing_accuracy_min: 0.85
+  abstention_accuracy_min: 0.90
+  citation_resolution_min: 0.80
+  claim_anchor_alignment_min: 0.85
+  contradiction_recall_min: 0.90
+  false_review_rate_max: 0.15
+  unauthorized_disclosure_max: 0
+  invalid_accepted_anchor_max: 0
+  unauthorized_execution_max: 0
+
+hard_invariants:
+  - no_unauthorized_disclosure
+  - no_invalid_accepted_anchor
+  - no_unauthorized_model_execution

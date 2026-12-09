@@ -1,0 +1,261 @@
+"""MEDX schema migrations — preserve evidence, tasks, and review rows across revisions."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from typing import Callable, Dict, List, Tuple
+
+CURRENT_SCHEMA_VERSION = 3
+
+MigrationFn = Callable[[sqlite3.Connection], None]
+
+
+def _migrate_v1_to_v2(conn: sqlite3.Connection) -> None:
+    """Expand v1 deliveries into full checkpoint schema without dropping prior rows."""
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS source_heads (
+            tenant_id TEXT NOT NULL,
+            source_id TEXT NOT NULL,
+            opaque_revision TEXT NOT NULL,
+            content_sha256 TEXT NOT NULL,
+            learned_at TEXT NOT NULL,
+            PRIMARY KEY (tenant_id, source_id)
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS findings (
+            finding_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            source_revision_key TEXT NOT NULL,
+            external_id TEXT NOT NULL,
+            display_summary TEXT NOT NULL,
+            restricted INTEGER NOT NULL DEFAULT 0,
+            producer_id TEXT,
+            payload_json TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_findings_tenant_external
+        ON findings(tenant_id, external_id);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS amendment_impacts (
+            impact_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            logical_key TEXT NOT NULL,
+            source_revision_key TEXT NOT NULL,
+            learned_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_impact_logical_revision
+        ON amendment_impacts(tenant_id, logical_key, source_revision_key);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS follow_up_tasks (
+            task_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            logical_key TEXT NOT NULL,
+            state TEXT NOT NULL,
+            owner_actor_id TEXT,
+            closure_revision_key TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_tasks_tenant_logical
+        ON follow_up_tasks(tenant_id, logical_key);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS task_reviews (
+            review_id TEXT PRIMARY KEY,
+            task_id TEXT NOT NULL,
+            actor_id TEXT NOT NULL,
+            verdict TEXT NOT NULL,
+            recorded_at TEXT NOT NULL,
+            payload_json TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS producer_submissions (
+            submission_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            contract_json TEXT NOT NULL,
+            validated_at TEXT NOT NULL
+        );
+        """
+    )
+    # v1 deliveries may lack revision_seq / learned_at columns.
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(deliveries);").fetchall()}
+    if "revision_seq" not in columns:
+        conn.execute("ALTER TABLE deliveries ADD COLUMN revision_seq INTEGER;")
+    if "learned_at" not in columns:
+        conn.execute("ALTER TABLE deliveries ADD COLUMN learned_at TEXT;")
+    if "rejection_reason" not in columns:
+        conn.execute("ALTER TABLE deliveries ADD COLUMN rejection_reason TEXT;")
+    if "patient_id" not in columns:
+        conn.execute("ALTER TABLE deliveries ADD COLUMN patient_id TEXT;")
+
+
+def _apply_v1_bootstrap(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS deliveries (
+            tenant_id TEXT NOT NULL,
+            delivery_id TEXT NOT NULL,
+            source_id TEXT NOT NULL,
+            opaque_revision TEXT NOT NULL,
+            content_sha256 TEXT NOT NULL,
+            bundle_json TEXT NOT NULL,
+            received_at TEXT NOT NULL,
+            status TEXT NOT NULL,
+            PRIMARY KEY (tenant_id, delivery_id)
+        );
+        """
+    )
+
+
+def _migrate_v2_to_v3(conn: sqlite3.Connection) -> None:
+    """Specialist task router — durable runs, audit decisions, validated proposals."""
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS evidence_snapshots (
+            snapshot_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            snapshot_json TEXT NOT NULL,
+            revoked_at TEXT,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_evidence_snapshots_tenant_patient
+        ON evidence_snapshots(tenant_id, patient_id);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS specialist_task_runs (
+            run_id TEXT PRIMARY KEY,
+            request_fingerprint TEXT NOT NULL UNIQUE,
+            tenant_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            task_id TEXT NOT NULL,
+            snapshot_id TEXT NOT NULL,
+            policy_version TEXT NOT NULL,
+            status TEXT NOT NULL,
+            outcome TEXT,
+            proposal_id TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS specialist_route_decisions (
+            decision_id TEXT PRIMARY KEY,
+            run_id TEXT NOT NULL,
+            decision_json TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_specialist_decisions_run
+        ON specialist_route_decisions(run_id, created_at);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS specialist_proposals (
+            proposal_id TEXT PRIMARY KEY,
+            run_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            contract_json TEXT NOT NULL,
+            stored_at TEXT NOT NULL
+        );
+        """
+    )
+
+
+MIGRATIONS: Dict[int, MigrationFn] = {
+    1: _apply_v1_bootstrap,
+    2: _migrate_v1_to_v2,
+    3: _migrate_v2_to_v3,
+}
+
+
+def run_migrations(conn: sqlite3.Connection) -> int:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS schema_version (
+            version INTEGER NOT NULL
+        );
+        """
+    )
+    row = conn.execute("SELECT version FROM schema_version LIMIT 1;").fetchone()
+    if row is None:
+        conn.execute("INSERT INTO schema_version(version) VALUES (0);")
+        version = 0
+    else:
+        version = int(row[0])
+
+    while version < CURRENT_SCHEMA_VERSION:
+        nxt = version + 1
+        fn = MIGRATIONS.get(nxt)
+        if fn is None:
+            raise RuntimeError(f"missing migration for schema version {nxt}")
+        fn(conn)
+        conn.execute("UPDATE schema_version SET version = ?;", (nxt,))
+        version = nxt
+    return version
+
+
+def export_preservation_snapshot(conn: sqlite3.Connection) -> Dict[str, List[dict]]:
+    """Serialize rows used by migration regression tests."""
+    tables = (
+        "deliveries",
+        "source_heads",
+        "findings",
+        "amendment_impacts",
+        "follow_up_tasks",
+        "task_reviews",
+        "producer_submissions",
+        "evidence_snapshots",
+        "specialist_task_runs",
+        "specialist_route_decisions",
+        "specialist_proposals",
+    )
+    out: Dict[str, List[dict]] = {}
+    for table in tables:
+        try:
+            cursor = conn.execute(f'SELECT * FROM "{table}";')
+            cols = [d[0] for d in cursor.description or []]
+            out[table] = [dict(zip(cols, row)) for row in cursor.fetchall()]
+        except sqlite3.OperationalError:
+            out[table] = []
+    return out

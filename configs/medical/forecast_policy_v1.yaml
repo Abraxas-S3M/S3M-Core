@@ -1,0 +1,9 @@
+# Synthetic MEDX forecast issuance policy — fail-closed defaults for rehearsal.
+policy_version: medx.forecast_policy.v1
+allowed_targets:
+  - synthetic_simulated_hba1c_band_v1
+allowed_producer_ids:
+  - medx.synthetic_deterministic_predictor
+min_observation_count: 1
+fixed_horizon_days: 90
+abstain_on_unresolved_chain: true

@@ -1,4 +1,4 @@
-"""MEDX workflow routes — principals, demo fixtures, and patient change brief API."""
+"""MEDX workflow routes — principals, demo fixtures, change brief, and checkpoint API."""
 
 from __future__ import annotations
 
@@ -7,11 +7,28 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from src.api.medical_findings_routes import findings_router
+from src.api.medical_models import FollowUpInboxResponse, FollowUpWorkflowActionRequest
 from src.api.medical_workflow_demo_routes import ClinicianReviewRequest, demo_router
-from src.medical.workflow.models import ClinicianReviewAction
+from src.api.medical_synthetic_case_routes import synthetic_case_router
+from src.medical.flags import medx_api_enabled
+from src.medical.follow_up.service import get_follow_up_inbox_service
+from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
+from src.medical.persistence.store import get_medx_store
 from src.medical.workflow.review_factory import get_workflow_specialist_review_service
 from src.medical.workflow.specialist_review_service import refresh_proposal_comparisons
 from src.medical.workflow.change_brief_service import get_medx_change_brief_service
+from src.medical.workflow.checkpoint_service import (
+    assign_task_owner,
+    close_task,
+    findings_brief,
+    historical_replay,
+    ingest_fhir_for_principal,
+    record_task_review,
+    reopen_task_after_invalidated_closure,
+    run_deterministic_producer_fixture,
+    submit_producer_contract,
+)
 from src.medical.workflow.comparator import SourceLifecycle
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal, get_medx_workflow_principal
 from src.medical.workflow.handoff import (
@@ -20,6 +37,9 @@ from src.medical.workflow.handoff import (
     PATIENT_CHANGES_ROUTE,
 )
 from src.medical.workflow.principal import MedxWorkflowPrincipal
+from src.medical.task_router.execution import get_model_execution_gate
+from src.medical.task_router.models import default_policy_version
+from src.medical.task_router.service import route_specialist_task
 from src.medical.workflow.service import (
     build_authorized_patient_360,
     import_gate_stub,
@@ -29,6 +49,52 @@ from src.medical.workflow.service import (
 
 workflow_router = APIRouter(prefix="/workflow", tags=["MEDX Workflow"])
 workflow_router.include_router(demo_router)
+workflow_router.include_router(findings_router)
+workflow_router.include_router(synthetic_case_router)
+
+
+def _ensure_medx_api_enabled() -> None:
+    if not medx_api_enabled():
+        raise HTTPException(status_code=503, detail="MEDX API disabled by S3M_MEDX_API_ENABLED")
+
+
+def _follow_up_router() -> FollowUpWorkflowRouter:
+    return FollowUpWorkflowRouter(get_follow_up_inbox_service())
+
+
+class FhirIngestRequest(BaseModel):
+    source_id: str = Field(..., min_length=1, max_length=128)
+    delivery_id: str = Field(..., min_length=1, max_length=128)
+    opaque_revision: str = Field(..., min_length=1, max_length=256)
+    bundle: Dict[str, Any]
+    revision_seq: Optional[int] = Field(default=None, ge=0)
+    learned_at: Optional[str] = Field(default=None, max_length=64)
+    reference_map_resolved: bool = True
+    source_accessible: bool = True
+
+
+class TaskCloseRequest(BaseModel):
+    closure_revision_key: str = Field(..., min_length=8, max_length=128)
+
+
+class TaskReopenRequest(BaseModel):
+    reason: str = Field(default="closure_evidence_invalidated", max_length=512)
+
+
+class ProducerSubmitRequest(BaseModel):
+    contract: Dict[str, Any]
+
+
+class SpecialistRouteRequest(BaseModel):
+    task_id: str = Field(..., min_length=1, max_length=128)
+    purpose: str = Field(..., min_length=1, max_length=128)
+    authorized_snapshot_id: str = Field(..., min_length=1, max_length=256)
+    patient_id: str = Field(..., min_length=1, max_length=256)
+    available_modalities: list[str] = Field(..., min_length=1)
+    policy_version: str = Field(default_factory=default_policy_version, max_length=64)
+    task_params: Dict[str, Any] = Field(default_factory=dict)
+    preferred_producer_id: str | None = Field(default=None, max_length=256)
+    force_primary_timeout: bool = False
 
 
 class WorkflowPatient360Request(BaseModel):
@@ -216,3 +282,185 @@ async def workflow_submit_review(
         follow_up=follow_up,
         include_restricted=False,
     )
+
+
+@workflow_router.post("/ingest/fhir")
+async def medx_workflow_ingest_fhir(
+    req: FhirIngestRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    store = get_medx_store()
+    return ingest_fhir_for_principal(
+        principal=principal,
+        store=store,
+        source_id=req.source_id,
+        delivery_id=req.delivery_id,
+        opaque_revision=req.opaque_revision,
+        bundle=req.bundle,
+        revision_seq=req.revision_seq,
+        learned_at=req.learned_at,
+        reference_map_resolved=req.reference_map_resolved,
+        source_accessible=req.source_accessible,
+    )
+
+
+@workflow_router.get("/brief")
+async def medx_workflow_brief(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return findings_brief(principal=principal, store=get_medx_store())
+
+
+@workflow_router.get("/history/replay")
+async def medx_workflow_history_replay(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return historical_replay(principal=principal, store=get_medx_store())
+
+
+@workflow_router.post("/tasks/{task_id}/assign")
+async def medx_workflow_task_assign(
+    task_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return assign_task_owner(principal=principal, store=get_medx_store(), task_id=task_id)
+
+
+@workflow_router.post("/tasks/{task_id}/review")
+async def medx_workflow_task_review(
+    task_id: str,
+    verdict: str = "acknowledged",
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return record_task_review(
+        principal=principal, store=get_medx_store(), task_id=task_id, verdict=verdict
+    )
+
+
+@workflow_router.post("/tasks/{task_id}/close")
+async def medx_workflow_task_close(
+    task_id: str,
+    req: TaskCloseRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return close_task(
+        principal=principal,
+        store=get_medx_store(),
+        task_id=task_id,
+        closure_revision_key=req.closure_revision_key,
+    )
+
+
+@workflow_router.post("/tasks/{task_id}/reopen")
+async def medx_workflow_task_reopen(
+    task_id: str,
+    req: TaskReopenRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return reopen_task_after_invalidated_closure(
+        principal=principal,
+        store=get_medx_store(),
+        task_id=task_id,
+        reason=req.reason,
+    )
+
+
+@workflow_router.post("/producer/submit")
+async def medx_workflow_producer_submit(
+    req: ProducerSubmitRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return submit_producer_contract(
+        principal=principal, store=get_medx_store(), contract_body=req.contract
+    )
+
+
+@workflow_router.post("/specialist/route")
+async def medx_specialist_route(
+    req: SpecialistRouteRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    if not principal.allows_patient(req.patient_id):
+        raise HTTPException(status_code=403, detail="Patient grant denied")
+    return route_specialist_task(
+        principal=principal,
+        task_id=req.task_id,
+        purpose=req.purpose,
+        authorized_snapshot_id=req.authorized_snapshot_id,
+        patient_id=req.patient_id,
+        available_modalities=req.available_modalities,
+        task_params=req.task_params,
+        preferred_producer_id=req.preferred_producer_id,
+        store=get_medx_store(),
+        force_primary_timeout=req.force_primary_timeout,
+    )
+
+
+@workflow_router.get("/specialist/runs/{run_id}")
+async def medx_specialist_run_audit(
+    run_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    from src.medical.task_router.router import MedxTaskRouter
+
+    audit = MedxTaskRouter(store=get_medx_store()).get_run_audit(run_id=run_id)
+    if audit is None:
+        raise HTTPException(status_code=404, detail="run not found")
+    if audit["run"]["tenant_id"] != principal.tenant_id:
+        raise HTTPException(status_code=403, detail="Tenant mismatch")
+    audit["model_execution_calls"] = get_model_execution_gate().call_count
+    return audit
+
+
+@workflow_router.post("/producer/fixture")
+async def medx_workflow_producer_fixture(
+    seed: int = 42,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    return run_deterministic_producer_fixture(
+        principal=principal, store=get_medx_store(), seed=seed
+    )
+
+
+@workflow_router.get("/follow-up/inbox", response_model=FollowUpInboxResponse)
+async def medx_follow_up_inbox(
+    viewer_id: str,
+    role: str = "clinician",
+    status: str | None = None,
+    patient_id: str | None = None,
+    overdue_only: bool = False,
+) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    return _follow_up_router().query_inbox(
+        {
+            "viewer_id": viewer_id,
+            "role": role,
+            "status": status,
+            "patient_id": patient_id,
+            "overdue_only": overdue_only,
+        }
+    )
+
+
+@workflow_router.get("/follow-up/obligations/{obligation_id}")
+async def medx_follow_up_obligation(obligation_id: str) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    return _follow_up_router().get_obligation(obligation_id)
+
+
+@workflow_router.post("/follow-up/actions")
+async def medx_follow_up_action(req: FollowUpWorkflowActionRequest) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    payload = req.model_dump(exclude_none=True)
+    return _follow_up_router().dispatch(payload)
+
+
+@workflow_router.get("/follow-up/notifications/{recipient_id}")
+async def medx_follow_up_notifications(recipient_id: str) -> Dict[str, Any]:
+    _ensure_medx_api_enabled()
+    return {
+        "recipient_id": recipient_id,
+        "notifications": get_follow_up_inbox_service().list_notifications(recipient_id),
+    }
