@@ -676,9 +676,151 @@ class MedxPersistenceStore:
             (proposal_id, run_id, tenant_id, json.dumps(contract, sort_keys=True), _utc_now()),
         )
 
+    def get_arbitration_batch(self, batch_id: str) -> Optional[Dict[str, Any]]:
+        row = self._conn.execute(
+            "SELECT * FROM arbitration_batches WHERE batch_id = ?;",
+            (batch_id,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def list_validated_outputs(self, batch_id: str) -> List[Dict[str, Any]]:
+        rows = self._conn.execute(
+            "SELECT * FROM specialist_validated_outputs WHERE batch_id = ? ORDER BY created_at;",
+            (batch_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def upsert_arbitration_comparison(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        comparison_id: str,
+        batch_id: str,
+        tenant_id: str,
+        patient_id: str,
+        status: str,
+        payload: Dict[str, Any],
+    ) -> bool:
+        now = _utc_now()
+        cur = conn.execute(
+            """
+            INSERT INTO arbitration_comparisons (
+                comparison_id, batch_id, tenant_id, patient_id, status,
+                payload_json, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(comparison_id) DO UPDATE SET
+                payload_json = excluded.payload_json,
+                status = excluded.status,
+                updated_at = excluded.updated_at;
+            """,
+            (
+                comparison_id,
+                batch_id,
+                tenant_id,
+                patient_id,
+                status,
+                json.dumps(payload, sort_keys=True),
+                now,
+                now,
+            ),
+        )
+        return bool(cur.rowcount)
+
+    def get_arbitration_comparison(self, comparison_id: str) -> Optional[Dict[str, Any]]:
+        row = self._conn.execute(
+            "SELECT * FROM arbitration_comparisons WHERE comparison_id = ?;",
+            (comparison_id,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def list_arbitration_comparisons(
+        self,
+        *,
+        tenant_id: str,
+        patient_id: str,
+        batch_id: Optional[str],
+        status: Optional[str],
+    ) -> List[Dict[str, Any]]:
+        query = """
+            SELECT * FROM arbitration_comparisons
+            WHERE tenant_id = ? AND patient_id = ?
+        """
+        params: List[Any] = [tenant_id, patient_id]
+        if batch_id:
+            query += " AND batch_id = ?"
+            params.append(batch_id)
+        if status:
+            query += " AND status = ?"
+            params.append(status)
+        query += " ORDER BY created_at ASC;"
+        rows = self._conn.execute(query, params).fetchall()
+        return [dict(r) for r in rows]
+
+    def insert_arbitration_record(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        record_id: str,
+        comparison_id: str,
+        batch_id: str,
+        tenant_id: str,
+        patient_id: str,
+        authorized_by: str,
+        payload: Dict[str, Any],
+    ) -> None:
+        conn.execute(
+            """
+            INSERT INTO arbitration_records (
+                record_id, comparison_id, batch_id, tenant_id, patient_id,
+                authorized_by, payload_json, authorized_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            """,
+            (
+                record_id,
+                comparison_id,
+                batch_id,
+                tenant_id,
+                patient_id,
+                authorized_by,
+                json.dumps(payload, sort_keys=True),
+                _utc_now(),
+            ),
+        )
+
+    def flag_arbitration_reconsideration(
+        self, *, tenant_id: str, source_revision_key: str, reason: str
+    ) -> int:
+        flagged = 0
+        pattern = f'%"source_revision_key": "{source_revision_key}"%'
+        rows = self._conn.execute(
+            """
+            SELECT comparison_id FROM arbitration_comparisons
+            WHERE tenant_id = ? AND payload_json LIKE ?;
+            """,
+            (tenant_id, pattern),
+        ).fetchall()
+        with self.transaction() as conn:
+            for row in rows:
+                flag_id = str(uuid.uuid4())
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO arbitration_reconsideration (
+                        flag_id, tenant_id, source_revision_key, comparison_id, reason, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?);
+                    """,
+                    (flag_id, tenant_id, source_revision_key, row["comparison_id"], reason, _utc_now()),
+                )
+                flagged += 1
+        return flagged
+
     def reset_all(self) -> None:
         with self.transaction() as conn:
             for table in (
+                "arbitration_reconsideration",
+                "arbitration_records",
+                "arbitration_comparisons",
+                "specialist_validated_outputs",
+                "arbitration_batches",
                 "specialist_proposals",
                 "specialist_route_decisions",
                 "specialist_task_runs",
