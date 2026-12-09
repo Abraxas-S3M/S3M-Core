@@ -11,6 +11,7 @@ import yaml
 
 MEDX_API_FLAG = "S3M_MEDX_API_ENABLED"
 MEDX_INFERENCE_FLAG = "S3M_MEDX_INFERENCE_ENABLED"
+MEDX_WORKFLOW_FLAG = "S3M_MEDX_WORKFLOW_ENABLED"
 _DEFAULT_ENGINES = Path("configs/medical/medx_engines.yaml")
 
 
@@ -33,6 +34,11 @@ def load_medx_engines(path: Optional[str] = None) -> Dict[str, Any]:
 def medx_api_enabled() -> bool:
     """Expose read-only synthetic MEDX routes when enabled (default on for isolated demos)."""
     return _env_truthy(MEDX_API_FLAG, default=True)
+
+
+def medx_workflow_enabled() -> bool:
+    """Server-derived MEDX workflow routes; default off until operators enable explicitly."""
+    return _env_truthy(MEDX_WORKFLOW_FLAG, default=False)
 
 
 def medx_inference_enabled(*, engines_path: Optional[str] = None) -> bool:

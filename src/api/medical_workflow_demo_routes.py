@@ -1,0 +1,183 @@
+"""MEDX workflow demo routes — fixture auth, persisted SQLite, synthetic only."""
+
+from __future__ import annotations
+
+from typing import Any, Dict, Optional
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+
+from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
+from src.medical.workflow.intake import submit_report_amendment
+from src.medical.workflow.principal import MedxWorkflowPrincipal
+from src.medical.workflow.db import get_medx_workflow_connection, migrate_schema
+from src.medical.workflow.seed_demo import (
+    FOLLOWUP_RECORD_ID,
+    IMAGING_RECORD_ID,
+    body_after_material_amendment,
+    body_after_unrelated_edit,
+    reset_demo_database,
+    seed_demo_workflow,
+)
+from src.medical.workflow.tasks_service import (
+    acknowledge_task,
+    close_task_with_review,
+    default_demo_task_id,
+    transfer_task,
+)
+from src.medical.workflow.views import change_brief_view, follow_up_inbox_view, patient_timeline_view
+
+demo_router = APIRouter(prefix="/demo", tags=["MEDX Workflow Demo"])
+
+
+class AmendmentRequest(BaseModel):
+    record_id: str = Field(default=IMAGING_RECORD_ID, max_length=128)
+
+
+class TransferRequest(BaseModel):
+    new_owner_actor_id: str = Field(..., min_length=1, max_length=128)
+
+
+class CloseTaskRequest(BaseModel):
+    closing_record_id: str = Field(..., min_length=1, max_length=128)
+    review_notes: str = Field(default="", max_length=4096)
+
+
+@demo_router.post("/seed")
+async def medx_demo_seed(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    summary = seed_demo_workflow()
+    summary["seeded_by"] = principal.actor_id
+    return summary
+
+
+@demo_router.post("/reset")
+async def medx_demo_reset(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    reset_demo_database()
+    summary = seed_demo_workflow()
+    summary["reset_by"] = principal.actor_id
+    return summary
+
+
+@demo_router.get("/timeline")
+async def medx_demo_timeline(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return patient_timeline_view(principal=principal)
+
+
+@demo_router.get("/change-brief")
+async def medx_demo_change_brief(
+    impact_id: Optional[str] = None,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return change_brief_view(principal=principal, impact_id=impact_id)
+
+
+@demo_router.get("/follow-up-inbox")
+async def medx_demo_follow_up_inbox(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return follow_up_inbox_view(principal=principal)
+
+
+@demo_router.post("/controls/unrelated-edit")
+async def medx_demo_unrelated_edit(
+    req: AmendmentRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return submit_report_amendment(
+        principal=principal,
+        record_id=req.record_id,
+        new_body=body_after_unrelated_edit(),
+        intake_kind="unrelated_edit",
+    )
+
+
+def _current_record_body(record_id: str) -> str:
+    migrate_schema()
+    row = get_medx_workflow_connection().execute(
+        "SELECT body_text FROM medx_record WHERE record_id = ?", (record_id,)
+    ).fetchone()
+    if row is None:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Record not found")
+    return str(row["body_text"])
+
+
+@demo_router.post("/controls/material-amendment")
+async def medx_demo_material_amendment(
+    req: AmendmentRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    current = _current_record_body(req.record_id)
+    return submit_report_amendment(
+        principal=principal,
+        record_id=req.record_id,
+        new_body=body_after_material_amendment(current),
+        intake_kind="material_amendment",
+    )
+
+
+@demo_router.post("/controls/replay-amendment")
+async def medx_demo_replay_amendment(
+    req: AmendmentRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    current = _current_record_body(req.record_id)
+    return submit_report_amendment(
+        principal=principal,
+        record_id=req.record_id,
+        new_body=body_after_material_amendment(current),
+        intake_kind="replay_amendment",
+    )
+
+
+@demo_router.post("/tasks/{task_id}/acknowledge")
+async def medx_demo_acknowledge_task(
+    task_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return acknowledge_task(principal=principal, task_id=task_id)
+
+
+@demo_router.post("/tasks/{task_id}/transfer")
+async def medx_demo_transfer_task(
+    task_id: str,
+    req: TransferRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return transfer_task(
+        principal=principal, task_id=task_id, new_owner_actor_id=req.new_owner_actor_id
+    )
+
+
+@demo_router.post("/tasks/{task_id}/close")
+async def medx_demo_close_task(
+    task_id: str,
+    req: CloseTaskRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return close_task_with_review(
+        principal=principal,
+        task_id=task_id,
+        closing_record_id=req.closing_record_id,
+        review_notes=req.review_notes,
+    )
+
+
+@demo_router.get("/meta")
+async def medx_demo_meta(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    return {
+        "synthetic": True,
+        "default_task_id": default_demo_task_id(),
+        "default_record_id": IMAGING_RECORD_ID,
+        "followup_record_id": FOLLOWUP_RECORD_ID,
+        "fixture_actor": principal.actor_id,
+    }
