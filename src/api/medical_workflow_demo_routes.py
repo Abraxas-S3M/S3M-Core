@@ -25,10 +25,12 @@ from src.medical.workflow.tasks_service import (
     default_demo_task_id,
     transfer_task,
 )
+from src.medical.pet.personal_baseline_service import get_personal_baseline_service
 from src.medical.workflow.models import ClinicianReviewAction
 from src.medical.workflow.review_factory import get_demo_specialist_review_service
 from src.medical.workflow.specialist_review_service import STABLE_ROUTE_DECISION_ID, refresh_proposal_comparisons
 from src.medical.workflow.views import change_brief_view, follow_up_inbox_view, patient_timeline_view
+from src.medical.workflow.views import resolve_demo_patient_id
 
 demo_router = APIRouter(prefix="/demo", tags=["MEDX Workflow Demo"])
 
@@ -83,6 +85,39 @@ async def medx_demo_timeline(
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
 ) -> Dict[str, Any]:
     return patient_timeline_view(principal=principal)
+
+
+@demo_router.get("/personal-baseline")
+async def medx_demo_personal_baseline(
+    checkpoint_at: Optional[str] = None,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    patient_id = resolve_demo_patient_id()
+    from datetime import datetime, timezone
+
+    ckpt = checkpoint_at or datetime.now(timezone.utc).isoformat()
+    return get_personal_baseline_service().compute_and_persist(
+        principal=principal,
+        patient_id=patient_id,
+        checkpoint_at=ckpt,
+        change_trigger="demo_api",
+    )
+
+
+@demo_router.get("/observations/{revision_id}")
+async def medx_demo_observation_evidence(
+    revision_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    patient_id = resolve_demo_patient_id()
+    evidence = get_personal_baseline_service().evidence_for_revision(
+        principal=principal, patient_id=patient_id, revision_id=revision_id
+    )
+    if evidence is None:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="observation_revision_not_found")
+    return evidence
 
 
 @demo_router.get("/change-brief")

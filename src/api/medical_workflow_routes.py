@@ -15,9 +15,10 @@ from src.medical.flags import medx_api_enabled
 from src.medical.follow_up.service import get_follow_up_inbox_service
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
 from src.medical.persistence.store import get_medx_store
+from src.medical.pet.personal_baseline_service import get_personal_baseline_service
+from src.medical.workflow.change_brief_service import get_medx_change_brief_service
 from src.medical.workflow.review_factory import get_workflow_specialist_review_service
 from src.medical.workflow.specialist_review_service import refresh_proposal_comparisons
-from src.medical.workflow.change_brief_service import get_medx_change_brief_service
 from src.medical.workflow.checkpoint_service import (
     assign_task_owner,
     close_task,
@@ -158,6 +159,67 @@ async def medx_workflow_import_gate(
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
 ) -> Dict[str, Any]:
     return import_gate_stub(principal=principal, source_id=source_id)
+
+
+@workflow_router.get("/patients/{patient_id}/personal-baseline")
+async def patient_personal_baseline(
+    patient_id: str,
+    measurement_code: str = Query(default="4548-4", max_length=32),
+    checkpoint_at: Optional[str] = Query(default=None),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    _require_patient(principal, patient_id)
+    ckpt = checkpoint_at
+    if not ckpt:
+        from datetime import datetime, timezone
+
+        ckpt = datetime.now(timezone.utc).isoformat()
+    try:
+        return get_personal_baseline_service().compute_and_persist(
+            principal=principal,
+            patient_id=patient_id,
+            measurement_code=measurement_code,
+            checkpoint_at=ckpt,
+            change_trigger="api_request",
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+
+@workflow_router.get("/patients/{patient_id}/personal-baseline/replay/{content_hash}")
+async def replay_personal_baseline(
+    patient_id: str,
+    content_hash: str,
+    measurement_code: str = Query(default="4548-4", max_length=32),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    _require_patient(principal, patient_id)
+    stored = get_personal_baseline_service().replay_snapshot(
+        principal=principal,
+        patient_id=patient_id,
+        content_hash=content_hash,
+        measurement_code=measurement_code,
+    )
+    if stored is None:
+        raise HTTPException(status_code=404, detail="baseline_snapshot_not_found")
+    return stored
+
+
+@workflow_router.get("/patients/{patient_id}/observations/{revision_id}")
+async def patient_observation_evidence(
+    patient_id: str,
+    revision_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    _require_patient(principal, patient_id)
+    evidence = get_personal_baseline_service().evidence_for_revision(
+        principal=principal, patient_id=patient_id, revision_id=revision_id
+    )
+    if evidence is None:
+        raise HTTPException(status_code=404, detail="observation_revision_not_found")
+    if evidence.get("access") == "denied":
+        raise HTTPException(status_code=403, detail=evidence.get("reason", "source_grant_denied"))
+    return evidence
 
 
 @workflow_router.get("/patients/{patient_id}/changes")

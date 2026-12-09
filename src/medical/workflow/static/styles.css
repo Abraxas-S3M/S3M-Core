@@ -77,6 +77,33 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+.baseline-chart {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #334;
+  border-radius: 6px;
+  background: #0f1419;
+}
+
+.baseline-chart svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.baseline-evidence-list {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.baseline-evidence-list button {
+  margin-right: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+#baseline-evidence-detail.hidden {
+  display: none;
+}
+
 .record-card {
   margin-bottom: 1rem;
   padding-bottom: 0.75rem;

@@ -1,0 +1,22 @@
+# Patient Evidence Twin — longitudinal personal baseline analysis policy (synthetic evaluation).
+# Policy is versioned; every derived baseline records this version and participating source revisions.
+
+policy_version: personal_baseline_hba1c_v1
+description: Descriptive personal baseline for LOINC 4548-4 (HbA1c) from reconciled FHIR Observations.
+
+default_measurement_code: "4548-4"
+
+series:
+  - measurement_code: "4548-4"
+    display: "Hemoglobin A1c/Hemoglobin.total in Blood"
+    compatible_codes:
+      - "4548-4"
+    compatible_units:
+      - "%"
+    # Empty list means any method; explicit codes restrict eligible observations.
+    compatible_method_codes: []
+    min_eligible_count: 3
+    min_time_span_days: 90
+    max_staleness_days: 180
+    late_result_grace_days: 14
+    duplicate_effective_tolerance_hours: 24
