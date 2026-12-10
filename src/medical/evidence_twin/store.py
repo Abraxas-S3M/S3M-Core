@@ -39,6 +39,22 @@ class PatientEvidenceStore:
     def resolve_internal_patient(
         self, tenant_id: str, feed_id: str, patient_source_id: str
     ) -> Optional[str]:
+        try:
+            from src.medical.pet.identity_binding.reconciliation_adapter import (
+                resolve_internal_patient_from_bindings,
+            )
+            from src.medical.pet.identity_binding.service import get_patient_identity_binding_service
+
+            bound = resolve_internal_patient_from_bindings(
+                get_patient_identity_binding_service().binding_store,
+                tenant_id=tenant_id,
+                feed_id=feed_id,
+                patient_source_id=patient_source_id,
+            )
+            if bound:
+                return bound
+        except Exception:
+            pass
         for m in self.mappings:
             if (
                 m.tenant_id == tenant_id

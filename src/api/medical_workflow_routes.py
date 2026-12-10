@@ -20,6 +20,7 @@ from src.api.medical_models import (
 )
 from src.api.medical_workflow_demo_routes import ClinicianReviewRequest
 from src.api.medical_patient_companion_routes import patient_companion_router
+from src.api.medical_identity_routes import identity_router
 from src.api.medical_pilot_routes import pilot_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
 from src.medical.follow_up.service import get_follow_up_inbox_service
@@ -89,6 +90,7 @@ workflow_router.include_router(findings_router)
 workflow_router.include_router(synthetic_case_router)
 workflow_router.include_router(patient_companion_router)
 workflow_router.include_router(pilot_router)
+workflow_router.include_router(identity_router)
 
 
 def _follow_up_router() -> FollowUpWorkflowRouter:
