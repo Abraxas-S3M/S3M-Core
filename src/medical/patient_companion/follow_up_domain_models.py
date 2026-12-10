@@ -55,6 +55,9 @@ class InformationRequest:
     created_at: str
     updated_at: str
     clinician_notes: str = ""
+    clinical_source_id: Optional[str] = None
+    clinical_source_revision: Optional[int] = None
+    template_version_id: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -71,6 +74,9 @@ class InformationRequest:
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "clinician_notes": self.clinician_notes,
+            "clinical_source_id": self.clinical_source_id,
+            "clinical_source_revision": self.clinical_source_revision,
+            "template_version_id": self.template_version_id,
         }
 
 
@@ -86,6 +92,7 @@ class PatientResponse:
     patient_actor_id: str
     status: PatientResponseStatus
     submitted_at: str
+    language: str = "en"
     result_id: Optional[str] = None
     result_version: Optional[int] = None
     review_id: Optional[str] = None
@@ -101,6 +108,7 @@ class PatientResponse:
             "request_version": self.request_version,
             "response_revision": self.response_revision,
             "body": self.body,
+            "language": self.language,
             "patient_actor_id": self.patient_actor_id,
             "status": self.status.value,
             "submitted_at": self.submitted_at,

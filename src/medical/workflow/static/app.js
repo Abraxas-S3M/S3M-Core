@@ -507,10 +507,13 @@ async function renderPatientCompanion() {
       .map((item) => {
         const r = item.request;
         const resps = (item.responses || [])
-          .map(
-            (x) =>
-              `<li>rev ${escapeHtml(x.response_revision)}: ${escapeHtml(x.body)} (${escapeHtml(x.status)})</li>`
-          )
+          .map((x) => {
+            const lang = escapeHtml(x.language || "en");
+            const dir = lang === "ar" ? "rtl" : "ltr";
+            const text = escapeHtml(x.original_text || x.body || "");
+            return `<li dir="${dir}">rev ${escapeHtml(x.response_revision)} [${lang}]: ${text}
+              <em>(${escapeHtml(x.review_state || x.status)})</em></li>`;
+          })
           .join("");
         return `<article class="pc-card"><h3>${escapeHtml(r.patient_visible_wording)}</h3>
           <p>Phase: <strong>${escapeHtml(r.patient_phase)}</strong> · due ${escapeHtml(r.due_at)} · type ${escapeHtml(r.permitted_response_type)}</p>

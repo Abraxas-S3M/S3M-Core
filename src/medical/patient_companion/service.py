@@ -47,6 +47,10 @@ class PatientCompanionService:
 
     def session_payload(self, principal: MedxWorkflowPrincipal) -> dict[str, Any]:
         binding = resolve_verified_binding(principal)
+        from src.medical.patient_companion.locale import is_rtl, patient_ui_strings
+        from src.medical.patient_companion.messaging_service import get_patient_messaging_service
+
+        language = get_patient_messaging_service().get_language_preference(binding.patient_id)
         return {
             "synthetic": True,
             "session_scope": "patient_companion",
@@ -55,6 +59,9 @@ class PatientCompanionService:
             "actor_id": principal.actor_id,
             "tenant_id": principal.tenant_id,
             "capabilities": sorted(c.value for c in principal.capabilities),
+            "language_preference": language,
+            "layout_direction": "rtl" if is_rtl(language) else "ltr",
+            "ui_strings": patient_ui_strings(language),
         }
 
     def list_contributions(self, principal: MedxWorkflowPrincipal) -> list[dict[str, Any]]:

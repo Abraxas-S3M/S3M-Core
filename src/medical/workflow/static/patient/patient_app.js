@@ -2,12 +2,52 @@ const FIXTURE_TOKEN = "medx-synthetic-fixture-v1";
 const ACTOR = "synthetic-patient-demo";
 const API = "/api/medx/workflow/patient-companion/demo";
 
+let uiStrings = {};
+let currentLanguage = "en";
+
 function headers() {
   return {
     "X-Medx-Fixture-Actor": ACTOR,
     "X-Medx-Fixture-Token": FIXTURE_TOKEN,
     "Content-Type": "application/json",
   };
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function applyLayout(session) {
+  const lang = session.language_preference || "en";
+  currentLanguage = lang;
+  document.documentElement.lang = lang === "ar" ? "ar" : "en";
+  document.documentElement.dir = session.layout_direction || (lang === "ar" ? "rtl" : "ltr");
+  uiStrings = session.ui_strings || {};
+  document.getElementById("patient-banner").textContent =
+    uiStrings.banner ||
+    "SYNTHETIC patient companion — not for clinical use.";
+  document.getElementById("page-heading").textContent =
+    uiStrings.contributions_heading || "My contributions";
+  document.getElementById("messages-heading").textContent =
+    uiStrings.messages_heading || "Care messages";
+  document.getElementById("new-entry-heading").textContent =
+    uiStrings.submit_entry || "Submit entry";
+  document.getElementById("language-label").textContent =
+    uiStrings.language_label || "Language";
+  document.getElementById("submit-button").textContent =
+    lang === "ar" ? "إرسال" : "Submit";
+  document.getElementById("language-select").value = lang;
+  const sample =
+    lang === "ar"
+      ? "عينة مختلطة الاتجاه: تقرير MR-CT-2024-0008 · 2026-05-01 · 8 mm · 6.8 %"
+      : "Mixed-direction sample: report MR-CT-2024-0008 · 2026-05-01 · 8 mm · 6.8 %";
+  const sampleEl = document.getElementById("mixed-direction-sample");
+  sampleEl.textContent = sample;
+  sampleEl.dir = lang === "ar" ? "rtl" : "ltr";
 }
 
 function setStatus(text, kind) {
@@ -19,23 +59,30 @@ function setStatus(text, kind) {
 function fmtWhen(iso) {
   if (!iso) return "";
   try {
-    return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    const loc = currentLanguage === "ar" ? "ar" : undefined;
+    return new Date(iso).toLocaleString(loc, { dateStyle: "medium", timeStyle: "short" });
   } catch {
     return iso;
   }
 }
 
 function reviewLabel(state, submission) {
-  if (submission === "validation_failed") return "MEDX received — validation issue";
-  if (state === "pending_review") return "MEDX received — awaiting care-team review";
-  if (state === "accepted") return "Reviewed by care team";
-  if (state === "discrepancy_noted") return "Care team noted discrepancy";
-  if (state === "rejected") return "Not accepted into clinical record";
+  if (submission === "validation_failed")
+    return currentLanguage === "ar" ? "استلام مع مشكلة تحقق" : "MEDX received — validation issue";
+  if (state === "pending_review")
+    return currentLanguage === "ar" ? "بانتظار مراجعة الفريق" : "MEDX received — awaiting care-team review";
+  if (state === "accepted") return currentLanguage === "ar" ? "راجعه الفريق" : "Reviewed by care team";
+  if (state === "discrepancy_noted")
+    return currentLanguage === "ar" ? "ملاحظة اختلاف" : "Care team noted discrepancy";
+  if (state === "rejected") return currentLanguage === "ar" ? "غير مقبول" : "Not accepted into clinical record";
   return state;
 }
 
 async function api(path, options) {
-  const res = await fetch(API + path, { ...options, headers: { ...headers(), ...(options && options.headers) } });
+  const res = await fetch(API + path, {
+    ...options,
+    headers: { ...headers(), ...(options && options.headers) },
+  });
   const text = await res.text();
   if (!res.ok) throw new Error(res.status + " " + text);
   return text ? JSON.parse(text) : {};
@@ -52,10 +99,39 @@ function toggleFields() {
   document.getElementById("correction-fields").classList.toggle("hidden", t !== "correction");
 }
 
+function renderCareMessages(inbox) {
+  const root = document.getElementById("care-messages");
+  const cards = inbox.care_messages || [];
+  if (!cards.length) {
+    root.innerHTML =
+      currentLanguage === "ar" ? "<p>لا توجد رسائل بعد.</p>" : "<p>No care messages yet.</p>";
+    return;
+  }
+  root.innerHTML = cards
+    .map((c) => {
+      const cls =
+        c.delivery_status === "stale_needs_review"
+          ? "stale"
+          : c.delivered_at
+            ? "delivered"
+            : "pending";
+      const fallback = c.used_fallback
+        ? `<p class="err">${escapeHtml(uiStrings.fallback_notice || "Showing English fallback.")}</p>`
+        : "";
+      return `<article class="message-card ${cls}" dir="${escapeHtml(c.layout_direction || "ltr")}">
+        <p><strong>${escapeHtml(c.episode_phase_label || c.episode_phase)}</strong></p>
+        <div class="mixed-sample">${escapeHtml(c.text_shown || "")}</div>
+        <div>${fmtWhen(c.delivered_at)}</div>
+        ${fallback}
+      </article>`;
+    })
+    .join("");
+}
+
 function renderEntries(rows) {
   const root = document.getElementById("entries");
   if (!rows.length) {
-    root.innerHTML = "<p>No entries yet.</p>";
+    root.innerHTML = currentLanguage === "ar" ? "<p>لا إدخالات بعد.</p>" : "<p>No entries yet.</p>";
     return;
   }
   root.innerHTML = rows
@@ -68,12 +144,14 @@ function renderEntries(rows) {
             : "received";
       const errs = (r.validation_errors || []).join("; ");
       return `<article class="entry-card ${cls}">
-        <strong>${r.contribution_type.replace(/_/g, " ")}</strong>
-        <div>Happened: ${fmtWhen(r.occurred_at)}</div>
-        <div>Submitted: ${fmtWhen(r.submitted_at)}</div>
+        <strong>${escapeHtml(r.contribution_type.replace(/_/g, " "))}</strong>
+        <div>${fmtWhen(r.occurred_at)}</div>
+        <div>${fmtWhen(r.submitted_at)}</div>
         <div>${reviewLabel(r.review_status, r.submission_status)}</div>
-        ${errs ? `<p class="err">${errs}</p>` : ""}
-        <button type="button" data-cid="${r.contribution_id}" class="correct-btn">Correct / add note</button>
+        ${errs ? `<p class="err">${escapeHtml(errs)}</p>` : ""}
+        <button type="button" data-cid="${r.contribution_id}" class="correct-btn">${
+          currentLanguage === "ar" ? "تصحيح" : "Correct / add note"
+        }</button>
       </article>`;
     })
     .join("");
@@ -89,9 +167,25 @@ function renderEntries(rows) {
 
 async function loadSession() {
   const session = await api("/session");
+  applyLayout(session);
   document.getElementById("session-meta").textContent =
-    `Bound patient ${session.patient_id} (binding ${session.binding_id})`;
+    (currentLanguage === "ar" ? "مريض مرتبط " : "Bound patient ") +
+    `${session.patient_id} (${session.binding_id})`;
   return session;
+}
+
+async function refreshMessages() {
+  try {
+    const inbox = await api("/messages/inbox");
+    applyLayout({
+      language_preference: inbox.language_preference,
+      layout_direction: inbox.layout_direction,
+      ui_strings: inbox.ui_strings,
+    });
+    renderCareMessages(inbox);
+  } catch {
+    renderCareMessages({ care_messages: [] });
+  }
 }
 
 async function refreshList() {
@@ -101,6 +195,25 @@ async function refreshList() {
 
 document.getElementById("entry-type").addEventListener("change", toggleFields);
 
+document.getElementById("btn-apply-language").addEventListener("click", async () => {
+  const language = document.getElementById("language-select").value;
+  try {
+    const result = await api("/messages/language-preference", {
+      method: "POST",
+      body: JSON.stringify({ language }),
+    });
+    applyLayout({
+      language_preference: result.preference.language,
+      layout_direction: language === "ar" ? "rtl" : "ltr",
+      ui_strings: result.ui,
+    });
+    await refreshMessages();
+    setStatus(uiStrings.status_ready || "Ready.", "state-ready");
+  } catch (e) {
+    setStatus(String(e.message || e), "state-restricted");
+  }
+});
+
 document.getElementById("submit-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const errEl = document.getElementById("form-errors");
@@ -108,7 +221,7 @@ document.getElementById("submit-form").addEventListener("submit", async (ev) => 
   const type = document.getElementById("entry-type").value;
   const occurredLocal = document.getElementById("occurred-at").value;
   if (!occurredLocal) {
-    errEl.textContent = "Enter when it happened.";
+    errEl.textContent = currentLanguage === "ar" ? "أدخل الوقت." : "Enter when it happened.";
     return;
   }
   const occurred_at = new Date(occurredLocal).toISOString();
@@ -126,7 +239,7 @@ document.getElementById("submit-form").addEventListener("submit", async (ev) => 
       notes: document.getElementById("symptom-notes").value,
     };
     if (!body.symptom_diary.symptom_label) {
-      errEl.textContent = "Symptom label is required.";
+      errEl.textContent = currentLanguage === "ar" ? "العرض مطلوب." : "Symptom label is required.";
       return;
     }
   } else if (type === "home_measurement") {
@@ -142,20 +255,25 @@ document.getElementById("submit-form").addEventListener("submit", async (ev) => 
       correction_text: document.getElementById("correction-text").value.trim(),
     };
     if (!body.correction.targets_contribution_id || !body.correction.correction_text) {
-      errEl.textContent = "Target contribution and note are required.";
+      errEl.textContent =
+        currentLanguage === "ar" ? "الهدف والملاحظة مطلوبان." : "Target contribution and note are required.";
       return;
     }
   }
   try {
-    setStatus("Submitting…");
+    setStatus(currentLanguage === "ar" ? "جاري الإرسال…" : "Submitting…");
     const result = await api("/contributions", { method: "POST", body: JSON.stringify(body) });
-  if (result.idempotent_replay) setStatus("MEDX already had this request (retry).", "state-ready");
-  else if (result.revision && result.revision.submission_status === "validation_failed")
-      setStatus("MEDX received entry with validation issues.", "state-stale");
-    else setStatus("MEDX received your entry.", "state-ready");
+    if (result.idempotent_replay)
+      setStatus(currentLanguage === "ar" ? "طلب مكرر." : "MEDX already had this request (retry).", "state-ready");
+    else if (result.revision && result.revision.submission_status === "validation_failed")
+      setStatus(
+        currentLanguage === "ar" ? "استلام مع مشاكل." : "MEDX received entry with validation issues.",
+        "state-stale"
+      );
+    else setStatus(currentLanguage === "ar" ? "تم الاستلام." : "MEDX received your entry.", "state-ready");
     await refreshList();
   } catch (e) {
-    setStatus("Submit failed", "state-restricted");
+    setStatus(currentLanguage === "ar" ? "فشل الإرسال" : "Submit failed", "state-restricted");
     errEl.textContent = String(e.message || e);
   }
 });
@@ -164,9 +282,10 @@ document.getElementById("submit-form").addEventListener("submit", async (ev) => 
   toggleFields();
   try {
     await loadSession();
+    await refreshMessages();
     await refreshList();
-    setStatus("Ready (offline-safe with demo seed).", "state-ready");
-  } catch (e) {
+    setStatus(uiStrings.status_ready || "Ready (offline-safe with demo seed).", "state-ready");
+  } catch {
     setStatus("Seed demo workflow first (/api/medx/workflow/demo/seed).", "state-restricted");
   }
 })();
