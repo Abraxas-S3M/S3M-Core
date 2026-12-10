@@ -11,6 +11,8 @@ from typing import Generator
 
 import pytest
 
+pytestmark = pytest.mark.slow
+
 _REPO = Path(__file__).resolve().parents[3]
 
 

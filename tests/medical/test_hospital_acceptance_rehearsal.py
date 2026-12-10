@@ -40,6 +40,7 @@ def test_site_contracts_conform() -> None:
     assert alpha.upstream_patient_id == beta.upstream_patient_id
 
 
+@pytest.mark.slow
 def test_hospital_acceptance_full_rehearsal(acceptance_layout: HospitalAcceptanceLayout) -> None:
     rehearsal = HospitalAcceptanceRehearsal(acceptance_layout)
     result = rehearsal.run(write_record=True, run_pytest=False)

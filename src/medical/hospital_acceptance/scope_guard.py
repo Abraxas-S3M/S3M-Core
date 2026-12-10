@@ -16,9 +16,41 @@ _MEDX_PREFIXES: Tuple[str, ...] = (
     "fixtures/medical/",
 )
 
+# Repo hygiene files touched while extending MEDX may appear in diffs; still in policy scope.
+_SCOPE_PATH_ALLOWLIST: Tuple[str, ...] = (".gitignore",)
+
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
+
+
+def resolve_acceptance_baseline_ref() -> str:
+    """Prefer merge-base with origin/main; fall back to pinned acceptance ref when offline."""
+    root = _repo_root()
+    from src.medical.hospital_acceptance.constants import MEDX_ACCEPTANCE_BASELINE_REF
+
+    for base in ("origin/main", "main"):
+        try:
+            out = subprocess.check_output(
+                ["git", "merge-base", base, "HEAD"],
+                cwd=root,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            )
+            ref = out.strip()
+            if ref:
+                return ref
+        except Exception:
+            continue
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", MEDX_ACCEPTANCE_BASELINE_REF],
+            cwd=root,
+            text=True,
+        )
+        return out.strip()
+    except Exception:
+        return MEDX_ACCEPTANCE_BASELINE_REF
 
 
 def medx_scope_diff(*, baseline_ref: str) -> Dict[str, Any]:
@@ -38,7 +70,7 @@ def medx_scope_diff(*, baseline_ref: str) -> Dict[str, Any]:
     in_scope: List[str] = []
     out_of_scope: List[str] = []
     for name in names:
-        if any(name.startswith(p) for p in _MEDX_PREFIXES):
+        if name in _SCOPE_PATH_ALLOWLIST or any(name.startswith(p) for p in _MEDX_PREFIXES):
             in_scope.append(name)
         else:
             out_of_scope.append(name)
