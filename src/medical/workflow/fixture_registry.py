@@ -10,10 +10,23 @@ from src.medical.workflow.principal import MedxWorkflowPrincipal, principal_from
 MEDX_FIXTURE_DEMO_TOKEN = "medx-synthetic-fixture-v1"
 
 _FIXTURE_ACTORS: Dict[str, dict] = {
+    "care-team-imaging-lead": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:review", "medx:assignment", "medx:operational_metrics"],
+        "operational_care_team_id": "imaging-followup-alpha",
+        "patient_grants": ["synthetic-*", "patient-demo-*", "patient-syn-radiology-06"],
+        "source_grants": ["medplum", "synthetic-radiology-pacs"],
+    },
     "care-team-radiologist": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment"],
-        "patient_grants": ["synthetic-*", "patient-demo-*", "patient-syn-radiology-06"],
+        "operational_care_team_id": "imaging-followup-alpha",
+        "patient_grants": [
+            "synthetic-*",
+            "patient-demo-*",
+            "patient-syn-radiology-06",
+            "patient-referral-episode-06",
+        ],
         "source_grants": [
             "medplum",
             "ohif",
@@ -35,9 +48,16 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "patient_grants": ["synthetic-patient-genomic-*"],
         "source_grants": ["synthetic_genomics_lab_a"],
     },
+    "receiving-clinic-pulmonary": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:review", "medx:assignment"],
+        "patient_grants": ["patient-referral-episode-06"],
+        "source_grants": ["synthetic-radiology-pacs"],
+    },
     "care-team-coordinator": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment"],
+        "operational_care_team_id": "imaging-followup-alpha",
         "patient_grants": ["synthetic-*", "patient-demo-*", "patient-syn-radiology-06"],
         "source_grants": [
             "medplum",
@@ -110,7 +130,25 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "patient_grants": ["patient-demo-alex"],
         "source_grants": [],
     },
+    "site-policy-operator": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:policy_admin"],
+        "patient_grants": ["synthetic-*"],
+        "source_grants": ["*"],
+    },
+    "site-policy-operator-approver": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:policy_admin"],
+        "patient_grants": ["synthetic-*"],
+        "source_grants": ["*"],
+    },
 }
+
+
+def fixture_operational_care_team(actor_id: str) -> Optional[str]:
+    mapping = _FIXTURE_ACTORS.get((actor_id or "").strip()) or {}
+    team = mapping.get("operational_care_team_id")
+    return str(team).strip() if team else None
 
 
 def resolve_fixture_principal(actor_id: str, token: str) -> Optional[MedxWorkflowPrincipal]:

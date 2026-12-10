@@ -205,6 +205,16 @@ async def medx_demo_follow_up_inbox(
     return follow_up_inbox_view(principal=principal)
 
 
+@demo_router.get("/follow-up-team-inbox")
+async def medx_demo_follow_up_team_inbox(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import team_inbox_for_principal
+
+    return team_inbox_for_principal(principal=principal, service=get_follow_up_team_inbox_service())
+
+
 @demo_router.post("/controls/unrelated-edit")
 async def medx_demo_unrelated_edit(
     req: AmendmentRequest,
@@ -737,3 +747,25 @@ async def medx_demo_operator_restore(
             "finding_legacy_mapped": mapped,
         },
     }
+
+
+@demo_router.post("/care-episode/referral/seed")
+async def medx_demo_care_episode_referral_seed(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    """Seed synthetic radiology open follow-up inside authorized referral fixture scope."""
+    from src.medical.case.store import MedxCaseStore
+    from src.medical.care_episode.referral.fixtures import seed_referral_episode
+    from src.medical.care_episode.referral.policy import CareEpisodeReferralPolicy
+    from src.medical.follow_up.service import get_follow_up_inbox_service
+    from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
+
+    policy = CareEpisodeReferralPolicy.load()
+    if principal.actor_id != policy.fixture_scope.sending_team_actor:
+        raise HTTPException(status_code=403, detail="sending radiology fixture required")
+    router = FollowUpWorkflowRouter(get_follow_up_inbox_service())
+    case_store = MedxCaseStore(":memory:")
+    seeded = seed_referral_episode(router=router, case_store=case_store, policy=policy)
+    seeded["seeded_by"] = principal.actor_id
+    seeded["synthetic"] = True
+    return seeded

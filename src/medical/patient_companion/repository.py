@@ -194,6 +194,11 @@ def _request_from_dict(data: Dict[str, Any]) -> InformationRequest:
         clinician_notes=str(data.get("clinician_notes") or ""),
         preferred_locale=str(data.get("preferred_locale") or "en"),
         locale_wordings=dict(data.get("locale_wordings") or {}),
+        clinical_source_id=data.get("clinical_source_id"),
+        clinical_source_revision=(
+            int(data["clinical_source_revision"]) if data.get("clinical_source_revision") is not None else None
+        ),
+        template_version_id=data.get("template_version_id"),
     )
 
 
@@ -209,6 +214,7 @@ def _response_from_dict(data: Dict[str, Any]) -> PatientResponse:
         patient_actor_id=str(data["patient_actor_id"]),
         status=PatientResponseStatus(str(data["status"])),
         submitted_at=str(data["submitted_at"]),
+        language=str(data.get("language") or "en"),
         result_id=data.get("result_id"),
         result_version=data.get("result_version"),
         review_id=data.get("review_id"),

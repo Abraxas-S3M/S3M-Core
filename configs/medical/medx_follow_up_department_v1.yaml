@@ -1,0 +1,72 @@
+# Synthetic imaging follow-up department — team inbox, coverage, and escalation (demo only).
+# Security context: coverage answers who may *operate* the queue; accountable_owner on obligations
+# is unchanged until a transfer is accepted per follow_up_policy_v1.yaml.
+department_id: dept-synthetic-imaging-followup
+department_name: Synthetic Imaging Follow-up
+responsible_team_id: team-imaging-coordination
+primary_reviewer_actor_id: care-team-radiologist
+tenant_id: synthetic-tenant-a
+follow_up_policy_id: medx.follow_up.synthetic
+follow_up_policy_version: 1
+
+team_members:
+  - care-team-coordinator
+  - care-team-radiologist
+  - care-team-genetics
+
+team_grants:
+  - grant_id: grant-team-inbox-active
+    team_id: team-imaging-coordination
+    subject_actor_ids:
+      - care-team-coordinator
+      - care-team-radiologist
+      - care-team-genetics
+    effective_from: "2026-01-01T00:00:00+00:00"
+    effective_until: "2099-01-01T00:00:00+00:00"
+  - grant_id: grant-team-inbox-expired-demo
+    team_id: team-imaging-coordination
+    subject_actor_ids:
+      - care-team-revoked-imaging
+    effective_from: "2020-01-01T00:00:00+00:00"
+    effective_until: "2020-06-01T00:00:00+00:00"
+
+coverage_schedules:
+  - schedule_version: 1
+    effective_from: "2026-01-01T00:00:00-05:00"
+    timezone: America/New_York
+    fallback_actor_id: care-team-coordinator
+    shifts:
+      - actor_id: care-team-radiologist
+        days_of_week: [0, 1, 2, 3, 4]
+        start_local: "08:00"
+        end_local: "17:00"
+    holidays:
+      - date_local: "2026-12-25"
+        label: Christmas Day
+    unavailable_periods:
+      - actor_id: care-team-radiologist
+        start_local: "2026-12-10T12:00:00"
+        end_local: "2026-12-10T18:00:00"
+        reason: off-site training block
+
+referral_teams:
+  - team_id: team-genetics-consult
+    members:
+      - care-team-genetics
+
+escalation:
+  milestones:
+    - milestone_id: pre_due_reminder
+      hours_before_due: 24
+      urgency_label: routine_reminder
+    - milestone_id: at_due
+      hours_after_due: 0
+      urgency_label: due_now
+    - milestone_id: overdue_24h
+      hours_after_due: 24
+      urgency_label: overdue_escalation
+  keep_within_team: true
+
+authorized_urgency_sources:
+  - synthetic-radiology-pacs
+  - medplum_synthetic_staging

@@ -255,6 +255,8 @@ class FollowUpRepository:
             prior_closure_snapshots=list(data.get("prior_closure_snapshots") or []),
             reopen_kind=ReopenKind(data["reopen_kind"]) if data.get("reopen_kind") else None,
             acknowledged_at=data.get("acknowledged_at"),
+            site_id=data.get("site_id"),
+            site_policy_release_ref=data.get("site_policy_release_ref"),
             created_at=data.get("created_at", ""),
             updated_at=data.get("updated_at", ""),
         )

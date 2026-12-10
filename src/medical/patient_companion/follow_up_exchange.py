@@ -256,12 +256,14 @@ class FollowUpInformationExchangeService:
         body: str,
         command_key: str,
         correction_of_response_id: Optional[str] = None,
+        language: str = "en",
     ) -> Dict[str, Any]:
         payload = {
             "action": "submit_patient_response",
             "request_id": request_id,
             "body": body,
             "correction_of_response_id": correction_of_response_id,
+            "language": language,
         }
 
         def _handler() -> Dict[str, Any]:
@@ -336,6 +338,7 @@ class FollowUpInformationExchangeService:
                 patient_actor_id=patient_actor_id,
                 status=PatientResponseStatus.SUBMITTED,
                 submitted_at=self._now_iso(),
+                language=(language or "en").strip().lower()[:8] or "en",
                 supersedes_response_id=correction_of_response_id,
             )
             self._repo.save_response(response)

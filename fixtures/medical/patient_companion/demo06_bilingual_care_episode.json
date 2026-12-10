@@ -1,0 +1,86 @@
+{
+  "synthetic_label": "SYNTHETIC_DEMO06_BILINGUAL_CARE_EPISODE",
+  "episode_id": "demo06-companion-episode-v1",
+  "clinical_sources": [
+    {
+      "source_id": "clinical-source-demo06-ct-followup",
+      "revision": 1,
+      "language": "en",
+      "linked_record_id": "rec-imaging-ct-chest-demo",
+      "wording": "SYNTHETIC — Your CT report now recommends follow-up CT in 3 months for the 8 mm RUL nodule (report MR-CT-2024-0008). This is not a treatment order; your care team must confirm next steps."
+    },
+    {
+      "source_id": "clinical-source-demo06-ct-followup",
+      "revision": 2,
+      "language": "en",
+      "linked_record_id": "rec-imaging-ct-chest-demo",
+      "wording": "SYNTHETIC — Amended plan: follow-up CT in 3 months for the 8 mm RUL nodule (report MR-CT-2024-0008). Await contact from pulmonary clinic."
+    }
+  ],
+  "template_versions": [
+    {
+      "template_key": "demo06.followup_interval_notice",
+      "version": 1,
+      "language": "en",
+      "intended_use": "patient_interval_change_notice",
+      "approving_role": "attending_pulmonologist",
+      "effective_at": "2026-05-01T08:00:00+00:00",
+      "status": "approved",
+      "clinical_source_id": "clinical-source-demo06-ct-followup",
+      "clinical_source_revision": 1,
+      "body": "SYNTHETIC — Your CT report now recommends follow-up CT in 3 months for the 8 mm RUL nodule (report MR-CT-2024-0008). This is not a treatment order; your care team must confirm next steps."
+    },
+    {
+      "template_key": "demo06.followup_interval_notice",
+      "version": 1,
+      "language": "ar",
+      "intended_use": "patient_interval_change_notice",
+      "approving_role": "medical_language_reviewer",
+      "effective_at": "2026-05-02T10:00:00+00:00",
+      "status": "approved",
+      "clinical_source_id": "clinical-source-demo06-ct-followup",
+      "clinical_source_revision": 1,
+      "body": "وهمي — يوصي تقرير الأشعة المقطعية الآن بمتابعة خلال 3 أشهر للعقدة 8 مم في الفص العلوي الأيمن (تقرير MR-CT-2024-0008). هذا ليس أمر علاج؛ يجب أن يؤكد فريق الرعاية الخطوات التالية.",
+      "translation_of_language": "en"
+    },
+    {
+      "template_key": "demo06.followup_interval_notice",
+      "version": 2,
+      "language": "ar",
+      "intended_use": "patient_interval_change_notice",
+      "approving_role": "medical_language_reviewer",
+      "effective_at": "2026-05-15T12:00:00+00:00",
+      "status": "draft",
+      "clinical_source_id": "clinical-source-demo06-ct-followup",
+      "clinical_source_revision": 2,
+      "body": "وهمي — خطة معدّلة: متابعة خلال 3 أشهر للعقدة 8 مم (تقرير MR-CT-2024-0008). انتظر اتصال عيادة الصدر.",
+      "translation_of_language": "en"
+    },
+    {
+      "template_key": "demo06.request_symptom_update",
+      "version": 1,
+      "language": "en",
+      "intended_use": "patient_information_request_prompt",
+      "approving_role": "care_team_coordinator",
+      "effective_at": "2026-05-01T08:00:00+00:00",
+      "status": "approved",
+      "clinical_source_id": "clinical-source-demo06-ct-followup",
+      "clinical_source_revision": 1,
+      "body": "Please tell us whether cough or sputum has changed since your last visit."
+    },
+    {
+      "template_key": "demo06.request_symptom_update",
+      "version": 1,
+      "language": "ar",
+      "intended_use": "patient_information_request_prompt",
+      "approving_role": "medical_language_reviewer",
+      "effective_at": "2026-05-02T10:00:00+00:00",
+      "status": "approved",
+      "clinical_source_id": "clinical-source-demo06-ct-followup",
+      "clinical_source_revision": 1,
+      "body": "أخبرنا إن تغيّر السعال أو البلغم منذ زيارتك الأخيرة.",
+      "translation_of_language": "en"
+    }
+  ],
+  "sample_patient_response_ar": "تحسّن السعال قليلًا؛ لا يوجد دم في البلغم منذ ٣ أيام."
+}

@@ -9,6 +9,12 @@ from pydantic import BaseModel, Field
 
 from src.api.medical_findings_routes import findings_router
 from src.api.medical_models import (
+    CareEpisodeReferralAcceptRequest,
+    CareEpisodeReferralCommandRequest,
+    CareEpisodeReferralDeclineRequest,
+    CareEpisodeReferralInfoRequest,
+    CareEpisodeReferralPrepareRequest,
+    CareEpisodeReferralSendRequest,
     FollowUpInboxResponse,
     FollowUpSummaryDraftCreateRequest,
     FollowUpSummaryExportApproveRequest,
@@ -16,6 +22,7 @@ from src.api.medical_models import (
     FollowUpWorkflowActionRequest,
     PatientCompanionCloseRequest,
     PatientCompanionCreateRequest,
+    PatientCompanionLocalizedRequestCreate,
     PatientCompanionResponseSubmit,
     PatientCompanionReviewRequest,
     PatientCompanionSharingRequest,
@@ -26,7 +33,9 @@ from src.api.medical_patient_companion_routes import patient_companion_router
 from src.api.medical_identity_routes import identity_router
 from src.api.medical_pilot_routes import pilot_router
 from src.api.medical_silent_pilot_routes import silent_pilot_router
+from src.api.medical_imaging_operational_routes import operational_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
+from src.api.medical_care_episode_routes import care_episode_router
 from src.medical.follow_up.service import get_follow_up_inbox_service
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
 from src.medical.follow_up_export.contract import receiver_contract_record
@@ -40,6 +49,16 @@ from src.medical.follow_up_export.errors import (
     UnauthorizedExportError,
 )
 from src.medical.follow_up_export.service import get_follow_up_summary_export_service
+from src.medical.care_episode.referral.errors import (
+    ReferralConcurrentDecisionError,
+    ReferralError,
+    ReferralIdempotencyConflictError,
+    ReferralNotFoundError,
+    ReferralScopeError,
+    ReferralStaleSummaryError,
+    ReferralStateError,
+)
+from src.medical.care_episode.referral.service import get_care_episode_referral_service
 from src.medical.workflow.access import (
     dispatch_follow_up_action,
     follow_up_inbox_for_principal,
@@ -103,9 +122,11 @@ from src.medical.workflow.service import (
 workflow_router = APIRouter(prefix="/workflow", tags=["MEDX Workflow"])
 workflow_router.include_router(findings_router)
 workflow_router.include_router(synthetic_case_router)
+workflow_router.include_router(care_episode_router)
 workflow_router.include_router(patient_companion_router)
 workflow_router.include_router(pilot_router)
 workflow_router.include_router(silent_pilot_router)
+workflow_router.include_router(operational_router)
 workflow_router.include_router(identity_router)
 
 
@@ -770,6 +791,31 @@ async def medx_synthetic_radiology_arbitration_fixture(
     return {"registration": reg, "arbitration_run": run, "synthetic_label": "SYNTHETIC_RADIOLOGY_ARBITRATION"}
 
 
+@workflow_router.get("/follow-up/team-inbox")
+async def medx_follow_up_team_inbox(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import team_inbox_for_principal
+
+    return team_inbox_for_principal(principal=principal, service=get_follow_up_team_inbox_service())
+
+
+@workflow_router.post("/follow-up/team-inbox/process-escalations")
+async def medx_follow_up_team_inbox_process_escalations(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+    worker_id: str | None = None,
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import process_team_escalations_for_worker
+
+    return process_team_escalations_for_worker(
+        principal=principal,
+        service=get_follow_up_team_inbox_service(),
+        worker_id=worker_id,
+    )
+
+
 @workflow_router.get("/follow-up/inbox", response_model=FollowUpInboxResponse)
 async def medx_follow_up_inbox(
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
@@ -949,6 +995,166 @@ async def medx_follow_up_summary_export_delivery(
         raise _export_http_error(exc) from exc
 
 
+def _referral_http_error(exc: ReferralError) -> HTTPException:
+    if isinstance(exc, ReferralNotFoundError):
+        return HTTPException(status_code=404, detail=str(exc))
+    if isinstance(exc, (ReferralStaleSummaryError, ReferralConcurrentDecisionError)):
+        return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, ReferralScopeError):
+        return HTTPException(status_code=403, detail=str(exc))
+    if isinstance(exc, ReferralIdempotencyConflictError):
+        return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, ReferralStateError):
+        return HTTPException(status_code=400, detail=str(exc))
+    return HTTPException(status_code=400, detail=str(exc))
+
+
+@workflow_router.post("/care-episode/referral/prepare")
+async def medx_care_episode_referral_prepare(
+    req: CareEpisodeReferralPrepareRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.prepare_referral(
+            principal,
+            obligation_id=req.obligation_id,
+            case_id=req.case_id,
+            case_checkpoint_id=req.case_checkpoint_id,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/approve")
+async def medx_care_episode_referral_approve(
+    referral_id: str,
+    req: CareEpisodeReferralCommandRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.approve_referral(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/send")
+async def medx_care_episode_referral_send(
+    referral_id: str,
+    req: CareEpisodeReferralSendRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.send_referral(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            client_request_id=req.client_request_id,
+            command_key=req.command_key,
+            defer_delivery_ack=req.defer_delivery_ack,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/delivery-ack")
+async def medx_care_episode_referral_delivery_ack(
+    referral_id: str,
+    req: CareEpisodeReferralCommandRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.acknowledge_delivery(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/accept")
+async def medx_care_episode_referral_accept(
+    referral_id: str,
+    req: CareEpisodeReferralAcceptRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.accept_referral(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            expected_obligation_revision=req.expected_obligation_revision,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/decline")
+async def medx_care_episode_referral_decline(
+    referral_id: str,
+    req: CareEpisodeReferralDeclineRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.decline_referral(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            expected_obligation_revision=req.expected_obligation_revision,
+            reason=req.reason,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+
+
+@workflow_router.get("/care-episode/referral/{referral_id}/preview")
+async def medx_care_episode_referral_preview(
+    referral_id: str,
+    audience: str = Query(default="receiving", pattern="^(sending|receiving)$"),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.preview(principal, referral_id=referral_id, audience=audience)
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.get("/care-episode/referral/{referral_id}/timeline")
+async def medx_care_episode_referral_timeline(
+    referral_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.checkpoint_timeline(referral_id)
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+
+
 @workflow_router.get("/patient-companion/follow-up/home")
 async def medx_patient_companion_home(
     patient_id: str,
@@ -1010,6 +1216,34 @@ async def medx_patient_companion_create_request(
     )
 
 
+@workflow_router.post("/patient-companion/follow-up/requests/localized")
+async def medx_patient_companion_create_localized_request(
+    req: PatientCompanionLocalizedRequestCreate,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import require_clinician_review
+    from src.medical.patient_companion.messaging_service import get_patient_messaging_service
+    from src.medical.workflow.access import require_patient
+
+    require_clinician_review(principal)
+    svc = get_patient_messaging_service()
+    ob = svc._exchange._follow_up.get_obligation(req.obligation_id)
+    require_patient(principal, str(ob.get("patient_id") or ""))
+    return svc.issue_localized_information_request(
+        obligation_id=req.obligation_id,
+        issuing_actor_id=principal.actor_id,
+        template_key=req.template_key,
+        purpose=req.purpose,
+        permitted_response_type=req.permitted_response_type,
+        due_at=req.due_at,
+        clinician_notes=req.clinician_notes,
+        command_key=req.command_key,
+        expected_revision=req.expected_revision,
+        episode_id=req.episode_id,
+        patient_language=req.patient_language,
+    )
+
+
 @workflow_router.post("/patient-companion/follow-up/requests/{request_id}/withdraw")
 async def medx_patient_companion_withdraw(
     request_id: str,
@@ -1050,6 +1284,7 @@ async def medx_patient_companion_submit_response(
         body=req.body,
         command_key=req.command_key,
         correction_of_response_id=req.correction_of_response_id,
+        language=req.language,
     )
 
 

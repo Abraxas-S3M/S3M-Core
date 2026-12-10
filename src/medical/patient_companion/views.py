@@ -53,6 +53,7 @@ def redact_response_for_patient(response: PatientResponse) -> Dict[str, Any]:
         "request_id": response.request_id,
         "response_revision": response.response_revision,
         "body": response.body,
+        "language": response.language,
         "status": response.status.value,
         "submitted_at": response.submitted_at,
     }

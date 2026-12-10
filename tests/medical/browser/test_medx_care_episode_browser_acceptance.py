@@ -95,10 +95,12 @@ def test_patient_locale_response_recorded(
     page: Page, medx_demo_server: str, acceptance_results: List[Dict[str, Any]]
 ) -> None:
     page.goto(f"{medx_demo_server}/medx-patient-demo/")
-    page.select_option("#locale-select", "ar")
-    expect(page.locator("#request-wording")).to_contain_text("يُرجى")
-    page.select_option("#locale-select", "en")
-    expect(page.locator("#request-wording")).to_contain_text("cough")
+    page.select_option("#language-select", "ar")
+    page.get_by_role("button", name="Apply").click()
+    expect(page.locator("#request-wording")).to_contain_text("يُرجى", timeout=15_000)
+    page.select_option("#language-select", "en")
+    page.get_by_role("button", name="Apply").click()
+    expect(page.locator("#request-wording")).to_contain_text("cough", timeout=15_000)
     page.fill("#info-response-body", "SYNTHETIC — cough improved overnight.")
     page.get_by_role("button", name="Submit response").click()
     expect(page.locator("#info-phase")).to_contain_text("under_review", timeout=10_000)
