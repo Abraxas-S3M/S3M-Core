@@ -124,6 +124,13 @@ async def medx_fhir_staging_sync(resume: bool = True) -> Dict[str, Any]:
     return get_medx_orchestrator().fhir_staging_sync(resume=resume)
 
 
+@medical_router.get("/fhir/staging/preflight")
+async def medx_fhir_staging_preflight() -> Dict[str, Any]:
+    """Read-only site contract conformance against local fixture capability metadata."""
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_preflight()
+
+
 @medical_router.get("/fhir/staging/operator/status")
 async def medx_fhir_staging_operator_status() -> Dict[str, Any]:
     """Per-site operator snapshot: blocked stage, measurements, and available actions."""
@@ -159,9 +166,10 @@ async def medx_fhir_staging_operator_restore(backup_dir: str) -> Dict[str, Any]:
 async def medx_fhir_staging_operator_run_scenarios() -> Dict[str, Any]:
     """Execute controlled local failure drills (synthetic hospital staging profile)."""
     _ensure_api_enabled()
+    import os
+
     from src.medical.fhir.staging_config import apply_pilot_database_env
     from src.medical.fhir.staging_operator_rehearsal import MedxStagingOperatorRehearsal
-    import os
 
     apply_pilot_database_env()
     drill = MedxStagingOperatorRehearsal(

@@ -25,6 +25,7 @@ class FixtureCatalog:
     trusted_source_id: str
     source_adapter_id: str
     pages: List[FixturePage]
+    capability_statement: Optional[Dict[str, Any]] = None
 
     def page_by_cursor(self, cursor: Optional[str]) -> Optional[FixturePage]:
         if not self.pages:
@@ -68,11 +69,18 @@ def load_fixture_catalog(catalog_path: str | Path) -> FixtureCatalog:
             )
         )
     pages.sort(key=lambda p: p.sequence)
+    capability: Optional[Dict[str, Any]] = None
+    cap_rel = str(raw.get("capability_fixture") or "").strip()
+    if cap_rel:
+        cap_path = _FHIR_FIXTURE_ROOT / cap_rel
+        cap_raw = json.loads(cap_path.read_text(encoding="utf-8"))
+        capability = cap_raw if isinstance(cap_raw, dict) else None
     return FixtureCatalog(
         catalog_version=str(raw.get("catalog_version") or "1"),
         trusted_source_id=str(raw.get("trusted_source_id") or ""),
         source_adapter_id=str(raw.get("source_adapter_id") or ""),
         pages=pages,
+        capability_statement=capability,
     )
 
 

@@ -42,6 +42,7 @@ class ImportResult:
     quarantine_receipts: List[Dict[str, Any]] = field(default_factory=list)
     workflow: Dict[str, Any] = field(default_factory=dict)
     idempotent_replay: bool = False
+    staging_intake_receipt: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -54,6 +55,7 @@ class ImportResult:
             "quarantine_receipts": list(self.quarantine_receipts),
             "workflow": dict(self.workflow),
             "idempotent_replay": self.idempotent_replay,
+            "staging_intake_receipt": dict(self.staging_intake_receipt),
         }
 
 
@@ -84,9 +86,11 @@ def import_fhir_bundle_envelope(
     *,
     store: Optional[MedxIntakeStore] = None,
     simulate_transaction_failure: bool = False,
+    staging_intake_receipt: Optional[Mapping[str, Any]] = None,
 ) -> ImportResult:
     """Import a collection Bundle under the MEDX narrow intake contract."""
     store = store or get_intake_store()
+    receipt = dict(staging_intake_receipt) if staging_intake_receipt else {}
     errors = validate_bundle_import_envelope(envelope)
     if errors:
         return ImportResult(
@@ -128,6 +132,7 @@ def import_fhir_bundle_envelope(
                 bundle_digest=bundle_digest,
                 workflow={"snapshot": snap, "idempotent_replay": True},
                 idempotent_replay=True,
+                staging_intake_receipt=receipt,
             )
         if existing.get("bundle_digest") != bundle_digest:
             return ImportResult(
@@ -249,12 +254,18 @@ def import_fhir_bundle_envelope(
             errors=ref_errors,
         )
 
+    tx_payload: Dict[str, Any] = {
+        "envelope_version": envelope.get("medx_intake_envelope"),
+        "bundle_type": bundle.get("type"),
+    }
+    if staging_intake_receipt:
+        tx_payload["staging_intake_receipt"] = dict(staging_intake_receipt)
     store.begin_transaction(
         intake_key=intake_key,
         source_adapter_id=source_adapter_id,
         patient_binding_id=patient_binding_id,
         bundle_digest=bundle_digest,
-        payload={"envelope_version": envelope.get("medx_intake_envelope"), "bundle_type": bundle.get("type")},
+        payload=tx_payload,
     )
 
     if simulate_transaction_failure:
@@ -335,6 +346,7 @@ def import_fhir_bundle_envelope(
             bundle_digest=bundle_digest,
             quarantine_receipts=quarantine,
             workflow=workflow_out,
+            staging_intake_receipt=receipt,
         )
     except Exception:
         store.complete_transaction(intake_key, status="failed", error_code="commit_exception")

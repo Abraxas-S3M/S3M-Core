@@ -2,6 +2,7 @@
   "catalog_version": "1",
   "trusted_source_id": "urn:medx:fixture:hospital-sim-local-01",
   "source_adapter_id": "medplum_synthetic_staging",
+  "capability_fixture": "staging_rehearsal/capability.json",
   "pages": [
     {
       "page_id": "page-demo06-original",

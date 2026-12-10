@@ -18,6 +18,7 @@ from src.medical.research.db import migrate_research_schema, reset_research_conn
 from src.medical.research.fixtures import seed_research_demo
 from src.medical.research.models import StudyRunState, ValidationFailureCode
 from src.medical.research.repository import ResearchRepository
+from src.medical.access_lifecycle.service import reset_medx_access_lifecycle_service
 from src.medical.research.service import MedxResearchWorkspaceService, reset_medx_research_service_cache
 
 
@@ -27,6 +28,7 @@ def research_stack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MEDX_RESEARCH_DB_PATH", str(db))
     reset_research_connection_cache()
     reset_medx_research_service_cache()
+    reset_medx_access_lifecycle_service()
     repo = ResearchRepository()
     meta = seed_research_demo(repo, tenant_id=DEMO_TENANT_ID)
     principal = MedxPrincipal(
