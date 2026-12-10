@@ -124,6 +124,13 @@ async def medx_fhir_staging_sync(resume: bool = True) -> Dict[str, Any]:
     return get_medx_orchestrator().fhir_staging_sync(resume=resume)
 
 
+@medical_router.get("/fhir/staging/preflight")
+async def medx_fhir_staging_preflight() -> Dict[str, Any]:
+    """Read-only site contract conformance against local fixture capability metadata."""
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_preflight()
+
+
 @medical_router.post("/fhir/intake/demo06")
 async def medx_fhir_intake_demo06() -> Dict[str, Any]:
     """Fresh store, import Prompt 06 fixtures — original then amended radiology revision."""

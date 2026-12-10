@@ -2,6 +2,7 @@
 domain: medx
 profile_id: medx_local_pilot
 operational_status: rehearsal  # rehearsal | paused | disabled
+site_integration_contract_path: configs/medical/fhir_sites/site-synthetic-hospital-01.contract.yaml
 
 pilot:
   synthetic_tenant_id: tenant-medx-local-pilot

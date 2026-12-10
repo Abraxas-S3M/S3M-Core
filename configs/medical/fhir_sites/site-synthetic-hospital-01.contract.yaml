@@ -1,0 +1,59 @@
+# Versioned MEDX-local integration contract — site 01 (full radiology staging rehearsal).
+site_id: site-synthetic-hospital-01
+contract_version: s3m.medx.fhir_site.v1:hospital-01:2025-12-10
+fhir_version: "4.0.1"
+source_identity:
+  source_id: urn:medx:fixture:hospital-sim-local-01
+  source_adapter_id: medplum_synthetic_staging
+resource_profiles:
+  - resource_type: Patient
+    profile_urls:
+      - http://hl7.org/fhir/StructureDefinition/Patient
+    interactions: [read]
+    requirement: required
+  - resource_type: Observation
+    profile_urls:
+      - http://hl7.org/fhir/StructureDefinition/Observation
+    interactions: [read]
+    requirement: required
+  - resource_type: DiagnosticReport
+    profile_urls:
+      - http://hl7.org/fhir/StructureDefinition/DiagnosticReport
+    interactions: [read]
+    requirement: required
+supported_searches:
+  - resource_type: Patient
+    parameters: [_id]
+    requirement: optional
+pagination:
+  style: cursor_opaque
+  cursor_param: _cursor
+  requirement: required
+revision_semantics:
+  version_id_path: meta.versionId
+  predecessor_envelope_field: predecessor
+  requirement: required
+required_envelope_metadata:
+  - medx_intake_envelope
+  - import_idempotency_key
+  - source_adapter_id
+  - patient_binding_id
+fixture_verification:
+  authorized_read:
+    cursor: null
+    page_id: page-demo06-original
+connector_operations:
+  paginated_sync:
+    requires_verified:
+      - fhir.version
+      - source.identity
+      - pagination.cursor_opaque
+      - interaction.read.Patient
+      - interaction.read.Observation
+      - interaction.read.DiagnosticReport
+      - metadata.envelope_required_fields
+  overlap_observation_intake:
+    requires_verified:
+      - interaction.read.Patient
+      - interaction.read.Observation
+      - metadata.envelope_required_fields

@@ -17,6 +17,13 @@ from src.medical.fhir.staging_checkpoint import MedxFhirStagingCheckpointStore, 
 from src.medical.fhir.staging_config import load_fhir_staging_local_config
 from src.medical.fhir.staging_evidence_bridge import feed_evidence_intake
 from src.medical.fhir.staging_observability import build_staging_observability_snapshot
+from src.medical.fhir.staging_preflight import (
+    StagingPreflightError,
+    assert_operation_allowed,
+    run_staging_preflight,
+    staging_intake_receipt_from_preflight,
+)
+from src.medical.fhir.site_integration_contract import resolve_contract_from_staging_config
 from src.medical.fhir.store import MedxIntakeStore, content_digest, get_intake_store
 from src.medical.pet.service import PatientEvidenceService, get_patient_evidence_service
 
@@ -40,6 +47,7 @@ class StagingSyncResult:
     pages_skipped: int = 0
     errors: List[str] = field(default_factory=list)
     evidence_bridge: List[Dict[str, Any]] = field(default_factory=list)
+    preflight: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -50,6 +58,7 @@ class StagingSyncResult:
             "pages_skipped": self.pages_skipped,
             "errors": list(self.errors),
             "evidence_bridge": list(self.evidence_bridge),
+            "preflight": dict(self.preflight),
         }
 
 
@@ -84,18 +93,86 @@ class MedxFhirStagingConnector:
             raise StagingConnectorDisabledError("connector_disabled")
         self._validate_source_mapping()
 
-    def observability(self) -> Dict[str, Any]:
-        return build_staging_observability_snapshot(self._checkpoint)
+    def run_preflight(self, *, persist: bool = True) -> Dict[str, Any]:
+        """Read-only capability conformance — does not mutate intake."""
+        result = run_staging_preflight(
+            config=self._config,
+            fixture_service=self._fixture,
+            checkpoint_store=self._checkpoint if persist else None,
+            persist=persist,
+        )
+        return result.to_dict()
 
-    def run_sync(self, *, resume: bool = True) -> StagingSyncResult:
+    def observability(self) -> Dict[str, Any]:
+        snap = build_staging_observability_snapshot(self._checkpoint)
+        try:
+            contract = resolve_contract_from_staging_config(self._config)
+            conf = self._checkpoint.get_site_conformance(contract.site_id)
+            if conf:
+                snap["site_conformance"] = {
+                    "configured_contract_version": conf.get("configured_contract_version"),
+                    "verified_contract_version": conf.get("verified_contract_version"),
+                    "conformance_digest": conf.get("conformance_digest"),
+                    "contract_review_status": conf.get("contract_review_status"),
+                }
+        except (ValueError, FileNotFoundError):
+            pass
+        return snap
+
+    def run_sync(self, *, resume: bool = True, skip_preflight: bool = False) -> StagingSyncResult:
         self.ensure_startup_allowed()
         run_id = uuid.uuid4().hex[:16]
+        preflight_result = None
+        intake_receipt: Dict[str, Any] = {}
+        contract = resolve_contract_from_staging_config(self._config)
+        review = self._checkpoint.contract_review_blocks_sync(contract.site_id)
+        if review:
+            blocked = StagingSyncResult(
+                run_id=run_id,
+                status="blocked",
+                errors=["contract_review_pending", *(review.get("changes") or [])],
+            )
+            return blocked
+        if not skip_preflight:
+            preflight_result = run_staging_preflight(
+                config=self._config,
+                fixture_service=self._fixture,
+                checkpoint_store=self._checkpoint,
+            )
+            review = self._checkpoint.contract_review_blocks_sync(contract.site_id)
+            if review:
+                blocked = StagingSyncResult(
+                    run_id=run_id,
+                    status="blocked",
+                    errors=["contract_review_pending", *(review.get("changes") or [])],
+                    preflight=preflight_result.to_dict(),
+                )
+                return blocked
+            try:
+                assert_operation_allowed(preflight_result, "paginated_sync")
+            except StagingPreflightError as exc:
+                blocked = StagingSyncResult(
+                    run_id=run_id,
+                    status="blocked",
+                    errors=[exc.code, *exc.remediation],
+                    preflight=preflight_result.to_dict(),
+                )
+                return blocked
+            conf_record = self._checkpoint.get_site_conformance(contract.site_id)
+            intake_receipt = staging_intake_receipt_from_preflight(
+                preflight_result,
+                conformance_record=conf_record,
+            )
         self._checkpoint.begin_run(run_id)
         cursor: Optional[str] = None
         if resume:
             state = self._checkpoint.get_connector_state()
             cursor = state.get("last_cursor")
-        result = StagingSyncResult(run_id=run_id, status="in_progress")
+        result = StagingSyncResult(
+            run_id=run_id,
+            status="in_progress",
+            preflight=preflight_result.to_dict() if preflight_result else {},
+        )
         bearer = self._fixture.bearer_token
         auth_header = f"Bearer {bearer}"
         safety_pages = 0
@@ -150,7 +227,11 @@ class MedxFhirStagingConnector:
                     result.errors.append("patient_not_granted")
                     cursor = page_body.get("next_cursor")
                     continue
-                import_result = import_fhir_bundle_envelope(envelope, store=self._intake)
+                import_result = import_fhir_bundle_envelope(
+                    envelope,
+                    store=self._intake,
+                    staging_intake_receipt=intake_receipt or None,
+                )
                 idem = str(envelope.get("import_idempotency_key") or "")
                 digest = content_digest(envelope.get("bundle") if isinstance(envelope.get("bundle"), dict) else {})
                 if import_result.status == "committed":

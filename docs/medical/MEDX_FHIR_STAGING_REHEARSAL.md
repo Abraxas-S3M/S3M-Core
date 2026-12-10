@@ -10,6 +10,7 @@ Exercise the **authorized FHIR collection Bundle intake** (`src/medical/fhir/int
 |------|------|
 | `configs/medical/medx_fhir_backend.yaml` | Primary backend designation and bundle intake contract |
 | `configs/medical/medx_fhir_staging_local.yaml` | MEDX-local pilot profile, connector policies, fixture address |
+| `configs/medical/fhir_sites/*.contract.yaml` | Versioned per-site integration contracts (see `MEDX_FHIR_STAGING_SITE_CONTRACT.md`) |
 
 ### Pilot profile highlights
 
@@ -32,10 +33,11 @@ export S3M_MEDX_FHIR_STAGING_CHECKPOINT_DB=data/medical/pilot/medx_fhir_staging_
 export S3M_MEDX_PROFILE_DB=data/medical/pilot/medx_patient_profile.db
 ```
 
-### Run paginated fixture pull
+### Run site preflight then paginated fixture pull
 
 ```bash
-pytest tests/medical/test_fhir_staging_connector.py -q
+python3 scripts/medical/medx_fhir_staging_preflight.py
+pytest tests/medical/test_fhir_staging_connector.py tests/medical/test_fhir_staging_site_contract.py -q
 ```
 
 Via API (when MEDX API is running):

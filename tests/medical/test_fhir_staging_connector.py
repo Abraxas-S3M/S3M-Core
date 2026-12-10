@@ -150,8 +150,10 @@ def test_expired_fixture_credentials(staging_stores):
         fixture_service=fixture,
     )
     result = connector.run_sync(resume=False)
-    assert result.status == "failed"
-    assert "fixture_credentials_expired" in result.errors
+    assert result.status in {"failed", "blocked"}
+    assert any(
+        "fixture_credentials_expired" in err or "operation_blocked" in err for err in result.errors
+    ) or result.preflight.get("status") == "failed"
 
 
 def test_trusted_source_catalog_mismatch_raises(staging_stores):
