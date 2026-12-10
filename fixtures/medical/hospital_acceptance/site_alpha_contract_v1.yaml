@@ -1,0 +1,29 @@
+# Synthetic hospital site contract — rehearsal only; not a legal interface agreement.
+contract_schema: medx.hospital_site_contract.v1
+contract_version: "2026-12-10"
+site_id: site-synthetic-hospital-alpha
+display_name: Synthetic Regional Hospital Alpha
+tenant_id: tenant-hospital-alpha
+
+operational_status: rehearsal  # rehearsal | paused | production_candidate
+
+upstream_patient_identity:
+  # Shared upstream identifier across participating sites (MPI-style rehearsal).
+  upstream_patient_id: patient-demo-06
+  identifier_system: urn:medx:synthetic:mpi
+
+authorized_internal_patient_id: patient-demo-06
+
+trusted_sources:
+  - source_adapter_id: medplum_synthetic_staging
+    source_namespace: urn:medx:intake:medplum-staging
+    declared_source_id: urn:medx:fixture:hospital-sim-alpha-01
+
+ehr_launch:
+  launcher: simulated_smart_ehr_v1
+  required_encounter_type: outpatient-radiology-review
+  launch_site_id: site-synthetic-hospital-alpha
+
+export_policy:
+  clinician_reviewed_export_schema: medx.clinician_export.v1
+  max_finding_revisions: 3
