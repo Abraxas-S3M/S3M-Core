@@ -56,6 +56,10 @@ def apply_pilot_database_env(*, force: bool = False) -> Dict[str, str]:
         "fhir_intake_db": "S3M_MEDX_FHIR_INTAKE_DB",
         "fhir_staging_checkpoint_db": "S3M_MEDX_FHIR_STAGING_CHECKPOINT_DB",
         "patient_profile_db": "S3M_MEDX_PROFILE_DB",
+        "follow_up_db": "S3M_MEDX_FOLLOW_UP_DB",
+        "case_db": "S3M_MEDX_CASE_DB",
+        "persistence_db": "MEDX_DB_PATH",
+        "change_brief_db": "MEDX_WORKFLOW_DB_PATH",
     }
     for key, env_name in mapping.items():
         rel = paths.get(key)
@@ -67,6 +71,30 @@ def apply_pilot_database_env(*, force: bool = False) -> Dict[str, str]:
         os.environ[env_name] = abs_path
         applied[env_name] = abs_path
     return applied
+
+
+def operator_rehearsal_block() -> Dict[str, Any]:
+    cfg = load_fhir_staging_local_config()
+    block = cfg.get("operator_rehearsal") or {}
+    return block if isinstance(block, dict) else {}
+
+
+def resolve_operator_paths() -> Dict[str, str]:
+    """Absolute paths for verified checkpoint and backup staging (synthetic pilot only)."""
+    paths: Dict[str, str] = {}
+    pilot = staging_profile_block()
+    op = operator_rehearsal_block()
+    rel_checkpoint = op.get("verified_checkpoint_json")
+    rel_backup = op.get("backup_dir")
+    tenant = str(pilot.get("site_id") or "site-synthetic-hospital-01")
+    if rel_checkpoint:
+        paths["verified_checkpoint_json"] = str((_REPO / str(rel_checkpoint)).resolve())
+    if rel_backup:
+        paths["backup_dir"] = str((_REPO / str(rel_backup)).resolve())
+    paths["site_id"] = tenant
+    paths["synthetic_tenant_id"] = str(pilot.get("synthetic_tenant_id") or "")
+    paths["compatibility_data_version"] = str(op.get("compatibility_data_version") or "")
+    return paths
 
 
 def resolve_fixture_bearer_token(cfg: Optional[Mapping[str, Any]] = None) -> str:

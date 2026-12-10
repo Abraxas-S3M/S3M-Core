@@ -63,6 +63,32 @@ Set `fixture_service.mode: http` in the pilot YAML to point the connector at `ba
 | Reset rehearsal state | Remove pilot SQLite files and re-run sync |
 | Connector disabled | Set `connector.enabled: true` and `operational_status` ≠ `disabled` |
 
+## Operator rehearsal (one simulated hospital)
+
+Site `site-synthetic-hospital-01` exposes unified status via:
+
+- `GET /api/medx/fhir/staging/status` — connector queue + `operator_site` measurements
+- `GET /api/medx/fhir/staging/operator/status` — blocked stage, available actions, last verified checkpoint
+- `POST /api/medx/fhir/staging/operator/run-scenarios` — local failure battery (synthetic only)
+
+CLI (exact injection/recovery commands emitted in JSON):
+
+```bash
+export PYTHONPATH=.
+export S3M_MEDX_API_ENABLED=1 S3M_MEDX_WORKFLOW_ENABLED=true
+python3 scripts/medical/medx_staging_operator_rehearsal.py baseline --fresh
+python3 scripts/medical/medx_staging_operator_rehearsal.py run --write-scorecard
+python3 scripts/medical/medx_staging_operator_rehearsal.py status
+```
+
+Observable site states: `healthy_site`, `paused_connector`, `growing_backlog`, `delayed_projection`, `compatibility_failure`.
+
+Per-site measurements (aggregate counts, bounded error codes): `source_freshness_seconds`, `staging_queue_age_seconds`, `handoff_queue_age_seconds`, `failed_deliveries`, `downstream_projection_lag_jobs`.
+
+Failure scenarios exercised: source unavailable, duplicate pages, restart after intake before task creation, database restore, schema mismatch on upgrade, delayed delivery to simulated receiver, upgrade from representative synthetic store, feature-flag effect on MEDX workflow.
+
+Rehearsal failures surface in `data/medx_pilot_rehearsal/<run-id>/readiness_scorecard.json` under `staging_operator_rehearsal` when run with `--write-scorecard`.
+
 ## Validation before a hospital staging appointment
 
 1. All `tests/medical/test_fhir_bundle_intake.py` and `test_fhir_staging_connector.py` pass.

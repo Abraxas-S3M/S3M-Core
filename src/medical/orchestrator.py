@@ -89,9 +89,65 @@ class MedxOrchestrator:
     def fhir_staging_sync(self, *, resume: bool = True) -> Dict[str, Any]:
         from src.medical.fhir.staging_config import apply_pilot_database_env
         from src.medical.fhir.staging_connector import MedxFhirStagingConnector
+        from src.medical.fhir.staging_handoff_bridge import handoff_pages_from_staging_checkpoint
+        from src.medical.fhir.staging_checkpoint import get_staging_checkpoint_store
+        from src.medical.fhir.fixture_service import LocalFixtureFhirService
+        from src.medical.synthetic_case.service import SyntheticCaseService
 
         apply_pilot_database_env()
-        return MedxFhirStagingConnector().run_sync(resume=resume).to_dict()
+        connector = MedxFhirStagingConnector()
+        sync = connector.run_sync(resume=resume).to_dict()
+        fixture = LocalFixtureFhirService.from_config()
+        checkpoint = get_staging_checkpoint_store()
+        bridge = handoff_pages_from_staging_checkpoint(
+            checkpoint, fixture=fixture, case_service=SyntheticCaseService(), process=True
+        )
+        return {"sync": sync, "handoff_bridge": bridge}
+
+    def fhir_staging_operator_snapshot(self) -> Dict[str, Any]:
+        from src.medical.fhir.staging_checkpoint import get_staging_checkpoint_store
+        from src.medical.fhir.staging_config import apply_pilot_database_env
+        from src.medical.fhir.staging_operator_snapshot import build_operator_site_snapshot
+
+        apply_pilot_database_env()
+        return build_operator_site_snapshot(get_staging_checkpoint_store())
+
+    def fhir_staging_process_handoffs(self) -> Dict[str, Any]:
+        from src.medical.fhir.staging_config import apply_pilot_database_env
+        from src.medical.synthetic_case.service import SyntheticCaseService
+
+        apply_pilot_database_env()
+        svc = SyntheticCaseService()
+        return svc.process_pending_handoffs()
+
+    def fhir_staging_requeue_handoffs(self, *, consumer: str | None = None) -> Dict[str, Any]:
+        from src.medical.fhir.staging_config import apply_pilot_database_env
+        from src.medical.synthetic_case.service import SyntheticCaseService
+
+        apply_pilot_database_env()
+        svc = SyntheticCaseService()
+        count = svc._handoff.requeue_failed(consumer=consumer)
+        return {"requeued": count, "pending": svc._handoff.pending_count()}
+
+    def fhir_staging_backup(self, *, label: str = "operator-api") -> Dict[str, Any]:
+        from src.medical.fhir.staging_backup import backup_pilot_stores
+
+        return backup_pilot_stores(label=label)
+
+    def fhir_staging_restore(self, *, backup_dir: str) -> Dict[str, Any]:
+        from src.medical.fhir.staging_backup import restore_pilot_stores
+
+        from src.medical.fhir.store import clear_intake_store_singleton
+        from src.medical.fhir.staging_checkpoint import clear_staging_checkpoint_singleton
+        from src.medical.persistence.store import clear_medx_store_singleton
+        from src.medical.synthetic_case.service import get_synthetic_case_service
+
+        out = restore_pilot_stores(backup_dir=backup_dir)
+        clear_intake_store_singleton()
+        clear_staging_checkpoint_singleton()
+        clear_medx_store_singleton()
+        get_synthetic_case_service.cache_clear()  # type: ignore[attr-defined]
+        return out
 
     def reset_fhir_intake_store(self) -> Dict[str, Any]:
         """Reset in-memory intake database for deterministic demonstrations."""

@@ -5,8 +5,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from src.medical.fhir.staging_checkpoint import MedxFhirStagingCheckpointStore
+from src.medical.fhir.staging_checkpoint import MedxFhirStagingCheckpointStore, get_staging_checkpoint_store
 from src.medical.fhir.staging_config import connector_enabled, load_fhir_staging_local_config
+from src.medical.fhir.staging_operator_snapshot import build_operator_site_snapshot
 
 
 def _parse_ts(raw: Optional[str]) -> Optional[datetime]:
@@ -39,7 +40,7 @@ def build_staging_observability_snapshot(
                 ages.append((now - ts).total_seconds())
         if ages:
             oldest_pending_age = max(ages)
-    return {
+    legacy = {
         "profile_id": str(cfg.get("profile_id") or ""),
         "operational_status": str(cfg.get("operational_status") or "unknown"),
         "connector_enabled": connector_enabled(),
@@ -59,3 +60,5 @@ def build_staging_observability_snapshot(
             for row in pending
         ],
     }
+    operator_site = build_operator_site_snapshot(checkpoint)
+    return {**legacy, "operator_site": operator_site}
