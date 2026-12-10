@@ -152,6 +152,9 @@ class EgressPolicy:
         request: GatewayRequest,
     ) -> List[tuple[ProviderConfig, str, Optional[str]]]:
         """Ordered candidates: (provider, model_id, denial_reason). MG-05: first allowed wins at invoke time."""
+        preferred = str(request.preferred_engine_id or "").strip()
+        if preferred:
+            return self._routing_candidates_for_engine(request, preferred)
         tenant = self.get_tenant(request.tenant_id)
         candidates: List[tuple[ProviderConfig, str, Optional[str]]] = []
         for provider_id in sorted(self.providers.keys()):
@@ -162,6 +165,22 @@ class EgressPolicy:
                 reason = self.tenant_may_use_provider(provider, tenant)
             candidates.append((provider, model_id, reason))
         return candidates
+
+    def _routing_candidates_for_engine(
+        self,
+        request: GatewayRequest,
+        engine_id: str,
+    ) -> List[tuple[ProviderConfig, str, Optional[str]]]:
+        tenant = self.get_tenant(request.tenant_id)
+        for provider_id in sorted(self.providers.keys()):
+            provider = self.providers[provider_id]
+            if engine_id not in provider.models:
+                continue
+            reason = self.provider_allowed_for_data_class(provider, request, tenant)
+            if reason is None:
+                reason = self.tenant_may_use_provider(provider, tenant)
+            return [(provider, engine_id, reason)]
+        return []
 
 
 def _parse_decimal(raw: Any, default: str = "0") -> Decimal:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from decimal import Decimal
+from functools import lru_cache
 from typing import Callable, Dict, Mapping, Optional
 
 from jsonschema import Draft202012Validator
@@ -15,6 +16,7 @@ from src.medical.model_gateway.cost_ledger import MedxModelGatewayCostLedger
 from src.medical.model_gateway.models import GatewayRequest, GatewayResponse, ProviderKind, TokenUsage
 from src.medical.model_gateway.policy import EgressPolicy, estimate_cost_usd, load_egress_policy
 from src.medical.model_gateway.providers.base import Provider
+from src.medical.model_gateway.providers.s3m_internal import S3MInternalProvider
 from src.medical.task_router.execution import ModelExecutionGate, get_model_execution_gate
 
 
@@ -87,7 +89,7 @@ class MedxModelGateway:
         return GatewayResponse(request_id=request.request_id, status="blocked", block_reason=reason)
 
     def invoke(self, request: GatewayRequest) -> GatewayResponse:
-        if not self._inference_enabled():
+        if not request.execution_gate_preapproved and not self._inference_enabled():
             return self._blocked(request, "inference_disabled")
 
         budget = self._ledger().check_budget(request.tenant_id)
@@ -129,7 +131,7 @@ class MedxModelGateway:
                     reason=last_deny,
                 )
                 continue
-            if not self._gate.try_execute(model_id):
+            if not request.execution_gate_preapproved and not self._gate.try_execute(model_id):
                 return self._blocked(
                     request,
                     "model_execution_gate_denied",
@@ -298,3 +300,12 @@ class MedxModelGateway:
             latency_ms=latency_ms,
             status="ok",
         )
+
+
+@lru_cache(maxsize=1)
+def get_medx_model_gateway() -> MedxModelGateway:
+    """Process-wide gateway with sovereign S3M internal engines registered."""
+    gw = MedxModelGateway()
+    gw.register_provider(S3MInternalProvider(provider_id="s3m.internal.medgemma"))
+    gw.register_provider(S3MInternalProvider(provider_id="s3m.internal.cellgemma"))
+    return gw

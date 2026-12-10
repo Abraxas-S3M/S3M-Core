@@ -16,6 +16,13 @@ from src.medical.persistence.store import MedxPersistenceStore, get_medx_store
 from src.medical.registry import MedxModelRegistry
 from src.medical.task_router.execution import get_model_execution_gate
 from src.medical.task_router.models import MedxSpecialistTaskRequest, RouteOutcome
+from src.medical.model_gateway.contract import (
+    build_gateway_request,
+    deterministic_fallback_audit,
+    gateway_response_to_contract,
+    is_blocked_or_abstained,
+)
+from src.medical.model_gateway.gateway import get_medx_model_gateway
 from src.medical.task_router.producers import dispatch_deterministic_producer
 from src.medical.task_router.registry import MedxProducerRegistry, ProducerEligibility, ProducerRegistration
 from src.medical.task_router.snapshots import (
@@ -42,9 +49,10 @@ class RouteDecisionRecord:
     outcome: str = RouteOutcome.POLICY_DENIED
     detail: str = ""
     model_execution_calls: int = 0
+    model_execution_fallback: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        payload = {
             "policy_version": self.policy_version,
             "eligible_producers": list(self.eligible_producers),
             "exclusions": list(self.exclusions),
@@ -55,6 +63,9 @@ class RouteDecisionRecord:
             "detail": self.detail,
             "model_execution_calls": self.model_execution_calls,
         }
+        if self.model_execution_fallback is not None:
+            payload["model_execution_fallback"] = dict(self.model_execution_fallback)
+        return payload
 
 
 class MedxTaskRouter:
@@ -245,12 +256,18 @@ class MedxTaskRouter:
                 snapshot=snapshot,
                 request=request,
                 force_timeout=force_primary_timeout,
+                decision=decision,
             )
         except ProducerTimeoutError:
             decision.fallback_outcome = "primary_timeout"
             if fallbacks:
                 try:
-                    contract = self._execute_producer(fallbacks[0], snapshot=snapshot, request=request)
+                    contract = self._execute_producer(
+                        fallbacks[0],
+                        snapshot=snapshot,
+                        request=request,
+                        decision=decision,
+                    )
                     decision.selection = fallbacks[0].producer_id
                     outcome = RouteOutcome.PARTIAL_RESULTS
                     status = "completed"
@@ -407,6 +424,7 @@ class MedxTaskRouter:
         snapshot: TrustedEvidenceSnapshot,
         request: MedxSpecialistTaskRequest,
         force_timeout: bool = False,
+        decision: Optional[RouteDecisionRecord] = None,
     ) -> SpecialistProducerContract:
         timeout_ms = producer.timeout_ms
         if request.deadline_ms is not None:
@@ -417,8 +435,61 @@ class MedxTaskRouter:
         if producer.execution_mode == "model":
             if not producer.model_id:
                 raise RuntimeError("inadmissible:model_producer_missing_id")
-            if not get_model_execution_gate().try_execute(producer.model_id):
-                raise RuntimeError("inadmissible:model_inference_blocked")
+            gate_open = get_model_execution_gate().try_execute(producer.model_id)
+            if not gate_open:
+                if producer.registration_only:
+                    raise RuntimeError("inadmissible:model_inference_blocked")
+                fallback_detail = deterministic_fallback_audit(
+                    reason="model_execution_gate_closed",
+                    model_id=producer.model_id,
+                )
+                if decision is not None:
+                    decision.model_execution_fallback = fallback_detail
+                return dispatch_deterministic_producer(
+                    producer,
+                    snapshot=snapshot,
+                    purpose=request.purpose,
+                    task_id=request.task_id,
+                    task_params=request.task_params,
+                )
+
+            gateway_request = build_gateway_request(
+                producer=producer,
+                snapshot=snapshot,
+                purpose=request.purpose,
+                task_id=request.task_id,
+                task_params=request.task_params,
+            )
+            gateway_response = get_medx_model_gateway().invoke(gateway_request)
+            if is_blocked_or_abstained(gateway_response):
+                if producer.registration_only:
+                    raise RuntimeError("inadmissible:model_inference_blocked")
+                fallback_detail = deterministic_fallback_audit(
+                    reason=f"gateway_{gateway_response.status}",
+                    model_id=producer.model_id,
+                    gateway=gateway_response.model_dump(mode="json"),
+                )
+                if decision is not None:
+                    decision.model_execution_fallback = fallback_detail
+                return dispatch_deterministic_producer(
+                    producer,
+                    snapshot=snapshot,
+                    purpose=request.purpose,
+                    task_id=request.task_id,
+                    task_params=request.task_params,
+                )
+            started = time.monotonic()
+            contract = gateway_response_to_contract(
+                gateway_response,
+                producer=producer,
+                snapshot=snapshot,
+                purpose=request.purpose,
+                task_id=request.task_id,
+            )
+            elapsed_ms = (time.monotonic() - started) * 1000.0
+            if elapsed_ms > timeout_ms and not producer.fallback_only:
+                raise ProducerTimeoutError(f"producer exceeded {timeout_ms}ms")
+            return contract
 
         started = time.monotonic()
 

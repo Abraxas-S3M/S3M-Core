@@ -1,4 +1,6 @@
 # MedGemma 2 E4B — gated weights; NOT APPROVED FOR INFERENCE
+# TODO(WP1): Signed R2 acquisition evidence must flip admission_status in medx_engines.yaml
+#            (operator PR — do not change admission_status here until WP1 completes).
 model_id: medgemma_2_e4b
 display_name: "Google MedGemma 2 E4B"
 provider: "Google"
@@ -21,7 +23,7 @@ variants:
     device: gpu
     status: not_acquired
     source_repo: google/medgemma-2-E4B-it
-    source_revision: ""
+    source_revision: "394ee9f08c07a240872abc64a7b63e0bb8cbc13b"
     r2_prefix: medx/01-quarantine-original/medgemma-2-e4b/
     expected_inventory_objects: 0
     inventory_ref: ""

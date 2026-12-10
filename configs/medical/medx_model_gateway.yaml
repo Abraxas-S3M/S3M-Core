@@ -15,6 +15,33 @@ budgets:
 
 tenants: {}
 
+# Sovereign engine transports — Abraxas GPU vLLM and llm_core CPU paths (no external vendors).
+engine_transports:
+  medgemma_2_e4b:
+    transport: vllm_private
+    cost_per_1k_tokens_usd: 0.0
+    vllm:
+      base_url: "http://medgemma-e4b.abraxas.svc:8000"
+      model_name: "google/medgemma-2-E4B-it"
+      internal_hostnames:
+        - medgemma-e4b.abraxas.svc
+      lab_mode: false
+      request_timeout_s: 120.0
+      task_type: medx_clinical
+      max_output_tokens_default: 2048
+  medgemma_2_26b:
+    transport: vllm_private
+    cost_per_1k_tokens_usd: 0.0
+    vllm:
+      base_url: "http://medgemma-26b.abraxas.svc:8000"
+      model_name: "google/medgemma-2-26B-A4B-it"
+      internal_hostnames:
+        - medgemma-26b.abraxas.svc
+      lab_mode: false
+      request_timeout_s: 180.0
+      task_type: medx_clinical
+      max_output_tokens_default: 2048
+
 providers:
   s3m.internal.medgemma:
     kind: INTERNAL_S3M
@@ -37,6 +64,18 @@ providers:
         input_usd_per_mtok: "0.15"
         cached_input_usd_per_mtok: "0.04"
         output_usd_per_mtok: "0.35"
+        context_window: 128000
+        prices_verified_on: "2025-12-01"
+      medgemma_2_e4b:
+        input_usd_per_mtok: "0"
+        cached_input_usd_per_mtok: "0"
+        output_usd_per_mtok: "0"
+        context_window: 128000
+        prices_verified_on: "2025-12-01"
+      medgemma_2_26b:
+        input_usd_per_mtok: "0"
+        cached_input_usd_per_mtok: "0"
+        output_usd_per_mtok: "0"
         context_window: 128000
         prices_verified_on: "2025-12-01"
 
