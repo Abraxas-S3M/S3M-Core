@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import FrozenSet
 
 from src.medical.workflow.capabilities import MedxCapability, normalize_capabilities
@@ -16,6 +16,8 @@ class MedxWorkflowPrincipal:
     patient_grants: FrozenSet[str]
     source_grants: FrozenSet[str]
     auth_source: str
+    # Optional binding to versioned lifecycle grants evaluated at the service boundary.
+    access_grant_ids: FrozenSet[str] = field(default_factory=frozenset)
 
     def has_capability(self, capability: MedxCapability) -> bool:
         return capability in self.capabilities
@@ -63,6 +65,10 @@ def principal_from_mapping(actor_id: str, mapping: dict, *, auth_source: str) ->
     sources = mapping.get("source_grants") or []
     if not isinstance(patients, (list, tuple)) or not isinstance(sources, (list, tuple)):
         return None
+    grant_ids = mapping.get("access_grant_ids") or []
+    bound_grants = frozenset()
+    if isinstance(grant_ids, (list, tuple)):
+        bound_grants = frozenset(str(g).strip() for g in grant_ids if str(g).strip())
     return MedxWorkflowPrincipal(
         actor_id=actor_id,
         tenant_id=tenant,
@@ -70,4 +76,5 @@ def principal_from_mapping(actor_id: str, mapping: dict, *, auth_source: str) ->
         patient_grants=frozenset(str(p).strip() for p in patients if str(p).strip()),
         source_grants=frozenset(str(s).strip() for s in sources if str(s).strip()),
         auth_source=auth_source,
+        access_grant_ids=bound_grants,
     )

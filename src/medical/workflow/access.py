@@ -195,9 +195,18 @@ def list_notifications_for_principal(
         raise HTTPException(status_code=403, detail="MEDX read capability required")
     reject_impersonation(principal, recipient_id)
     notes = service.list_notifications(principal.actor_id)
-    filtered = [
-        n
-        for n in notes
-        if not n.get("patient_id") or principal.allows_patient(str(n["patient_id"]))
-    ]
+    from src.medical.access_lifecycle.service import get_medx_access_lifecycle_service
+
+    lifecycle = get_medx_access_lifecycle_service()
+    filtered = []
+    for n in notes:
+        pid = str(n.get("patient_id") or "")
+        if pid and not principal.allows_patient(pid):
+            continue
+        if lifecycle.lifecycle_enabled_for(principal) and pid:
+            try:
+                lifecycle.assert_notification_delivery(principal, patient_id=pid)
+            except PermissionError:
+                continue
+        filtered.append(n)
     return {"recipient_id": principal.actor_id, "notifications": filtered}

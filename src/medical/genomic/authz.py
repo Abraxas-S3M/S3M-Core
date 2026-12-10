@@ -36,6 +36,25 @@ def assert_genomic_review_access(
         if token not in ALLOWED_GENOMIC_PURPOSES:
             raise HTTPException(status_code=403, detail="genomic_purpose_denied")
 
+    from src.medical.access_lifecycle.models import AccessCheckContext, CheckSurface
+    from src.medical.access_lifecycle.service import get_medx_access_lifecycle_service
+
+    lifecycle = get_medx_access_lifecycle_service()
+    if lifecycle.lifecycle_enabled_for(principal):
+        decision = lifecycle.evaluate(
+            principal,
+            AccessCheckContext(
+                surface=CheckSurface.AGGREGATE_VIEW,
+                patient_id=patient_id,
+                source_id=source_id,
+                source_category="genomics",
+                purpose=GENOMIC_REVIEW_PURPOSE,
+                action="genomic_review",
+            ),
+        )
+        if not decision.allowed:
+            raise HTTPException(status_code=403, detail="genomic_lifecycle_denied")
+
 
 def filter_source_ids(ids: Iterable[str], principal: MedxWorkflowPrincipal) -> list[str]:
     return [sid for sid in ids if principal.allows_source(sid)]

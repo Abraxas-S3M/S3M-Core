@@ -107,6 +107,29 @@ class FollowUpInboxResponse(BaseModel):
     role: str
 
 
+class FollowUpSummaryDraftCreateRequest(BaseModel):
+    case_id: str = Field(..., min_length=1, max_length=128)
+    obligation_id: str = Field(..., min_length=1, max_length=128)
+    destination_id: str = Field(default="site-synthetic-hospital-01", max_length=128)
+    workflow_finding_id: Optional[str] = Field(default=None, max_length=128)
+    checkpoint_id: Optional[str] = Field(default=None, max_length=128)
+    recorded_unresolved_questions: List[str] = Field(default_factory=list)
+    refresh_draft_id: Optional[str] = Field(default=None, max_length=128)
+
+
+class FollowUpSummaryExportApproveRequest(BaseModel):
+    draft_version: int = Field(..., ge=1)
+    destination_id: str = Field(..., min_length=1, max_length=128)
+    case_checkpoint_id: str = Field(..., min_length=1, max_length=128)
+    case_id: str = Field(..., min_length=1, max_length=128)
+
+
+class FollowUpSummaryExportSendRequest(BaseModel):
+    draft_version: int = Field(..., ge=1)
+    approval_id: str = Field(..., min_length=1, max_length=128)
+    client_request_id: str = Field(..., min_length=1, max_length=128)
+
+
 class PatientCompanionCreateRequest(BaseModel):
     obligation_id: str = Field(..., min_length=1, max_length=128)
     purpose: str = Field(..., min_length=1, max_length=2000)
