@@ -15,6 +15,7 @@ _ENGINES_PATH = _REPO / "configs" / "medical" / "medx_engines.yaml"
 _FHIR_BACKEND_PATH = _REPO / "configs" / "medical" / "medx_fhir_backend.yaml"
 _UPSTREAM_AUDITS_PATH = _REPO / "configs" / "medical" / "medx_upstream_audits.yaml"
 _TASK_ROUTER_PATH = _REPO / "configs" / "medical" / "medx_task_router.yaml"
+_INFERENCE_PROVIDERS_PATH = _REPO / "configs" / "medical" / "medx_inference_providers.yaml"
 _MODEL_ROUTING_PATH = _REPO / "configs" / "medical" / "medx_model_routing.yaml"
 _MG06_EVAL_PATH = _REPO / "configs" / "medical" / "medx_model_gateway_eval_mg06.yaml"
 
@@ -39,6 +40,12 @@ def load_storage_layout() -> Dict[str, Any]:
 @lru_cache(maxsize=1)
 def load_engines_config() -> Dict[str, Any]:
     return _load_yaml(_ENGINES_PATH)
+
+
+@lru_cache(maxsize=1)
+def load_inference_providers_config() -> Dict[str, Any]:
+    """Raw MEDX inference provider catalog (validated at use sites via inference_providers.catalog)."""
+    return _load_yaml(_INFERENCE_PROVIDERS_PATH)
 
 
 @lru_cache(maxsize=1)

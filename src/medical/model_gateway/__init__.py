@@ -1,4 +1,4 @@
-"""MEDX model gateway — inference egress broker and bounded clinical NLP tasks."""
+"""MEDX model gateway — invoke contract, routing, and bounded clinical NLP tasks."""
 
 from src.medical.model_gateway.followup_runner import (
     FollowUpExtractionGateway,
