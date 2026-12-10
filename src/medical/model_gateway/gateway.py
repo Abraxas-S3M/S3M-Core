@@ -1,107 +1,300 @@
-"""MEDX model gateway — routes inference by classification; fails closed on PHI egress."""
+"""MedxModelGateway — unified invoke path for internal engines and (future) external APIs."""
 
 from __future__ import annotations
 
-from functools import lru_cache
-from typing import Optional
+import json
+import time
+from decimal import Decimal
+from typing import Callable, Dict, Mapping, Optional
 
-from src.medical.admission import evaluate_model_admission
-from src.medical.model_gateway.models import (
-    DataClassification,
-    GatewayInvokeRequest,
-    GatewayInvokeResult,
-    TransportKind,
-)
-from src.medical.model_gateway.transports import (
-    ExternalApiTransport,
-    LocalDeterministicTransport,
-    LocalGpuTransport,
-    TransportAdapter,
-)
+from jsonschema import Draft202012Validator
 
-
-class PhiExternalTransportDenied(RuntimeError):
-    """Raised when PHI-classified work would cross a vendor API boundary."""
-
-
-class GatewayPolicyDenied(RuntimeError):
-    """Raised when admission or transport policy blocks invoke."""
+from src.medical.flags import medx_inference_enabled
+from src.medical.model_gateway.audit_store import MedxModelGatewayAuditStore, prompt_digest
+from src.medical.model_gateway.cost_ledger import MedxModelGatewayCostLedger
+from src.medical.model_gateway.models import GatewayRequest, GatewayResponse, ProviderKind, TokenUsage
+from src.medical.model_gateway.policy import EgressPolicy, estimate_cost_usd, load_egress_policy
+from src.medical.model_gateway.providers.base import Provider
+from src.medical.task_router.execution import ModelExecutionGate, get_model_execution_gate
 
 
 class MedxModelGateway:
-    """
-    Sovereign model invoke router for MEDX clinical tasks.
-
-    Model output is clinical *data* for human review, never shell instructions.
-    No tool-use path exists for autonomous orders on this surface.
-    """
+    """Fail-closed broker: policy, budgets, admission gate, schema, citations, and audit on every attempt."""
 
     def __init__(
         self,
         *,
-        external_transport: Optional[ExternalApiTransport] = None,
+        policy: Optional[EgressPolicy] = None,
+        providers: Optional[Mapping[str, Provider]] = None,
+        audit_store: Optional[MedxModelGatewayAuditStore] = None,
+        cost_ledger: Optional[MedxModelGatewayCostLedger] = None,
+        execution_gate: Optional[ModelExecutionGate] = None,
+        inference_enabled: Optional[Callable[[], bool]] = None,
     ) -> None:
-        self._external = external_transport or ExternalApiTransport()
-        self._local_det = LocalDeterministicTransport()
-        self._local_gpu = LocalGpuTransport()
+        self._policy = policy or load_egress_policy()
+        self._providers: Dict[str, Provider] = dict(providers or {})
+        self._audit = audit_store or MedxModelGatewayAuditStore()
+        self._cost_ledger = cost_ledger
+        self._gate = execution_gate or get_model_execution_gate()
+        self._inference_enabled = inference_enabled or medx_inference_enabled
 
-    @property
-    def external_transport(self) -> ExternalApiTransport:
-        return self._external
+    def register_provider(self, provider: Provider) -> None:
+        self._providers[provider.provider_id] = provider
 
-    def _adapter(self, kind: TransportKind) -> TransportAdapter:
-        if kind == TransportKind.LOCAL_DETERMINISTIC:
-            return self._local_det
-        if kind == TransportKind.LOCAL_GPU:
-            return self._local_gpu
-        if kind == TransportKind.EXTERNAL_API:
-            return self._external
-        raise GatewayPolicyDenied(f"unknown_transport:{kind}")
+    def _ledger(self) -> MedxModelGatewayCostLedger:
+        if self._cost_ledger is not None:
+            return self._cost_ledger
+        self._cost_ledger = MedxModelGatewayCostLedger(self._audit.connection, self._policy)
+        return self._cost_ledger
 
-    def _assert_policy(self, request: GatewayInvokeRequest) -> None:
-        if request.classification == DataClassification.PHI and request.transport == TransportKind.EXTERNAL_API:
-            raise PhiExternalTransportDenied("phi_forbidden_on_external_api")
-        if request.transport == TransportKind.EXTERNAL_API and request.classification != DataClassification.SYNTHETIC:
-            raise GatewayPolicyDenied("external_api_limited_to_synthetic_classification")
-        if request.transport == TransportKind.LOCAL_GPU:
-            verdict = evaluate_model_admission(request.model_id)
-            if not verdict.inference_allowed:
-                raise GatewayPolicyDenied("local_gpu_admission_denied")
-
-    def invoke(self, request: GatewayInvokeRequest) -> GatewayInvokeResult:
-        self._assert_policy(request)
-        adapter = self._adapter(request.transport)
-        payload = adapter.invoke(request)
-        return GatewayInvokeResult(
-            outcome="completed",
-            transport=request.transport,
-            model_id=request.model_id,
-            detail=str(payload.get("detail") or payload.get("engine") or ""),
-            output_text=str(payload.get("summary") or ""),
+    def _audit_attempt(
+        self,
+        request: GatewayRequest,
+        *,
+        provider_id: str,
+        model_id: str,
+        decision: str,
+        reason: str = "",
+        usage: Optional[TokenUsage] = None,
+        cost_usd: Decimal = Decimal("0"),
+    ) -> None:
+        digest, stored = prompt_digest(request.messages, request.data_classification)
+        u = usage or TokenUsage()
+        self._audit.append(
+            request_id=request.request_id,
+            tenant_id=request.tenant_id,
+            provider_id=provider_id,
+            model_id=model_id,
+            data_classification=request.data_classification,
+            input_tokens=u.input_tokens,
+            output_tokens=u.output_tokens,
+            cached_input_tokens=u.cached_input_tokens,
+            cost_usd=cost_usd,
+            prompt_sha256=digest,
+            prompt_text_stored=stored,
+            decision=decision,
+            reason=reason,
         )
 
-    def try_invoke(self, request: GatewayInvokeRequest) -> GatewayInvokeResult:
-        """Non-throwing path for fuzz tests and audit harnesses."""
-        try:
-            return self.invoke(request)
-        except PhiExternalTransportDenied as exc:
-            return GatewayInvokeResult(
-                outcome="blocked",
-                transport=request.transport,
-                model_id=request.model_id,
-                blocked_reason=str(exc),
-                detail="phi_external_transport_denied",
-            )
-        except GatewayPolicyDenied as exc:
-            return GatewayInvokeResult(
-                outcome="blocked",
-                transport=request.transport,
-                model_id=request.model_id,
-                blocked_reason=str(exc),
-                detail="gateway_policy_denied",
+    def _blocked(self, request: GatewayRequest, reason: str, provider_id: str = "", model_id: str = "") -> GatewayResponse:
+        self._audit_attempt(
+            request,
+            provider_id=provider_id or "none",
+            model_id=model_id or "none",
+            decision="blocked",
+            reason=reason,
+        )
+        return GatewayResponse(request_id=request.request_id, status="blocked", block_reason=reason)
+
+    def invoke(self, request: GatewayRequest) -> GatewayResponse:
+        if not self._inference_enabled():
+            return self._blocked(request, "inference_disabled")
+
+        budget = self._ledger().check_budget(request.tenant_id)
+        if not budget.allowed:
+            return self._blocked(request, budget.reason)
+
+        candidates = self._policy.list_routing_candidates(request)
+        selected: Optional[tuple] = None
+        last_deny: str = "no_eligible_provider"
+        for provider_cfg, model_id, deny_reason in candidates:
+            if deny_reason:
+                last_deny = deny_reason
+                self._audit_attempt(
+                    request,
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id or "none",
+                    decision="blocked",
+                    reason=deny_reason,
+                )
+                continue
+            if not model_id:
+                last_deny = "provider_has_no_models"
+                self._audit_attempt(
+                    request,
+                    provider_id=provider_cfg.provider_id,
+                    model_id="none",
+                    decision="blocked",
+                    reason=last_deny,
+                )
+                continue
+            impl = self._providers.get(provider_cfg.provider_id)
+            if impl is None:
+                last_deny = "provider_not_registered"
+                self._audit_attempt(
+                    request,
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id,
+                    decision="blocked",
+                    reason=last_deny,
+                )
+                continue
+            if not self._gate.try_execute(model_id):
+                return self._blocked(
+                    request,
+                    "model_execution_gate_denied",
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id,
+                )
+            selected = (provider_cfg, model_id, impl)
+            break
+
+        if selected is None:
+            return GatewayResponse(
+                request_id=request.request_id,
+                status="blocked",
+                block_reason=last_deny,
             )
 
+        provider_cfg, model_id, impl = selected
+        pricing = provider_cfg.models[model_id]
+        start = time.perf_counter()
+        result = impl.invoke(request, model_id=model_id, deadline_ms=request.deadline_ms)
+        latency_ms = int((time.perf_counter() - start) * 1000)
+        if result.error == "deadline_exceeded" or (
+            request.deadline_ms > 0 and latency_ms > request.deadline_ms
+        ):
+            self._audit_attempt(
+                request,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                decision="timeout",
+                reason="deadline_exceeded",
+                usage=result.usage,
+            )
+            return GatewayResponse(
+                request_id=request.request_id,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                provider_kind=provider_cfg.kind,
+                status="timeout",
+                block_reason="deadline_exceeded",
+                latency_ms=latency_ms,
+            )
+        if result.error:
+            self._audit_attempt(
+                request,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                decision="error",
+                reason=result.error,
+                usage=result.usage,
+            )
+            return GatewayResponse(
+                request_id=request.request_id,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                model_revision=result.model_revision,
+                provider_kind=provider_cfg.kind,
+                status="error",
+                block_reason=result.error,
+                latency_ms=latency_ms,
+            )
 
-@lru_cache(maxsize=1)
-def get_medx_model_gateway() -> MedxModelGateway:
-    return MedxModelGateway()
+        citations = list(result.citations)
+        allowed_refs = set(request.evidence_refs)
+        if allowed_refs and not set(citations).issubset(allowed_refs):
+            self._audit_attempt(
+                request,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                decision="abstained",
+                reason="citation_mismatch",
+                usage=result.usage,
+            )
+            return GatewayResponse(
+                request_id=request.request_id,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                model_revision=result.model_revision,
+                provider_kind=provider_cfg.kind,
+                content=result.content,
+                parsed=result.parsed,
+                citations=citations,
+                usage=result.usage,
+                status="abstained",
+                block_reason="citation_mismatch",
+                latency_ms=latency_ms,
+            )
+
+        parsed = result.parsed
+        if request.response_schema is not None:
+            if parsed is None:
+                try:
+                    parsed = json.loads(result.content)
+                except json.JSONDecodeError:
+                    parsed = None
+            validator = Draft202012Validator(request.response_schema)
+            errors = sorted(validator.iter_errors(parsed), key=lambda e: e.path)
+            if parsed is None or errors:
+                self._audit_attempt(
+                    request,
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id,
+                    decision="abstained",
+                    reason="response_schema_validation_failed",
+                    usage=result.usage,
+                )
+                return GatewayResponse(
+                    request_id=request.request_id,
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id,
+                    model_revision=result.model_revision,
+                    provider_kind=provider_cfg.kind,
+                    content=result.content,
+                    parsed=parsed,
+                    citations=citations,
+                    usage=result.usage,
+                    status="abstained",
+                    block_reason="response_schema_validation_failed",
+                    latency_ms=latency_ms,
+                )
+
+        cost = estimate_cost_usd(pricing, result.usage)
+        post_budget = self._ledger().check_budget(request.tenant_id, incremental_usd=cost)
+        if not post_budget.allowed:
+            self._audit_attempt(
+                request,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                decision="blocked",
+                reason="budget_exceeded",
+                usage=result.usage,
+                cost_usd=cost,
+            )
+            return GatewayResponse(
+                request_id=request.request_id,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                model_revision=result.model_revision,
+                provider_kind=provider_cfg.kind,
+                status="blocked",
+                block_reason="budget_exceeded",
+                usage=result.usage,
+                cost_usd=cost,
+                latency_ms=latency_ms,
+            )
+
+        self._ledger().record_spend(request.tenant_id, provider_cfg.provider_id, cost)
+        self._audit_attempt(
+            request,
+            provider_id=provider_cfg.provider_id,
+            model_id=model_id,
+            decision="ok",
+            usage=result.usage,
+            cost_usd=cost,
+        )
+        return GatewayResponse(
+            request_id=request.request_id,
+            provider_id=provider_cfg.provider_id,
+            model_id=model_id,
+            model_revision=result.model_revision,
+            provider_kind=provider_cfg.kind,
+            content=result.content,
+            parsed=parsed,
+            citations=citations,
+            usage=result.usage,
+            cost_usd=cost,
+            latency_ms=latency_ms,
+            status="ok",
+        )

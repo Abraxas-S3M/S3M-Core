@@ -31,6 +31,13 @@ tasks:
       - audit_trail
     required_modalities:
       - synthetic_germline_report
+  extract_imaging_followup_recommendation:
+    description: Extract actionable imaging follow-up recommendations from synthetic radiology report text.
+    allowed_purposes:
+      - clinician_review_queue
+      - model_gateway_eval
+    required_modalities:
+      - fhir_diagnostic_report_text
 
 producers:
   - producer_id: s3m.det.summarize_amended_report
@@ -106,3 +113,14 @@ producers:
     timeout_ms: 5000
     controlled_failure: invalid_response
     registration_only: true
+  - producer_id: s3m.det.extract_imaging_followup_recommendation
+    producer_version: "1.0.0"
+    supported_tasks:
+      - extract_imaging_followup_recommendation
+    input_requirements:
+      modalities:
+        - fhir_diagnostic_report_text
+      min_source_revision_keys: 0
+    output_contract_version: s3m.medical.followup_extraction.v1
+    execution_mode: deterministic
+    timeout_ms: 3000
