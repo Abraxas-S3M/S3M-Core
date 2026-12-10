@@ -38,3 +38,6 @@ data/medx_demo/
 data/medical/*.db
 data/medical/pilot/backups/
 data/medical/pilot/*.json
+
+# Model gateway eval scorecards (regenerated locally)
+artifacts/medical/eval/
