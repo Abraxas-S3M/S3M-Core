@@ -188,8 +188,26 @@ def validate_producer_submission(
     if delivery is None:
         return _reject(disposition, "delivery_missing", "cannot resolve snapshot delivery")
 
-    if not principal.allows_source(str(delivery["source_id"])):
+    source_id = str(delivery["source_id"])
+    if not principal.allows_source(source_id):
         return _reject(disposition, "source_revoked", "principal lacks source grant")
+
+    from src.medical.access_lifecycle.enforcement import assert_snapshot_reuse
+    from src.medical.access_lifecycle.service import get_medx_access_lifecycle_service
+
+    lifecycle = get_medx_access_lifecycle_service()
+    if lifecycle.lifecycle_enabled_for(principal):
+        try:
+            assert_snapshot_reuse(
+                lifecycle,
+                principal=principal,
+                patient_id=contract.patient_id,
+                source_id=source_id,
+                snapshot_id=contract.evidence_snapshot_id,
+                purpose=contract.purpose,
+            )
+        except PermissionError:
+            return _reject(disposition, "lifecycle_denied", "access lifecycle denied snapshot reuse")
 
     bundle = delivery["bundle"]
     edges_by_finding: Dict[str, List[Any]] = {fid: [] for fid in finding_ids}

@@ -1,0 +1,67 @@
+# Synthetic MEDX access lifecycle fixture policy — not for production PHI.
+policy_id: medx.access_lifecycle.synthetic
+policy_version: "1"
+description: >
+  Versioned grants for clinician care, patient contribution, restricted genomic review,
+  and separately approved research. Withdrawal of optional patient sharing preserves
+  audit history for authorized reviewers only.
+
+site:
+  id: synthetic-site-riverdale
+  display_name: Riverdale Synthetic Care Site
+  tenant_id: synthetic-tenant-a
+
+grant_kinds:
+  clinician_care:
+    default_purpose: direct_patient_care
+    source_categories:
+      - clinical_documentation
+      - laboratory
+      - imaging
+    permitted_actions:
+      - read
+      - review
+      - import
+  patient_contribution:
+    default_purpose: patient_reported_outcome
+    source_categories:
+      - patient_companion
+    permitted_actions:
+      - contribute
+      - read_own
+  genomic_review:
+    default_purpose: review_germline_laboratory_evidence
+    source_categories:
+      - genomics
+    permitted_actions:
+      - read
+      - genomic_review
+  research_purpose:
+    default_purpose: cohort_completeness
+    source_categories:
+      - federated_aggregate
+    permitted_actions:
+      - research_run
+      - aggregate_read
+      - export
+  patient_sharing:
+    default_purpose: optional_device_diary_sharing
+    source_categories:
+      - wearable
+      - patient_diary
+    permitted_actions:
+      - share_opt_in
+      - read_shared_feed
+
+audit:
+  reviewer_roles:
+    - demo-auditor
+  operational_log_redact_fields:
+    - genomic_payload
+    - patient_body
+    - numerical_output
+
+sharing_withdrawal:
+  preserve_audit_for_reviewers: true
+  revoke_permitted_actions:
+    - read_shared_feed

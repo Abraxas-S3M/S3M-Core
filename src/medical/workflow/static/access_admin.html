@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MEDX Access Lifecycle (Synthetic)</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <h1>MEDX access lifecycle — synthetic site</h1>
+      <p class="banner">SYNTHETIC — NOT FOR CLINICAL USE</p>
+      <section id="meta"></section>
+      <h2>Effective grants</h2>
+      <div id="grants"></div>
+      <h2>Revoked grants</h2>
+      <div id="revoked"></div>
+      <h2>Recent authorization decisions</h2>
+      <div id="decisions"></div>
+    </main>
+    <script>
+      const ACTOR = "demo-auditor";
+      const TOKEN = "medx-synthetic-fixture-v1";
+      const headers = {
+        "X-Medx-Fixture-Actor": ACTOR,
+        "X-Medx-Fixture-Token": TOKEN,
+      };
+      function rowGrant(g) {
+        const cats = (g.source_categories || []).join(", ");
+        const actions = (g.permitted_actions || []).join(", ");
+        return `<article class="card"><h3>${g.grant_kind} — ${g.grant_id} (rev ${g.revision})</h3>
+          <p><strong>Purpose:</strong> ${g.allowed_purpose}</p>
+          <p><strong>Restricted sources:</strong> ${cats}</p>
+          <p><strong>Actions:</strong> ${actions}</p>
+          <p><strong>Subject:</strong> ${g.subject_actor_id}</p>
+          <p><strong>Status:</strong> ${g.status}</p></article>`;
+      }
+      fetch("/api/medx/workflow/demo/access-lifecycle/admin", { headers })
+        .then((r) => r.json())
+        .then((data) => {
+          document.getElementById("meta").innerHTML = `<p>Site <code>${data.site_id}</code> · policy v${data.policy_version}</p>`;
+          document.getElementById("grants").innerHTML =
+            (data.effective_grants || []).map(rowGrant).join("") || "<p>None</p>";
+          document.getElementById("revoked").innerHTML =
+            (data.revoked_grants || []).map(rowGrant).join("") || "<p>None</p>";
+          const decisions = (data.recent_decisions || [])
+            .map(
+              (d) =>
+                `<li>${d.evaluated_at}: ${d.surface} → ${d.allowed ? "allow" : "deny"} (${(d.reason_codes || []).join(", ")})</li>`
+            )
+            .join("");
+          document.getElementById("decisions").innerHTML = `<ul>${decisions || "<li>None</li>"}</ul>`;
+        });
+    </script>
+  </body>
+</html>
