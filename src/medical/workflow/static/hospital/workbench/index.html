@@ -20,6 +20,11 @@
       </nav>
     </header>
     <aside class="demo-controls" aria-label="Context controls">
+      <label id="language-label" for="language-select">Language</label>
+      <select id="language-select" aria-labelledby="language-label">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
       <button type="button" id="btn-switch-imaging">Switch to imaging encounter</button>
       <button type="button" id="btn-switch-demo07">Switch to demo07 encounter</button>
       <a id="return-ehr" href="/medx-hospital-ehr/">Return to simulated EHR</a>
@@ -31,6 +36,7 @@
       <section id="view-timeline" class="view panel hidden"></section>
       <section id="view-follow-up" class="view panel hidden"></section>
       <section id="view-report" class="view panel hidden">
+        <div id="model-drafts-panel" class="model-review-panel" data-testid="model-drafts-panel"></div>
         <div id="cited-passage" class="passage cited" data-testid="cited-passage"></div>
       </section>
       <section id="view-patient-responses" class="view panel hidden"></section>

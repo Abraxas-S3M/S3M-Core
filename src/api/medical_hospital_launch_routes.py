@@ -11,6 +11,10 @@ from src.medical.workflow.dependencies import _ensure_workflow_enabled
 from src.medical.workflow.hospital_launch.audit import redact_for_audit
 from src.medical.workflow.hospital_launch.constants import IDP_COOKIE, SESSION_COOKIE, SYNTHETIC_LABEL
 from src.medical.workflow.hospital_launch.service import HospitalLaunchService, get_hospital_launch_service
+from src.medical.workflow.hospital_launch.model_review import (
+    hospital_workbench_model_review_view,
+    principal_for_hospital_model_review,
+)
 from src.medical.workflow.hospital_launch.views import (
     hospital_amended_report_view,
     hospital_case_correlation_view,
@@ -20,6 +24,9 @@ from src.medical.workflow.hospital_launch.views import (
     hospital_timeline_view,
     hospital_workbench_home,
 )
+from src.medical.workflow.models import ClinicianReviewAction
+from src.medical.workflow.review_factory import get_demo_specialist_review_service
+from src.medical.workflow.specialist_review_service import STABLE_ROUTE_DECISION_ID
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 hospital_launch_router = APIRouter(prefix="/hospital-launch/demo", tags=["MEDX Hospital Launch Demo"])
@@ -48,6 +55,16 @@ class ExchangeRequest(BaseModel):
 class SwitchEncounterRequest(BaseModel):
     encounter_id: str = Field(min_length=3)
     patient_id: Optional[str] = None  # ignored intentionally
+
+
+class HospitalClinicianReviewRequest(BaseModel):
+    action: ClinicianReviewAction
+    expected_candidate_id: Optional[str] = Field(default=None, max_length=128)
+    expected_candidate_revision: Optional[int] = Field(default=None, ge=1)
+    expected_evidence_revision_id: str = Field(..., min_length=1, max_length=128)
+    corrected_summary: Optional[str] = Field(default=None, max_length=4096)
+    dismiss_reason: Optional[str] = Field(default=None, max_length=2048)
+    idempotency_key: Optional[str] = Field(default=None, max_length=128)
 
 
 def _cookie_session(request: Request) -> Optional[str]:
@@ -249,6 +266,39 @@ async def hospital_workbench_patient_responses(
 ) -> Dict[str, Any]:
     principal, ctx = launch_ctx
     return hospital_patient_responses_view(principal=principal, ctx=ctx)
+
+
+@hospital_launch_router.get("/workbench/model-review")
+async def hospital_workbench_model_review(
+    language: str = "en",
+    launch_ctx: tuple[MedxWorkflowPrincipal, Any] = Depends(get_hospital_launch_principal),
+) -> Dict[str, Any]:
+    principal, ctx = launch_ctx
+    return hospital_workbench_model_review_view(principal=principal, ctx=ctx, language=language)
+
+
+@hospital_launch_router.post("/workbench/route-decisions/{route_decision_id}/review")
+async def hospital_workbench_submit_review(
+    route_decision_id: str,
+    body: HospitalClinicianReviewRequest,
+    launch_ctx: tuple[MedxWorkflowPrincipal, Any] = Depends(get_hospital_launch_principal),
+) -> Dict[str, Any]:
+    if route_decision_id != STABLE_ROUTE_DECISION_ID:
+        raise HTTPException(status_code=404, detail="route_decision_not_available_in_hospital_workbench")
+    principal, _ctx = launch_ctx
+    svc = get_demo_specialist_review_service()
+    return svc.submit_review_command(
+        principal=principal_for_hospital_model_review(principal),
+        route_decision_id=route_decision_id,
+        action=body.action,
+        expected_candidate_id=body.expected_candidate_id,
+        expected_candidate_revision=body.expected_candidate_revision,
+        expected_evidence_revision_id=body.expected_evidence_revision_id,
+        corrected_summary=body.corrected_summary,
+        dismiss_reason=body.dismiss_reason,
+        idempotency_key=body.idempotency_key,
+        follow_up=None,
+    )
 
 
 @hospital_launch_router.post("/session/logout")

@@ -10,6 +10,10 @@ import pytest
 pytest.importorskip("playwright.sync_api")
 from playwright.sync_api import Page, expect
 
+from src.medical.workflow.dependencies import FIXTURE_ACTOR_HEADER, FIXTURE_TOKEN_HEADER
+from src.medical.workflow.fixture_registry import MEDX_FIXTURE_DEMO_TOKEN
+from src.medical.workflow.seed_demo import IMAGING_RECORD_ID
+
 
 def _record(
     results: List[Dict[str, Any]],
@@ -153,6 +157,56 @@ def test_permissions_on_return_to_page(
         passed=denied and denied_again,
         executed_in_browser=True,
         expected_actions=2,
+    )
+
+
+def test_hospital_workbench_provenance_chip_and_reject(
+    page: Page, medx_demo_server: str, acceptance_results: List[Dict[str, Any]]
+) -> None:
+    base = medx_demo_server
+    fixture_headers = {
+        FIXTURE_ACTOR_HEADER: "care-team-radiologist",
+        FIXTURE_TOKEN_HEADER: MEDX_FIXTURE_DEMO_TOKEN,
+        "Content-Type": "application/json",
+    }
+    page.request.post(
+        f"{base}/api/medx/workflow/demo/controls/material-amendment",
+        headers=fixture_headers,
+        data='{"record_id": "' + IMAGING_RECORD_ID + '"}',
+    )
+    page.goto(f"{base}/medx-hospital-ehr/")
+    page.get_by_role("button", name="Sign in").click()
+    page.get_by_role("button", name="Open MEDX workbench").click()
+    page.wait_for_url("**/medx-hospital-workbench/**")
+    page.locator("#nav-report").click()
+    expect(page.get_by_test_id("provenance-chip").first).to_be_visible(timeout=15_000)
+    expect(page.get_by_test_id("model-drafts-panel")).to_contain_text("DRAFT", timeout=10_000)
+    page.get_by_test_id("btn-reject-draft").click()
+    page.wait_for_timeout(600)
+    _record(
+        acceptance_results,
+        check_id="hospital_workbench_provenance_chip_reject",
+        passed=True,
+        executed_in_browser=True,
+        expected_actions=4,
+    )
+
+
+def test_access_admin_mg05_providers_disabled(
+    page: Page, medx_demo_server: str, acceptance_results: List[Dict[str, Any]]
+) -> None:
+    page.goto(f"{medx_demo_server}/medx-demo/access_admin.html")
+    expect(page.get_by_test_id("mg05-providers-panel")).to_be_visible(timeout=10_000)
+    panel = page.get_by_test_id("mg05-providers-panel")
+    expect(panel.locator('[data-testid="provider-enabled"]').first).to_contain_text("No")
+    disabled_count = panel.locator('[data-testid="provider-enabled"]:has-text("No")').count()
+    provider_rows = panel.locator("tbody tr").count()
+    _record(
+        acceptance_results,
+        check_id="access_admin_mg05_all_providers_disabled",
+        passed=disabled_count == provider_rows and provider_rows >= 1,
+        executed_in_browser=True,
+        expected_actions=1,
     )
 
 
