@@ -1,9 +1,153 @@
 const API = "/api/medx/workflow/hospital-launch/demo";
 
+let uiStrings = {};
+let layoutDir = "ltr";
+let modelReviewState = null;
+let selectedCandidateId = null;
+let activeHighlightPassage = "";
+
 async function api(path, options = {}) {
   const res = await fetch(API + path, { credentials: "include", ...options });
   if (!res.ok) throw new Error(res.status + " " + (await res.text()));
   return res.json();
+}
+
+function t(key) {
+  return uiStrings[key] || key;
+}
+
+function applyLanguage(lang) {
+  document.documentElement.lang = lang === "ar" ? "ar" : "en";
+  document.documentElement.dir = layoutDir;
+  const sel = document.getElementById("language-select");
+  if (sel) sel.value = lang === "ar" ? "ar" : "en";
+}
+
+function escapeHtml(text) {
+  return String(text || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function renderProvenanceChip(prov) {
+  const engineKey = prov.engine_label_key || "provenance_engine_internal";
+  const engine = t(engineKey);
+  return `<button type="button" class="provenance-chip" data-testid="provenance-chip" aria-label="${engine}">
+    <span class="chip-engine">${escapeHtml(engine)}</span>
+    <span class="chip-model">${t("provenance_model")}: <code>${escapeHtml(prov.model_id)}</code></span>
+    <span class="chip-revision">${t("provenance_revision")}: <code>${escapeHtml(prov.model_revision)}</code></span>
+    <span class="chip-time">${t("provenance_generated_at")}: ${escapeHtml(prov.generated_at)}</span>
+    <span class="chip-cost">${t("provenance_cost")}: ${escapeHtml(prov.synthetic_cost_usd)} ${escapeHtml(prov.currency || "USD")}</span>
+    <span class="chip-draft">${t("draft_banner")}</span>
+  </button>`;
+}
+
+function highlightReportPassage(reportText, passage) {
+  if (!reportText || !passage) return escapeHtml(reportText || "");
+  const idx = reportText.indexOf(passage);
+  if (idx < 0) {
+    return `${escapeHtml(reportText)}<p class="meta">${escapeHtml(t("highlight_note"))}</p>`;
+  }
+  const before = reportText.slice(0, idx);
+  const after = reportText.slice(idx + passage.length);
+  return `${escapeHtml(before)}<mark class="citation-hit" data-testid="citation-highlight">${escapeHtml(passage)}</mark>${escapeHtml(after)}`;
+}
+
+function renderModelDrafts(review) {
+  const root = document.getElementById("model-drafts-panel");
+  if (!root) return;
+  modelReviewState = review;
+  uiStrings = review.ui_strings || uiStrings;
+  layoutDir = review.layout_direction || layoutDir;
+  applyLanguage(review.language || "en");
+  const items = review.items || [];
+  if (!items.length) {
+    root.innerHTML = `<p>${escapeHtml(t("empty_model_drafts"))}</p>`;
+    return;
+  }
+  const disagreement = review.disagreement;
+  const containerClass = disagreement ? "model-drafts disagreement-grid" : "model-drafts";
+  const cards = items
+    .map((item) => {
+      const prov = item.provenance || {};
+      const passage = ((item.passages || []).find((p) => !p.restricted && p.passage) || {}).passage || "";
+      return `<article class="model-draft-card" data-candidate="${escapeHtml(item.candidate_id)}" data-passage="${escapeHtml(passage)}">
+        ${renderProvenanceChip(prov)}
+        <p class="draft-summary">${escapeHtml(item.summary)}</p>
+        <p class="meta"><strong>${escapeHtml(item.producer_id)}</strong> · ${escapeHtml(item.comparison_disposition || "")}</p>
+      </article>`;
+    })
+    .join("");
+  root.innerHTML = `
+    <h2>${escapeHtml(t("model_drafts_heading"))}</h2>
+    ${disagreement ? `<p class="disagreement-banner" data-testid="disagreement-banner">${escapeHtml(t("disagreement_heading"))}</p>` : ""}
+    <div class="${containerClass}">${cards}</div>
+    <div class="review-actions" role="group" aria-label="Clinician review">
+      <button type="button" id="btn-accept-draft" data-testid="btn-accept-draft">${escapeHtml(t("btn_accept"))}</button>
+      <button type="button" id="btn-edit-draft" data-testid="btn-edit-draft">${escapeHtml(t("btn_edit"))}</button>
+      <button type="button" id="btn-reject-draft" data-testid="btn-reject-draft">${escapeHtml(t("btn_reject"))}</button>
+    </div>
+  `;
+  if (!selectedCandidateId && items[0]) selectedCandidateId = items[0].candidate_id;
+  root.querySelectorAll(".provenance-chip, .model-draft-card").forEach((el) => {
+    el.addEventListener("click", () => {
+      const card = el.closest(".model-draft-card");
+      if (!card) return;
+      selectedCandidateId = card.getAttribute("data-candidate");
+      activeHighlightPassage = card.getAttribute("data-passage") || "";
+      refreshReportHighlight();
+    });
+  });
+  document.getElementById("btn-accept-draft")?.addEventListener("click", () => submitReview("accept"));
+  document.getElementById("btn-edit-draft")?.addEventListener("click", () => submitReview("correct"));
+  document.getElementById("btn-reject-draft")?.addEventListener("click", () => submitReview("dismiss"));
+}
+
+let lastReportPlain = "";
+
+function refreshReportHighlight() {
+  const cited = document.getElementById("cited-passage");
+  if (!cited || !activeHighlightPassage) return;
+  cited.innerHTML = highlightReportPassage(lastReportPlain, activeHighlightPassage);
+}
+
+async function loadModelReview(lang) {
+  const language = lang || (document.getElementById("language-select")?.value || "en");
+  const review = await api(`/workbench/model-review?language=${encodeURIComponent(language)}`);
+  renderModelDrafts(review);
+  return review;
+}
+
+async function submitReview(action) {
+  if (!modelReviewState || !(modelReviewState.items || []).length) return;
+  const cand =
+    modelReviewState.items.find((p) => p.candidate_id === selectedCandidateId) || modelReviewState.items[0];
+  let corrected_summary = null;
+  if (action === "correct") {
+    const edited = window.prompt("Clinician correction (synthetic):", cand.summary.slice(0, 200));
+    if (!edited) return;
+    corrected_summary = edited;
+  }
+  const dismiss_reason = action === "dismiss" ? "Rejected in hospital workbench — do not propagate." : null;
+  await api(
+    `/workbench/route-decisions/${encodeURIComponent(modelReviewState.route_decision_id)}/review`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action,
+        expected_candidate_id: cand.candidate_id,
+        expected_candidate_revision: cand.candidate_revision,
+        expected_evidence_revision_id: modelReviewState.current_evidence_revision_id,
+        corrected_summary,
+        dismiss_reason,
+        idempotency_key: `wb-${action}-${Date.now()}`,
+      }),
+    }
+  );
+  document.getElementById("status").textContent = t("review_submitted");
+  await loadModelReview();
 }
 
 function showView(name) {
@@ -93,13 +237,17 @@ async function refreshAll() {
   try {
     const report = await api("/workbench/amended-report");
     const src = report.source_passage || {};
+    lastReportPlain = report.cited_passage || "";
     document.getElementById("cited-passage").innerHTML = `
-      <p>${report.cited_passage || "(no passage)"}</p>
+      <h3>${escapeHtml(t("report_body_heading") || "Cited report passage")}</h3>
+      <div class="passage-body">${highlightReportPassage(lastReportPlain, activeHighlightPassage)}</div>
       <p class="meta">Evidence revision <code>${src.evidence_revision_id || "—"}</code> · upstream <code>${src.upstream_version || "—"}</code></p>
     `;
   } catch {
+    lastReportPlain = "";
     document.getElementById("cited-passage").textContent = "(no amended report for this encounter)";
   }
+  await loadModelReview();
 }
 
 async function switchEncounter(encounterId) {
@@ -117,6 +265,12 @@ document.getElementById("btn-switch-imaging").addEventListener("click", () =>
 document.getElementById("btn-switch-demo07").addEventListener("click", () =>
   switchEncounter("enc-demo07-ambulatory-2026-03-05").catch((e) => alert(e))
 );
+
+document.getElementById("language-select")?.addEventListener("change", () => {
+  loadModelReview().catch((err) => {
+    document.getElementById("status").textContent = String(err);
+  });
+});
 
 if (!window.location.pathname.endsWith("/launch/callback")) {
   refreshAll().catch((err) => {

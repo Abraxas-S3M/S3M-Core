@@ -1,0 +1,1 @@
+"""MEDX model governance (MG-05) — provider registry and provenance surfaces for audit UI."""
