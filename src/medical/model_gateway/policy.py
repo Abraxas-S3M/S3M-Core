@@ -23,6 +23,9 @@ class ModelPricing:
     output_usd_per_mtok: Decimal
     context_window: int
     prices_verified_on: str
+    long_context_prompt_threshold: int = 200_000
+    long_context_input_multiplier: Decimal = Decimal("2")
+    escalation: bool = False
 
 
 @dataclass(frozen=True)
@@ -39,10 +42,21 @@ class ProviderConfig:
     enabled: bool
     denylisted: bool
     denylist_reason: str
+    default_model: str = ""
+    api_key_env: str = ""
+    max_retries: int = 2
+    connect_timeout_seconds: float = 10.0
+    read_timeout_seconds: float = 120.0
+    supports_json_schema: bool = True
 
     def default_model_id(self) -> Optional[str]:
         if not self.models:
             return None
+        if self.default_model and self.default_model in self.models:
+            return self.default_model
+        for mid, pricing in self.models.items():
+            if not pricing.escalation:
+                return mid
         return sorted(self.models.keys())[0]
 
 
@@ -68,6 +82,11 @@ class EgressPolicy:
     tenants: Dict[str, TenantConfig]
     default_budget: TenantBudgetCaps
     tenant_budgets: Dict[str, TenantBudgetCaps]
+    egress_allowed_hosts: frozenset[str] = frozenset()
+
+    def host_allowed(self, host: str) -> bool:
+        normalized = str(host or "").strip().lower()
+        return bool(normalized) and normalized in self.egress_allowed_hosts
 
     def get_tenant(self, tenant_id: str) -> TenantConfig:
         return self.tenants.get(
@@ -175,6 +194,9 @@ def _parse_provider(provider_id: str, raw: Mapping[str, Any]) -> ProviderConfig:
                 output_usd_per_mtok=_parse_decimal(mdoc.get("output_usd_per_mtok")),
                 context_window=int(mdoc.get("context_window") or 0),
                 prices_verified_on=str(mdoc.get("prices_verified_on") or ""),
+                long_context_prompt_threshold=int(mdoc.get("long_context_prompt_threshold") or 200_000),
+                long_context_input_multiplier=_parse_decimal(mdoc.get("long_context_input_multiplier"), "2"),
+                escalation=bool(mdoc.get("escalation", False)),
             )
     kind_raw = str(raw.get("kind") or "INTERNAL_S3M").upper()
     kind = ProviderKind.INTERNAL_S3M if kind_raw == "INTERNAL_S3M" else ProviderKind.EXTERNAL_API
@@ -192,6 +214,12 @@ def _parse_provider(provider_id: str, raw: Mapping[str, Any]) -> ProviderConfig:
         enabled=bool(raw.get("enabled", False)),
         denylisted=bool(raw.get("denylisted")),
         denylist_reason=str(raw.get("denylist_reason") or ""),
+        default_model=str(raw.get("default_model") or ""),
+        api_key_env=str(raw.get("api_key_env") or ""),
+        max_retries=int(raw.get("max_retries") or 2),
+        connect_timeout_seconds=float(raw.get("connect_timeout_seconds") or 10.0),
+        read_timeout_seconds=float(raw.get("read_timeout_seconds") or 120.0),
+        supports_json_schema=bool(raw.get("supports_json_schema", True)),
     )
 
 
@@ -211,12 +239,19 @@ def load_egress_policy(path: Optional[Path] = None) -> EgressPolicy:
             tenants={},
             default_budget=TenantBudgetCaps(daily_usd_cap=Decimal("0"), monthly_usd_cap=Decimal("0")),
             tenant_budgets={},
+            egress_allowed_hosts=frozenset(),
         )
     doc: Dict[str, Any] = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+    hosts = {str(h).strip().lower() for h in (doc.get("egress_allowed_hosts") or []) if str(h).strip()}
     providers: Dict[str, ProviderConfig] = {}
     for pid, pdata in (doc.get("providers") or {}).items():
         if isinstance(pdata, dict):
             providers[str(pid)] = _parse_provider(str(pid), pdata)
+            base_url = str(pdata.get("base_url") or "")
+            if "://" in base_url:
+                host = base_url.split("://", 1)[-1].split("/", 1)[0].lower()
+                if host:
+                    hosts.add(host)
     tenants: Dict[str, TenantConfig] = {}
     for tid, tdata in (doc.get("tenants") or {}).items():
         if not isinstance(tdata, dict):
@@ -238,6 +273,7 @@ def load_egress_policy(path: Optional[Path] = None) -> EgressPolicy:
         tenants=tenants,
         default_budget=default_budget,
         tenant_budgets=tenant_budgets,
+        egress_allowed_hosts=frozenset(hosts),
     )
 
 
@@ -247,9 +283,14 @@ def estimate_cost_usd(pricing: ModelPricing, usage: Any) -> Decimal:
     cached = Decimal(int(getattr(usage, "cached_input_tokens", 0) or 0))
     out = Decimal(int(getattr(usage, "output_tokens", 0) or 0))
     billable_input = max(Decimal("0"), inp - cached)
+    multiplier = (
+        pricing.long_context_input_multiplier
+        if inp >= Decimal(pricing.long_context_prompt_threshold)
+        else Decimal("1")
+    )
     mtok = Decimal("1000000")
     return (
-        (billable_input / mtok) * pricing.input_usd_per_mtok
+        (billable_input / mtok) * pricing.input_usd_per_mtok * multiplier
         + (cached / mtok) * pricing.cached_input_usd_per_mtok
         + (out / mtok) * pricing.output_usd_per_mtok
     )

@@ -1,5 +1,10 @@
-"""MEDX model gateway — single internal interface for all inference egress (contract only in Phase 1)."""
+"""MEDX model gateway — invoke contract plus task-aware routing with disagreement surfacing."""
 
+from src.medical.model_gateway.followup_runner import (
+    FollowUpExtractionGateway,
+    GatewayRunResult,
+    run_extract_imaging_followup,
+)
 from src.medical.model_gateway.gateway import MedxModelGateway
 from src.medical.model_gateway.models import (
     DataClassification,
@@ -9,14 +14,31 @@ from src.medical.model_gateway.models import (
     ProviderKind,
 )
 from src.medical.model_gateway.policy import EgressPolicy, load_egress_policy
+from src.medical.model_gateway.routing_models import GatewayRequestStatus, RoutingStrategy
+from src.medical.model_gateway.service import MedxModelGatewayService, get_medx_model_gateway_service
+from src.medical.model_gateway.tasks import (
+    TASK_EXTRACT_IMAGING_FOLLOWUP,
+    FollowUpExtractionInput,
+    FollowUpExtractionOutput,
+)
 
 __all__ = [
     "DataClassification",
     "EgressPolicy",
+    "FollowUpExtractionGateway",
+    "FollowUpExtractionInput",
+    "FollowUpExtractionOutput",
     "GatewayRequest",
+    "GatewayRequestStatus",
     "GatewayResponse",
+    "GatewayRunResult",
     "GatewayStatus",
     "MedxModelGateway",
+    "MedxModelGatewayService",
     "ProviderKind",
+    "RoutingStrategy",
+    "TASK_EXTRACT_IMAGING_FOLLOWUP",
+    "get_medx_model_gateway_service",
     "load_egress_policy",
+    "run_extract_imaging_followup",
 ]

@@ -242,3 +242,27 @@ def test_follow_up_obligation_on_review(client: TestClient) -> None:
     task = next(t for t in inbox["tasks"] if t["task_id"] == STABLE_TASK_ID)
     assert task["status"] == "open"
     assert "coordinator" in (task.get("reopen_reason") or "").lower() or task.get("owner_actor_id") == "care-team-coordinator"
+
+
+def test_dismiss_skips_follow_up_propagation(client: TestClient) -> None:
+    _material_amendment(client)
+    view = client.get(
+        f"/api/medx/workflow/demo/route-decisions/{STABLE_ROUTE_DECISION_ID}",
+        headers=HEADERS,
+    ).json()
+    cand = view["proposals"][0]
+    out = client.post(
+        f"/api/medx/workflow/demo/route-decisions/{STABLE_ROUTE_DECISION_ID}/review",
+        headers=HEADERS,
+        json={
+            "action": "dismiss",
+            "expected_candidate_id": cand["candidate_id"],
+            "expected_candidate_revision": cand["candidate_revision"],
+            "expected_evidence_revision_id": view["current_evidence_revision_id"],
+            "dismiss_reason": "Rejected draft",
+            "propose_follow_up": True,
+            "follow_up_reason": "Should not propagate",
+            "idempotency_key": "fu-dismiss-blocked",
+        },
+    ).json()
+    assert out.get("follow_up") is None

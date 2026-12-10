@@ -16,6 +16,8 @@ _FHIR_BACKEND_PATH = _REPO / "configs" / "medical" / "medx_fhir_backend.yaml"
 _UPSTREAM_AUDITS_PATH = _REPO / "configs" / "medical" / "medx_upstream_audits.yaml"
 _TASK_ROUTER_PATH = _REPO / "configs" / "medical" / "medx_task_router.yaml"
 _INFERENCE_PROVIDERS_PATH = _REPO / "configs" / "medical" / "medx_inference_providers.yaml"
+_MODEL_ROUTING_PATH = _REPO / "configs" / "medical" / "medx_model_routing.yaml"
+_MG06_EVAL_PATH = _REPO / "configs" / "medical" / "medx_model_gateway_eval_mg06.yaml"
 
 
 def _load_yaml(path: Path) -> Dict[str, Any]:
@@ -49,6 +51,16 @@ def load_inference_providers_config() -> Dict[str, Any]:
 @lru_cache(maxsize=1)
 def load_task_router_config() -> Dict[str, Any]:
     return _load_yaml(_TASK_ROUTER_PATH)
+
+
+@lru_cache(maxsize=1)
+def load_model_routing_config() -> Dict[str, Any]:
+    return _load_yaml(_MODEL_ROUTING_PATH)
+
+
+@lru_cache(maxsize=1)
+def load_model_gateway_eval_mg06() -> Dict[str, Any]:
+    return _load_yaml(_MG06_EVAL_PATH)
 
 
 def list_catalog_models() -> List[Dict[str, Any]]:

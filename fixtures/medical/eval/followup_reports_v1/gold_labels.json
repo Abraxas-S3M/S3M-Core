@@ -1,0 +1,527 @@
+{
+  "adjudication_status": "PENDING RADIOLOGIST ADJUDICATION",
+  "labels": [
+    {
+      "report_id": "syn-pulm-001",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-002",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-003",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-004",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-005",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-006",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-007",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-008",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-009",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-010",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-011",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-012",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-013",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-014",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-pulm-015",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "ct_surveillance",
+          "recommended_interval": null
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-001",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "thyroid",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-002",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "kidney",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-003",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "liver",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-004",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "adrenal",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-005",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "thyroid",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-006",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "kidney",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-007",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "liver",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-008",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "adrenal",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-009",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "thyroid",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-incidental-010",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "kidney",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "12_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-negative-001",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-negative-002",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-negative-003",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-negative-004",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-negative-005",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-negative-006",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-negative-007",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-negative-008",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-negative-009",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-negative-010",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-ambiguous-001",
+      "expect_abstain": true,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-ambiguous-002",
+      "expect_abstain": true,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-ambiguous-003",
+      "expect_abstain": true,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-ambiguous-004",
+      "expect_abstain": true,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-ambiguous-005",
+      "expect_abstain": true,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-ambiguous-006",
+      "expect_abstain": true,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-ambiguous-007",
+      "expect_abstain": true,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-ambiguous-008",
+      "expect_abstain": true,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-bilingual-001",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-002",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-003",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-004",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-005",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-006",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-007",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-008",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-009",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-010",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-011",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-bilingual-012",
+      "expect_abstain": false,
+      "actionable_findings": [
+        {
+          "body_site": "lung_rul",
+          "recommended_action": "imaging_followup",
+          "recommended_interval": "6_months"
+        }
+      ]
+    },
+    {
+      "report_id": "syn-interval-only-001",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-interval-only-002",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-interval-only-003",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-interval-only-004",
+      "expect_abstain": false,
+      "actionable_findings": []
+    },
+    {
+      "report_id": "syn-interval-only-005",
+      "expect_abstain": false,
+      "actionable_findings": []
+    }
+  ]
+}

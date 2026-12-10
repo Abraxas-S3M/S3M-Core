@@ -1,0 +1,22 @@
+# MEDX model gateway — imaging follow-up extraction (synthetic eval harness).
+domain: medx
+task_id: extract_imaging_followup_recommendation
+output_schema_version: s3m.medical.followup_extraction.v1
+citation_gate: MG-01
+
+dataset:
+  id: followup_reports_v1
+  root: fixtures/medical/eval/followup_reports_v1
+  required_data_tag: SYNTHETIC
+  gold_adjudication: PENDING RADIOLOGIST ADJUDICATION
+
+producers:
+  - producer_id: s3m.det.extract_imaging_followup_recommendation
+    kind: deterministic
+    version: "1.0.0"
+    requires_synthetic_dataset: false
+  - producer_id: s3m.stub.model.extract_imaging_followup
+    kind: external_model
+    version: "0.0.0-stub"
+    requires_synthetic_dataset: true
+    registration_only: true

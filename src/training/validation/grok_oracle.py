@@ -107,8 +107,9 @@ class GrokValidationOracle:
         self.mode = normalized_mode
         self.xai_api_key = xai_api_key
         self.object_storage_connector = object_storage_connector or ObjectStorageConnector()
-        self.xai_api_url = "https://api.x.ai/v1/chat/completions"
-        self.xai_model = "grok-beta"
+        oracle_cfg = self._load_oracle_config()
+        self.xai_api_url = str(oracle_cfg.get("api_base_url") or "https://api.x.ai/v1/chat/completions")
+        self.xai_model = str(oracle_cfg.get("default_model") or "grok-4.3")
 
         self._pending_manifest_keys: dict[str, str] = {}
         self._request_payload_cache: dict[str, dict[str, Any]] = {}
@@ -479,6 +480,15 @@ class GrokValidationOracle:
             session_id=str(payload.get("session_id", "unknown")),
             created_at=str(payload.get("created_at", self._now_iso())),
         )
+
+    def _load_oracle_config(self) -> dict[str, Any]:
+        """Resolve retired grok-beta default from configs/training/grok_oracle.yaml."""
+        cfg_path = Path("configs/training/grok_oracle.yaml")
+        if not cfg_path.exists():
+            return {}
+        with cfg_path.open("r", encoding="utf-8") as handle:
+            parsed = yaml.safe_load(handle) or {}
+        return parsed if isinstance(parsed, dict) else {}
 
     def _load_track_config(self, track: str) -> dict[str, Any]:
         if track in self._track_cfg_cache:

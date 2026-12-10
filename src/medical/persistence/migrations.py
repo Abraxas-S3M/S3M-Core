@@ -6,7 +6,7 @@ import json
 import sqlite3
 from typing import Callable, Dict, List, Tuple
 
-CURRENT_SCHEMA_VERSION = 4
+CURRENT_SCHEMA_VERSION = 5
 
 MigrationFn = Callable[[sqlite3.Connection], None]
 
@@ -331,11 +331,48 @@ def _migrate_v3_to_v4(conn: sqlite3.Connection) -> None:
     )
 
 
+def _migrate_v4_to_v5(conn: sqlite3.Connection) -> None:
+    """Model gateway audit trail and per-tenant provider spend tracking."""
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS model_gateway_decisions (
+            request_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            task_id TEXT NOT NULL,
+            data_class TEXT NOT NULL,
+            strategy TEXT NOT NULL,
+            status TEXT NOT NULL,
+            decision_json TEXT NOT NULL,
+            response_json TEXT,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_model_gateway_decisions_tenant
+        ON model_gateway_decisions(tenant_id, created_at);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS model_gateway_provider_spend (
+            tenant_id TEXT NOT NULL,
+            provider_id TEXT NOT NULL,
+            month_key TEXT NOT NULL,
+            spend_usd REAL NOT NULL DEFAULT 0,
+            PRIMARY KEY (tenant_id, provider_id, month_key)
+        );
+        """
+    )
+
+
 MIGRATIONS: Dict[int, MigrationFn] = {
     1: _apply_v1_bootstrap,
     2: _migrate_v1_to_v2,
     3: _migrate_v2_to_v3,
     4: _migrate_v3_to_v4,
+    5: _migrate_v4_to_v5,
 }
 
 
@@ -385,6 +422,8 @@ def export_preservation_snapshot(conn: sqlite3.Connection) -> Dict[str, List[dic
         "arbitration_comparisons",
         "arbitration_records",
         "arbitration_reconsideration",
+        "model_gateway_decisions",
+        "model_gateway_provider_spend",
     )
     out: Dict[str, List[dict]] = {}
     for table in tables:
