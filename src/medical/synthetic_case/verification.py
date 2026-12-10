@@ -29,12 +29,15 @@ REVIEWED_REFERENCE_COMMIT = "db7ab5cd72eac9304340dfe474f337250ea4d058"
 
 def recorded_repo_state() -> Dict[str, str]:
     """Capture HEAD and working tree for handoff evidence."""
+    from src.medical.synthetic_case.baseline import VERIFIED_MAIN_COMMIT
+
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     status = subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()
     return {
         "head": head,
         "working_tree": "clean" if not status else "dirty",
         "reviewed_reference_commit": REVIEWED_REFERENCE_COMMIT,
+        "verified_main_commit": VERIFIED_MAIN_COMMIT,
     }
 
 
