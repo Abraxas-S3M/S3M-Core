@@ -15,6 +15,7 @@ from src.medical.fhir.intake import import_fhir_bundle_envelope
 from src.medical.fhir.store import get_intake_store, reset_default_intake_store
 from src.medical.integrations.catalog import integration_snapshot
 from src.medical.flags import medx_api_enabled, medx_inference_enabled
+from src.medical.inference_providers.catalog import load_provider_catalog_cached
 from src.medical.insights import build_clinician_insights
 from src.medical.evidence_twin import get_pet_service
 from src.medical.evidence_twin.fixtures import (
@@ -55,6 +56,7 @@ class MedxOrchestrator:
             "adapters": adapter_status_map(),
             "fhir_backend": fhir_backend_summary(),
             "task_router_policy": default_policy_version(),
+            "inference_providers": load_provider_catalog_cached().summary(),
         }
 
     def upstream_audits(self) -> Dict[str, Any]:

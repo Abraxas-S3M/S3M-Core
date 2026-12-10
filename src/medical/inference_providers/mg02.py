@@ -1,0 +1,27 @@
+"""MG-02: S3M sovereign open-weight models on private vLLM (OpenAI-compatible surface)."""
+
+from __future__ import annotations
+
+from src.medical.inference_providers.openai_compatible import OpenAICompatibleProvider
+from src.llm_core.backends.vllm_backend import VllmUrlPolicyError, validate_vllm_base_url
+
+
+class Mg02VllmProvider(OpenAICompatibleProvider):
+    """
+    Medical inference path to internal vLLM endpoints.
+
+    Tactical context: weights stay on sovereign racks; this adapter reuses the OpenAI-compatible
+    wire format but enforces the same private-network URL policy as core-tier MG-02 gateways.
+    """
+
+    def complete(self, request):  # type: ignore[no-untyped-def]
+        conn = self.entry.connection
+        base = str(conn.get("base_url") or "").rstrip("/")
+        internal = frozenset(str(h) for h in (conn.get("internal_hostnames") or []) if str(h).strip())
+        lab_mode = bool(conn.get("lab_mode", False))
+        try:
+            validate_vllm_base_url(base, internal)
+        except VllmUrlPolicyError as exc:
+            if not lab_mode:
+                raise RuntimeError(f"mg02_url_policy_denied: {exc}") from exc
+        return super().complete(request)

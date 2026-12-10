@@ -1,0 +1,154 @@
+# MEDX external inference providers — swap via this file (or path override) without code changes.
+# Operational security: default disabled; SYNTHETIC-only until BAA, residency, and retention are verified.
+version: 1
+domain: medx
+providers:
+  openai:
+    adapter: openai_compatible
+    enabled: false
+    allowed_data_classes:
+      - SYNTHETIC
+    baa_executed: false
+    zero_data_retention: false
+    residency: US
+    denylisted: false
+    pricing:
+      input_per_mtok_usd: null # fill from vendor page
+      output_per_mtok_usd: null # fill from vendor page
+    connection:
+      base_url: https://api.openai.com/v1
+      default_model: gpt-4o-mini
+      auth_env: OPENAI_API_KEY
+
+  google_vertex_gemini:
+    adapter: vertex
+    enabled: false
+    allowed_data_classes:
+      - SYNTHETIC
+    baa_executed: false
+    zero_data_retention: false
+    residency: customer_vertex_region
+    denylisted: false
+    pricing:
+      input_per_mtok_usd: null # fill from vendor page
+      output_per_mtok_usd: null # fill from vendor page
+    connection:
+      project_id: ""
+      region: us-central1
+      model_id: gemini-2.0-flash-001
+      auth_env: GOOGLE_APPLICATION_CREDENTIALS
+
+  anthropic:
+    adapter: anthropic
+    enabled: false
+    allowed_data_classes:
+      - SYNTHETIC
+    baa_executed: false
+    zero_data_retention: false
+    residency: US
+    denylisted: false
+    pricing:
+      input_per_mtok_usd: null # fill from vendor page
+      output_per_mtok_usd: null # fill from vendor page
+    connection:
+      base_url: https://api.anthropic.com
+      api_version: "2023-06-01"
+      default_model: claude-3-5-haiku-20241022
+      auth_env: ANTHROPIC_API_KEY
+
+  mistral:
+    adapter: openai_compatible
+    enabled: false
+    allowed_data_classes:
+      - SYNTHETIC
+    baa_executed: false
+    zero_data_retention: false
+    residency: EU
+    denylisted: false
+    pricing:
+      input_per_mtok_usd: null # fill from vendor page
+      output_per_mtok_usd: null # fill from vendor page
+    connection:
+      base_url: https://api.mistral.ai/v1
+      default_model: mistral-small-latest
+      auth_env: MISTRAL_API_KEY
+
+  azure_foundry:
+    adapter: openai_compatible
+    enabled: false
+    allowed_data_classes:
+      - SYNTHETIC
+    baa_executed: false
+    zero_data_retention: false
+    residency: customer_azure_region
+    denylisted: false
+    pricing:
+      input_per_mtok_usd: null # fill from vendor page
+      output_per_mtok_usd: null # fill from vendor page
+    connection:
+      base_url: ""
+      api_version: "2024-10-21"
+      deployment_name: ""
+      default_model: ""
+      auth_env: AZURE_OPENAI_API_KEY
+
+  s3m_internal:
+    adapter: mg02
+    enabled: false
+    allowed_data_classes:
+      - SYNTHETIC
+    baa_executed: false
+    zero_data_retention: true
+    residency: on_premise_sovereign
+    denylisted: false
+    pricing:
+      input_per_mtok_usd: null # fill from vendor page
+      output_per_mtok_usd: null # fill from vendor page
+    connection:
+      base_url: http://127.0.0.1:8000/v1
+      default_model: mistral-small
+      internal_hostnames: []
+      lab_mode: false
+
+  deepseek:
+    adapter: openai_compatible
+    enabled: false
+    allowed_data_classes:
+      - SYNTHETIC
+    baa_executed: false
+    zero_data_retention: false
+    residency: PRC
+    denylisted: true
+    denylist_reason: >-
+      Hosted API (api.deepseek.com): data processed and stored in the PRC; DHS order of
+      19 Oct 2026 removes DeepSeek products and third-party products built on DeepSeek technology from
+      US federal civilian agency systems; incompatible with Abraxas US government / military-medicine
+      positioning.
+    pricing:
+      input_per_mtok_usd: null
+      output_per_mtok_usd: null
+    connection:
+      base_url: https://api.deepseek.com/v1
+      default_model: deepseek-chat
+      auth_env: DEEPSEEK_API_KEY
+
+  deepseek_self_hosted:
+    adapter: mg02
+    enabled: false
+    allowed_data_classes:
+      - SYNTHETIC
+    baa_executed: false
+    zero_data_retention: false
+    residency: operator_controlled
+    denylisted: true
+    denylist_reason: >-
+      Self-hosted DeepSeek weights: ALSO denylisted pending written legal review, because the
+      DHS order's "built using DeepSeek technology" wording may reach derived products.
+    pricing:
+      input_per_mtok_usd: null
+      output_per_mtok_usd: null
+    connection:
+      base_url: http://127.0.0.1:8000/v1
+      default_model: deepseek-r1-distill
+      internal_hostnames: []
+      lab_mode: false
