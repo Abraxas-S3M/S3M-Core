@@ -10,6 +10,15 @@ export PYTHONPATH=.
 python3 scripts/medical/medx_pilot_rehearsal.py --run-id hospital-acceptance hospital-acceptance
 ```
 
+Service-line pilot (prompts 51–59) — named scenario on the same command:
+
+```bash
+PYTHONPATH=. python3 scripts/medical/medx_pilot_rehearsal.py \
+  --run-id hospital-acceptance hospital-acceptance --scenario service-line-connected
+```
+
+Runbook: `docs/medical/MEDX_SERVICE_LINE_PILOT_RUNBOOK.md`
+
 Legacy pilot demonstrations (prompts 21–29) remain:
 
 ```bash

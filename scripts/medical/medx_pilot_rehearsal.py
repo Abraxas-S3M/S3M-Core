@@ -75,6 +75,31 @@ def cmd_scorecard(args: argparse.Namespace) -> int:
 
 def cmd_hospital_acceptance(args: argparse.Namespace) -> int:
     from src.medical.hospital_acceptance.store_layout import default_hospital_layout
+    from src.medical.service_line_pilot.constants import SCENARIO_CONNECTED
+    from src.medical.service_line_pilot.rehearsal import ServiceLinePilotRehearsal
+    from src.medical.service_line_pilot.store_layout import default_service_line_layout
+
+    scenario = (getattr(args, "scenario", None) or "").strip()
+
+    if scenario == SCENARIO_CONNECTED:
+        layout = default_service_line_layout(args.run_id)
+        rehearsal = ServiceLinePilotRehearsal(layout)
+        if getattr(args, "reset_only", False):
+            _print_json(rehearsal.reset())
+            return 0
+        result = rehearsal.run(
+            scenario=scenario,
+            patient_locale=getattr(args, "patient_locale", "en") or "en",
+            write_record=not args.skip_record,
+            run_pytest=args.with_pytest,
+        )
+        _print_json(result)
+        failed = int((result.get("summary") or {}).get("checks_failed", 0))
+        return 0 if failed == 0 else 1
+
+    if scenario and scenario not in ("", "integration", "hospital-integration"):
+        print(f"unknown hospital-acceptance scenario: {scenario}", file=sys.stderr)
+        return 2
 
     rehearsal = HospitalAcceptanceRehearsal(default_hospital_layout(args.run_id))
     result = rehearsal.run(write_record=not args.skip_record, run_pytest=args.with_pytest)
@@ -126,6 +151,23 @@ def main() -> int:
     )
     hosp.add_argument("--skip-record", action="store_true", help="Do not write hospital_acceptance_record.json")
     hosp.add_argument("--with-pytest", action="store_true", help="Embed pytest result in acceptance record")
+    hosp.add_argument(
+        "--scenario",
+        default="",
+        help="Named rehearsal scenario (default: prompts 41–50 integration). "
+        "Use service-line-connected for prompts 51–59 service-line pilot.",
+    )
+    hosp.add_argument(
+        "--patient-locale",
+        default="en",
+        choices=("en", "ar"),
+        help="Patient companion response language for service-line-connected scenario",
+    )
+    hosp.add_argument(
+        "--reset-only",
+        action="store_true",
+        help="Wipe stores only (service-line-connected scenario)",
+    )
     hosp.set_defaults(func=cmd_hospital_acceptance)
 
     args = parser.parse_args()
