@@ -1,0 +1,310 @@
+{
+  "provenance": "recorded_episodes_prompt_52_55_v1",
+  "service_line_id": "synthetic_imaging_follow_up_v1",
+  "prompt_sources": {
+    "52": "episode_milestones",
+    "53": "referrals",
+    "54": "ownership_events_and_patient_exchanges",
+    "55": "verified_closure_evidence"
+  },
+  "episodes": [
+    {
+      "episode_id": "img-op-ep-001",
+      "service_line_id": "synthetic_imaging_follow_up_v1",
+      "patient_ref": "patient-syn-radiology-06",
+      "logical_obligation_key": "finding:nodule-rul:patient-syn-radiology-06",
+      "care_team_id": "imaging-followup-alpha",
+      "accountable_owner_id": "care-team-radiologist",
+      "status": "closed",
+      "due_at": "2026-07-01T00:00:00Z",
+      "opened_at": "2026-06-10T08:00:00Z",
+      "snapshot_at": "2026-07-15T12:00:00Z",
+      "milestones": [
+        {"kind": "source_intake_ready", "occurred_at": "2026-06-10T07:30:00Z", "recorded_at": "2026-06-10T07:30:00Z"},
+        {"kind": "obligation_opened", "occurred_at": "2026-06-10T08:00:00Z", "recorded_at": "2026-06-10T08:00:00Z"},
+        {"kind": "imaging_report_finalized", "occurred_at": "2026-06-10T07:45:00Z", "recorded_at": "2026-06-10T08:05:00Z"}
+      ],
+      "referrals": [
+        {
+          "referral_id": "ref-001",
+          "from_team_id": "imaging-followup-alpha",
+          "to_team_id": "pulmonary-nodule-beta",
+          "proposed_at": "2026-06-12T09:00:00Z",
+          "accepted_at": "2026-06-12T12:00:00Z"
+        }
+      ],
+      "ownership_events": [
+        {
+          "from_owner_id": "care-team-radiologist",
+          "to_owner_id": "care-team-coordinator",
+          "occurred_at": "2026-06-11T10:00:00Z",
+          "reason": "coordination_transfer"
+        }
+      ],
+      "patient_exchanges": [
+        {
+          "exchange_id": "pex-001",
+          "direction": "patient_response_received",
+          "occurred_at": "2026-06-18T14:00:00Z",
+          "reviewed_at": "2026-06-18T16:30:00Z"
+        }
+      ],
+      "closure_evidence": [
+        {"evidence_id": "close-ev-001", "verified_at": "2026-06-25T11:00:00Z"}
+      ],
+      "transitions": [
+        {
+          "transition_id": "tr-001-wait-intake",
+          "action": "wait_source_intake",
+          "occurred_at": "2026-06-10T07:30:00Z",
+          "actor_id": "system",
+          "phase": "wait_source_intake",
+          "wait_intake_ms": 1800000
+        },
+        {
+          "transition_id": "tr-001-open",
+          "action": "opened",
+          "occurred_at": "2026-06-10T08:00:00Z",
+          "actor_id": "care-team-radiologist",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 60000
+        },
+        {
+          "transition_id": "tr-001-ack",
+          "action": "acknowledge",
+          "occurred_at": "2026-06-10T10:00:00Z",
+          "actor_id": "care-team-coordinator",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 120000
+        },
+        {
+          "transition_id": "tr-001-close",
+          "action": "close",
+          "occurred_at": "2026-06-25T11:00:00Z",
+          "actor_id": "care-team-coordinator",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 900000
+        }
+      ]
+    },
+    {
+      "episode_id": "img-op-ep-002-reopen",
+      "service_line_id": "synthetic_imaging_follow_up_v1",
+      "patient_ref": "patient-demo-06",
+      "logical_obligation_key": "finding:incidental-liver:patient-demo-06",
+      "care_team_id": "imaging-followup-alpha",
+      "accountable_owner_id": "care-team-radiologist",
+      "status": "open",
+      "due_at": "2026-08-01T00:00:00Z",
+      "opened_at": "2026-06-14T09:00:00Z",
+      "snapshot_at": "2026-07-15T12:00:00Z",
+      "milestones": [
+        {"kind": "obligation_opened", "occurred_at": "2026-06-14T09:00:00Z", "recorded_at": "2026-06-14T09:00:00Z"}
+      ],
+      "referrals": [],
+      "ownership_events": [],
+      "patient_exchanges": [],
+      "closure_evidence": [
+        {"evidence_id": "close-ev-002", "verified_at": "2026-06-20T10:00:00Z", "invalidated_at": "2026-06-22T08:00:00Z"}
+      ],
+      "transitions": [
+        {
+          "transition_id": "tr-002-ack",
+          "action": "acknowledge",
+          "occurred_at": "2026-06-14T11:00:00Z",
+          "actor_id": "care-team-radiologist",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 180000
+        },
+        {
+          "transition_id": "tr-002-close",
+          "action": "close",
+          "occurred_at": "2026-06-20T10:00:00Z",
+          "actor_id": "care-team-radiologist",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 300000
+        },
+        {
+          "transition_id": "tr-002-reopen",
+          "action": "reopen",
+          "occurred_at": "2026-06-22T08:00:00Z",
+          "actor_id": "care-team-coordinator",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 120000
+        }
+      ]
+    },
+    {
+      "episode_id": "img-op-ep-003-overdue",
+      "service_line_id": "synthetic_imaging_follow_up_v1",
+      "patient_ref": "patient-demo-06",
+      "logical_obligation_key": "finding:prior-scan-gap:patient-demo-06",
+      "care_team_id": "imaging-followup-alpha",
+      "accountable_owner_id": "care-team-coordinator",
+      "status": "open",
+      "due_at": "2026-07-01T00:00:00Z",
+      "opened_at": "2026-06-05T08:00:00Z",
+      "snapshot_at": "2026-07-15T12:00:00Z",
+      "milestones": [
+        {"kind": "obligation_opened", "occurred_at": "2026-06-05T08:00:00Z", "recorded_at": "2026-06-05T08:00:00Z"}
+      ],
+      "referrals": [],
+      "ownership_events": [],
+      "patient_exchanges": [],
+      "closure_evidence": [],
+      "transitions": [
+        {
+          "transition_id": "tr-003-ack",
+          "action": "acknowledge",
+          "occurred_at": "2026-06-05T09:00:00Z",
+          "actor_id": "care-team-coordinator",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 60000
+        }
+      ]
+    },
+    {
+      "episode_id": "img-op-ep-004-dup",
+      "service_line_id": "synthetic_imaging_follow_up_v1",
+      "patient_ref": "patient-syn-radiology-06",
+      "logical_obligation_key": "finding:nodule-rul:patient-syn-radiology-06",
+      "care_team_id": "imaging-followup-alpha",
+      "accountable_owner_id": "care-team-radiologist",
+      "status": "open",
+      "due_at": "2026-08-15T00:00:00Z",
+      "opened_at": "2026-06-28T08:00:00Z",
+      "snapshot_at": "2026-07-15T12:00:00Z",
+      "milestones": [
+        {"kind": "obligation_opened", "occurred_at": "2026-06-28T08:00:00Z", "recorded_at": "2026-06-28T08:00:00Z"}
+      ],
+      "referrals": [],
+      "ownership_events": [],
+      "patient_exchanges": [],
+      "closure_evidence": [],
+      "transitions": []
+    },
+    {
+      "episode_id": "img-op-ep-005-recovery",
+      "service_line_id": "synthetic_imaging_follow_up_v1",
+      "patient_ref": "patient-demo-06",
+      "logical_obligation_key": "finding:recovery-pause:patient-demo-06",
+      "care_team_id": "imaging-followup-alpha",
+      "accountable_owner_id": "care-team-radiologist",
+      "status": "open",
+      "due_at": "2026-09-01T00:00:00Z",
+      "opened_at": "2026-06-16T08:00:00Z",
+      "snapshot_at": "2026-07-15T12:00:00Z",
+      "milestones": [
+        {"kind": "obligation_opened", "occurred_at": "2026-06-16T08:00:00Z", "recorded_at": "2026-06-16T08:00:00Z"}
+      ],
+      "referrals": [],
+      "ownership_events": [],
+      "patient_exchanges": [
+        {
+          "exchange_id": "pex-005",
+          "direction": "patient_response_received",
+          "occurred_at": "2026-06-17T10:00:00Z",
+          "reviewed_at": "2026-06-19T10:00:00Z"
+        }
+      ],
+      "closure_evidence": [],
+      "transitions": [
+        {
+          "transition_id": "tr-005-pause",
+          "action": "recovery_pause",
+          "occurred_at": "2026-06-16T12:00:00Z",
+          "actor_id": "system",
+          "phase": "wait_system_recovery",
+          "wait_recovery_ms": 7200000,
+          "paused": true
+        },
+        {
+          "transition_id": "tr-005-ack",
+          "action": "acknowledge",
+          "occurred_at": "2026-06-16T14:00:00Z",
+          "actor_id": "care-team-radiologist",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 240000
+        },
+        {
+          "transition_id": "tr-005-review",
+          "action": "patient_response_reviewed",
+          "occurred_at": "2026-06-19T10:00:00Z",
+          "actor_id": "care-team-coordinator",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 180000
+        }
+      ]
+    },
+    {
+      "episode_id": "img-op-ep-006-missing-coverage",
+      "service_line_id": "synthetic_imaging_follow_up_v1",
+      "patient_ref": "patient-demo-06",
+      "logical_obligation_key": "finding:incomplete-ack:patient-demo-06",
+      "care_team_id": "imaging-followup-alpha",
+      "accountable_owner_id": "care-team-coordinator",
+      "status": "open",
+      "due_at": "2026-08-01T00:00:00Z",
+      "opened_at": "2026-06-20T08:00:00Z",
+      "snapshot_at": "2026-07-15T12:00:00Z",
+      "coverage_gaps": ["missing_ack_milestone"],
+      "milestones": [
+        {"kind": "obligation_opened", "occurred_at": "2026-06-20T08:00:00Z", "recorded_at": "2026-06-20T08:00:00Z"}
+      ],
+      "referrals": [],
+      "ownership_events": [],
+      "patient_exchanges": [],
+      "closure_evidence": [],
+      "transitions": []
+    },
+    {
+      "episode_id": "img-op-ep-009-unassigned",
+      "service_line_id": "synthetic_imaging_follow_up_v1",
+      "patient_ref": "patient-syn-radiology-06",
+      "logical_obligation_key": "finding:pool-queue:patient-syn-radiology-06",
+      "care_team_id": "imaging-followup-alpha",
+      "accountable_owner_id": "care-team-radiologist",
+      "status": "open",
+      "due_at": "2026-09-01T00:00:00Z",
+      "opened_at": "2026-06-25T08:00:00Z",
+      "snapshot_at": "2026-07-15T12:00:00Z",
+      "milestones": [
+        {"kind": "obligation_opened", "occurred_at": "2026-06-25T08:00:00Z", "recorded_at": "2026-06-25T08:00:00Z"}
+      ],
+      "referrals": [],
+      "ownership_events": [],
+      "patient_exchanges": [],
+      "closure_evidence": [],
+      "transitions": [
+        {
+          "transition_id": "tr-009-ack",
+          "action": "acknowledge",
+          "occurred_at": "2026-06-25T10:00:00Z",
+          "actor_id": "pool-unassigned",
+          "phase": "elapsed_workflow",
+          "elapsed_workflow_ms": 90000
+        }
+      ]
+    },
+    {
+      "episode_id": "img-op-ep-beta-scope",
+      "service_line_id": "synthetic_imaging_follow_up_v1",
+      "patient_ref": "patient-demo-06",
+      "logical_obligation_key": "finding:other-site:patient-demo-06",
+      "care_team_id": "imaging-followup-beta",
+      "accountable_owner_id": "care-team-radiologist",
+      "status": "open",
+      "due_at": "2026-08-01T00:00:00Z",
+      "opened_at": "2026-06-18T08:00:00Z",
+      "snapshot_at": "2026-07-15T12:00:00Z",
+      "milestones": [
+        {"kind": "obligation_opened", "occurred_at": "2026-06-18T08:00:00Z", "recorded_at": "2026-06-18T08:00:00Z"}
+      ],
+      "referrals": [],
+      "ownership_events": [],
+      "patient_exchanges": [],
+      "closure_evidence": [],
+      "transitions": []
+    }
+  ]
+}

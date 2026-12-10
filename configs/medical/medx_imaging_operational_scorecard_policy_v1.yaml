@@ -1,0 +1,59 @@
+# MEDX synthetic imaging service-line operational scorecard (care-team metrics only).
+policy_version: medx_imaging_operational_scorecard_policy_v1
+service_line_id: synthetic_imaging_follow_up_v1
+metric_family: care_team_operational
+excluded_families:
+  - research_cohort_aggregate
+  - silent_pilot_shadow_eval
+time_window_days: 90
+suppression_threshold: 5
+small_cell_label: suppressed
+default_timezone: UTC
+
+paused_handling:
+  exclude_from_elapsed_numerator: true
+  still_count_in_denominator: false
+  resume_continues_workflow_clock: true
+
+missing_data_handling:
+  exclude_from_numerator: true
+  include_in_denominator: true
+  report_coverage_gap: true
+
+unresolved_handling:
+  treat_as_open_at_snapshot: true
+  include_in_overdue_if_past_due: true
+
+metrics:
+  time_to_acknowledgment:
+    formula: "median_minutes(milestone.obligation_opened, transition.acknowledge)"
+    denominator: "episodes_with_obligation_opened_and_acknowledge_or_window_end"
+    unit: minutes
+  time_awaiting_receiving_team_acceptance:
+    formula: "median_minutes(transition.propose_transfer, transition.accept_transfer)"
+    denominator: "episodes_with_proposed_transfer_and_accept_or_cancel"
+  overdue_follow_up:
+    formula: "count(episodes where due_at < snapshot and status != closed) / count(open_or_reopened_at_snapshot)"
+    denominator: "obligations_open_at_snapshot"
+  reopen_frequency:
+    formula: "count(transition.reopen) / count(episodes_ever_closed)"
+    denominator: "episodes_with_verified_closure_evidence"
+  unassigned_work:
+    formula: "count(episodes where accountable_owner_id in ('', 'pool-unassigned'))"
+    denominator: "episodes_in_scope_at_snapshot"
+  response_review_delay:
+    formula: "median_minutes(exchange.patient_response_received, transition.patient_response_reviewed)"
+    denominator: "patient_exchanges_with_response_received"
+  duplicate_obligations:
+    formula: "count(logical_obligation_keys with count > 1) / count(distinct logical_obligation_keys)"
+    denominator: "distinct_logical_obligation_keys_in_window"
+
+workflow_time:
+  elapsed_workflow_ms: "active care-team processing; excludes paused intervals"
+  wait_intake_ms: "time before source_intake_ready milestone"
+  wait_system_recovery_ms: "intervals labeled recovery_pause on transitions"
+
+authorization:
+  care_team_scope_field: service_line_id
+  drill_down_requires_patient_grant: true
+  breakdown_beyond_team_requires_suppression: true
