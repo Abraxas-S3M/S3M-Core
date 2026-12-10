@@ -109,6 +109,16 @@
           <p id="form-errors" class="err" role="alert"></p>
         </form>
       </section>
+      <section aria-labelledby="info-req-heading">
+        <h2 id="info-req-heading">Care team request</h2>
+        <div id="request-wording" class="panel" dir="auto"></div>
+        <form id="info-response-form">
+          <label for="info-response-body">Your response</label>
+          <textarea id="info-response-body" rows="3" required></textarea>
+          <button type="submit" id="btn-info-submit">Submit response</button>
+        </form>
+        <p id="info-phase" class="status" role="status"></p>
+      </section>
       <section aria-labelledby="recent-heading">
         <h2 id="recent-heading">Recent entries</h2>
         <div id="entries"></div>

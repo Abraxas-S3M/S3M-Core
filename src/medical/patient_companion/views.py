@@ -35,6 +35,8 @@ def redact_request_for_patient(request: InformationRequest, responses: List[Pati
         "request_id": request.request_id,
         "obligation_id": request.obligation_id,
         "patient_visible_wording": request.patient_visible_wording,
+        "preferred_locale": request.preferred_locale,
+        "locale_wordings": dict(request.locale_wordings or {}),
         "permitted_response_type": request.permitted_response_type.value,
         "due_at": request.due_at,
         "request_version": request.version,

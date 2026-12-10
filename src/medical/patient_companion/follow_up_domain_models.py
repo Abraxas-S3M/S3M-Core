@@ -55,6 +55,8 @@ class InformationRequest:
     created_at: str
     updated_at: str
     clinician_notes: str = ""
+    preferred_locale: str = "en"
+    locale_wordings: Dict[str, str] = field(default_factory=dict)
     clinical_source_id: Optional[str] = None
     clinical_source_revision: Optional[int] = None
     template_version_id: Optional[str] = None
@@ -74,6 +76,8 @@ class InformationRequest:
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "clinician_notes": self.clinician_notes,
+            "preferred_locale": self.preferred_locale,
+            "locale_wordings": dict(self.locale_wordings or {}),
             "clinical_source_id": self.clinical_source_id,
             "clinical_source_revision": self.clinical_source_revision,
             "template_version_id": self.template_version_id,

@@ -10,7 +10,11 @@
     <header class="banner" role="banner">
       <p class="synthetic-tag" aria-live="polite">SYNTHETIC — NOT FOR CLINICAL USE</p>
       <h1>MEDX Workflow Demo</h1>
-      <p class="synthetic-tag"><a href="/medx-hospital-ehr/">Hospital EHR launch entry</a> · standalone fixture demo below</p>
+      <p class="synthetic-tag">
+        <a href="/medx-hospital-ehr/">Hospital EHR launch entry</a> ·
+        <a href="/medx-patient-demo/">Patient portal</a> ·
+        <a href="/medx-operator-demo/">Operator console</a> · standalone fixture demo below
+      </p>
       <nav aria-label="Primary" class="nav-tabs">
         <a href="#timeline" id="nav-timeline" class="active">Patient Timeline</a>
         <a href="#change-brief" id="nav-change-brief">Change Brief</a>
@@ -70,8 +74,11 @@
         <div class="task-actions">
           <button type="button" id="btn-ack" accesskey="a">Acknowledge (A)</button>
           <button type="button" id="btn-transfer" accesskey="t">Transfer to coordinator (T)</button>
+          <button type="button" id="btn-shift-propose" accesskey="h">Propose shift transfer (H)</button>
+          <button type="button" id="btn-shift-accept" accesskey="g">Accept incoming shift (G)</button>
           <button type="button" id="btn-close" accesskey="c">Close with review (C)</button>
         </div>
+        <p id="shift-status" class="review-status" role="status" aria-live="polite"></p>
       </section>
 
       <section id="view-patient-companion" class="view hidden" aria-labelledby="nav-patient-companion">

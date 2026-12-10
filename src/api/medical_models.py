@@ -168,6 +168,8 @@ class PatientCompanionCreateRequest(BaseModel):
     clinician_notes: str = Field(default="", max_length=4000)
     command_key: str = Field(..., min_length=1, max_length=128)
     expected_revision: int = Field(..., ge=1)
+    preferred_locale: str = Field(default="en", max_length=8)
+    locale_wordings: Optional[Dict[str, str]] = None
 
 
 class PatientCompanionWithdrawRequest(BaseModel):

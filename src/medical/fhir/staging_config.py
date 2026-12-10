@@ -25,7 +25,11 @@ def _load_yaml(path: Path) -> Dict[str, Any]:
 
 @lru_cache(maxsize=1)
 def load_fhir_staging_local_config() -> Dict[str, Any]:
-    return _load_yaml(_STAGING_PATH)
+    cfg = dict(_load_yaml(_STAGING_PATH))
+    override = (os.environ.get("S3M_MEDX_FHIR_STAGING_OPERATIONAL_STATUS") or "").strip()
+    if override:
+        cfg["operational_status"] = override
+    return cfg
 
 
 def clear_fhir_staging_local_config_cache() -> None:

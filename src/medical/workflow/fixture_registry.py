@@ -111,9 +111,15 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "patient_grants": ["synthetic-73475cb40a56"],
         "source_grants": ["monai"],
     },
+    "demo-operator": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:import", "medx:assignment"],
+        "patient_grants": ["synthetic-*", "patient-demo-*"],
+        "source_grants": ["*"],
+    },
     "synthetic-patient-demo": {
         "tenant_id": "synthetic-tenant-a",
-        "capabilities": ["medx:patient-contribute"],
+        "capabilities": ["medx:patient-contribute", "medx:patient_respond"],
         "patient_grants": [],
         "source_grants": ["medx.patient_companion"],
     },

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEDX Operator Console (Synthetic)</title>
+    <link rel="stylesheet" href="/medx-demo/styles.css" />
+  </head>
+  <body>
+    <header class="banner">
+      <p class="synthetic-tag">SYNTHETIC OPERATOR CONSOLE — NOT FOR CLINICAL USE</p>
+      <h1>Hospital staging operator</h1>
+    </header>
+    <main class="panel">
+      <p id="status" class="status" role="status" aria-live="polite">Loading site snapshot…</p>
+      <section aria-labelledby="snapshot-heading">
+        <h2 id="snapshot-heading">Site snapshot</h2>
+        <pre id="snapshot"></pre>
+      </section>
+      <section class="task-actions" aria-label="Operator actions">
+        <button type="button" id="btn-refresh" accesskey="r">Refresh status (R)</button>
+        <button type="button" id="btn-restore" accesskey="s">Restore service (S)</button>
+        <button type="button" id="btn-process" accesskey="p">Process handoffs (P)</button>
+      </section>
+      <section>
+        <h2>Preserved identities</h2>
+        <pre id="identities"></pre>
+      </section>
+    </main>
+    <script src="operator.js"></script>
+  </body>
+</html>

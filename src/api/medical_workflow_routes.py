@@ -1165,11 +1165,11 @@ async def medx_patient_companion_home(
     from src.medical.workflow.access import require_patient
     from src.medical.workflow.capabilities import MedxCapability
 
-    require_patient(principal, patient_id)
     if principal.has_capability(MedxCapability.PATIENT_RESPOND):
         assert_patient_actor(principal, patient_id)
     else:
         require_clinician_review(principal)
+        require_patient(principal, patient_id)
     return get_follow_up_exchange_service().patient_home(patient_id)
 
 
@@ -1211,6 +1211,8 @@ async def medx_patient_companion_create_request(
         clinician_notes=req.clinician_notes,
         command_key=req.command_key,
         expected_revision=req.expected_revision,
+        locale_wordings=req.locale_wordings,
+        preferred_locale=req.preferred_locale,
     )
 
 

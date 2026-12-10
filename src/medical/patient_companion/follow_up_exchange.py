@@ -103,6 +103,8 @@ class FollowUpInformationExchangeService:
         clinician_notes: str = "",
         command_key: str,
         expected_revision: int,
+        locale_wordings: Optional[Dict[str, str]] = None,
+        preferred_locale: str = "en",
     ) -> Dict[str, Any]:
         payload = {
             "action": "create_information_request",
@@ -122,6 +124,11 @@ class FollowUpInformationExchangeService:
             except ValueError as exc:
                 raise InvalidActionError(f"unknown permitted_response_type: {permitted_response_type}") from exc
             now = self._now_iso()
+            wordings = dict(locale_wordings or {})
+            if not wordings:
+                wordings = {"en": patient_visible_wording}
+            preferred = (preferred_locale or "en").strip().lower()
+            visible = wordings.get(preferred) or patient_visible_wording
             request = InformationRequest(
                 request_id=str(uuid4()),
                 obligation_id=obligation_id,
@@ -131,11 +138,13 @@ class FollowUpInformationExchangeService:
                 issuing_actor_id=issuing_actor_id,
                 due_at=due_at,
                 version=1,
-                patient_visible_wording=patient_visible_wording,
+                patient_visible_wording=visible,
                 status=InformationRequestStatus.ACTIVE,
                 created_at=now,
                 updated_at=now,
                 clinician_notes=clinician_notes,
+                preferred_locale=preferred,
+                locale_wordings=wordings,
             )
             self._repo.save_request(request)
             updated_ob = self._follow_up.record_companion_event(

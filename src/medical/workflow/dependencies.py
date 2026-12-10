@@ -45,6 +45,22 @@ async def get_medx_workflow_principal(
     return principal
 
 
+async def get_medx_workflow_principal_or_fixture(
+    request: Request,
+    _: None = Depends(_ensure_workflow_enabled),
+) -> MedxWorkflowPrincipal:
+    """Demo server entry: JWT when present, else synthetic fixture headers."""
+    principal = _principal_from_bearer(request)
+    if principal is not None:
+        return principal
+    actor = request.headers.get(FIXTURE_ACTOR_HEADER, "")
+    token = request.headers.get(FIXTURE_TOKEN_HEADER, "")
+    fixture = resolve_fixture_principal(actor, token)
+    if fixture is not None:
+        return fixture
+    raise HTTPException(status_code=401, detail="MEDX workflow requires authenticated principal")
+
+
 async def get_medx_workflow_fixture_principal(
     request: Request,
     _: None = Depends(_ensure_workflow_enabled),

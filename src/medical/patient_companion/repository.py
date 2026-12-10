@@ -192,6 +192,8 @@ def _request_from_dict(data: Dict[str, Any]) -> InformationRequest:
         created_at=str(data["created_at"]),
         updated_at=str(data["updated_at"]),
         clinician_notes=str(data.get("clinician_notes") or ""),
+        preferred_locale=str(data.get("preferred_locale") or "en"),
+        locale_wordings=dict(data.get("locale_wordings") or {}),
         clinical_source_id=data.get("clinical_source_id"),
         clinical_source_revision=(
             int(data["clinical_source_revision"]) if data.get("clinical_source_revision") is not None else None
