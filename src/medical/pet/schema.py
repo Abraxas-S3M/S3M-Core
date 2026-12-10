@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-CURRENT_SCHEMA_VERSION = 5
+CURRENT_SCHEMA_VERSION = 6
 
 MIGRATIONS: dict[int, list[str]] = {
     1: [
@@ -319,6 +319,116 @@ MIGRATIONS: dict[int, list[str]] = {
             recorded_at TEXT NOT NULL,
             FOREIGN KEY (outcome_record_id) REFERENCES medx_forecast_outcomes(outcome_record_id)
         );
+        """,
+    ],
+    6: [
+        """
+        CREATE TABLE IF NOT EXISTS patient_source_identity_keys (
+            identity_key_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL,
+            assigning_authority TEXT NOT NULL,
+            source_namespace TEXT NOT NULL,
+            source_identifier TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (tenant_id, assigning_authority, source_namespace, source_identifier)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS patient_identity_mapping_versions (
+            mapping_version_id TEXT PRIMARY KEY,
+            identity_key_id INTEGER NOT NULL,
+            tenant_id TEXT NOT NULL,
+            assigning_authority TEXT NOT NULL,
+            source_namespace TEXT NOT NULL,
+            source_identifier TEXT NOT NULL,
+            internal_patient_id TEXT NOT NULL,
+            evidence_json TEXT NOT NULL,
+            effective_time TEXT NOT NULL,
+            recorded_time TEXT NOT NULL,
+            version INTEGER NOT NULL,
+            status TEXT NOT NULL,
+            prior_mapping_version_id TEXT,
+            UNIQUE (identity_key_id, version),
+            FOREIGN KEY (identity_key_id) REFERENCES patient_source_identity_keys(identity_key_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS patient_identity_current (
+            identity_key_id INTEGER PRIMARY KEY,
+            current_mapping_version_id TEXT,
+            display_status TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (identity_key_id) REFERENCES patient_source_identity_keys(identity_key_id),
+            FOREIGN KEY (current_mapping_version_id) REFERENCES patient_identity_mapping_versions(mapping_version_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS patient_identity_decisions (
+            decision_id TEXT PRIMARY KEY,
+            mapping_version_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            action TEXT NOT NULL,
+            reviewer_id TEXT NOT NULL,
+            reason_code TEXT NOT NULL,
+            expected_version INTEGER NOT NULL,
+            recorded_at TEXT NOT NULL,
+            correction_internal_patient_id TEXT,
+            new_mapping_version_id TEXT,
+            FOREIGN KEY (mapping_version_id) REFERENCES patient_identity_mapping_versions(mapping_version_id)
+        );
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_identity_decisions_mapping
+        ON patient_identity_decisions(mapping_version_id, recorded_at);
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS patient_identity_conflicts (
+            conflict_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            identity_key_id INTEGER NOT NULL,
+            existing_mapping_version_id TEXT,
+            attempted_internal_patient_id TEXT NOT NULL,
+            evidence_intake_id TEXT NOT NULL,
+            state TEXT NOT NULL,
+            recorded_at TEXT NOT NULL,
+            resolved_at TEXT,
+            resolution_decision_id TEXT,
+            FOREIGN KEY (identity_key_id) REFERENCES patient_source_identity_keys(identity_key_id)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS identity_intake_evidence (
+            evidence_intake_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            identity_key_id INTEGER,
+            scope_state TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            intake_key TEXT,
+            source_adapter_id TEXT,
+            recorded_at TEXT NOT NULL,
+            FOREIGN KEY (identity_key_id) REFERENCES patient_source_identity_keys(identity_key_id)
+        );
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_identity_intake_scope
+        ON identity_intake_evidence(tenant_id, scope_state, recorded_at);
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS identity_correction_reprocess (
+            reprocess_id TEXT PRIMARY KEY,
+            decision_id TEXT NOT NULL,
+            object_type TEXT NOT NULL,
+            object_id TEXT NOT NULL,
+            patient_id TEXT NOT NULL,
+            state TEXT NOT NULL,
+            recorded_at TEXT NOT NULL,
+            completed_at TEXT,
+            summary TEXT NOT NULL,
+            FOREIGN KEY (decision_id) REFERENCES patient_identity_decisions(decision_id)
+        );
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_identity_reprocess_patient
+        ON identity_correction_reprocess(patient_id, state);
         """,
     ],
 }
