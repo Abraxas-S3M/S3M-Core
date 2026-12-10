@@ -650,3 +650,25 @@ async def medx_demo_withdraw_patient_sharing(
         },
     )
     return {"synthetic": True, "revoked_grant": revised.to_public_dict()}
+
+
+@demo_router.post("/care-episode/referral/seed")
+async def medx_demo_care_episode_referral_seed(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    """Seed synthetic radiology open follow-up inside authorized referral fixture scope."""
+    from src.medical.case.store import MedxCaseStore
+    from src.medical.care_episode.referral.fixtures import seed_referral_episode
+    from src.medical.care_episode.referral.policy import CareEpisodeReferralPolicy
+    from src.medical.follow_up.service import get_follow_up_inbox_service
+    from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
+
+    policy = CareEpisodeReferralPolicy.load()
+    if principal.actor_id != policy.fixture_scope.sending_team_actor:
+        raise HTTPException(status_code=403, detail="sending radiology fixture required")
+    router = FollowUpWorkflowRouter(get_follow_up_inbox_service())
+    case_store = MedxCaseStore(":memory:")
+    seeded = seed_referral_episode(router=router, case_store=case_store, policy=policy)
+    seeded["seeded_by"] = principal.actor_id
+    seeded["synthetic"] = True
+    return seeded

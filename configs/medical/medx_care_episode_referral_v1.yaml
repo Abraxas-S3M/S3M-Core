@@ -1,0 +1,30 @@
+# Synthetic MEDX care-episode closed-loop referral — fixture scope only.
+policy_id: medx_care_episode_referral_v1
+policy_version: 1
+revision: "2026-12-10"
+
+fixture_scope:
+  episode_id: care-episode-referral-demo
+  case_id: case-referral-episode-06
+  patient_id: patient-referral-episode-06
+  finding_id: finding-referral-nodule-06
+  sending_team_actor: care-team-radiologist
+  sending_owner_id: dr-radiology-sender
+  receiving_team_actor: receiving-clinic-pulmonary
+  receiving_owner_id: dr-pulmonary-receiver
+  destination_id: site-synthetic-hospital-01
+
+transfer:
+  authorized_recipient_roles:
+    - clinician
+  incumbent_accountable_until_accepted: true
+
+preview:
+  # Receiving clinic may resolve only explicitly allowlisted evidence link namespaces.
+  receiver_resolvable_source_namespaces:
+    - synthetic-radiology-pacs
+  sender_resolvable_source_namespaces:
+    - medplum
+    - ohif
+    - medplum_synthetic_staging
+    - synthetic-radiology-pacs

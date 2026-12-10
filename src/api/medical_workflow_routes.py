@@ -9,6 +9,12 @@ from pydantic import BaseModel, Field
 
 from src.api.medical_findings_routes import findings_router
 from src.api.medical_models import (
+    CareEpisodeReferralAcceptRequest,
+    CareEpisodeReferralCommandRequest,
+    CareEpisodeReferralDeclineRequest,
+    CareEpisodeReferralInfoRequest,
+    CareEpisodeReferralPrepareRequest,
+    CareEpisodeReferralSendRequest,
     FollowUpInboxResponse,
     FollowUpSummaryDraftCreateRequest,
     FollowUpSummaryExportApproveRequest,
@@ -40,6 +46,16 @@ from src.medical.follow_up_export.errors import (
     UnauthorizedExportError,
 )
 from src.medical.follow_up_export.service import get_follow_up_summary_export_service
+from src.medical.care_episode.referral.errors import (
+    ReferralConcurrentDecisionError,
+    ReferralError,
+    ReferralIdempotencyConflictError,
+    ReferralNotFoundError,
+    ReferralScopeError,
+    ReferralStaleSummaryError,
+    ReferralStateError,
+)
+from src.medical.care_episode.referral.service import get_care_episode_referral_service
 from src.medical.workflow.access import (
     dispatch_follow_up_action,
     follow_up_inbox_for_principal,
@@ -947,6 +963,166 @@ async def medx_follow_up_summary_export_delivery(
         return svc.get_delivery(principal, delivery_id=delivery_id)
     except FollowUpExportError as exc:
         raise _export_http_error(exc) from exc
+
+
+def _referral_http_error(exc: ReferralError) -> HTTPException:
+    if isinstance(exc, ReferralNotFoundError):
+        return HTTPException(status_code=404, detail=str(exc))
+    if isinstance(exc, (ReferralStaleSummaryError, ReferralConcurrentDecisionError)):
+        return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, ReferralScopeError):
+        return HTTPException(status_code=403, detail=str(exc))
+    if isinstance(exc, ReferralIdempotencyConflictError):
+        return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, ReferralStateError):
+        return HTTPException(status_code=400, detail=str(exc))
+    return HTTPException(status_code=400, detail=str(exc))
+
+
+@workflow_router.post("/care-episode/referral/prepare")
+async def medx_care_episode_referral_prepare(
+    req: CareEpisodeReferralPrepareRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.prepare_referral(
+            principal,
+            obligation_id=req.obligation_id,
+            case_id=req.case_id,
+            case_checkpoint_id=req.case_checkpoint_id,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/approve")
+async def medx_care_episode_referral_approve(
+    referral_id: str,
+    req: CareEpisodeReferralCommandRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.approve_referral(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/send")
+async def medx_care_episode_referral_send(
+    referral_id: str,
+    req: CareEpisodeReferralSendRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.send_referral(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            client_request_id=req.client_request_id,
+            command_key=req.command_key,
+            defer_delivery_ack=req.defer_delivery_ack,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/delivery-ack")
+async def medx_care_episode_referral_delivery_ack(
+    referral_id: str,
+    req: CareEpisodeReferralCommandRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.acknowledge_delivery(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/accept")
+async def medx_care_episode_referral_accept(
+    referral_id: str,
+    req: CareEpisodeReferralAcceptRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.accept_referral(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            expected_obligation_revision=req.expected_obligation_revision,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+
+
+@workflow_router.post("/care-episode/referral/{referral_id}/decline")
+async def medx_care_episode_referral_decline(
+    referral_id: str,
+    req: CareEpisodeReferralDeclineRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.decline_referral(
+            principal,
+            referral_id=referral_id,
+            expected_revision=req.expected_revision,
+            expected_obligation_revision=req.expected_obligation_revision,
+            reason=req.reason,
+            command_key=req.command_key,
+        )
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+
+
+@workflow_router.get("/care-episode/referral/{referral_id}/preview")
+async def medx_care_episode_referral_preview(
+    referral_id: str,
+    audience: str = Query(default="receiving", pattern="^(sending|receiving)$"),
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.preview(principal, referral_id=referral_id, audience=audience)
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.get("/care-episode/referral/{referral_id}/timeline")
+async def medx_care_episode_referral_timeline(
+    referral_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_care_episode_referral_service()
+    try:
+        return svc.checkpoint_timeline(referral_id)
+    except ReferralError as exc:
+        raise _referral_http_error(exc) from exc
 
 
 @workflow_router.get("/patient-companion/follow-up/home")
