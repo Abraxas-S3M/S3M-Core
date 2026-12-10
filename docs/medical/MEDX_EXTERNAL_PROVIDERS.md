@@ -4,7 +4,8 @@ MEDX can route **synthetic-only** demo workloads to approved external APIs throu
 
 ## Architecture
 
-- All outbound vendor HTTP uses `EgressClient` (`src/medical/model_gateway/egress.py`).
+- All outbound vendor HTTP uses `EgressClient` (`src/medical/model_gateway/egress.py`) with hosts from `egress_allowed_hosts` in the same YAML file.
+- The unified broker is `MedxModelGateway` (`src/medical/model_gateway/gateway.py`).
 - Only hosts listed under `egress_allowed_hosts` in `configs/medical/medx_model_gateway.yaml` are permitted.
 - Request bodies are omitted from error logs; each attempt records `destination_host` in the egress audit JSONL (default `data/medical/model_gateway_egress_audit.jsonl`).
 - Provider policy (`allowed_data_classes`, `baa_executed`, `zero_data_retention`) is evaluated **before** any HTTP call.
@@ -13,24 +14,31 @@ MEDX can route **synthetic-only** demo workloads to approved external APIs throu
 
 1. Set API key in the environment (never commit): `MEDX_XAI_API_KEY`.
 2. Edit `configs/medical/medx_model_gateway.yaml` (or a tenant-specific copy referenced by `S3M_MEDX_MODEL_GATEWAY_CONFIG`):
-   - Set `providers[].id: xai` → `enabled: true`.
-   - Enable the desired model row (`grok-4.3` default, `grok-4.7` escalation) with `enabled: true`.
-   - Confirm `policy.allowed_data_classes` includes only `SYNTHETIC` for demos.
+   - Set `providers.external.xai.grok.enabled: true`.
+   - Add a tenant under `tenants` with `allowed_providers: [external.xai.grok]` for the synthetic demo tenant.
+   - Confirm `allowed_data_classes` for xAI includes only `SYNTHETIC` for demos.
+   - Use `default_model: grok-4.3` or invoke with escalation model `grok-4.7` when registered on the provider.
 3. Ensure `egress_allowed_hosts` includes the `base_url` host (`api.x.ai`, or the US regional host if you change `base_url` and pricing rows).
 4. Call the gateway from synthetic workflows only, passing `data_class=SYNTHETIC`:
 
 ```python
-from src.medical.model_gateway import MedxDataClass, ModelGateway
-from src.medical.model_gateway.types import ChatMessage, ProviderCompletionRequest
+from src.medical.model_gateway import DataClassification, GatewayMessage, GatewayRequest, MedxModelGateway
+from src.medical.model_gateway.egress import EgressClient
+from src.medical.model_gateway.policy import load_egress_policy
+from src.medical.model_gateway.providers.xai import XaiProvider
 
-gw = ModelGateway()
-result = gw.complete(
-    ProviderCompletionRequest(
-        provider_id="xai",
-        model="grok-4.3",
-        messages=[ChatMessage("user", "SYNTHETIC chart summary for demo")],
-        data_class=MedxDataClass.SYNTHETIC,
-        tenant_id="tenant-synthetic-demo",
+policy = load_egress_policy()
+egress = EgressClient(policy.egress_allowed_hosts)
+gw = MedxModelGateway(policy=policy)
+gw.register_provider(XaiProvider(provider_cfg=policy.providers["external.xai.grok"], egress=egress))
+result = gw.invoke(
+    GatewayRequest(
+        request_id="demo-1",
+        tenant_id="tenant-synth-demo",
+        task_id="draft",
+        purpose="synthetic_demo",
+        data_classification=DataClassification.SYNTHETIC,
+        messages=[GatewayMessage(role="user", content="SYNTHETIC chart summary for demo")],
     )
 )
 ```
@@ -62,4 +70,4 @@ The policy engine denies PHI when `baa_executed` or `zero_data_retention` is fal
 
 - Default catalog: `configs/medical/medx_model_gateway.yaml`
 - Secrets: `MEDX_XAI_API_KEY` via `MedxSecretProvider` (never logged)
-- Tests: `tests/medical/model_gateway/`
+- Tests: `tests/medical/model_gateway/test_xai_external_provider.py`

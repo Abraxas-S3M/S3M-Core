@@ -1,114 +1,300 @@
-"""Model gateway facade — policy before HTTP, provider dispatch, synthetic-first defaults."""
+"""MedxModelGateway — unified invoke path for internal engines and (future) external APIs."""
 
 from __future__ import annotations
 
-from typing import Dict, Optional
+import json
+import time
+from decimal import Decimal
+from typing import Callable, Dict, Mapping, Optional
 
-import httpx
+from jsonschema import Draft202012Validator
 
-from src.medical.model_gateway.audit import EgressAuditLog
-from src.medical.model_gateway.config import ModelGatewayConfig, ProviderConfig, load_model_gateway_config
-from src.medical.model_gateway.egress import EgressClient
-from src.medical.model_gateway.policy import evaluate_provider_data_policy
-from src.medical.model_gateway.providers.openai_compatible import OpenAICompatibleProvider
-from src.medical.model_gateway.providers.xai import XaiProvider
-from src.medical.model_gateway.types import ProviderCompletionRequest, ProviderCompletionResult, ProviderHealth
+from src.medical.flags import medx_inference_enabled
+from src.medical.model_gateway.audit_store import MedxModelGatewayAuditStore, prompt_digest
+from src.medical.model_gateway.cost_ledger import MedxModelGatewayCostLedger
+from src.medical.model_gateway.models import GatewayRequest, GatewayResponse, ProviderKind, TokenUsage
+from src.medical.model_gateway.policy import EgressPolicy, estimate_cost_usd, load_egress_policy
+from src.medical.model_gateway.providers.base import Provider
+from src.medical.task_router.execution import ModelExecutionGate, get_model_execution_gate
 
 
-class ModelGateway:
-    """Single entry for MEDX EXTERNAL_API providers."""
+class MedxModelGateway:
+    """Fail-closed broker: policy, budgets, admission gate, schema, citations, and audit on every attempt."""
 
     def __init__(
         self,
-        config: Optional[ModelGatewayConfig] = None,
         *,
-        audit_log: Optional[EgressAuditLog] = None,
-        transport: Optional[httpx.BaseTransport] = None,
+        policy: Optional[EgressPolicy] = None,
+        providers: Optional[Mapping[str, Provider]] = None,
+        audit_store: Optional[MedxModelGatewayAuditStore] = None,
+        cost_ledger: Optional[MedxModelGatewayCostLedger] = None,
+        execution_gate: Optional[ModelExecutionGate] = None,
+        inference_enabled: Optional[Callable[[], bool]] = None,
     ) -> None:
-        self._config = config or load_model_gateway_config()
-        self._audit = audit_log or EgressAuditLog()
-        self._egress = EgressClient(self._config, audit_log=self._audit, transport=transport)
-        self._providers = self._build_providers()
+        self._policy = policy or load_egress_policy()
+        self._providers: Dict[str, Provider] = dict(providers or {})
+        self._audit = audit_store or MedxModelGatewayAuditStore()
+        self._cost_ledger = cost_ledger
+        self._gate = execution_gate or get_model_execution_gate()
+        self._inference_enabled = inference_enabled or medx_inference_enabled
 
-    @property
-    def egress_audit(self) -> EgressAuditLog:
-        return self._audit
+    def register_provider(self, provider: Provider) -> None:
+        self._providers[provider.provider_id] = provider
 
-    def _build_providers(self) -> Dict[str, OpenAICompatibleProvider]:
-        built: Dict[str, OpenAICompatibleProvider] = {}
-        for provider_id, cfg in self._config.providers.items():
-            built[provider_id] = self._instantiate_provider(cfg)
-        return built
+    def _ledger(self) -> MedxModelGatewayCostLedger:
+        if self._cost_ledger is not None:
+            return self._cost_ledger
+        self._cost_ledger = MedxModelGatewayCostLedger(self._audit.connection, self._policy)
+        return self._cost_ledger
 
-    def _instantiate_provider(self, cfg: ProviderConfig) -> OpenAICompatibleProvider:
-        if cfg.provider_type == "xai":
-            return XaiProvider(cfg, egress=self._egress)
-        return OpenAICompatibleProvider(cfg, egress=self._egress)
+    def _audit_attempt(
+        self,
+        request: GatewayRequest,
+        *,
+        provider_id: str,
+        model_id: str,
+        decision: str,
+        reason: str = "",
+        usage: Optional[TokenUsage] = None,
+        cost_usd: Decimal = Decimal("0"),
+    ) -> None:
+        digest, stored = prompt_digest(request.messages, request.data_classification)
+        u = usage or TokenUsage()
+        self._audit.append(
+            request_id=request.request_id,
+            tenant_id=request.tenant_id,
+            provider_id=provider_id,
+            model_id=model_id,
+            data_classification=request.data_classification,
+            input_tokens=u.input_tokens,
+            output_tokens=u.output_tokens,
+            cached_input_tokens=u.cached_input_tokens,
+            cost_usd=cost_usd,
+            prompt_sha256=digest,
+            prompt_text_stored=stored,
+            decision=decision,
+            reason=reason,
+        )
 
-    def complete(self, request: ProviderCompletionRequest) -> ProviderCompletionResult:
-        provider = self._providers.get(request.provider_id)
-        if provider is None:
-            return ProviderCompletionResult(
-                provider_id=request.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason="unknown_provider",
-                blocked_before_http=True,
+    def _blocked(self, request: GatewayRequest, reason: str, provider_id: str = "", model_id: str = "") -> GatewayResponse:
+        self._audit_attempt(
+            request,
+            provider_id=provider_id or "none",
+            model_id=model_id or "none",
+            decision="blocked",
+            reason=reason,
+        )
+        return GatewayResponse(request_id=request.request_id, status="blocked", block_reason=reason)
+
+    def invoke(self, request: GatewayRequest) -> GatewayResponse:
+        if not self._inference_enabled():
+            return self._blocked(request, "inference_disabled")
+
+        budget = self._ledger().check_budget(request.tenant_id)
+        if not budget.allowed:
+            return self._blocked(request, budget.reason)
+
+        candidates = self._policy.list_routing_candidates(request)
+        selected: Optional[tuple] = None
+        last_deny: str = "no_eligible_provider"
+        for provider_cfg, model_id, deny_reason in candidates:
+            if deny_reason:
+                last_deny = deny_reason
+                self._audit_attempt(
+                    request,
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id or "none",
+                    decision="blocked",
+                    reason=deny_reason,
+                )
+                continue
+            if not model_id:
+                last_deny = "provider_has_no_models"
+                self._audit_attempt(
+                    request,
+                    provider_id=provider_cfg.provider_id,
+                    model_id="none",
+                    decision="blocked",
+                    reason=last_deny,
+                )
+                continue
+            impl = self._providers.get(provider_cfg.provider_id)
+            if impl is None:
+                last_deny = "provider_not_registered"
+                self._audit_attempt(
+                    request,
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id,
+                    decision="blocked",
+                    reason=last_deny,
+                )
+                continue
+            if not self._gate.try_execute(model_id):
+                return self._blocked(
+                    request,
+                    "model_execution_gate_denied",
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id,
+                )
+            selected = (provider_cfg, model_id, impl)
+            break
+
+        if selected is None:
+            return GatewayResponse(
+                request_id=request.request_id,
+                status="blocked",
+                block_reason=last_deny,
             )
 
-        cfg = self._config.provider(request.provider_id)
-        if cfg is None:
-            return ProviderCompletionResult(
-                provider_id=request.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason="provider_config_missing",
-                blocked_before_http=True,
+        provider_cfg, model_id, impl = selected
+        pricing = provider_cfg.models[model_id]
+        start = time.perf_counter()
+        result = impl.invoke(request, model_id=model_id, deadline_ms=request.deadline_ms)
+        latency_ms = int((time.perf_counter() - start) * 1000)
+        if result.error == "deadline_exceeded" or (
+            request.deadline_ms > 0 and latency_ms > request.deadline_ms
+        ):
+            self._audit_attempt(
+                request,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                decision="timeout",
+                reason="deadline_exceeded",
+                usage=result.usage,
+            )
+            return GatewayResponse(
+                request_id=request.request_id,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                provider_kind=provider_cfg.kind,
+                status="timeout",
+                block_reason="deadline_exceeded",
+                latency_ms=latency_ms,
+            )
+        if result.error:
+            self._audit_attempt(
+                request,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                decision="error",
+                reason=result.error,
+                usage=result.usage,
+            )
+            return GatewayResponse(
+                request_id=request.request_id,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                model_revision=result.model_revision,
+                provider_kind=provider_cfg.kind,
+                status="error",
+                block_reason=result.error,
+                latency_ms=latency_ms,
             )
 
-        denial = evaluate_provider_data_policy(cfg.policy, request.data_class)
-        if denial:
-            return ProviderCompletionResult(
-                provider_id=request.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason=denial,
-                blocked_before_http=True,
+        citations = list(result.citations)
+        allowed_refs = set(request.evidence_refs)
+        if allowed_refs and not set(citations).issubset(allowed_refs):
+            self._audit_attempt(
+                request,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                decision="abstained",
+                reason="citation_mismatch",
+                usage=result.usage,
+            )
+            return GatewayResponse(
+                request_id=request.request_id,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                model_revision=result.model_revision,
+                provider_kind=provider_cfg.kind,
+                content=result.content,
+                parsed=result.parsed,
+                citations=citations,
+                usage=result.usage,
+                status="abstained",
+                block_reason="citation_mismatch",
+                latency_ms=latency_ms,
             )
 
-        if not cfg.enabled:
-            return ProviderCompletionResult(
-                provider_id=request.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason="provider_disabled",
-                blocked_before_http=True,
+        parsed = result.parsed
+        if request.response_schema is not None:
+            if parsed is None:
+                try:
+                    parsed = json.loads(result.content)
+                except json.JSONDecodeError:
+                    parsed = None
+            validator = Draft202012Validator(request.response_schema)
+            errors = sorted(validator.iter_errors(parsed), key=lambda e: e.path)
+            if parsed is None or errors:
+                self._audit_attempt(
+                    request,
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id,
+                    decision="abstained",
+                    reason="response_schema_validation_failed",
+                    usage=result.usage,
+                )
+                return GatewayResponse(
+                    request_id=request.request_id,
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id,
+                    model_revision=result.model_revision,
+                    provider_kind=provider_cfg.kind,
+                    content=result.content,
+                    parsed=parsed,
+                    citations=citations,
+                    usage=result.usage,
+                    status="abstained",
+                    block_reason="response_schema_validation_failed",
+                    latency_ms=latency_ms,
+                )
+
+        cost = estimate_cost_usd(pricing, result.usage)
+        post_budget = self._ledger().check_budget(request.tenant_id, incremental_usd=cost)
+        if not post_budget.allowed:
+            self._audit_attempt(
+                request,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                decision="blocked",
+                reason="budget_exceeded",
+                usage=result.usage,
+                cost_usd=cost,
+            )
+            return GatewayResponse(
+                request_id=request.request_id,
+                provider_id=provider_cfg.provider_id,
+                model_id=model_id,
+                model_revision=result.model_revision,
+                provider_kind=provider_cfg.kind,
+                status="blocked",
+                block_reason="budget_exceeded",
+                usage=result.usage,
+                cost_usd=cost,
+                latency_ms=latency_ms,
             )
 
-        health = provider.health()
-        if not health.healthy:
-            return ProviderCompletionResult(
-                provider_id=request.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason=health.detail,
-                blocked_before_http=True,
-            )
-
-        model_cfg = cfg.model_by_id(request.model)
-        if model_cfg and not model_cfg.enabled:
-            return ProviderCompletionResult(
-                provider_id=request.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason="model_disabled",
-                blocked_before_http=True,
-            )
-
-        return provider.complete(request)
-
-    def provider_health(self, provider_id: str) -> ProviderHealth:
-        provider = self._providers.get(provider_id)
-        if provider is None:
-            return ProviderHealth(provider_id, False, "unknown_provider")
-        return provider.health()
+        self._ledger().record_spend(request.tenant_id, provider_cfg.provider_id, cost)
+        self._audit_attempt(
+            request,
+            provider_id=provider_cfg.provider_id,
+            model_id=model_id,
+            decision="ok",
+            usage=result.usage,
+            cost_usd=cost,
+        )
+        return GatewayResponse(
+            request_id=request.request_id,
+            provider_id=provider_cfg.provider_id,
+            model_id=model_id,
+            model_revision=result.model_revision,
+            provider_kind=provider_cfg.kind,
+            content=result.content,
+            parsed=parsed,
+            citations=citations,
+            usage=result.usage,
+            cost_usd=cost,
+            latency_ms=latency_ms,
+            status="ok",
+        )

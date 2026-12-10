@@ -4,164 +4,132 @@ from __future__ import annotations
 
 import json
 import logging
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 import httpx
 
-from src.medical.model_gateway.config import ModelPriceConfig, ProviderConfig
 from src.medical.model_gateway.egress import EgressClient
+from src.medical.model_gateway.models import GatewayRequest, ProviderKind, TokenUsage
+from src.medical.model_gateway.policy import ProviderConfig
+from src.medical.model_gateway.providers.base import ProviderInvokeResult
 from src.medical.model_gateway.secrets import MedxSecretProvider
-from src.medical.model_gateway.types import (
-    ChatMessage,
-    ProviderCompletionRequest,
-    ProviderCompletionResult,
-    ProviderHealth,
-    TokenUsage,
-)
 
 logger = logging.getLogger("s3m.medical.model_gateway.openai_compatible")
 
 
+@dataclass
 class OpenAICompatibleProvider:
     """Shared chat-completions transport for OpenAI-compatible vendor APIs."""
 
-    def __init__(
-        self,
-        config: ProviderConfig,
-        *,
-        egress: EgressClient,
-        secrets: Optional[MedxSecretProvider] = None,
-    ) -> None:
-        self._config = config
-        self._egress = egress
-        self._secrets = secrets or MedxSecretProvider()
+    provider_cfg: ProviderConfig
+    egress: EgressClient
+    secrets: MedxSecretProvider = field(default_factory=MedxSecretProvider)
 
     @property
     def provider_id(self) -> str:
-        return self._config.provider_id
+        return self.provider_cfg.provider_id
 
-    def health(self) -> ProviderHealth:
-        if not self._config.enabled:
-            return ProviderHealth(self.provider_id, False, "provider disabled in config")
-        if not self._api_key():
-            return ProviderHealth(self.provider_id, False, "api_key_missing")
-        if not self._config.base_url:
-            return ProviderHealth(self.provider_id, False, "base_url_missing")
-        return ProviderHealth(self.provider_id, True, "ok")
+    @property
+    def kind(self) -> ProviderKind:
+        return self.provider_cfg.kind
 
-    def complete(self, request: ProviderCompletionRequest) -> ProviderCompletionResult:
-        model_cfg = self._config.model_by_id(request.model) or self._config.default_model()
-        if model_cfg is None:
-            return ProviderCompletionResult(
-                provider_id=self.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason=f"unknown model {request.model!r}",
-            )
-        if not model_cfg.enabled:
-            return ProviderCompletionResult(
-                provider_id=self.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason="model_disabled",
-            )
+    def health(self) -> bool:
+        return self._api_key() is not None and bool(self.provider_cfg.base_url)
 
+    def invoke(
+        self,
+        request: GatewayRequest,
+        *,
+        model_id: str,
+        deadline_ms: int,
+    ) -> ProviderInvokeResult:
         api_key = self._api_key()
         if not api_key:
-            return ProviderCompletionResult(
-                provider_id=self.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason="api_key_missing",
-            )
+            return ProviderInvokeResult(content="", parsed=None, citations=[], usage=TokenUsage(), error="api_key_missing")
 
-        payload = self._build_payload(request, model_cfg)
-        url = f"{self._config.base_url}/chat/completions"
+        payload = self._build_payload(request, model_id)
+        url = f"{self.provider_cfg.base_url.rstrip('/')}/chat/completions"
         timeout = httpx.Timeout(
-            connect=self._config.connect_timeout_seconds,
-            read=self._config.read_timeout_seconds,
-            write=self._config.connect_timeout_seconds,
-            pool=self._config.connect_timeout_seconds,
+            connect=min(self.provider_cfg.connect_timeout_seconds, max(deadline_ms / 1000.0, 0.1)),
+            read=min(self.provider_cfg.read_timeout_seconds, max(deadline_ms / 1000.0, 0.1)),
+            write=self.provider_cfg.connect_timeout_seconds,
+            pool=self.provider_cfg.connect_timeout_seconds,
         )
         headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         }
 
-        response = self._egress.post_json(
-            url=url,
-            headers=headers,
-            payload=payload,
-            timeout=timeout,
-            provider_id=self.provider_id,
-            tenant_id=request.tenant_id,
-            model=request.model,
-            data_class=request.data_class.value,
-            max_retries=self._config.max_retries,
-        )
-        if response.status_code >= 400:
-            return ProviderCompletionResult(
+        try:
+            response = self.egress.post_json(
+                url=url,
+                headers=headers,
+                payload=payload,
+                timeout=timeout,
                 provider_id=self.provider_id,
-                model=request.model,
-                abstained=True,
-                abstain_reason=f"http_{response.status_code}",
-                raw_error=self._safe_error_text(response),
+                tenant_id=request.tenant_id,
+                model=model_id,
+                data_class=request.data_classification.value,
+                max_retries=self.provider_cfg.max_retries,
+            )
+        except httpx.TimeoutException:
+            return ProviderInvokeResult(content="", parsed=None, citations=[], usage=TokenUsage(), error="deadline_exceeded")
+        except Exception as exc:
+            logger.warning("openai_compatible invoke failed provider=%s err=%s", self.provider_id, type(exc).__name__)
+            return ProviderInvokeResult(content="", parsed=None, citations=[], usage=TokenUsage(), error="egress_error")
+
+        if response.status_code >= 400:
+            return ProviderInvokeResult(
+                content="",
+                parsed=None,
+                citations=[],
+                usage=TokenUsage(),
+                error=f"http_{response.status_code}",
             )
 
         body = response.json()
         content = self._extract_content(body)
-        usage = TokenUsage.from_openai_usage(body.get("usage"))
-        if request.json_schema is not None:
-            schema_err = self._validate_json_schema(content, request.json_schema)
-            if schema_err:
-                return ProviderCompletionResult(
-                    provider_id=self.provider_id,
-                    model=request.model,
-                    content=content,
-                    usage=usage,
-                    abstained=True,
-                    abstain_reason=schema_err,
-                )
-
-        cost = model_cfg.estimate_cost_usd(
-            prompt_tokens=usage.prompt_tokens,
-            completion_tokens=usage.completion_tokens,
-        )
-        return ProviderCompletionResult(
-            provider_id=self.provider_id,
-            model=request.model,
+        usage = self._parse_usage(body.get("usage"))
+        parsed: Optional[Dict[str, Any]] = None
+        if content:
+            try:
+                parsed = json.loads(content)
+            except json.JSONDecodeError:
+                parsed = None
+        return ProviderInvokeResult(
             content=content,
+            parsed=parsed,
+            citations=list(request.evidence_refs[:1]),
             usage=usage,
-            estimated_cost_usd=cost,
+            model_revision=str(body.get("system_fingerprint") or ""),
         )
 
     def _api_key(self) -> Optional[str]:
-        env_name = self._config.api_key_env
+        env_name = (self.provider_cfg.api_key_env or "MEDX_XAI_API_KEY").strip()
         if env_name.startswith("MEDX_"):
-            return self._secrets.get(env_name)
-        return self._secrets.get(env_name.removeprefix("MEDX_") if env_name else "XAI_API_KEY")
+            return self.secrets.get(env_name)
+        return self.secrets.get(f"MEDX_{env_name}")
 
-    def _build_payload(
-        self,
-        request: ProviderCompletionRequest,
-        model_cfg: ModelPriceConfig,
-    ) -> Dict[str, Any]:
+    def _build_payload(self, request: GatewayRequest, model_id: str) -> Dict[str, Any]:
         payload: Dict[str, Any] = {
-            "model": request.model or model_cfg.model_id,
-            "messages": [m.to_api_dict() for m in request.messages],
+            "model": model_id,
+            "messages": [{"role": m.role, "content": m.content} for m in request.messages],
             "temperature": float(request.temperature),
+            "max_tokens": int(request.max_output_tokens),
         }
-        if request.max_tokens is not None:
-            payload["max_tokens"] = int(request.max_tokens)
-        if request.json_schema and self._config.supports_json_schema:
+        if request.response_schema is not None and self.provider_cfg.supports_json_schema:
             payload["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": str(request.json_schema.get("name") or "medx_structured_output"),
-                    "strict": bool(request.json_schema.get("strict", True)),
-                    "schema": request.json_schema.get("schema") or request.json_schema,
+                    "name": "medx_structured_output",
+                    "strict": True,
+                    "schema": request.response_schema,
                 },
             }
+        return self._sanitize_payload(payload)
+
+    def _sanitize_payload(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         return payload
 
     @staticmethod
@@ -175,25 +143,13 @@ class OpenAICompatibleProvider:
         return str(message.get("content") or "")
 
     @staticmethod
-    def _validate_json_schema(content: str, json_schema: Dict[str, Any]) -> Optional[str]:
-        try:
-            parsed = json.loads(content or "{}")
-        except json.JSONDecodeError:
-            return "structured_output_not_json"
-        schema = json_schema.get("schema") if isinstance(json_schema.get("schema"), dict) else json_schema
-        required = schema.get("required") if isinstance(schema, dict) else None
-        if isinstance(required, list):
-            missing = [key for key in required if key not in parsed]
-            if missing:
-                return f"structured_output_missing_fields:{','.join(missing)}"
-        if isinstance(schema, dict) and schema.get("type") == "object" and not isinstance(parsed, dict):
-            return "structured_output_not_object"
-        return None
-
-    @staticmethod
-    def _safe_error_text(response: httpx.Response) -> str:
-        try:
-            text = (response.text or "")[:500]
-        except Exception:
-            text = ""
-        return text
+    def _parse_usage(raw: Any) -> TokenUsage:
+        if not isinstance(raw, dict):
+            return TokenUsage()
+        prompt = int(raw.get("prompt_tokens") or 0)
+        completion = int(raw.get("completion_tokens") or 0)
+        cached = 0
+        details = raw.get("prompt_tokens_details")
+        if isinstance(details, dict):
+            cached = int(details.get("cached_tokens") or 0)
+        return TokenUsage(input_tokens=prompt, output_tokens=completion, cached_input_tokens=cached)

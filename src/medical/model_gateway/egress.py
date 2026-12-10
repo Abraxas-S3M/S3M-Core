@@ -9,7 +9,6 @@ from urllib.parse import urlparse
 import httpx
 
 from src.medical.model_gateway.audit import EgressAuditEvent, EgressAuditLog
-from src.medical.model_gateway.config import ModelGatewayConfig
 
 logger = logging.getLogger("s3m.medical.model_gateway.egress")
 
@@ -23,12 +22,12 @@ class EgressClient:
 
     def __init__(
         self,
-        config: ModelGatewayConfig,
+        allowed_hosts: frozenset[str],
         *,
         audit_log: Optional[EgressAuditLog] = None,
         transport: Optional[httpx.BaseTransport] = None,
     ) -> None:
-        self._config = config
+        self._allowed_hosts = allowed_hosts
         self._audit = audit_log or EgressAuditLog()
         self._transport = transport
 
@@ -41,7 +40,7 @@ class EgressClient:
         if not host:
             raise EgressDeniedError(f"invalid egress URL: {url!r}")
         normalized = host.lower()
-        if not self._config.host_allowed(normalized):
+        if normalized not in self._allowed_hosts:
             raise EgressDeniedError(
                 f"egress host {normalized!r} not in medx_model_gateway.yaml allowlist"
             )
@@ -110,8 +109,8 @@ class EgressClient:
                         )
                         return response
                     response.close()
-                except httpx.TimeoutException as exc:
-                    last_exc = exc
+                except httpx.TimeoutException:
+                    last_exc = httpx.TimeoutException("egress timeout")
                     if attempt + 1 >= attempts:
                         self._record_failure(host, provider_id, tenant_id, model, data_class, "timeout")
                         raise
@@ -160,6 +159,5 @@ class EgressClient:
         import random
         import time
 
-        # Jittered backoff: mission delay without hammering vendor rate limits during surge replays.
         base = 0.25 * (2**attempt)
         time.sleep(base + random.uniform(0.0, 0.25))
