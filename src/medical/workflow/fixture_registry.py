@@ -104,6 +104,18 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "patient_grants": ["patient-demo-alex"],
         "source_grants": [],
     },
+    "site-policy-operator": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:policy_admin"],
+        "patient_grants": ["synthetic-*"],
+        "source_grants": ["*"],
+    },
+    "site-policy-operator-approver": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:policy_admin"],
+        "patient_grants": ["synthetic-*"],
+        "source_grants": ["*"],
+    },
 }
 
 

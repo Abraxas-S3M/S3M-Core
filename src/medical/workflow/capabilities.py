@@ -13,6 +13,7 @@ class MedxCapability(StrEnum):
     PATIENT_CONTRIBUTE = "medx:patient-contribute"
     PATIENT_RESPOND = "medx:patient_respond"
     GENOMIC_REVIEW = "medx:genomic_review"
+    POLICY_ADMIN = "medx:policy_admin"
 
 
 ALL_CAPABILITIES = frozenset(MedxCapability)

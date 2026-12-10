@@ -169,6 +169,8 @@ class ClinicianObligation:
     prior_closure_snapshots: List[Dict[str, Any]] = field(default_factory=list)
     reopen_kind: Optional[ReopenKind] = None
     acknowledged_at: Optional[str] = None
+    site_id: Optional[str] = None
+    site_policy_release_ref: Optional[str] = None
     created_at: str = ""
     updated_at: str = ""
 
@@ -190,6 +192,8 @@ class ClinicianObligation:
             "prior_closure_snapshots": list(self.prior_closure_snapshots),
             "reopen_kind": self.reopen_kind.value if self.reopen_kind else None,
             "acknowledged_at": self.acknowledged_at,
+            "site_id": self.site_id,
+            "site_policy_release_ref": self.site_policy_release_ref,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "closure_requirements": {

@@ -27,10 +27,8 @@ class FollowUpPolicy:
     raw: Dict[str, Any]
 
     @classmethod
-    def load(cls, path: Optional[Path] = None) -> "FollowUpPolicy":
-        policy_path = path or _DEFAULT_POLICY
-        with open(policy_path, encoding="utf-8") as fh:
-            raw = yaml.safe_load(fh)
+    def from_mapping(cls, raw: Dict[str, Any]) -> "FollowUpPolicy":
+        """Parse follow-up policy from an in-memory YAML mapping (site policy release drafts)."""
         if not isinstance(raw, dict):
             raise ValueError("follow-up policy fixture must be a mapping")
         timing = raw.get("timing") or {}
@@ -51,5 +49,14 @@ class FollowUpPolicy:
             reopen_on_result_withdrawal=bool(reopen.get("on_result_withdrawal", True)),
             retain_prior_closure_evidence=bool(reopen.get("retain_prior_closure_evidence", True)),
             incumbent_accountable_until_accepted=bool(transfer.get("incumbent_accountable_until_accepted", True)),
-            raw=raw,
+            raw=dict(raw),
         )
+
+    @classmethod
+    def load(cls, path: Optional[Path] = None) -> "FollowUpPolicy":
+        policy_path = path or _DEFAULT_POLICY
+        with open(policy_path, encoding="utf-8") as fh:
+            raw = yaml.safe_load(fh)
+        if not isinstance(raw, dict):
+            raise ValueError("follow-up policy fixture must be a mapping")
+        return cls.from_mapping(raw)
