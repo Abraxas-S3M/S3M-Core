@@ -74,13 +74,16 @@ def build_acceptance_record(
             ),
             "verify": (
                 "PYTHONPATH=. python3 -m pytest -q "
-                "tests/medical/test_hospital_acceptance_rehearsal.py"
+                "tests/medical/test_hospital_acceptance_rehearsal.py "
+                "tests/medical/test_hospital_acceptance_workbench_bridge.py "
+                "tests/medical/test_hospital_launch.py"
             ),
             "legacy_pilot_unchanged": (
                 "PYTHONPATH=. python3 scripts/medical/medx_pilot_rehearsal.py run --run-id local"
             ),
         },
-        "demo_url": "http://127.0.0.1:8765/medx-demo/",
+        "demo_url": "http://127.0.0.1:8765/medx-hospital-ehr/",
+        "standalone_medx_demo_url": "http://127.0.0.1:8765/medx-demo/",
         "operator_runbook": "docs/medical/MEDX_HOSPITAL_ACCEPTANCE_RUNBOOK.md",
         "acceptance_report_path": str(layout.acceptance_record),
         "site_profiles": rehearsal.get("site_profiles"),
@@ -169,6 +172,8 @@ def run_targeted_pytest() -> Dict[str, Any]:
         "pytest",
         "-q",
         "tests/medical/test_hospital_acceptance_rehearsal.py",
+        "tests/medical/test_hospital_acceptance_workbench_bridge.py",
+        "tests/medical/test_hospital_launch.py",
     ]
     env = dict(os.environ)
     env.setdefault("PYTHONPATH", str(_repo_root()))

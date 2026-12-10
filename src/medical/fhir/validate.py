@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any, Dict, List, Mapping, Sequence
 
 INTAKE_RESOURCE_TYPES = ("Patient", "DiagnosticReport", "Observation")
+# Encounter may appear in intake bundles for episode binding; not required for every adapter.
+INTAKE_OPTIONAL_RESOURCE_TYPES = ("Encounter",)
 
 REQUIRED_RESOURCE_TYPES = (
     "Patient",
@@ -89,7 +91,8 @@ def validate_intake_bundle_shape(bundle: Mapping[str, Any]) -> List[str]:
     for required in INTAKE_RESOURCE_TYPES:
         if required not in types_present:
             errors.append(f"missing resourceType:{required}")
-    extra = types_present - set(INTAKE_RESOURCE_TYPES)
+    allowed = set(INTAKE_RESOURCE_TYPES) | set(INTAKE_OPTIONAL_RESOURCE_TYPES)
+    extra = types_present - allowed
     if extra:
         errors.extend(f"unsupported_resource_type:{t}" for t in sorted(extra))
     return errors

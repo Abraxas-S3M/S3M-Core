@@ -44,6 +44,21 @@
         }
       },
       {
+        "fullUrl": "urn:uuid:11111111-1111-4111-8111-111111111104",
+        "resource": {
+          "resourceType": "Encounter",
+          "id": "enc-demo06-radiology",
+          "meta": { "versionId": "1" },
+          "status": "finished",
+          "class": {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            "code": "AMB"
+          },
+          "subject": { "reference": "Patient/patient-demo-06" },
+          "period": { "start": "2026-02-18", "end": "2026-02-18" }
+        }
+      },
+      {
         "fullUrl": "urn:uuid:11111111-1111-4111-8111-111111111103",
         "resource": {
           "resourceType": "DiagnosticReport",

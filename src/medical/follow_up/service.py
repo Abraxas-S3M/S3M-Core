@@ -116,6 +116,7 @@ class FollowUpInboxService:
         finding_id: str,
         owner_id: str,
         why_open: Optional[str] = None,
+        site_id: Optional[str] = None,
     ) -> ClinicianObligation:
         finding = self._repo.get_finding(finding_id)
         if finding is None:
@@ -127,12 +128,28 @@ class FollowUpInboxService:
             return existing
         now = self._now_iso()
         due = self._clock.now() + timedelta(hours=self._policy.default_due_hours)
+        release_ref: Optional[str] = None
+        resolved_site = site_id
+        if resolved_site:
+            try:
+                from src.medical.site_policy.capabilities import SitePolicyCapability
+                from src.medical.site_policy.service import get_site_policy_release_service
+
+                binding = get_site_policy_release_service().resolver.capability_binding(
+                    resolved_site, SitePolicyCapability.ACCESS_LIFECYCLE
+                )
+                if binding:
+                    release_ref = str(binding.get("release_reference_id") or "")
+            except Exception:
+                release_ref = None
         obligation = ClinicianObligation(
             obligation_id=str(uuid4()),
             patient_id=finding.patient_id,
             finding_id=finding.finding_id,
             policy_id=self._policy.policy_id,
             policy_version=self._policy.policy_version,
+            site_id=resolved_site,
+            site_policy_release_ref=release_ref,
             accountable_owner_id=owner_id,
             status=ObligationStatus.OPEN,
             revision=1,

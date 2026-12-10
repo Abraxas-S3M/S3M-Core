@@ -19,7 +19,10 @@ python3 scripts/medical/medx_pilot_rehearsal.py run --run-id local
 ## One automated verification command
 
 ```bash
-PYTHONPATH=. python3 -m pytest -q tests/medical/test_hospital_acceptance_rehearsal.py
+PYTHONPATH=. python3 -m pytest -q \
+  tests/medical/test_hospital_acceptance_rehearsal.py \
+  tests/medical/test_hospital_acceptance_workbench_bridge.py \
+  tests/medical/test_hospital_launch.py
 ```
 
 ## Demo URL (browser walkthrough)
@@ -29,9 +32,13 @@ PYTHONPATH=. python3 scripts/medical/run_medx_demo.py \
   --db data/medx_hospital_acceptance/hospital-acceptance/pet_workflow_stores/demo.sqlite3
 ```
 
-Open: **http://127.0.0.1:8765/medx-demo/**
+Browser walkthrough (simulated EHR → hospital workbench):
 
-Headers for workflow APIs: `X-Medx-Fixture-Actor: demo-clinician`, `X-Medx-Fixture-Token: medx-synthetic-fixture-v1`
+1. Open **http://127.0.0.1:8765/medx-hospital-ehr/** and launch MEDX for encounter `enc-demo06-imaging-2026-02-18` (IdP: `dr.radiologist@hospital-sim.local` / `synthetic-radiologist`).
+2. Workbench tabs resolve the same `patient-demo-06`, `finding-demo06-pulm-nodule`, and mapped follow-up obligation as `POST /api/medx/workflow/synthetic-case/demo06/*`.
+3. Standalone fixture demo remains at **http://127.0.0.1:8765/medx-demo/**.
+
+Headers for authoritative demo06 APIs: `X-Medx-Fixture-Actor: care-team-radiologist`, `X-Medx-Fixture-Token: medx-synthetic-fixture-v1`
 
 ## Artifact locations
 

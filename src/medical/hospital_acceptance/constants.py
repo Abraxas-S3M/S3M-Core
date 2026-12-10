@@ -11,7 +11,7 @@ EXPORT_SCHEMA = "medx.clinician_export.v1"
 SILENT_PILOT_SCHEMA = "medx.silent_pilot_adjudication.v1"
 
 # Recorded at acceptance build time via git; pinned name for operator diff queries.
-MEDX_ACCEPTANCE_BASELINE_REF = "b6797485"
+MEDX_ACCEPTANCE_BASELINE_REF = "a5bda04612fe31a4fdc89942a59ac8ff81b599a7"
 
 _FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "medical" / "hospital_acceptance"
 SITE_ALPHA_CONTRACT = _FIXTURES / "site_alpha_contract_v1.yaml"
