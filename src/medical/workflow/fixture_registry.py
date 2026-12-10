@@ -21,7 +21,12 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment"],
         "operational_care_team_id": "imaging-followup-alpha",
-        "patient_grants": ["synthetic-*", "patient-demo-*", "patient-syn-radiology-06"],
+        "patient_grants": [
+            "synthetic-*",
+            "patient-demo-*",
+            "patient-syn-radiology-06",
+            "patient-referral-episode-06",
+        ],
         "source_grants": [
             "medplum",
             "ohif",
@@ -42,6 +47,12 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "capabilities": ["medx:read", "medx:review", "medx:genomic_review"],
         "patient_grants": ["synthetic-patient-genomic-*"],
         "source_grants": ["synthetic_genomics_lab_a"],
+    },
+    "receiving-clinic-pulmonary": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:review", "medx:assignment"],
+        "patient_grants": ["patient-referral-episode-06"],
+        "source_grants": ["synthetic-radiology-pacs"],
     },
     "care-team-coordinator": {
         "tenant_id": "synthetic-tenant-a",

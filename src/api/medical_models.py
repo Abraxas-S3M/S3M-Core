@@ -130,6 +130,35 @@ class FollowUpSummaryExportSendRequest(BaseModel):
     client_request_id: str = Field(..., min_length=1, max_length=128)
 
 
+class CareEpisodeReferralPrepareRequest(BaseModel):
+    obligation_id: str = Field(..., min_length=1, max_length=128)
+    case_id: str = Field(..., min_length=1, max_length=128)
+    case_checkpoint_id: str = Field(..., min_length=1, max_length=128)
+    command_key: str = Field(..., min_length=1, max_length=128)
+
+
+class CareEpisodeReferralCommandRequest(BaseModel):
+    expected_revision: int = Field(..., ge=1)
+    command_key: str = Field(..., min_length=1, max_length=128)
+
+
+class CareEpisodeReferralSendRequest(CareEpisodeReferralCommandRequest):
+    client_request_id: str = Field(..., min_length=1, max_length=128)
+    defer_delivery_ack: bool = False
+
+
+class CareEpisodeReferralAcceptRequest(CareEpisodeReferralCommandRequest):
+    expected_obligation_revision: int = Field(..., ge=1)
+
+
+class CareEpisodeReferralDeclineRequest(CareEpisodeReferralAcceptRequest):
+    reason: str = Field(..., min_length=1, max_length=2048)
+
+
+class CareEpisodeReferralInfoRequest(CareEpisodeReferralCommandRequest):
+    purpose: str = Field(..., min_length=1, max_length=2048)
+
+
 class PatientCompanionCreateRequest(BaseModel):
     obligation_id: str = Field(..., min_length=1, max_length=128)
     purpose: str = Field(..., min_length=1, max_length=2000)
