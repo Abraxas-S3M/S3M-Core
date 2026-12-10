@@ -1,0 +1,123 @@
+# MEDX model gateway egress policy — re-verify all model prices on vendor pricing pages before enabling.
+# Operational rule: set enabled: true only after BAA, residency, and retention posture are confirmed in writing.
+policy_version: medx.model_gateway.v1
+
+budgets:
+  default:
+    daily_usd_cap: 250
+    monthly_usd_cap: 5000
+  tenants: {}
+
+tenants: {}
+
+providers:
+  s3m.internal.medgemma:
+    kind: INTERNAL_S3M
+    vendor: s3m
+    base_url: ""
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: true
+    zero_data_retention: true
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+      - DEIDENTIFIED
+      - LIMITED_DATASET
+      - PHI
+    models:
+      medgemma_demo:
+        input_usd_per_mtok: "0.15"
+        cached_input_usd_per_mtok: "0.04"
+        output_usd_per_mtok: "0.35"
+        context_window: 128000
+        prices_verified_on: "2025-12-01"
+
+  s3m.internal.cellgemma:
+    kind: INTERNAL_S3M
+    vendor: s3m
+    base_url: ""
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: true
+    zero_data_retention: true
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+      - DEIDENTIFIED
+    models:
+      cellgemma_demo:
+        input_usd_per_mtok: "0.20"
+        cached_input_usd_per_mtok: "0.05"
+        output_usd_per_mtok: "0.40"
+        context_window: 32000
+        prices_verified_on: "2025-12-01"
+
+  external.openai.gpt:
+    kind: EXTERNAL_API
+    vendor: openai
+    base_url: https://api.openai.com/v1
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: false
+    zero_data_retention: false
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+      - DEIDENTIFIED
+    models:
+      gpt-4.1-mini:
+        input_usd_per_mtok: "0.40"
+        cached_input_usd_per_mtok: "0.10"
+        output_usd_per_mtok: "1.60"
+        context_window: 128000
+        prices_verified_on: "2025-12-01"
+
+  external.anthropic.claude:
+    kind: EXTERNAL_API
+    vendor: anthropic
+    base_url: https://api.anthropic.com/v1
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: false
+    zero_data_retention: false
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+      - DEIDENTIFIED
+    models:
+      claude-sonnet:
+        input_usd_per_mtok: "3.00"
+        cached_input_usd_per_mtok: "0.30"
+        output_usd_per_mtok: "15.00"
+        context_window: 200000
+        prices_verified_on: "2025-12-01"
+
+  external.denylisted.vendor:
+    kind: EXTERNAL_API
+    vendor: example
+    base_url: https://example.invalid/v1
+    enabled: false
+    denylisted: true
+    denylist_reason: contract_expired
+    baa_executed: false
+    zero_data_retention: false
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+    models:
+      blocked-model:
+        input_usd_per_mtok: "0"
+        cached_input_usd_per_mtok: "0"
+        output_usd_per_mtok: "0"
+        context_window: 8192
+        prices_verified_on: "2025-12-01"
