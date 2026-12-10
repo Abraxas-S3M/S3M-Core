@@ -1,0 +1,19 @@
+# Synthetic personal baseline policy for creatinine mapping acceptance (LOINC 2160-0).
+policy_version: personal_baseline_creatinine_v1
+description: Descriptive personal baseline for reconciled creatinine after site terminology mapping.
+
+default_measurement_code: "2160-0"
+
+series:
+  - measurement_code: "2160-0"
+    display: Creatinine [Mass/volume] in Serum or Plasma
+    compatible_codes:
+      - "2160-0"
+    compatible_units:
+      - mmol/L
+    compatible_method_codes: []
+    min_eligible_count: 3
+    min_time_span_days: 30
+    max_staleness_days: 365
+    late_result_grace_days: 7
+    duplicate_effective_tolerance_hours: 24
