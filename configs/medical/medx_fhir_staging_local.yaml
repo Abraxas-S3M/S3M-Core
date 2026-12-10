@@ -15,6 +15,15 @@ pilot:
     fhir_intake_db: data/medical/pilot/medx_fhir_intake.db
     fhir_staging_checkpoint_db: data/medical/pilot/medx_fhir_staging_checkpoint.db
     patient_profile_db: data/medical/pilot/medx_patient_profile.db
+    follow_up_db: data/medical/pilot/medx_follow_up.db
+    case_db: data/medical/pilot/medx_case.db
+    persistence_db: data/medical/pilot/medx_persistence.db
+    change_brief_db: data/medical/pilot/medx_change_brief.db
+  operator_rehearsal:
+    verified_checkpoint_json: data/medical/pilot/medx_staging_verified_checkpoint.json
+    backup_dir: data/medical/pilot/backups
+    # Representative synthetic store schema for upgrade drills (CURRENT_SCHEMA_VERSION at build).
+    compatibility_data_version: medx_persistence_v1
   source_grants:
     - medplum_synthetic_staging
   patient_grants:

@@ -284,6 +284,18 @@ class MedxFhirStagingCheckpointStore:
             ).fetchall()
         return [dict(r) for r in rows]
 
+    def list_committed_pages(self, *, limit: int = 100) -> List[Dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT page_id, intake_key, import_idempotency_key, updated_at
+                FROM page_checkpoints WHERE status='committed'
+                ORDER BY first_seen_at ASC LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
     def save_site_conformance(
         self,
         *,

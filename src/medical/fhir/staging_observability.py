@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional
 
 from src.medical.fhir.staging_checkpoint import MedxFhirStagingCheckpointStore
 from src.medical.fhir.staging_config import connector_enabled, load_fhir_staging_local_config
+from src.medical.fhir.staging_operator_snapshot import build_operator_site_snapshot
 
 
 def _parse_ts(raw: Optional[str]) -> Optional[datetime]:
@@ -51,7 +52,7 @@ def build_staging_observability_snapshot(
                 "conformance_digest": row.get("conformance_digest"),
                 "contract_review_status": row.get("contract_review_status"),
             }
-    return {
+    legacy = {
         "profile_id": str(cfg.get("profile_id") or ""),
         "site_id": site_id,
         "site_conformance": site_conformance,
@@ -73,3 +74,5 @@ def build_staging_observability_snapshot(
             for row in pending
         ],
     }
+    operator_site = build_operator_site_snapshot(checkpoint)
+    return {**legacy, "operator_site": operator_site}

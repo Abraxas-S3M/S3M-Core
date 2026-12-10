@@ -131,6 +131,60 @@ async def medx_fhir_staging_preflight() -> Dict[str, Any]:
     return get_medx_orchestrator().fhir_staging_preflight()
 
 
+@medical_router.get("/fhir/staging/operator/status")
+async def medx_fhir_staging_operator_status() -> Dict[str, Any]:
+    """Per-site operator snapshot: blocked stage, measurements, and available actions."""
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_operator_snapshot()
+
+
+@medical_router.post("/fhir/staging/operator/process-handoffs")
+async def medx_fhir_staging_operator_process_handoffs() -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_process_handoffs()
+
+
+@medical_router.post("/fhir/staging/operator/requeue-handoffs")
+async def medx_fhir_staging_operator_requeue_handoffs(consumer: str | None = None) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_requeue_handoffs(consumer=consumer)
+
+
+@medical_router.post("/fhir/staging/operator/backup")
+async def medx_fhir_staging_operator_backup(label: str = "operator-api") -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_backup(label=label)
+
+
+@medical_router.post("/fhir/staging/operator/restore")
+async def medx_fhir_staging_operator_restore(backup_dir: str) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_restore(backup_dir=backup_dir)
+
+
+@medical_router.post("/fhir/staging/operator/run-scenarios")
+async def medx_fhir_staging_operator_run_scenarios() -> Dict[str, Any]:
+    """Execute controlled local failure drills (synthetic hospital staging profile)."""
+    _ensure_api_enabled()
+    import os
+
+    from src.medical.fhir.staging_config import apply_pilot_database_env
+    from src.medical.fhir.staging_operator_rehearsal import MedxStagingOperatorRehearsal
+
+    apply_pilot_database_env()
+    drill = MedxStagingOperatorRehearsal(
+        intake_db=os.environ["S3M_MEDX_FHIR_INTAKE_DB"],
+        checkpoint_db=os.environ["S3M_MEDX_FHIR_STAGING_CHECKPOINT_DB"],
+        profile_db=os.environ["S3M_MEDX_PROFILE_DB"],
+        persistence_db=os.environ["MEDX_DB_PATH"],
+        follow_up_db=os.environ.get("S3M_MEDX_FOLLOW_UP_DB"),
+        case_db=os.environ.get("S3M_MEDX_CASE_DB"),
+        change_brief_db=os.environ.get("MEDX_WORKFLOW_DB_PATH"),
+        fresh_stores=False,
+    )
+    return drill.run_all_scenarios()
+
+
 @medical_router.post("/fhir/intake/demo06")
 async def medx_fhir_intake_demo06() -> Dict[str, Any]:
     """Fresh store, import Prompt 06 fixtures — original then amended radiology revision."""
