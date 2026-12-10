@@ -1,4 +1,6 @@
 # MedGemma 2 26B — gated MoE weights; NOT APPROVED FOR INFERENCE
+# TODO(WP1): Signed R2 acquisition evidence must flip admission_status in medx_engines.yaml
+#            (operator PR — do not change admission_status here until WP1 completes).
 model_id: medgemma_2_26b
 display_name: "Google MedGemma 2 26B"
 provider: "Google"
@@ -21,7 +23,7 @@ variants:
     device: gpu
     status: not_acquired
     source_repo: google/medgemma-2-26B-A4B-it
-    source_revision: ""
+    source_revision: "7b3cfd24a9016d61812993108993b225c840f38e"
     r2_prefix: medx/01-quarantine-original/medgemma-2-26b/
     expected_inventory_objects: 0
     inventory_ref: ""

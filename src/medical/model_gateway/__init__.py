@@ -1,13 +1,14 @@
-"""MEDX model gateway — invoke contract plus task-aware routing with disagreement surfacing."""
+"""MEDX model gateway — invoke contract, routing, and bounded clinical NLP tasks."""
 
 from src.medical.model_gateway.followup_runner import (
     FollowUpExtractionGateway,
     GatewayRunResult,
     run_extract_imaging_followup,
 )
-from src.medical.model_gateway.gateway import MedxModelGateway
+from src.medical.model_gateway.gateway import MedxModelGateway, get_medx_model_gateway
 from src.medical.model_gateway.models import (
     DataClassification,
+    GatewayMessage,
     GatewayRequest,
     GatewayResponse,
     GatewayStatus,
@@ -30,6 +31,7 @@ __all__ = [
     "FollowUpExtractionGateway",
     "FollowUpExtractionInput",
     "FollowUpExtractionOutput",
+    "GatewayMessage",
     "GatewayRequest",
     "GatewayRequestStatus",
     "GatewayResponse",
@@ -40,6 +42,7 @@ __all__ = [
     "ProviderKind",
     "RoutingStrategy",
     "TASK_EXTRACT_IMAGING_FOLLOWUP",
+    "get_medx_model_gateway",
     "get_medx_model_gateway_service",
     "load_egress_policy",
     "run_extract_imaging_followup",
