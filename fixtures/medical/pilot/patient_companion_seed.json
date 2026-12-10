@@ -1,0 +1,11 @@
+{
+  "synthetic_label": "SYNTHETIC_PATIENT_COMPANION_SEED",
+  "patient_id": "patient-demo-06",
+  "thread_id": "companion-thread-demo06",
+  "initial_request": {
+    "request_id": "pc-req-001",
+    "kind": "care_plan_update",
+    "prompt": "SYNTHETIC — What changed after my amended CT report and follow-up review?",
+    "requested_at": "2026-06-12T10:00:00+00:00"
+  }
+}

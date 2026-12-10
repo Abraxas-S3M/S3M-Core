@@ -132,6 +132,30 @@ class SyntheticCaseHandoffStore:
         )
         conn.commit()
 
+    def requeue_failed(self, *, consumer: str | None = None) -> int:
+        """Synthetic rehearsal only: move failed jobs back to pending for recovery drills."""
+        conn = self.connection()
+        if consumer:
+            cur = conn.execute(
+                """
+                UPDATE synthetic_case_handoff
+                SET state=?, error_message=NULL, completed_at=NULL
+                WHERE state=? AND consumer=?;
+                """,
+                (_STATE_PENDING, _STATE_FAILED, consumer),
+            )
+        else:
+            cur = conn.execute(
+                """
+                UPDATE synthetic_case_handoff
+                SET state=?, error_message=NULL, completed_at=NULL
+                WHERE state=?;
+                """,
+                (_STATE_PENDING, _STATE_FAILED),
+            )
+        conn.commit()
+        return int(cur.rowcount)
+
     def mark_failed(self, job_id: str, message: str) -> None:
         conn = self.connection()
         conn.execute(
@@ -150,16 +174,3 @@ class SyntheticCaseHandoffStore:
             (_STATE_PENDING,),
         ).fetchone()
         return int(row["c"]) if row else 0
-
-    def requeue_failed(self) -> int:
-        conn = self.connection()
-        cur = conn.execute(
-            """
-            UPDATE synthetic_case_handoff
-            SET state=?, error_message=NULL, completed_at=NULL
-            WHERE state=?;
-            """,
-            (_STATE_PENDING, _STATE_FAILED),
-        )
-        conn.commit()
-        return int(cur.rowcount)
