@@ -83,7 +83,7 @@ python3 -m pytest tests/medical/test_synthetic_case_e2e.py -q
 
 # Cross-feature checkpoint (FHIR → PET → snapshot → specialist → review → forecast → amendment → replay)
 python3 -m pytest tests/medical/test_medx_cross_feature_verification.py -q
-PYTHONPATH=. python3 scripts/medical/run_medx_verification_checkpoint.py
+PYTHONPATH=. python3 scripts/medical/run_medx_verification_checkpoint.py --baseline
 
 # Full MEDX suite
 python3 -m pytest tests/medical/ -q

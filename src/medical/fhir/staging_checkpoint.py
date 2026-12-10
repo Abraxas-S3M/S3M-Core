@@ -103,6 +103,17 @@ class MedxFhirStagingCheckpointStore:
                     reason_code TEXT NOT NULL,
                     enqueued_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS site_conformance (
+                    site_id TEXT PRIMARY KEY,
+                    configured_contract_version TEXT NOT NULL,
+                    verified_contract_version TEXT,
+                    conformance_json TEXT NOT NULL,
+                    conformance_digest TEXT NOT NULL,
+                    evaluated_at TEXT NOT NULL,
+                    contract_review_status TEXT NOT NULL DEFAULT 'active',
+                    review_changes_json TEXT NOT NULL DEFAULT '[]',
+                    frozen_cursor TEXT
+                );
                 """
             )
 
@@ -111,6 +122,7 @@ class MedxFhirStagingCheckpointStore:
             conn.execute("DELETE FROM pending_queue")
             conn.execute("DELETE FROM page_checkpoints")
             conn.execute("DELETE FROM sync_runs")
+            conn.execute("DELETE FROM site_conformance")
             conn.execute(
                 "UPDATE connector_state SET last_cursor=NULL, last_successful_sync_at=NULL, "
                 "active_run_id=NULL, processing_stage='idle' WHERE id=1"
@@ -271,6 +283,99 @@ class MedxFhirStagingCheckpointStore:
                 (limit,),
             ).fetchall()
         return [dict(r) for r in rows]
+
+    def save_site_conformance(
+        self,
+        *,
+        site_id: str,
+        configured_contract_version: str,
+        conformance: Mapping[str, Any],
+        conformance_digest: str,
+        verified_contract_version: Optional[str],
+    ) -> None:
+        now = _utc_now()
+        with self._lock, self._conn() as conn:
+            conn.execute(
+                """
+                INSERT INTO site_conformance (
+                    site_id, configured_contract_version, verified_contract_version,
+                    conformance_json, conformance_digest, evaluated_at, contract_review_status
+                ) VALUES (?, ?, ?, ?, ?, ?, 'active')
+                ON CONFLICT(site_id) DO UPDATE SET
+                    configured_contract_version=excluded.configured_contract_version,
+                    verified_contract_version=excluded.verified_contract_version,
+                    conformance_json=excluded.conformance_json,
+                    conformance_digest=excluded.conformance_digest,
+                    evaluated_at=excluded.evaluated_at
+                """,
+                (
+                    site_id,
+                    configured_contract_version,
+                    verified_contract_version,
+                    json.dumps(dict(conformance)),
+                    conformance_digest,
+                    now,
+                ),
+            )
+
+    def get_site_conformance(self, site_id: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute("SELECT * FROM site_conformance WHERE site_id = ?", (site_id,)).fetchone()
+            if not row:
+                return None
+            data = dict(row)
+            data["conformance"] = json.loads(str(row["conformance_json"] or "{}"))
+            return data
+
+    def begin_contract_review(
+        self,
+        site_id: str,
+        *,
+        frozen_cursor: Optional[str],
+        changes: List[str],
+    ) -> None:
+        now = _utc_now()
+        with self._lock, self._conn() as conn:
+            conn.execute(
+                """
+                INSERT INTO site_conformance (
+                    site_id, configured_contract_version, verified_contract_version,
+                    conformance_json, conformance_digest, evaluated_at,
+                    contract_review_status, review_changes_json, frozen_cursor
+                ) VALUES (?, '', NULL, '{}', '', ?, 'pending_review', ?, ?)
+                ON CONFLICT(site_id) DO UPDATE SET
+                    contract_review_status='pending_review',
+                    review_changes_json=excluded.review_changes_json,
+                    frozen_cursor=excluded.frozen_cursor
+                """,
+                (site_id, now, json.dumps(list(changes)), frozen_cursor),
+            )
+
+    def clear_contract_review(self, site_id: str) -> None:
+        with self._lock, self._conn() as conn:
+            conn.execute(
+                """
+                UPDATE site_conformance SET
+                    contract_review_status='active',
+                    review_changes_json='[]'
+                WHERE site_id=?
+                """,
+                (site_id,),
+            )
+
+    def contract_review_blocks_sync(self, site_id: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT contract_review_status, review_changes_json, frozen_cursor FROM site_conformance WHERE site_id=?",
+                (site_id,),
+            ).fetchone()
+            if not row or str(row["contract_review_status"]) != "pending_review":
+                return None
+            return {
+                "status": "pending_review",
+                "changes": json.loads(str(row["review_changes_json"] or "[]")),
+                "frozen_cursor": row["frozen_cursor"],
+            }
 
 
 _CHECKPOINT_SINGLETON: Optional[MedxFhirStagingCheckpointStore] = None

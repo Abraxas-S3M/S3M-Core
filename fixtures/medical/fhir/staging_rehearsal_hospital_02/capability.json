@@ -1,0 +1,16 @@
+{
+  "capability_statement_version": "1",
+  "fhirVersion": "4.0.1",
+  "source_id": "urn:medx:fixture:hospital-sim-local-02",
+  "source_adapter_id": "medplum_synthetic_staging",
+  "site_id": "site-synthetic-hospital-02",
+  "advertised_capabilities": [
+    { "id": "fhir.version", "detail": "4.0.1" },
+    { "id": "source.identity", "detail": "urn:medx:fixture:hospital-sim-local-02" },
+    { "id": "pagination.cursor_opaque", "detail": "_cursor" },
+    { "id": "interaction.read.Patient", "detail": "active" },
+    { "id": "interaction.read.Observation", "detail": "active" },
+    { "id": "search.Observation.patient_code", "detail": "supported" },
+    { "id": "metadata.envelope_required_fields", "detail": "medx_intake_envelope" }
+  ]
+}

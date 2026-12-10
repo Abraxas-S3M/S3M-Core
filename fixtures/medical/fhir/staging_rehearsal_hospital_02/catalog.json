@@ -1,0 +1,14 @@
+{
+  "catalog_version": "1",
+  "trusted_source_id": "urn:medx:fixture:hospital-sim-local-02",
+  "source_adapter_id": "medplum_synthetic_staging",
+  "capability_fixture": "staging_rehearsal_hospital_02/capability.json",
+  "pages": [
+    {
+      "page_id": "page-demo07-original",
+      "sequence": 1,
+      "cursor_after": null,
+      "envelope_fixture": "staging_rehearsal/demo07_original.envelope.json"
+    }
+  ]
+}
