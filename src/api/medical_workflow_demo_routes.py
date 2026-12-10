@@ -205,6 +205,16 @@ async def medx_demo_follow_up_inbox(
     return follow_up_inbox_view(principal=principal)
 
 
+@demo_router.get("/follow-up-team-inbox")
+async def medx_demo_follow_up_team_inbox(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import team_inbox_for_principal
+
+    return team_inbox_for_principal(principal=principal, service=get_follow_up_team_inbox_service())
+
+
 @demo_router.post("/controls/unrelated-edit")
 async def medx_demo_unrelated_edit(
     req: AmendmentRequest,
