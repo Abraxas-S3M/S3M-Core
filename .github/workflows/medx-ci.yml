@@ -10,6 +10,7 @@ on:
       - "fixtures/medical/**"
       - "scripts/medical/**"
       - "docs/medical/**"
+      - "requirements-api.txt"
       - ".github/workflows/medx-ci.yml"
   push:
     branches: [main]
@@ -21,6 +22,7 @@ on:
       - "fixtures/medical/**"
       - "scripts/medical/**"
       - "docs/medical/**"
+      - "requirements-api.txt"
       - ".github/workflows/medx-ci.yml"
   schedule:
     - cron: "0 7 * * *"
@@ -50,7 +52,7 @@ jobs:
           grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
           pip install -r /tmp/requirements-no-torch.txt \
             -r requirements-api.txt
-          pip install pytest pytest-asyncio pytest-mock ruff
+          pip install pytest pytest-asyncio pytest-mock ruff jsonschema
       - name: MEDX pytest (exclude slow)
         run: |
           pytest tests/medical -q -m "not slow" --tb=short
@@ -83,6 +85,6 @@ jobs:
           grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
           pip install -r /tmp/requirements-no-torch.txt \
             -r requirements-api.txt
-          pip install pytest pytest-asyncio pytest-mock
+          pip install pytest pytest-asyncio pytest-mock jsonschema
       - name: MEDX slow integration marker
         run: pytest tests/medical -q -m "slow" --tb=short
