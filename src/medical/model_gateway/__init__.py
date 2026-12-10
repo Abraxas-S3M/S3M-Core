@@ -19,6 +19,11 @@ from src.medical.model_gateway.models import (
 )
 from src.medical.model_gateway.policy import EgressPolicy, load_egress_policy
 <<<<<<< HEAD
+from src.medical.model_gateway.repo_secrets import scan_repo_for_credential_patterns
+from src.medical.model_gateway.suite import run_medical_suite_offline_exercise
+=======
+<<<<<<< HEAD
+>>>>>>> origin/main
 from src.medical.model_gateway.tasks import (
     TASK_EXTRACT_IMAGING_FOLLOWUP,
     FollowUpExtractionInput,
@@ -51,4 +56,6 @@ __all__ = [
 >>>>>>> d50cd3cc (feat(medx): add model gateway routing with dual-run arbitration)
     "load_egress_policy",
     "run_extract_imaging_followup",
+    "run_medical_suite_offline_exercise",
+    "scan_repo_for_credential_patterns",
 ]
