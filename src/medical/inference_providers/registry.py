@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 from typing import Mapping, Optional
 
-from src.medical.inference_providers.anthropic import AnthropicMessagesProvider
 from src.medical.inference_providers.base import MedxInferenceProviderAdapter
 from src.medical.inference_providers.catalog import MedxProviderCatalog, load_provider_catalog
 from src.medical.inference_providers.errors import (
@@ -13,11 +12,8 @@ from src.medical.inference_providers.errors import (
     MedxProviderDenylisted,
     MedxProviderDisabled,
 )
-from src.medical.inference_providers.mg02 import Mg02VllmProvider
 from src.medical.inference_providers.models import ProviderEntry
-from src.medical.inference_providers.openai_compatible import OpenAICompatibleProvider
 from src.medical.inference_providers.transport import TransportFn
-from src.medical.inference_providers.vertex import VertexGeminiProvider
 
 
 def _resolve_api_key(entry: ProviderEntry, environ: Mapping[str, str]) -> str:
@@ -76,6 +72,8 @@ class MedxInferenceProviderRegistry:
         api_key = _resolve_api_key(entry, self._environ)
         adapter = entry.adapter
         if adapter == "openai_compatible":
+            from src.medical.inference_providers.openai_compatible import OpenAICompatibleProvider
+
             return OpenAICompatibleProvider(
                 provider_id=provider_id,
                 entry=entry,
@@ -83,6 +81,8 @@ class MedxInferenceProviderRegistry:
                 api_key=api_key,
             )
         if adapter == "vertex":
+            from src.medical.inference_providers.vertex import VertexGeminiProvider
+
             return VertexGeminiProvider(
                 provider_id=provider_id,
                 entry=entry,
@@ -90,6 +90,8 @@ class MedxInferenceProviderRegistry:
                 api_key=api_key,
             )
         if adapter == "anthropic":
+            from src.medical.inference_providers.anthropic import AnthropicMessagesProvider
+
             return AnthropicMessagesProvider(
                 provider_id=provider_id,
                 entry=entry,
@@ -97,6 +99,8 @@ class MedxInferenceProviderRegistry:
                 api_key=api_key,
             )
         if adapter == "mg02":
+            from src.medical.inference_providers.mg02 import Mg02VllmProvider
+
             return Mg02VllmProvider(
                 provider_id=provider_id,
                 entry=entry,

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from src.medical.inference_providers.openai_compatible import OpenAICompatibleProvider
-from src.llm_core.backends.vllm_backend import VllmUrlPolicyError, validate_vllm_base_url
+from src.medical.inference_providers.url_policy import MedxVllmUrlPolicyError, validate_vllm_base_url
 
 
 class Mg02VllmProvider(OpenAICompatibleProvider):
@@ -21,7 +21,7 @@ class Mg02VllmProvider(OpenAICompatibleProvider):
         lab_mode = bool(conn.get("lab_mode", False))
         try:
             validate_vllm_base_url(base, internal)
-        except VllmUrlPolicyError as exc:
+        except MedxVllmUrlPolicyError as exc:
             if not lab_mode:
                 raise RuntimeError(f"mg02_url_policy_denied: {exc}") from exc
         return super().complete(request)

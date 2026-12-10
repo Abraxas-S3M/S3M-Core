@@ -1,5 +1,7 @@
 """MEDX inference provider catalog — config-driven LLM backends for synthetic benchmarking."""
 
+from typing import TYPE_CHECKING
+
 from src.medical.inference_providers.catalog import (
     MedxProviderCatalog,
     load_provider_catalog,
@@ -11,7 +13,9 @@ from src.medical.inference_providers.errors import (
     MedxProviderDenylisted,
     MedxProviderDisabled,
 )
-from src.medical.inference_providers.registry import MedxInferenceProviderRegistry
+
+if TYPE_CHECKING:
+    from src.medical.inference_providers.registry import MedxInferenceProviderRegistry
 
 __all__ = [
     "MedxInferenceProviderRegistry",
@@ -23,3 +27,11 @@ __all__ = [
     "load_provider_catalog",
     "reset_provider_catalog_cache",
 ]
+
+
+def __getattr__(name: str):  # PEP 562 lazy export
+    if name == "MedxInferenceProviderRegistry":
+        from src.medical.inference_providers.registry import MedxInferenceProviderRegistry
+
+        return MedxInferenceProviderRegistry
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
