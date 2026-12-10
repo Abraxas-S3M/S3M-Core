@@ -50,6 +50,21 @@
         }
       },
       {
+        "fullUrl": "urn:uuid:22222222-2222-4222-8222-222222222204",
+        "resource": {
+          "resourceType": "Encounter",
+          "id": "enc-demo06-radiology",
+          "meta": { "versionId": "1" },
+          "status": "finished",
+          "class": {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            "code": "AMB"
+          },
+          "subject": { "reference": "Patient/patient-demo-06" },
+          "period": { "start": "2026-02-18", "end": "2026-02-18" }
+        }
+      },
+      {
         "fullUrl": "urn:uuid:22222222-2222-4222-8222-222222222203",
         "resource": {
           "resourceType": "DiagnosticReport",
@@ -66,6 +81,7 @@
             ]
           },
           "subject": { "reference": "urn:medx:intake:medplum-staging/Patient/patient-demo-06" },
+          "encounter": { "reference": "Encounter/enc-demo06-radiology" },
           "effectiveDateTime": "2026-02-18",
           "result": [{ "reference": "Observation/obs-demo-06-hba1c" }],
           "conclusion": "SYNTHETIC CHEST X-RAY AMENDED: Interval development of 8 mm right upper lobe nodule. Recommend CT follow-up per incidental nodule protocol. Clinician correlation required."

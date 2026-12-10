@@ -13,6 +13,7 @@ _REPO = Path(__file__).resolve().parents[2]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
+from src.medical.hospital_acceptance.rehearsal import HospitalAcceptanceRehearsal
 from src.medical.pilot.rehearsal import MedxPilotRehearsal, get_pilot_rehearsal
 from src.medical.pilot.scorecard import ReadinessScorecardBuilder
 from src.medical.pilot.store_layout import PilotStoreLayout, apply_layout, default_layout
@@ -72,6 +73,16 @@ def cmd_scorecard(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_hospital_acceptance(args: argparse.Namespace) -> int:
+    from src.medical.hospital_acceptance.store_layout import default_hospital_layout
+
+    rehearsal = HospitalAcceptanceRehearsal(default_hospital_layout(args.run_id))
+    result = rehearsal.run(write_record=not args.skip_record, run_pytest=args.with_pytest)
+    _print_json(result)
+    failed = int((result.get("summary") or {}).get("checks_failed", 0))
+    return 0 if failed == 0 else 1
+
+
 def cmd_replay_checkpoint(args: argparse.Namespace) -> int:
     layout = default_layout(args.run_id)
     if not layout.checkpoint_file.is_file():
@@ -108,6 +119,14 @@ def main() -> int:
 
     replay = sub.add_parser("replay-checkpoint", help="Print saved rehearsal checkpoint JSON")
     replay.set_defaults(func=cmd_replay_checkpoint)
+
+    hosp = sub.add_parser(
+        "hospital-acceptance",
+        help="Synthetic hospital integration rehearsal (prompts 41–50); legacy pilot scenarios unchanged",
+    )
+    hosp.add_argument("--skip-record", action="store_true", help="Do not write hospital_acceptance_record.json")
+    hosp.add_argument("--with-pytest", action="store_true", help="Embed pytest result in acceptance record")
+    hosp.set_defaults(func=cmd_hospital_acceptance)
 
     args = parser.parse_args()
     os.chdir(_REPO)

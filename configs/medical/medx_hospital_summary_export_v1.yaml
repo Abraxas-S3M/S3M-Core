@@ -1,0 +1,34 @@
+# Clinician-authored MEDX follow-up review summary — outbound to simulated hospital only.
+policy_version: 1
+synthetic_label: SYNTHETIC_HOSPITAL_SUMMARY_EXPORT
+
+destinations:
+  site-synthetic-hospital-01:
+    enabled: true
+    display_name: Synthetic Hospital Receiver (staging)
+    # Receiver-visible fields after allowlist + authorization filtering.
+    export_format: medx.hospital.follow_up_summary.v1
+    allowed_fields:
+      - export_schema_version
+      - synthetic_label
+      - destination_id
+      - case_checkpoint_id
+      - case_id
+      - patient_id
+      - obligation_id
+      - finding_id
+      - finding_kind
+      - reviewed_finding_summary
+      - review_decision
+      - reviewed_at
+      - accountable_owner_id
+      - follow_up_status
+      - unresolved_questions
+      - source_versions
+      - excluded_categories
+    excluded_content_categories:
+      - medication_orders
+      - automated_treatment_decisions
+    simulated_receiver:
+      contract_id: sim-hospital-follow-up-summary-v1
+      max_body_bytes: 65536

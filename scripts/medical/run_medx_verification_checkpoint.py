@@ -13,6 +13,7 @@ from pathlib import Path
 from src.medical.fhir.store import clear_intake_store_singleton
 from src.medical.persistence.store import clear_medx_store_singleton
 from src.medical.synthetic_case.service import get_synthetic_case_service
+from src.medical.synthetic_case.baseline import MedxBatchBaseline, VERIFIED_MAIN_COMMIT
 from src.medical.synthetic_case.verification import MedxCrossFeatureVerification
 
 
@@ -39,25 +40,56 @@ def main() -> int:
         action="store_true",
         help="Use S3M_MEDX_* / MEDX_DB_PATH from the environment instead of isolated temp files",
     )
+    parser.add_argument(
+        "--baseline",
+        action="store_true",
+        help="Batch baseline: cross-feature demo06 + fixture digests + MEDX disable/isolation checks",
+    )
     args = parser.parse_args()
 
-    if not args.use_configured_dbs:
-        with tempfile.TemporaryDirectory(prefix="medx-verify-") as tmp:
-            _configure_temp_dbs(Path(tmp))
-            report = MedxCrossFeatureVerification().run()
-            return _emit(report, json_mode=args.json)
+    def _run_cross_feature():
+        if not args.use_configured_dbs:
+            with tempfile.TemporaryDirectory(prefix="medx-verify-") as tmp:
+                _configure_temp_dbs(Path(tmp))
+                if args.baseline:
+                    return MedxBatchBaseline().run()
+                return MedxCrossFeatureVerification().run()
+        if args.baseline:
+            return MedxBatchBaseline().run()
+        return MedxCrossFeatureVerification().run()
 
-    report = MedxCrossFeatureVerification().run()
-    return _emit(report, json_mode=args.json)
+    report = _run_cross_feature()
+    return _emit(report, json_mode=args.json, baseline=args.baseline)
 
 
-def _emit(report, *, json_mode: bool) -> int:
+def _emit(report, *, json_mode: bool, baseline: bool) -> int:
+    if baseline:
+        body = report.to_dict()
+        passed = bool(body.get("passed"))
+        if json_mode:
+            print(json.dumps(body, indent=2, sort_keys=True))
+        else:
+            repo = body.get("repo") or {}
+            print(f"HEAD: {repo.get('head')}")
+            print(f"Working tree: {repo.get('working_tree')}")
+            print(f"Verified main: {repo.get('verified_main_commit', VERIFIED_MAIN_COMMIT)}")
+            print(f"Producer snapshot reference: {repo.get('reviewed_reference_commit')}")
+            print("Fixture versions:")
+            for name, digest in sorted((body.get("fixture_versions") or {}).items()):
+                print(f"  {name}: {digest}")
+            for step in body.get("steps") or []:
+                mark = "PASS" if step.get("ok") else "FAIL"
+                print(f"  [{mark}] {step.get('name')}")
+            print(f"Overall: {'PASS' if passed else 'FAIL'}")
+        return 0 if passed else 1
+
     if json_mode:
         print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
     else:
         print(f"HEAD: {report.repo['head']}")
         print(f"Working tree: {report.repo['working_tree']}")
         print(f"Reviewed reference: {report.repo['reviewed_reference_commit']}")
+        print(f"Verified main: {report.repo.get('verified_main_commit', VERIFIED_MAIN_COMMIT)}")
         for step in report.steps:
             mark = "PASS" if step.ok else "FAIL"
             print(f"  [{mark}] {step.name}")

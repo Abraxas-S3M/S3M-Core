@@ -212,6 +212,27 @@ class MedxResearchWorkspaceService:
                     "expected_resume_token": record.manifest.resume_token,
                     "state": record.state.value,
                 }
+            grant = self._repo.get_grant(record.manifest.study_approval_id)
+            if grant is not None:
+                from src.medical.access_lifecycle.bridge import workflow_principal_from_pet
+                from src.medical.access_lifecycle.enforcement import assert_worker_resume
+                from src.medical.access_lifecycle.fixtures import FIXTURE_GRANT_IDS
+                from src.medical.access_lifecycle.service import get_medx_access_lifecycle_service
+
+                wprincipal = workflow_principal_from_pet(
+                    principal,
+                    access_grant_ids=frozenset({FIXTURE_GRANT_IDS["research_purpose"]}),
+                )
+                lifecycle = get_medx_access_lifecycle_service()
+                if lifecycle.lifecycle_enabled_for(wprincipal):
+                    assert_worker_resume(
+                        lifecycle,
+                        principal=wprincipal,
+                        job_id=run_id,
+                        grant_id=FIXTURE_GRANT_IDS["research_purpose"],
+                        bound_revision=1,
+                        purpose=grant.study_purpose.value,
+                    )
 
         canonical_code, _ = self._analysis_bundle(record.manifest.study_purpose)
         errors = validate_manifest_against_workspace(
@@ -430,6 +451,24 @@ class MedxResearchWorkspaceService:
             raise KeyError(run_id)
         grant = self._repo.get_grant(record.manifest.study_approval_id)
         allowed = bool(grant and grant.export_allowed)
+        if grant is not None:
+            from src.medical.access_lifecycle.bridge import workflow_principal_from_pet
+            from src.medical.access_lifecycle.enforcement import assert_export_release
+            from src.medical.access_lifecycle.fixtures import FIXTURE_GRANT_IDS
+            from src.medical.access_lifecycle.service import get_medx_access_lifecycle_service
+
+            wprincipal = workflow_principal_from_pet(
+                principal,
+                access_grant_ids=frozenset({FIXTURE_GRANT_IDS["research_purpose"]}),
+            )
+            lifecycle = get_medx_access_lifecycle_service()
+            if lifecycle.lifecycle_enabled_for(wprincipal):
+                assert_export_release(
+                    lifecycle,
+                    principal=wprincipal,
+                    export_run_id=run_id,
+                    purpose=grant.study_purpose.value,
+                )
         return build_authorized_export(record, export_allowed=allowed)
 
     def status(self) -> Dict[str, Any]:

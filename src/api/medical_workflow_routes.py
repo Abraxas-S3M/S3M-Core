@@ -10,6 +10,9 @@ from pydantic import BaseModel, Field
 from src.api.medical_findings_routes import findings_router
 from src.api.medical_models import (
     FollowUpInboxResponse,
+    FollowUpSummaryDraftCreateRequest,
+    FollowUpSummaryExportApproveRequest,
+    FollowUpSummaryExportSendRequest,
     FollowUpWorkflowActionRequest,
     PatientCompanionCloseRequest,
     PatientCompanionCreateRequest,
@@ -21,10 +24,24 @@ from src.api.medical_models import (
 )
 from src.api.medical_workflow_demo_routes import ClinicianReviewRequest
 from src.api.medical_patient_companion_routes import patient_companion_router
+from src.api.medical_identity_routes import identity_router
 from src.api.medical_pilot_routes import pilot_router
+from src.api.medical_silent_pilot_routes import silent_pilot_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
+from src.api.medical_care_episode_routes import care_episode_router
 from src.medical.follow_up.service import get_follow_up_inbox_service
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
+from src.medical.follow_up_export.contract import receiver_contract_record
+from src.medical.follow_up_export.destination import get_destination
+from src.medical.follow_up_export.errors import (
+    ApprovalInvalidError,
+    ApprovalStaleError,
+    DeliveryNotFoundError,
+    DraftNotFoundError,
+    FollowUpExportError,
+    UnauthorizedExportError,
+)
+from src.medical.follow_up_export.service import get_follow_up_summary_export_service
 from src.medical.workflow.access import (
     dispatch_follow_up_action,
     follow_up_inbox_for_principal,
@@ -88,8 +105,11 @@ from src.medical.workflow.service import (
 workflow_router = APIRouter(prefix="/workflow", tags=["MEDX Workflow"])
 workflow_router.include_router(findings_router)
 workflow_router.include_router(synthetic_case_router)
+workflow_router.include_router(care_episode_router)
 workflow_router.include_router(patient_companion_router)
 workflow_router.include_router(pilot_router)
+workflow_router.include_router(silent_pilot_router)
+workflow_router.include_router(identity_router)
 
 
 def _follow_up_router() -> FollowUpWorkflowRouter:
@@ -753,6 +773,31 @@ async def medx_synthetic_radiology_arbitration_fixture(
     return {"registration": reg, "arbitration_run": run, "synthetic_label": "SYNTHETIC_RADIOLOGY_ARBITRATION"}
 
 
+@workflow_router.get("/follow-up/team-inbox")
+async def medx_follow_up_team_inbox(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import team_inbox_for_principal
+
+    return team_inbox_for_principal(principal=principal, service=get_follow_up_team_inbox_service())
+
+
+@workflow_router.post("/follow-up/team-inbox/process-escalations")
+async def medx_follow_up_team_inbox_process_escalations(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+    worker_id: str | None = None,
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import process_team_escalations_for_worker
+
+    return process_team_escalations_for_worker(
+        principal=principal,
+        service=get_follow_up_team_inbox_service(),
+        worker_id=worker_id,
+    )
+
+
 @workflow_router.get("/follow-up/inbox", response_model=FollowUpInboxResponse)
 async def medx_follow_up_inbox(
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
@@ -808,6 +853,128 @@ async def medx_follow_up_notifications(
         service=get_follow_up_inbox_service(),
         recipient_id=recipient_id,
     )
+
+
+def _export_http_error(exc: FollowUpExportError) -> HTTPException:
+    if isinstance(exc, (DraftNotFoundError, DeliveryNotFoundError)):
+        return HTTPException(status_code=404, detail=str(exc))
+    if isinstance(exc, ApprovalStaleError):
+        return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, UnauthorizedExportError):
+        return HTTPException(status_code=403, detail=str(exc))
+    if isinstance(exc, ApprovalInvalidError):
+        return HTTPException(status_code=400, detail=str(exc))
+    return HTTPException(status_code=400, detail=str(exc))
+
+
+@workflow_router.get("/follow-up/summary-export/contract")
+async def medx_follow_up_summary_export_contract(
+    destination_id: str = "site-synthetic-hospital-01",
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.workflow.capabilities import MedxCapability
+
+    if not principal.has_capability(MedxCapability.READ):
+        raise HTTPException(status_code=403, detail="MEDX read capability required")
+    dest = get_destination(destination_id)
+    return receiver_contract_record(dest)
+
+
+@workflow_router.post("/follow-up/summary-export/drafts")
+async def medx_follow_up_summary_export_create_draft(
+    req: FollowUpSummaryDraftCreateRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_follow_up_summary_export_service()
+    try:
+        return svc.create_draft(
+            principal,
+            case_id=req.case_id,
+            obligation_id=req.obligation_id,
+            destination_id=req.destination_id,
+            workflow_finding_id=req.workflow_finding_id,
+            checkpoint_id=req.checkpoint_id,
+            recorded_unresolved_questions=req.recorded_unresolved_questions,
+            refresh_draft_id=req.refresh_draft_id,
+        )
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.get("/follow-up/summary-export/drafts/{draft_id}/preview")
+async def medx_follow_up_summary_export_preview(
+    draft_id: str,
+    draft_version: int | None = None,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_follow_up_summary_export_service()
+    try:
+        return svc.preview_for_clinician(principal, draft_id=draft_id, version=draft_version)
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.post("/follow-up/summary-export/drafts/{draft_id}/approve")
+async def medx_follow_up_summary_export_approve(
+    draft_id: str,
+    req: FollowUpSummaryExportApproveRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_follow_up_summary_export_service()
+    try:
+        return svc.approve_draft(
+            principal,
+            draft_id=draft_id,
+            draft_version=req.draft_version,
+            destination_id=req.destination_id,
+            case_checkpoint_id=req.case_checkpoint_id,
+            case_id=req.case_id,
+        )
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.post("/follow-up/summary-export/drafts/{draft_id}/send")
+async def medx_follow_up_summary_export_send(
+    draft_id: str,
+    req: FollowUpSummaryExportSendRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_follow_up_summary_export_service()
+    try:
+        return svc.send_approved_summary(
+            principal,
+            draft_id=draft_id,
+            draft_version=req.draft_version,
+            approval_id=req.approval_id,
+            client_request_id=req.client_request_id,
+        )
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.post("/follow-up/summary-export/deliveries/{delivery_id}/reconcile")
+async def medx_follow_up_summary_export_reconcile(
+    delivery_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_follow_up_summary_export_service()
+    try:
+        return svc.reconcile_delivery(principal, delivery_id=delivery_id)
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
+
+
+@workflow_router.get("/follow-up/summary-export/deliveries/{delivery_id}")
+async def medx_follow_up_summary_export_delivery(
+    delivery_id: str,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    svc = get_follow_up_summary_export_service()
+    try:
+        return svc.get_delivery(principal, delivery_id=delivery_id)
+    except FollowUpExportError as exc:
+        raise _export_http_error(exc) from exc
 
 
 @workflow_router.get("/patient-companion/follow-up/home")

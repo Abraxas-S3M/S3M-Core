@@ -1,0 +1,184 @@
+# SYNTHETIC — versioned site terminology and unit mapping for MEDX FHIR staging rehearsal.
+# Two simulated hospital sites; engineering-only, not clinically validated.
+
+contract_version: medx_site_terminology_v1
+synthetic_label: SYNTHETIC_SITE_TERMINOLOGY_MAPPING
+
+sites:
+  site-synthetic-hospital-01:
+    source_adapter_id: medplum_synthetic_staging
+    display: Synthetic Hospital Alpha (staging fixture)
+  site-synthetic-hospital-02:
+    source_adapter_id: hospital_sim_site_beta
+    display: Synthetic Hospital Beta (second-site fixture)
+
+releases:
+  - release_id: site-term-2026.01.1
+    release_version: "2026.01.1"
+    effective_date: "2026-01-01"
+    review_state: active
+    content_note: >
+      Initial synthetic mapping; site-beta creatinine uses an incorrect divisor (treats µmol/L as mg/dL).
+    rules:
+      - rule_id: alpha-creat-local-v1
+        site_id: site-synthetic-hospital-01
+        resource_type: Observation
+        match:
+          code_namespace: urn:medx:synthetic:local-lab:alpha
+          code: SITE-LAB-CREAT-01
+        canonical:
+          code_namespace: http://loinc.org
+          code: "2160-0"
+          label: Creatinine [Mass/volume] in Serum or Plasma
+        unit_rule:
+          from_unit: mg/dL
+          to_unit: mmol/L
+          operation: divide
+          constant: 88.4
+          rounding_decimals: 3
+        method_rule:
+          supported_methods: ["enzymatic", "jaffe"]
+          unsupported_behavior: incompatible
+        verification:
+          verified_by: synthetic-curator-alpha
+          verified_at: "2026-01-10T12:00:00Z"
+          verification_method: paired_sample_fixture_comparison
+
+      - rule_id: beta-creat-local-v1-wrong
+        site_id: site-synthetic-hospital-02
+        resource_type: Observation
+        match:
+          code_namespace: urn:medx:synthetic:local-lab:beta
+          code: SITE-LAB-CREAT-01
+        canonical:
+          code_namespace: http://loinc.org
+          code: "2160-0"
+          label: Creatinine [Mass/volume] in Serum or Plasma
+        unit_rule:
+          from_unit: umol/L
+          to_unit: mmol/L
+          operation: divide
+          constant: 1.0
+          rounding_decimals: 3
+        method_rule:
+          supported_methods: ["enzymatic"]
+          unsupported_behavior: incompatible
+        verification:
+          verified_by: synthetic-curator-beta
+          verified_at: "2026-01-11T12:00:00Z"
+          verification_method: spreadsheet_review_pending
+
+      - rule_id: alpha-ct-chest-category-v1
+        site_id: site-synthetic-hospital-01
+        resource_type: DiagnosticReport
+        match:
+          code_namespace: urn:medx:synthetic:local-rad:alpha
+          code: SITE-RAD-CT-CHEST
+        canonical:
+          code_namespace: http://loinc.org
+          code: "24627-2"
+          label: CT Chest
+        verification:
+          verified_by: synthetic-curator-alpha
+          verified_at: "2026-01-10T12:00:00Z"
+          verification_method: radiology_taxonomy_alignment
+
+      - rule_id: beta-ct-chest-category-v1
+        site_id: site-synthetic-hospital-02
+        resource_type: DiagnosticReport
+        match:
+          code_namespace: urn:medx:synthetic:local-rad:beta
+          code: SITE-RAD-CT-CHEST
+        canonical:
+          code_namespace: http://loinc.org
+          code: "24627-2"
+          label: CT Chest
+        verification:
+          verified_by: synthetic-curator-beta
+          verified_at: "2026-01-11T12:00:00Z"
+          verification_method: radiology_taxonomy_alignment
+
+  - release_id: site-term-2026.02.1
+    release_version: "2026.02.1"
+    effective_date: "2026-02-01"
+    review_state: approved
+    content_note: >
+      Corrects site-beta creatinine µmol/L conversion (divide by 1000 then by 88.4 for mmol/L).
+    rules:
+      - rule_id: alpha-creat-local-v1
+        site_id: site-synthetic-hospital-01
+        resource_type: Observation
+        match:
+          code_namespace: urn:medx:synthetic:local-lab:alpha
+          code: SITE-LAB-CREAT-01
+        canonical:
+          code_namespace: http://loinc.org
+          code: "2160-0"
+          label: Creatinine [Mass/volume] in Serum or Plasma
+        unit_rule:
+          from_unit: mg/dL
+          to_unit: mmol/L
+          operation: divide
+          constant: 88.4
+          rounding_decimals: 3
+        method_rule:
+          supported_methods: ["enzymatic", "jaffe"]
+          unsupported_behavior: incompatible
+        verification:
+          verified_by: synthetic-curator-alpha
+          verified_at: "2026-01-10T12:00:00Z"
+          verification_method: paired_sample_fixture_comparison
+
+      - rule_id: beta-creat-local-v2-correct
+        site_id: site-synthetic-hospital-02
+        resource_type: Observation
+        match:
+          code_namespace: urn:medx:synthetic:local-lab:beta
+          code: SITE-LAB-CREAT-01
+        canonical:
+          code_namespace: http://loinc.org
+          code: "2160-0"
+          label: Creatinine [Mass/volume] in Serum or Plasma
+        unit_rule:
+          from_unit: umol/L
+          to_unit: mmol/L
+          operation: divide
+          constant: 1000.0
+          rounding_decimals: 3
+        method_rule:
+          supported_methods: ["enzymatic"]
+          unsupported_behavior: incompatible
+        verification:
+          verified_by: synthetic-curator-beta
+          verified_at: "2026-02-01T09:00:00Z"
+          verification_method: paired_sample_fixture_comparison
+
+      - rule_id: alpha-ct-chest-category-v1
+        site_id: site-synthetic-hospital-01
+        resource_type: DiagnosticReport
+        match:
+          code_namespace: urn:medx:synthetic:local-rad:alpha
+          code: SITE-RAD-CT-CHEST
+        canonical:
+          code_namespace: http://loinc.org
+          code: "24627-2"
+          label: CT Chest
+        verification:
+          verified_by: synthetic-curator-alpha
+          verified_at: "2026-01-10T12:00:00Z"
+          verification_method: radiology_taxonomy_alignment
+
+      - rule_id: beta-ct-chest-category-v1
+        site_id: site-synthetic-hospital-02
+        resource_type: DiagnosticReport
+        match:
+          code_namespace: urn:medx:synthetic:local-rad:beta
+          code: SITE-RAD-CT-CHEST
+        canonical:
+          code_namespace: http://loinc.org
+          code: "24627-2"
+          label: CT Chest
+        verification:
+          verified_by: synthetic-curator-beta
+          verified_at: "2026-01-11T12:00:00Z"
+          verification_method: radiology_taxonomy_alignment

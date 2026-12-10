@@ -26,6 +26,7 @@ from src.medical.workflow.principal_adapter import to_pet_principal
 from src.medical.pet.errors import MedxPetForbiddenError
 from src.medical.workflow.service import build_authorized_patient_360
 from src.medical.workflow.intake import submit_report_amendment
+from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 from src.medical.workflow.db import get_medx_workflow_connection, migrate_schema
 from src.medical.workflow.seed_demo import (
@@ -202,6 +203,16 @@ async def medx_demo_follow_up_inbox(
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
 ) -> Dict[str, Any]:
     return follow_up_inbox_view(principal=principal)
+
+
+@demo_router.get("/follow-up-team-inbox")
+async def medx_demo_follow_up_team_inbox(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import team_inbox_for_principal
+
+    return team_inbox_for_principal(principal=principal, service=get_follow_up_team_inbox_service())
 
 
 @demo_router.post("/controls/unrelated-edit")
@@ -579,3 +590,73 @@ async def medx_demo_revoke_restricted_source(
     meta = demo_finding_constants()
     svc.store.set_edge_restricted(meta["edge_nodule"], True)
     return {"synthetic": True, "restricted_edge": meta["edge_nodule"]}
+
+
+@demo_router.post("/access-lifecycle/seed")
+async def medx_demo_access_lifecycle_seed(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.medical.access_lifecycle.policy import load_access_lifecycle_policy
+    from src.medical.access_lifecycle.service import get_medx_access_lifecycle_service
+
+    if not principal.has_capability(MedxCapability.READ):
+        raise HTTPException(status_code=403, detail="MEDX read capability required")
+    svc = get_medx_access_lifecycle_service()
+    grant_ids = svc.seed_fixture_site()
+    site = load_access_lifecycle_policy().get("site") or {}
+    return {
+        "synthetic": True,
+        "site_id": site.get("id"),
+        "grant_ids": grant_ids,
+        "admin_href": "/medx-demo/access_admin.html",
+    }
+
+
+@demo_router.get("/access-lifecycle/admin")
+async def medx_demo_access_lifecycle_admin(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.medical.access_lifecycle.models import AccessCheckContext, CheckSurface
+    from src.medical.access_lifecycle.policy import load_access_lifecycle_policy
+    from src.medical.access_lifecycle.service import get_medx_access_lifecycle_service
+
+    svc = get_medx_access_lifecycle_service()
+    site = load_access_lifecycle_policy().get("site") or {}
+    tenant_id = str(site.get("tenant_id") or principal.tenant_id)
+    site_id = str(site.get("id") or "synthetic-site-riverdale")
+    decision = svc.evaluate(
+        principal,
+        AccessCheckContext(surface=CheckSurface.ADMIN_AUDIT_VIEW, action="read"),
+        record_audit=True,
+    )
+    if not decision.allowed:
+        raise HTTPException(status_code=403, detail="audit view denied")
+    payload = svc.admin_site_view(tenant_id=tenant_id, site_id=site_id)
+    payload["admin_actor"] = principal.actor_id
+    return payload
+
+
+@demo_router.post("/access-lifecycle/withdraw-sharing")
+async def medx_demo_withdraw_patient_sharing(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    """Fixture policy exercise: revoke optional device sharing; audit history remains for reviewers."""
+    from src.medical.access_lifecycle.fixtures import FIXTURE_GRANT_IDS
+    from src.medical.access_lifecycle.policy import load_access_lifecycle_policy
+    from src.medical.access_lifecycle.service import get_medx_access_lifecycle_service
+
+    svc = get_medx_access_lifecycle_service()
+    wpolicy = load_access_lifecycle_policy()
+    grant_id = FIXTURE_GRANT_IDS["patient_sharing_device"]
+    revised = svc.revoke_grant(
+        grant_id=grant_id,
+        issuer_actor_id=principal.actor_id,
+        decision_basis={
+            "basis": "patient_sharing_withdrawal",
+            "policy_id": wpolicy.get("policy_id"),
+            "preserve_audit": (wpolicy.get("sharing_withdrawal") or {}).get(
+                "preserve_audit_for_reviewers"
+            ),
+        },
+    )
+    return {"synthetic": True, "revoked_grant": revised.to_public_dict()}

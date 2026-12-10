@@ -27,6 +27,7 @@ from src.api.medical_forecast_routes import forecast_router
 from src.api.medical_federated_research_routes import research_router as federated_research_router
 from src.api.medical_research_routes import research_router as research_workspace_router
 from src.api.medical_workflow_routes import workflow_router
+from src.api.medical_site_policy_routes import site_policy_router
 
 LOGGER = logging.getLogger(__name__)
 
@@ -35,6 +36,7 @@ medical_router.include_router(workflow_router)
 medical_router.include_router(forecast_router)
 medical_router.include_router(federated_research_router)
 medical_router.include_router(research_workspace_router)
+medical_router.include_router(site_policy_router)
 
 
 def _ensure_api_enabled() -> None:
@@ -122,6 +124,67 @@ async def medx_fhir_staging_sync(resume: bool = True) -> Dict[str, Any]:
     """Run bounded fixture pull into authorized bundle intake — synthetic rehearsal only."""
     _ensure_api_enabled()
     return get_medx_orchestrator().fhir_staging_sync(resume=resume)
+
+
+@medical_router.get("/fhir/staging/preflight")
+async def medx_fhir_staging_preflight() -> Dict[str, Any]:
+    """Read-only site contract conformance against local fixture capability metadata."""
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_preflight()
+
+
+@medical_router.get("/fhir/staging/operator/status")
+async def medx_fhir_staging_operator_status() -> Dict[str, Any]:
+    """Per-site operator snapshot: blocked stage, measurements, and available actions."""
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_operator_snapshot()
+
+
+@medical_router.post("/fhir/staging/operator/process-handoffs")
+async def medx_fhir_staging_operator_process_handoffs() -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_process_handoffs()
+
+
+@medical_router.post("/fhir/staging/operator/requeue-handoffs")
+async def medx_fhir_staging_operator_requeue_handoffs(consumer: str | None = None) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_requeue_handoffs(consumer=consumer)
+
+
+@medical_router.post("/fhir/staging/operator/backup")
+async def medx_fhir_staging_operator_backup(label: str = "operator-api") -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_backup(label=label)
+
+
+@medical_router.post("/fhir/staging/operator/restore")
+async def medx_fhir_staging_operator_restore(backup_dir: str) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    return get_medx_orchestrator().fhir_staging_restore(backup_dir=backup_dir)
+
+
+@medical_router.post("/fhir/staging/operator/run-scenarios")
+async def medx_fhir_staging_operator_run_scenarios() -> Dict[str, Any]:
+    """Execute controlled local failure drills (synthetic hospital staging profile)."""
+    _ensure_api_enabled()
+    import os
+
+    from src.medical.fhir.staging_config import apply_pilot_database_env
+    from src.medical.fhir.staging_operator_rehearsal import MedxStagingOperatorRehearsal
+
+    apply_pilot_database_env()
+    drill = MedxStagingOperatorRehearsal(
+        intake_db=os.environ["S3M_MEDX_FHIR_INTAKE_DB"],
+        checkpoint_db=os.environ["S3M_MEDX_FHIR_STAGING_CHECKPOINT_DB"],
+        profile_db=os.environ["S3M_MEDX_PROFILE_DB"],
+        persistence_db=os.environ["MEDX_DB_PATH"],
+        follow_up_db=os.environ.get("S3M_MEDX_FOLLOW_UP_DB"),
+        case_db=os.environ.get("S3M_MEDX_CASE_DB"),
+        change_brief_db=os.environ.get("MEDX_WORKFLOW_DB_PATH"),
+        fresh_stores=False,
+    )
+    return drill.run_all_scenarios()
 
 
 @medical_router.post("/fhir/intake/demo06")
@@ -316,4 +379,37 @@ async def medx_case_compare(
             raise HTTPException(status_code=400, detail="case_id mismatch")
         return payload
     except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@medical_router.get("/fhir/terminology/catalog")
+async def medx_fhir_terminology_catalog() -> Dict[str, Any]:
+    """Reviewable mapping release catalog (synthetic registry digests only)."""
+    _ensure_api_enabled()
+    from src.medical.fhir.terminology.fixtures import catalog_summary, load_mapping_registry
+
+    return {
+        "releases": [r.to_dict() for r in load_mapping_registry()],
+        "digests": catalog_summary(),
+    }
+
+
+@medical_router.post("/fhir/terminology/releases/{release_id}/dry-run")
+async def medx_fhir_terminology_dry_run(release_id: str, patient_id: str | None = None) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    from src.medical.fhir.terminology.service import get_site_terminology_service
+
+    svc = get_site_terminology_service()
+    svc.bootstrap_registry()
+    return svc.dry_run_release(release_id, patient_id=patient_id)
+
+
+@medical_router.get("/fhir/terminology/derived/{derived_id}/operator-view")
+async def medx_fhir_terminology_operator_view(derived_id: str) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    from src.medical.fhir.terminology.service import get_site_terminology_service
+
+    try:
+        return get_site_terminology_service().operator_view_for_derived(derived_id)
+    except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

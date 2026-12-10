@@ -123,11 +123,22 @@ class SyntheticCaseService:
         if result.status != "committed":
             return {"import": body, "handoff_enqueued": False}
         if body.get("idempotent_replay"):
-            return {
-                "import": body,
-                "handoff_enqueued": 0,
-                "handoff_processed": {"completed": 0, "failed": 0, "pending": 0},
-            }
+            row = self._handoff.connection().execute(
+                "SELECT COUNT(*) AS c FROM synthetic_case_handoff WHERE intake_key=?;",
+                (result.intake_key,),
+            ).fetchone()
+            if row is not None and int(row["c"]) > 0:
+                processed = (
+                    self.process_pending_handoffs()
+                    if process_handoff and self._handoff.pending_count() > 0
+                    else {"completed": 0, "failed": 0, "pending": self._handoff.pending_count()}
+                )
+                return {
+                    "import": body,
+                    "handoff_enqueued": 0,
+                    "handoff_processed": processed,
+                    "idempotent_replay": True,
+                }
 
         prior_context = self._last_original_context if envelope.get("predecessor") else None
         payload = build_consumer_payload(

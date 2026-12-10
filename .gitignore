@@ -36,3 +36,5 @@ data/security_audit/
 configs/keys/
 data/medx_demo/
 data/medical/*.db
+data/medical/pilot/backups/
+data/medical/pilot/*.json

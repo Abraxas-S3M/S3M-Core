@@ -171,6 +171,15 @@ class MedxWorkflowStore:
                     PRIMARY KEY (reviewer_id, patient_id)
                 );
 
+                CREATE TABLE IF NOT EXISTS identity_correction_briefs (
+                    amendment_id TEXT PRIMARY KEY,
+                    prior_patient_id TEXT NOT NULL,
+                    new_patient_id TEXT NOT NULL,
+                    decision_id TEXT NOT NULL,
+                    summary TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL
+                );
+
                 CREATE TABLE IF NOT EXISTS brief_tasks (
                     task_id TEXT PRIMARY KEY,
                     impact_id TEXT NOT NULL,
@@ -953,3 +962,42 @@ class MedxWorkflowStore:
             item["snapshot"] = json.loads(item.pop("snapshot_json"))
             out.append(item)
         return out
+
+    def record_identity_correction_brief(
+        self,
+        *,
+        amendment_id: str,
+        prior_patient_id: str,
+        new_patient_id: str,
+        decision_id: str,
+        summary: str,
+    ) -> dict[str, Any]:
+        """Authorized reconsideration entry when MPI correction invalidates prior workflow artifacts."""
+        now = _utc_now()
+        with self.transaction() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO identity_correction_briefs (
+                    amendment_id, prior_patient_id, new_patient_id, decision_id, summary, recorded_at
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (amendment_id, prior_patient_id, new_patient_id, decision_id, summary, now),
+            )
+        return {
+            "amendment_id": amendment_id,
+            "prior_patient_id": prior_patient_id,
+            "new_patient_id": new_patient_id,
+            "decision_id": decision_id,
+            "recorded_at": now,
+        }
+
+    def list_identity_correction_briefs(self, patient_id: str) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            """
+            SELECT * FROM identity_correction_briefs
+            WHERE prior_patient_id = ? OR new_patient_id = ?
+            ORDER BY recorded_at ASC
+            """,
+            (patient_id, patient_id),
+        ).fetchall()
+        return [dict(r) for r in rows]

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from src.medical.pet.store import PatientEvidenceStore
 
@@ -174,3 +174,76 @@ class SyntheticCaseHandoffStore:
             (_STATE_PENDING,),
         ).fetchone()
         return int(row["c"]) if row else 0
+
+    def failed_count(self) -> int:
+        row = self.connection().execute(
+            "SELECT COUNT(*) AS c FROM synthetic_case_handoff WHERE state=?;",
+            (_STATE_FAILED,),
+        ).fetchone()
+        return int(row["c"]) if row else 0
+
+    def aggregate_counts(self) -> Dict[str, int]:
+        rows = self.connection().execute(
+            """
+            SELECT state, COUNT(*) AS c FROM synthetic_case_handoff GROUP BY state;
+            """
+        ).fetchall()
+        out = {"pending": 0, "completed": 0, "failed": 0}
+        for row in rows:
+            key = str(row["state"])
+            if key in out:
+                out[key] = int(row["c"])
+        return out
+
+    def oldest_pending_age_seconds(self) -> Optional[float]:
+        row = self.connection().execute(
+            """
+            SELECT created_at FROM synthetic_case_handoff
+            WHERE state=? ORDER BY created_at ASC LIMIT 1;
+            """,
+            (_STATE_PENDING,),
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            created = datetime.fromisoformat(str(row["created_at"]))
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - created).total_seconds()
+        except ValueError:
+            return None
+
+    def blocked_consumer(self) -> Tuple[Optional[str], Optional[str]]:
+        """First pending or failed consumer in pipeline order — operator drill visibility."""
+        row = self.connection().execute(
+            """
+            SELECT consumer, state, error_message FROM synthetic_case_handoff
+            WHERE state IN (?, ?)
+            ORDER BY created_at ASC, job_id ASC
+            LIMIT 1;
+            """,
+            (_STATE_PENDING, _STATE_FAILED),
+        ).fetchone()
+        if row is None:
+            return None, None
+        err = str(row["error_message"]) if row["error_message"] else None
+        return str(row["consumer"]), err
+
+    def list_failed_deliveries(self, *, limit: int = 20) -> List[Dict[str, Any]]:
+        rows = self.connection().execute(
+            """
+            SELECT job_id, consumer, error_message, completed_at
+            FROM synthetic_case_handoff WHERE state=?
+            ORDER BY completed_at DESC LIMIT ?;
+            """,
+            (_STATE_FAILED, limit),
+        ).fetchall()
+        return [
+            {
+                "job_id": str(r["job_id"]),
+                "consumer": str(r["consumer"]),
+                "error_code": (str(r["error_message"] or "")[:120] or "delivery_failed"),
+                "failed_at": r["completed_at"],
+            }
+            for r in rows
+        ]

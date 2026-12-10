@@ -102,8 +102,10 @@ class ReadinessScorecardBuilder:
                 "note": "Engineering synthetic rehearsal only",
             },
             "operational_resilience": observed,
+            "staging_operator_rehearsal": rehearsal.get("staging_operator_rehearsal"),
             "resilience_passed": resilience.get("passed"),
             "resilience_failed": resilience.get("failed"),
+            "staging_operator_failed": (rehearsal.get("staging_operator_rehearsal") or {}).get("failed"),
             "tracks_summary": rehearsal.get("tracks"),
             "known_gaps_hospital_pilot": self.hospital_pilot_gaps(rehearsal),
         }
@@ -147,4 +149,25 @@ class ReadinessScorecardBuilder:
                     "evidence_required": "Re-run scripts/medical/medx_pilot_rehearsal.py run and attach scorecard",
                 },
             )
+        staging_failed = (rehearsal.get("staging_operator_rehearsal") or {}).get("failed") or 0
+        if staging_failed:
+            gaps.insert(
+                0,
+                {
+                    "gap": "MEDX hospital staging operator rehearsal",
+                    "status": "observed_failures",
+                    "evidence_required": "Re-run scripts/medical/medx_staging_operator_rehearsal.py run --write-scorecard",
+                },
+            )
         return gaps
+
+    def attach_staging_operator_drill(
+        self, drill: Dict[str, Any], *, rehearsal_checkpoint: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        """Merge staging operator outcomes into readiness_scorecard.json."""
+        rehearsal = dict(rehearsal_checkpoint or {})
+        if self.layout.checkpoint_file.is_file() and not rehearsal:
+            rehearsal = json.loads(self.layout.checkpoint_file.read_text(encoding="utf-8"))
+        rehearsal["staging_operator_rehearsal"] = drill
+        card = self.build_from_rehearsal(rehearsal, run_pytest=False)
+        return card
