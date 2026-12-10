@@ -33,6 +33,7 @@ _DISPATCHABLE_TASKS = frozenset(
         "identify_structured_source_discrepancy",
         "summarize_checkpoint_delta",
         "review_germline_laboratory_report",
+        "extract_imaging_followup_recommendation",
     }
 )
 
