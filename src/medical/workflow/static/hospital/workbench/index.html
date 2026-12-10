@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEDX Hospital Workbench</title>
+    <link rel="stylesheet" href="/medx-demo/styles.css" />
+    <style>.hidden { display: none !important; }</style>
+  </head>
+  <body>
+    <header class="banner">
+      <p class="synthetic-tag">SYNTHETIC MEDX — HOSPITAL LAUNCH CONTEXT</p>
+      <h1>MEDX Workbench</h1>
+      <nav class="nav-tabs" aria-label="Hospital workbench">
+        <a href="#home" id="nav-home" class="active">Context</a>
+        <a href="#timeline" id="nav-timeline">Timeline</a>
+        <a href="#follow-up" id="nav-follow-up">Follow-up</a>
+        <a href="#report" id="nav-report">Amended report</a>
+      </nav>
+    </header>
+    <aside class="demo-controls" aria-label="Context controls">
+      <button type="button" id="btn-switch-imaging">Switch to imaging encounter</button>
+      <button type="button" id="btn-switch-demo07">Switch to demo07 encounter</button>
+      <a id="return-ehr" href="/medx-hospital-ehr/">Return to simulated EHR</a>
+      <a href="/medx-demo/">Standalone MEDX demo</a>
+    </aside>
+    <main id="main">
+      <p id="status" class="status">Loading…</p>
+      <section id="view-home" class="view panel"></section>
+      <section id="view-timeline" class="view panel hidden"></section>
+      <section id="view-follow-up" class="view panel hidden"></section>
+      <section id="view-report" class="view panel hidden">
+        <div id="cited-passage" class="passage cited" data-testid="cited-passage"></div>
+      </section>
+    </main>
+    <script src="launch_callback.js" defer></script>
+    <script src="workbench.js" defer></script>
+  </body>
+</html>

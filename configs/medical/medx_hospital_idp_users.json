@@ -1,0 +1,14 @@
+{
+  "dr.radiologist@hospital-sim.local": {
+    "password": "synthetic-radiologist",
+    "name": "Dr. Riley Radiologist"
+  },
+  "dr.coordinator@hospital-sim.local": {
+    "password": "synthetic-coordinator",
+    "name": "Dr. Casey Coordinator"
+  },
+  "dr.revoked@hospital-sim.local": {
+    "password": "synthetic-revoked",
+    "name": "Dr. Revoked Imaging"
+  }
+}

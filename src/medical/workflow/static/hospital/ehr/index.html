@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SYNTHETIC Hospital EHR</title>
+    <link rel="stylesheet" href="/medx-demo/styles.css" />
+    <style>
+      .hidden { display: none !important; }
+      .ehr-panel { max-width: 52rem; margin: 1rem auto; padding: 1rem; }
+      .encounter-card { border: 1px solid #334; border-radius: 8px; padding: 1rem; margin: 0.75rem 0; }
+    </style>
+  </head>
+  <body>
+    <header class="banner">
+      <p class="synthetic-tag">SYNTHETIC HOSPITAL EHR — NOT FOR CLINICAL USE</p>
+      <h1>Simulated EHR (SMART launch source)</h1>
+    </header>
+    <main class="ehr-panel">
+      <section id="login-section">
+        <h2>Local identity provider</h2>
+        <label>Clinician <input id="username" value="dr.radiologist@hospital-sim.local" /></label>
+        <label>Password <input id="password" type="password" value="synthetic-radiologist" /></label>
+        <button type="button" id="btn-login">Sign in</button>
+      </section>
+      <section id="encounter-section" class="hidden">
+        <h2>Active encounters</h2>
+        <div class="encounter-card">
+          <h3>Imaging follow-up — amended chest imaging</h3>
+          <p>Encounter <code>enc-demo06-imaging-2026-02-18</code> · site <code>site-synthetic-hospital-01</code></p>
+          <button type="button" data-encounter="enc-demo06-imaging-2026-02-18" class="btn-launch">Open MEDX workbench</button>
+        </div>
+        <div class="encounter-card">
+          <h3>Ambulatory — demo07</h3>
+          <p>Encounter <code>enc-demo07-ambulatory-2026-03-05</code></p>
+          <button type="button" data-encounter="enc-demo07-ambulatory-2026-03-05" class="btn-launch secondary">
+            Launch alternate context
+          </button>
+        </div>
+        <p><a href="/medx-demo/">Standalone MEDX demo (fixture entry)</a></p>
+      </section>
+      <p id="status" class="status" role="status"></p>
+    </main>
+    <script src="ehr.js" defer></script>
+  </body>
+</html>
