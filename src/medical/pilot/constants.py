@@ -27,4 +27,5 @@ PROMPT_SCOPE: dict[int, str] = {
     27: "Measured readiness scorecard artifact",
     28: "Reviewer walkthrough documentation",
     29: "Hospital pilot gap register tied to evidence",
+    30: "Imaging follow-up silent pilot protocol, adjudication seals, and shadow engineering eval",
 }

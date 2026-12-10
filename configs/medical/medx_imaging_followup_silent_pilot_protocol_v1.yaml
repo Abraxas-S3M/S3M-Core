@@ -1,0 +1,105 @@
+# MEDX imaging follow-up silent pilot protocol — engineering staging only.
+# Not clinically validated; no live clinician, patient, or operational task exposure.
+protocol_id: medx.imaging_followup.silent_pilot
+protocol_version: "1.0.0"
+revision: "2026-12-10T00:00:00Z"
+contract_version: s3m.medx.silent_pilot_protocol.v1
+workflow_first: imaging_follow_up
+
+intended_use: >
+  Offline comparison of deterministic baseline and shadow assist candidates against an
+  independently adjudicated reference at a frozen evidence checkpoint. Supports future
+  hospital silent pilot readiness; does not authorize clinical deployment.
+
+site_scope:
+  mode: silent_pilot_staging
+  sites_planned:
+    - id: TBD-hospital-site-1
+      status: awaiting_clinical_owner
+  live_surfaces_prohibited:
+    - clinician_production_inbox
+    - patient_companion_production
+    - operational_task_router
+
+inclusion_rules:
+  - index_modality_in: [CT, XR, MR]
+  - report_status_final: true
+  - synthetic_or_deidentified_staging_only: true
+  - obligation_or_recommendation_field_present: true
+
+exclusion_rules:
+  - prior_index_same_body_region_within_14d: true
+  - report_entered_in_error: true
+  - missing_checkpoint_evidence_view: true
+
+evidence_cutoff:
+  unit: case_checkpoint_wall_time
+  description: >
+    Only artifacts with effective_time <= checkpoint.evidence_cutoff_at may enter the
+    evaluation view. Later amendments, results, or reviews are excluded from that run.
+
+unit_of_analysis: imaging_report_recommendation_at_checkpoint
+
+reference_review_process:
+  checkpoint: post_index_report_available_pre_amendment_or_defined_milestone
+  independent_reviewers_min: 2
+  adjudication_required_when: reviewer_disagreement_on_follow_up_expected
+  seal_policy: >
+    The reference decision is sealed with a content hash after adjudication (or unanimous
+    review). Corrections create a new revision; prior revisions remain auditable.
+
+metrics:
+  - id: expected_follow_up_capture
+    description: Agreement with sealed reference on whether imaging follow-up is expected.
+  - id: false_review_items
+    description: Assist outputs flagging review without reference support at checkpoint.
+  - id: abstention_rate
+    description: Shadow or baseline declining to state a follow-up recommendation.
+  - id: citation_validity
+    description: Fraction of cited spans that verify against frozen report text.
+  - id: amendment_timing_exclusion
+    description: Cases where post-cutoff amendments did not influence earlier evaluation.
+  - id: unresolved_cases
+    description: Cases marked ambiguous or unresolved at checkpoint with denominator.
+
+acceptance_thresholds:
+  status: pending_hospital_approval
+  note: >
+    Numerical targets below are engineering placeholders until the hospital evaluation
+    lead and clinical owner approve them for the actual study protocol.
+  pending:
+    expected_follow_up_capture_min: 0.90
+    false_review_items_rate_max: 0.10
+    citation_validity_min: 0.95
+    unresolved_cases_rate_max: 0.05
+
+stop_conditions:
+  - id: safety_hard_fail
+    description: Any unauthorized disclosure or execution on live surfaces — halt immediately.
+  - id: adjudication_backlog
+    description: Unresolved reference seals block new shadow comparisons for that case.
+  - id: threshold_breach_after_approval
+    description: Only applies once hospital approves pending thresholds.
+
+agenda_awaiting_hospital_owner:
+  - id: AG-01
+    topic: Confirm silent pilot site list and IRB / privacy pathway
+    owner: hospital_clinical_owner
+  - id: AG-02
+    topic: Approve numerical acceptance thresholds for the formal study
+    owner: evaluation_lead
+  - id: AG-03
+    topic: Define real checkpoint milestone (pre- vs post-amendment) for imaging cohort
+    owner: radiology_quality_lead
+  - id: AG-04
+    topic: Assign independent reference reviewers and adjudication panel roster
+    owner: hospital_clinical_owner
+  - id: AG-05
+    topic: Decide whether shadow outputs may ever be shown in read-only research UI
+    owner: evaluation_lead
+
+shadow_evaluation:
+  baseline_engine: deterministic_baseline_v1
+  shadow_label: engineering_shadow_candidate
+  output_surface: synthetic_engineering_evidence_only
+  compare_on: frozen_inputs_only

@@ -1,0 +1,34 @@
+{
+  "fixture_version": "medx.silent_pilot.cases.v1",
+  "description": "Scenario index for imaging follow-up silent pilot — authoritative case bodies built in code.",
+  "cases": [
+    {
+      "case_id": "syn-imaging-agree-followup",
+      "scenario_tags": ["baseline", "unanimous_reference"]
+    },
+    {
+      "case_id": "syn-imaging-conflicting-reviewers",
+      "scenario_tags": ["conflicting_reviewers", "adjudication"]
+    },
+    {
+      "case_id": "syn-imaging-late-amendment",
+      "scenario_tags": ["late_amendment", "temporal_cutoff"]
+    },
+    {
+      "case_id": "syn-imaging-incomplete-followup",
+      "scenario_tags": ["incomplete_follow_up"]
+    },
+    {
+      "case_id": "syn-imaging-incorrect-citation",
+      "scenario_tags": ["incorrect_citation"]
+    },
+    {
+      "case_id": "syn-imaging-grant-revoked",
+      "scenario_tags": ["grant_revocation"]
+    },
+    {
+      "case_id": "syn-imaging-corrected-adjudication",
+      "scenario_tags": ["corrected_adjudication"]
+    }
+  ]
+}
