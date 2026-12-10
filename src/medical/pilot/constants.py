@@ -28,4 +28,5 @@ PROMPT_SCOPE: dict[int, str] = {
     28: "Reviewer walkthrough documentation",
     29: "Hospital pilot gap register tied to evidence",
     30: "Batch rehearsal handoff: demo06 dependency map, baseline verification gate for Prompts 31–50",
+    31: "Imaging follow-up silent pilot protocol, adjudication seals, and shadow engineering eval",
 }
