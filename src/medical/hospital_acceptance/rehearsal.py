@@ -37,6 +37,7 @@ from src.medical.hospital_acceptance.site_contract import (
     verify_site_conformance,
 )
 from src.medical.hospital_acceptance.store_layout import HospitalAcceptanceLayout, default_hospital_layout
+from src.medical.hospital_acceptance.workbench_bridge import bridge_summary_placeholder
 
 
 class HospitalAcceptanceRehearsal:
@@ -215,9 +216,17 @@ class HospitalAcceptanceRehearsal:
             "data_flow_inventory": _data_flow_inventory(),
             "browser_evidence": {
                 "status": "available_when_demo_running",
-                "url": "http://127.0.0.1:8765/medx-demo/",
-                "note": "Launch run_medx_demo.py against pet_workflow_stores profile DB for manual walkthrough",
+                "standalone_demo_url": "http://127.0.0.1:8765/medx-demo/",
+                "simulated_ehr_url": "http://127.0.0.1:8765/medx-hospital-ehr/",
+                "hospital_workbench_url": "http://127.0.0.1:8765/medx-hospital-workbench/",
+                "launch_command": (
+                    "PYTHONPATH=. python3 scripts/medical/run_medx_demo.py "
+                    "--db data/medx_hospital_acceptance/hospital-acceptance/pet_workflow_stores/demo.sqlite3"
+                ),
+                "idp_fixture_user": "dr.radiologist@hospital-sim.local",
+                "note": "After demo06 seed via synthetic-case routes, use simulated EHR launch — workbench reads authoritative case.",
             },
+            "hospital_workbench_bridge": bridge_summary_placeholder(),
             "behaviors_unverified": [],
         }
         failed_count = sum(1 for c in checks if not c.get("passed"))

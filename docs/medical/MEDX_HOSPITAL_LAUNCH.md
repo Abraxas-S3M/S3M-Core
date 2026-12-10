@@ -76,7 +76,10 @@ Browser:
 | GET | `/workbench/home` | Workbench shell metadata |
 | GET | `/workbench/timeline` | Timeline for session patient |
 | GET | `/workbench/follow-up` | Follow-up obligations |
-| GET | `/workbench/amended-report` | Cited passage for demo06 amended imaging |
+| GET | `/workbench/amended-report` | Cited passage + PET source revision for demo06 amended imaging |
+| GET | `/workbench/case-correlation` | Demo06 fixture digests, obligation id map, principal grants |
+| GET | `/workbench/follow-up/obligations/{obligation_id}` | Open mapped obligation by stable id (fail closed on mismatch) |
+| GET | `/workbench/patient-responses` | Integrated patient companion contributions for session patient |
 
 ## Tests
 
