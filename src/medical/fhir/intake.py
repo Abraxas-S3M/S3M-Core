@@ -22,6 +22,7 @@ from src.medical.fhir.references import (
 )
 from src.medical.fhir.store import MedxIntakeStore, content_digest, get_intake_store
 from src.medical.fhir.validate import (
+    INTAKE_OPTIONAL_RESOURCE_TYPES,
     INTAKE_RESOURCE_TYPES,
     validate_bundle_import_envelope,
     validate_intake_bundle_shape,
@@ -367,7 +368,7 @@ def _single_patient(entries: List[Mapping[str, Any]]) -> Optional[Dict[str, Any]
 
 
 def _unsupported_types(entries: List[Mapping[str, Any]]) -> Set[str]:
-    allowed = set(INTAKE_RESOURCE_TYPES)
+    allowed = set(INTAKE_RESOURCE_TYPES) | set(INTAKE_OPTIONAL_RESOURCE_TYPES)
     found: Set[str] = set()
     for entry in entries:
         res = entry.get("resource") or {}

@@ -22,6 +22,7 @@ from src.api.medical_workflow_demo_routes import ClinicianReviewRequest
 from src.api.medical_patient_companion_routes import patient_companion_router
 from src.api.medical_pilot_routes import pilot_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
+from src.api.medical_care_episode_routes import care_episode_router
 from src.medical.follow_up.service import get_follow_up_inbox_service
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
 from src.medical.workflow.access import (
@@ -87,6 +88,7 @@ from src.medical.workflow.service import (
 workflow_router = APIRouter(prefix="/workflow", tags=["MEDX Workflow"])
 workflow_router.include_router(findings_router)
 workflow_router.include_router(synthetic_case_router)
+workflow_router.include_router(care_episode_router)
 workflow_router.include_router(patient_companion_router)
 workflow_router.include_router(pilot_router)
 
