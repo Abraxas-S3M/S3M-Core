@@ -168,6 +168,12 @@ def test_process_all_pending_moves_requests_to_approved_and_rejected(tmp_path: P
     assert connector.exists("grok-verdicts/rejected/artifacts/fail-1.json")
 
 
+def test_oracle_default_model_is_config_driven(tmp_path: Path) -> None:
+    connector = _build_connector(tmp_path)
+    oracle = GrokValidationOracle(mode="offline", object_storage_connector=connector)
+    assert oracle.xai_model == "grok-4.3"
+
+
 def test_api_mode_parses_response_into_verdict(monkeypatch, tmp_path: Path) -> None:
     connector = _build_connector(tmp_path)
 
@@ -189,7 +195,10 @@ def test_api_mode_parses_response_into_verdict(monkeypatch, tmp_path: Path) -> N
                 ]
             }
 
-    def _fake_post(*args, **kwargs):
+    captured: dict = {}
+
+    def _fake_post(url, *args, **kwargs):
+        captured["json"] = kwargs.get("json")
         return _Response()
 
     monkeypatch.setattr(grok_oracle_module.requests, "post", _fake_post)
@@ -206,6 +215,7 @@ def test_api_mode_parses_response_into_verdict(monkeypatch, tmp_path: Path) -> N
 
     verdict = oracle.evaluate_artifact(request)
 
+    assert captured["json"]["model"] == "grok-4.3"
     assert verdict.oracle_mode == "api"
     assert verdict.passed is True
     assert verdict.score == pytest.approx(0.8068, abs=1e-4)
