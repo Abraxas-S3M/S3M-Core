@@ -274,6 +274,59 @@ def produce_invalid_fixture(
     )
 
 
+def produce_review_germline_laboratory_report(
+    *,
+    registration: ProducerRegistration,
+    snapshot: TrustedEvidenceSnapshot,
+    purpose: str,
+) -> SpecialistProducerContract:
+    """Deterministic germline lab review stub — cites snapshot modalities only (no orders)."""
+    payload = snapshot.payload or {}
+    summary = str(payload.get("summary") or payload.get("report_text") or "").strip()
+    if not summary:
+        return SpecialistProducerContract(
+            contract_version=CONTRACT_VERSION,
+            bounded_task="review_germline_laboratory_report",
+            purpose=purpose,
+            tenant_id=snapshot.tenant_id,
+            patient_id=snapshot.patient_id,
+            evidence_snapshot_id=snapshot.snapshot_id,
+            authorized_evidence_snapshot={"source_revision_keys": list(snapshot.source_revision_keys)},
+            producer_id=registration.producer_id,
+            producer_version=registration.producer_version,
+            abstention_reasons=["insufficient_germline_report_text"],
+        )
+    finding = CandidateFinding(
+        external_id=f"germline-review-{snapshot.snapshot_id}",
+        summary=(
+            "Synthetic germline laboratory assertions recorded for clinician review; "
+            "no treatment or medication orders are implied."
+        ),
+        confidence=0.6,
+    )
+    anchors = [_anchor_from_revision_key(k, tenant_id=snapshot.tenant_id) for k in snapshot.source_revision_keys[:1]]
+    return SpecialistProducerContract(
+        contract_version=CONTRACT_VERSION,
+        bounded_task="review_germline_laboratory_report",
+        purpose=purpose,
+        tenant_id=snapshot.tenant_id,
+        patient_id=snapshot.patient_id,
+        evidence_snapshot_id=snapshot.snapshot_id,
+        authorized_evidence_snapshot={"source_revision_keys": list(snapshot.source_revision_keys)},
+        producer_id=registration.producer_id,
+        producer_version=registration.producer_version,
+        candidate_findings=[finding],
+        source_anchors=anchors,
+        citation_edges=[
+            CitationEdge(
+                edge_type="derived_from",
+                from_finding_external_id=finding.external_id,
+                to_anchor_path=anchors[0].path if anchors else "unknown",
+            )
+        ],
+    )
+
+
 def produce_fallback_timeout_stub(
     *,
     registration: ProducerRegistration,
@@ -332,6 +385,12 @@ def dispatch_deterministic_producer(
             snapshot=snapshot,
             purpose=purpose,
             task_params=dict(task_params or {}),
+        )
+    if task_id == "review_germline_laboratory_report":
+        return produce_review_germline_laboratory_report(
+            registration=registration,
+            snapshot=snapshot,
+            purpose=purpose,
         )
     return SpecialistProducerContract(
         contract_version=CONTRACT_VERSION,

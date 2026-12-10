@@ -127,15 +127,14 @@ def test_malformed_observation_value_rejected(store: MedxIntakeStore) -> None:
 def test_unsupported_resource_type_rejected(store: MedxIntakeStore) -> None:
     env = load_fixture_envelope(str(_ORIGINAL))
     bad = copy.deepcopy(env)
-    bad["import_idempotency_key"] = "demo06-encounter"
+    bad["import_idempotency_key"] = "demo06-claim-out-of-scope"
     bad["bundle"]["entry"].append(
         {
             "resource": {
-                "resourceType": "Encounter",
-                "id": "enc-1",
-                "status": "finished",
-                "class": {"code": "AMB"},
-                "subject": {"reference": "Patient/patient-demo-06"},
+                "resourceType": "Claim",
+                "id": "claim-1",
+                "status": "active",
+                "patient": {"reference": "Patient/patient-demo-06"},
             }
         }
     )

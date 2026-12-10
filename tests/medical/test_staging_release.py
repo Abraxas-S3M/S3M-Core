@@ -23,9 +23,11 @@ _ENV = {
 }
 
 
-@pytest.fixture()
-def release_dir(tmp_path: Path) -> Path:
-    out = tmp_path / "release"
+@pytest.fixture(scope="module")
+def release_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """One synthetic package per module — packaging copies large fixture trees."""
+    root = tmp_path_factory.mktemp("staging_release")
+    out = root / "release"
     package_staging_release(out)
     return out
 
@@ -39,6 +41,7 @@ def test_package_manifest_and_integrity(release_dir: Path) -> None:
     assert ok["ok"] is True
 
 
+@pytest.mark.slow
 def test_clean_install_and_recovery(release_dir: Path, tmp_path: Path) -> None:
     store = tmp_path / "site"
     installed = install_clean(release_dir, store, env=_ENV)
@@ -50,6 +53,7 @@ def test_clean_install_and_recovery(release_dir: Path, tmp_path: Path) -> None:
     assert recovery["checks"]["finding_id"]["match"] is True
 
 
+@pytest.mark.slow
 def test_upgrade_from_prior_store(release_dir: Path, tmp_path: Path) -> None:
     store = tmp_path / "prior"
     seed_prior_store_v090(store)
@@ -100,6 +104,7 @@ def test_incomplete_release_and_policy_mismatch(release_dir: Path) -> None:
     manifest_path.write_text(raw, encoding="utf-8")
 
 
+@pytest.mark.slow
 def test_backup_restore_preserves_recovery(release_dir: Path, tmp_path: Path) -> None:
     store = tmp_path / "site"
     install_clean(release_dir, store, env=_ENV)
