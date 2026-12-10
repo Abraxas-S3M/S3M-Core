@@ -1,6 +1,6 @@
 # MEDX Prompts 31–40 — dependency map
 
-**Verified main:** `b6797485cefc7101e6306dfbcaf317c782da024b`  
+**Verified main:** `a5bda04612fe31a4fdc89942a59ac8ff81b599a7`  
 **Baseline command:** `PYTHONPATH=. python3 scripts/medical/run_medx_verification_checkpoint.py --baseline`
 
 Legend: **verified** = authoritative demo06 or production workflow path with tests; **fixture-only** = isolated demo app / scripts / in-memory routes; **missing** = gap register item or not implemented on main.
@@ -54,9 +54,9 @@ Prompt numbers 31–40 group engineering deliverables landed before Prompt 30's 
 
 | | |
 |--|--|
-| **Status** | **fixture-only** (UI + demo routes; demo06 review path is API/service verified) |
-| **Implementation** | Static `src/medical/workflow/static/`, `src/api/medical_workflow_demo_routes.py` (multimodal, route-decision review) |
-| **Shared server** | Findings/reviews/follow-up on `medical_workflow_routes.py`; demo06 reviews via synthetic-case routes |
+| **Status** | **verified** hospital launch workbench reads authoritative demo06 (standalone `/medx-demo/` remains fixture UI) |
+| **Implementation** | `src/medical/workflow/hospital_launch/`, static `src/medical/workflow/static/hospital/` |
+| **Shared server** | Findings/reviews/follow-up via `medx_hospital_launch` principal; demo06 writes still `synthetic-case/demo06/*` |
 | **Tests** | `tests/medical/test_multimodal_review.py`, `tests/medical/test_specialist_clinician_review.py`, `tests/medical/test_workflow_demo_sequence.py` (all use `create_medx_demo_app()`) |
 | **Later prompts blocked if missing** | Unified clinician inbox UI wiring patient companion inline (Prompt 43) |
 
@@ -121,7 +121,7 @@ Prompt numbers 31–40 group engineering deliverables landed before Prompt 30's 
 | Live hospital FHIR OAuth + PHI intake | missing | Prompt 45+, hospital pilot |
 | MedGemma / inference execution | missing (`admission.inference_enabled=false`) | Prompt 44–48 shadow vs model |
 | OHIF / MONAI live DICOM | missing (SVG fixtures only) | Prompt 49 imaging pilot |
-| Clinician demo inbox ↔ companion requests inline | missing | Prompt 43 UI integration |
+| Clinician demo inbox ↔ companion requests inline | partial (hospital workbench `patient-responses`; pilot thread still separate) | Prompt 43 full inbox UI |
 | SMART on FHIR patient companion | missing | Prompt 46 |
 
 Evidence: `src/medical/pilot/scorecard.py` → `known_gaps_hospital_pilot`.
