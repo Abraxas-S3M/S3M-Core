@@ -944,9 +944,96 @@ class MedxPersistenceStore:
                 flagged += 1
         return flagged
 
+    def insert_model_gateway_decision(
+        self,
+        *,
+        request_id: str,
+        tenant_id: str,
+        task_id: str,
+        data_class: str,
+        strategy: str,
+        status: str,
+        decision: Dict[str, Any],
+        response: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        with self.transaction() as conn:
+            conn.execute(
+                """
+                INSERT INTO model_gateway_decisions (
+                    request_id, tenant_id, task_id, data_class, strategy, status,
+                    decision_json, response_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+                """,
+                (
+                    request_id,
+                    tenant_id,
+                    task_id,
+                    data_class,
+                    strategy,
+                    status,
+                    json.dumps(decision, sort_keys=True),
+                    json.dumps(response, sort_keys=True) if response is not None else None,
+                    _utc_now(),
+                ),
+            )
+
+    def get_model_gateway_decision(self, request_id: str) -> Optional[Dict[str, Any]]:
+        row = self._conn.execute(
+            "SELECT * FROM model_gateway_decisions WHERE request_id = ?;",
+            (request_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        out = dict(row)
+        out["decision"] = json.loads(str(out.pop("decision_json")))
+        raw_response = out.pop("response_json")
+        out["response"] = json.loads(raw_response) if raw_response else None
+        return out
+
+    def add_provider_spend(
+        self,
+        *,
+        tenant_id: str,
+        provider_id: str,
+        month_key: str,
+        delta_usd: float,
+    ) -> float:
+        with self.transaction() as conn:
+            conn.execute(
+                """
+                INSERT INTO model_gateway_provider_spend (tenant_id, provider_id, month_key, spend_usd)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(tenant_id, provider_id, month_key) DO UPDATE SET
+                    spend_usd = spend_usd + excluded.spend_usd;
+                """,
+                (tenant_id, provider_id, month_key, delta_usd),
+            )
+            row = conn.execute(
+                """
+                SELECT spend_usd FROM model_gateway_provider_spend
+                WHERE tenant_id = ? AND provider_id = ? AND month_key = ?;
+                """,
+                (tenant_id, provider_id, month_key),
+            ).fetchone()
+        return float(row[0]) if row else 0.0
+
+    def list_provider_spend(
+        self, *, tenant_id: str, month_key: str
+    ) -> Dict[str, float]:
+        rows = self._conn.execute(
+            """
+            SELECT provider_id, spend_usd FROM model_gateway_provider_spend
+            WHERE tenant_id = ? AND month_key = ?;
+            """,
+            (tenant_id, month_key),
+        ).fetchall()
+        return {str(row["provider_id"]): float(row["spend_usd"]) for row in rows}
+
     def reset_all(self) -> None:
         with self.transaction() as conn:
             for table in (
+                "model_gateway_provider_spend",
+                "model_gateway_decisions",
                 "arbitration_reconsideration",
                 "arbitration_records",
                 "arbitration_comparisons",

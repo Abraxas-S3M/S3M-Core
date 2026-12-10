@@ -142,12 +142,19 @@ def test_cli_exit_codes(case, tmp_path) -> None:
     rng, _, _, key, b = case
     good = tmp_path / "good.json"
     good.write_text(json.dumps(b))
-    args = ["verify", str(good), "--evidence-key", public_key_b64(key),
-            "--receipt-key", rng.state.signer.public_key_b64]
-    assert pg.main(args) == 0
+    ev_key = public_key_b64(key)
+    rcpt_key = rng.state.signer.public_key_b64
+    # Use ``option=value`` so base64 keys that start with ``-`` are not parsed as flags (pytest 9+).
+    verify_args = [
+        "verify",
+        str(good),
+        f"--evidence-key={ev_key}",
+        f"--receipt-key={rcpt_key}",
+    ]
+    assert pg.main(verify_args) == 0
     bad = copy.deepcopy(b)
     bad["report"]["outcome"] = "verified-by-hand"
     badp = tmp_path / "bad.json"
     badp.write_text(json.dumps(bad))
-    assert pg.main(["verify", str(badp), *args[2:]]) == 2
+    assert pg.main(["verify", str(badp), f"--evidence-key={ev_key}", f"--receipt-key={rcpt_key}"]) == 2
 

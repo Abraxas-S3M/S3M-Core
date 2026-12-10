@@ -1,0 +1,8 @@
+{
+  "dataset_id": "followup_reports_v1",
+  "data_tag": "SYNTHETIC",
+  "adjudication_status": "PENDING RADIOLOGIST ADJUDICATION",
+  "reports_file": "reports.jsonl",
+  "gold_file": "gold_labels.json",
+  "description": "Synthetic radiology reports for follow-up extraction eval; gold is engineering draft only."
+}

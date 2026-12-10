@@ -465,6 +465,10 @@ class MedxSpecialistReviewService:
 
         follow_up_result: Optional[dict[str, Any]] = None
         if follow_up and follow_up.get("propose_follow_up"):
+            if action not in {ClinicianReviewAction.ACCEPT, ClinicianReviewAction.CORRECT}:
+                # Rejected or dismissed drafts must not reopen follow-up obligations.
+                follow_up = None
+        if follow_up and follow_up.get("propose_follow_up"):
             migrate_schema()
             migrate_demo = get_medx_workflow_connection()
             reason = str(follow_up.get("reason") or "Reviewed finding requires follow-up obligation.")

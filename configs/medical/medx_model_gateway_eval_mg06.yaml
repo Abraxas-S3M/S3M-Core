@@ -1,0 +1,14 @@
+# MG-06 offline provider eval scores — gate routing eligibility (not a live release gate).
+policy_id: medx.model_gateway.eval_mg06
+policy_version: 1
+description: Minimum eval scores referenced by medx_model_routing.yaml min_eval_score constraints.
+
+provider_eval_scores:
+  s3m.medgemma_2_e4b: 0.86
+  s3m.medgemma_2_26b: 0.84
+  s3m.det.summarize_amended_report: 0.92
+  s3m.det.source_discrepancy: 0.91
+  s3m.det.checkpoint_delta: 0.90
+  s3m.det.summarize_amended_report_fallback: 0.70
+  external.fixture_shadow_summarizer: 0.82
+  external.fixture_vendor_b: 0.80

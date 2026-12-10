@@ -40,3 +40,7 @@ data/medical/**/*.sqlite
 data/medical/**/*.sqlite3
 data/medical/pilot/backups/
 data/medical/pilot/*.json
+
+# Model gateway eval scorecards (regenerated locally)
+artifacts/medical/eval/
+reports/medx_specialist_routing_eval.json

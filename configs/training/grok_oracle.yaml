@@ -1,0 +1,3 @@
+# Grok validation oracle — xAI model id for API mode (not MEDX clinical path).
+default_model: grok-4.3
+api_base_url: https://api.x.ai/v1/chat/completions
