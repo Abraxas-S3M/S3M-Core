@@ -312,6 +312,12 @@ def import_fhir_bundle_envelope(
                 intake_key=intake_key,
                 predecessor_revision_key=pred,
             )
+            _apply_terminology_mapping_if_enabled(
+                resource=res,
+                source_adapter_id=source_adapter_id,
+                patient_binding_id=patient_binding_id,
+                intake_key=intake_key,
+            )
             if rt == "DiagnosticReport" and isinstance(proj, dict):
                 workflow_out = route_import_workflow(
                     store,
@@ -439,6 +445,31 @@ def _unresolved_result_refs(res: Mapping[str, Any], index: ReferenceIndex) -> Li
                 continue
             missing.append(ref or "<empty>")
     return missing
+
+
+def _apply_terminology_mapping_if_enabled(
+    *,
+    resource: Mapping[str, Any],
+    source_adapter_id: str,
+    patient_binding_id: str,
+    intake_key: str,
+) -> None:
+    """Optional site terminology derivation — failures are non-fatal to intake commit."""
+    block = intake_config().get("terminology_mapping") or {}
+    if not (isinstance(block, dict) and block.get("enabled")):
+        return
+    try:
+        from src.medical.fhir.terminology.service import get_site_terminology_service
+
+        svc = get_site_terminology_service()
+        svc.apply_resource(
+            resource=dict(resource),
+            source_adapter_id=source_adapter_id,
+            patient_binding_id=patient_binding_id,
+            intake_key=intake_key,
+        )
+    except Exception:
+        return
 
 
 def _store_resource(
