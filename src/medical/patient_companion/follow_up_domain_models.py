@@ -55,6 +55,8 @@ class InformationRequest:
     created_at: str
     updated_at: str
     clinician_notes: str = ""
+    preferred_locale: str = "en"
+    locale_wordings: Dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -71,6 +73,8 @@ class InformationRequest:
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "clinician_notes": self.clinician_notes,
+            "preferred_locale": self.preferred_locale,
+            "locale_wordings": dict(self.locale_wordings or {}),
         }
 
 

@@ -35,6 +35,13 @@ def patient_scope_from_principal(principal: MedxWorkflowPrincipal) -> str:
 def assert_patient_actor(principal: MedxWorkflowPrincipal, patient_id: str) -> None:
     reject_impersonation(principal, None)
     require_patient_respond(principal)
+    if principal.has_capability(MedxCapability.PATIENT_CONTRIBUTE):
+        from src.medical.patient_companion.binding import resolve_verified_binding
+
+        binding = resolve_verified_binding(principal)
+        if binding.patient_id != (patient_id or "").strip():
+            raise HTTPException(status_code=403, detail="Patient actor may only act as verified binding")
+        return
     require_patient(principal, patient_id)
     scoped = patient_scope_from_principal(principal)
     if scoped != patient_id:

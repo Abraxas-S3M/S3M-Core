@@ -1,6 +1,7 @@
 const FIXTURE_TOKEN = "medx-synthetic-fixture-v1";
 const ACTOR = "synthetic-patient-demo";
 const API = "/api/medx/workflow/patient-companion/demo";
+const WORKFLOW_DEMO = "/api/medx/workflow/demo";
 
 function headers() {
   return {
@@ -87,10 +88,40 @@ function renderEntries(rows) {
   });
 }
 
+let activeInfoRequest = null;
+
+function selectedLocale() {
+  return document.getElementById("locale-select").value || "en";
+}
+
+function applyLocaleWording(item) {
+  const req = item?.request || {};
+  const wordings = req.locale_wordings || {};
+  const locale = selectedLocale();
+  const text = wordings[locale] || req.patient_visible_wording || "";
+  const el = document.getElementById("request-wording");
+  el.textContent = text;
+  el.dir = locale === "ar" ? "rtl" : "ltr";
+  document.getElementById("info-phase").textContent = `Phase: ${req.patient_phase || "—"}`;
+  activeInfoRequest = req;
+}
+
+async function loadInfoRequests(patientId) {
+  const res = await fetch(
+    `${WORKFLOW_DEMO}/patient-companion/follow-up/home?patient_id=${encodeURIComponent(patientId)}`,
+    { headers: headers() }
+  );
+  if (!res.ok) return;
+  const home = await res.json();
+  const first = (home.information_requests || [])[0];
+  if (first) applyLocaleWording(first);
+}
+
 async function loadSession() {
   const session = await api("/session");
   document.getElementById("session-meta").textContent =
     `Bound patient ${session.patient_id} (binding ${session.binding_id})`;
+  await loadInfoRequests(session.patient_id);
   return session;
 }
 
@@ -157,6 +188,41 @@ document.getElementById("submit-form").addEventListener("submit", async (ev) => 
   } catch (e) {
     setStatus("Submit failed", "state-restricted");
     errEl.textContent = String(e.message || e);
+  }
+});
+
+document.getElementById("locale-select").addEventListener("change", () => {
+  const pid = document.getElementById("session-meta").textContent.match(/patient ([^\s]+)/);
+  if (pid) loadInfoRequests(pid[1]);
+});
+
+document.getElementById("info-response-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!activeInfoRequest?.request_id) {
+    setStatus("No active information request.", "state-restricted");
+    return;
+  }
+  const body = document.getElementById("info-response-body").value.trim();
+  if (!body) return;
+  try {
+    const session = await api("/session");
+    const res = await fetch(
+      `${WORKFLOW_DEMO}/patient-companion/follow-up/requests/${activeInfoRequest.request_id}/responses`,
+      {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({
+          body,
+          command_key: `info-${Date.now()}`,
+          patient_id: session.patient_id,
+        }),
+      }
+    );
+    if (!res.ok) throw new Error(await res.text());
+    setStatus("Response recorded — awaiting care-team review.", "state-ready");
+    await loadInfoRequests(session.patient_id);
+  } catch (e) {
+    setStatus(String(e.message || e), "state-restricted");
   }
 });
 

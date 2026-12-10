@@ -36,7 +36,13 @@
     </div>
     <header class="toolbar">
       <h1>My contributions</h1>
+      <label for="locale-select">Language</label>
+      <select id="locale-select" aria-label="Request language">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
       <div id="session-meta"></div>
+      <div id="request-wording" class="panel" dir="auto"></div>
       <div id="status" class="status" aria-live="polite"></div>
     </header>
     <main>
@@ -79,6 +85,15 @@
           <button type="submit">Submit</button>
           <p id="form-errors" class="err" role="alert"></p>
         </form>
+      </section>
+      <section aria-labelledby="info-req-heading">
+        <h2 id="info-req-heading">Care team request</h2>
+        <form id="info-response-form">
+          <label for="info-response-body">Your response</label>
+          <textarea id="info-response-body" rows="3" required></textarea>
+          <button type="submit" id="btn-info-submit">Submit response</button>
+        </form>
+        <p id="info-phase" class="status" role="status"></p>
       </section>
       <section aria-labelledby="recent-heading">
         <h2 id="recent-heading">Recent entries</h2>

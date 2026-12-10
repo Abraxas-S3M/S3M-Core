@@ -192,6 +192,8 @@ def _request_from_dict(data: Dict[str, Any]) -> InformationRequest:
         created_at=str(data["created_at"]),
         updated_at=str(data["updated_at"]),
         clinician_notes=str(data.get("clinician_notes") or ""),
+        preferred_locale=str(data.get("preferred_locale") or "en"),
+        locale_wordings=dict(data.get("locale_wordings") or {}),
     )
 
 

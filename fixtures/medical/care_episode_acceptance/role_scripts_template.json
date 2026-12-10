@@ -1,0 +1,23 @@
+{
+  "synthetic_label": "SYNTHETIC_MEDX_CARE_EPISODE_BROWSER_ACCEPTANCE",
+  "clinician": {
+    "entry": "/medx-hospital-ehr/",
+    "idp_username": "dr.radiologist@hospital-sim.local",
+    "encounter_id": "enc-demo06-imaging-2026-02-18"
+  },
+  "coordinator": {
+    "entry": "/medx-demo/",
+    "fixture_actor": "care-team-coordinator",
+    "keyboard": ["h", "g"]
+  },
+  "patient": {
+    "entry": "/medx-patient-demo/",
+    "fixture_actor": "synthetic-patient-demo",
+    "preferred_locales": ["en", "ar"]
+  },
+  "operator": {
+    "entry": "/medx-operator-demo/",
+    "fixture_actor": "demo-operator",
+    "keyboard": ["r", "s", "p"]
+  }
+}

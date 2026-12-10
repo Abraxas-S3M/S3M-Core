@@ -650,3 +650,90 @@ async def medx_demo_withdraw_patient_sharing(
         },
     )
     return {"synthetic": True, "revoked_grant": revised.to_public_dict()}
+
+
+class FollowUpActionBody(BaseModel):
+    action: str = Field(..., min_length=1, max_length=64)
+    obligation_id: Optional[str] = None
+    proposed_owner_id: Optional[str] = None
+    command_key: Optional[str] = None
+    expected_revision: Optional[int] = Field(default=None, ge=1)
+    role: Optional[str] = None
+    patient_id: Optional[str] = None
+    finding_id: Optional[str] = None
+    owner_id: Optional[str] = None
+
+
+@demo_router.post("/follow-up/actions")
+async def medx_demo_follow_up_action(
+    req: FollowUpActionBody,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.medical.follow_up.service import get_follow_up_inbox_service
+    from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
+    from src.medical.workflow.access import dispatch_follow_up_action
+
+    payload = req.model_dump(exclude_none=True)
+    return dispatch_follow_up_action(
+        principal=principal,
+        router=FollowUpWorkflowRouter(get_follow_up_inbox_service()),
+        service=get_follow_up_inbox_service(),
+        payload=payload,
+    )
+
+
+@demo_router.get("/care-episode/state")
+async def medx_demo_care_episode_state(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.medical.care_episode_acceptance.constants import SYNTHETIC_OBLIGATION_SHIFT_ID, SYNTHETIC_TASK_ID
+    from src.medical.follow_up.service import get_follow_up_inbox_service
+
+    inbox = get_follow_up_inbox_service().get_obligation(SYNTHETIC_OBLIGATION_SHIFT_ID)
+    return {
+        "synthetic": True,
+        "fixture_actor": principal.actor_id,
+        "stable_task_id": SYNTHETIC_TASK_ID,
+        "shift_obligation": inbox,
+    }
+
+
+@demo_router.post("/care-episode/operator/restore")
+async def medx_demo_operator_restore(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    """Restore paused synthetic site processing and preserve handoff identifiers."""
+    import os
+
+    from src.medical.fhir.staging_config import clear_fhir_staging_local_config_cache
+    from src.medical.fhir.staging_operator_snapshot import build_operator_site_snapshot
+    from src.medical.fhir.staging_checkpoint import get_staging_checkpoint_store
+    from src.medical.synthetic_case.constants import DEMO06_CASE_ID, WORKFLOW_FINDING_ID
+    from src.medical.synthetic_case.service import SyntheticCaseService
+
+    if not principal.has_capability(MedxCapability.IMPORT):
+        raise HTTPException(status_code=403, detail="operator restore requires import capability")
+    os.environ.pop("S3M_MEDX_FHIR_STAGING_OPERATIONAL_STATUS", None)
+    clear_fhir_staging_local_config_cache()
+    case = SyntheticCaseService()
+    recovered = case.process_pending_handoffs()
+    snapshot_before = build_operator_site_snapshot(get_staging_checkpoint_store(), case_service=case)
+    retry = case.process_pending_handoffs()
+    handoff = case._handoff
+    mapped = handoff.resolve_identifier(
+        case_id=DEMO06_CASE_ID,
+        logical_role="finding_legacy_seed",
+        store_name="workflow_findings_mapped",
+    )
+    return {
+        "synthetic": True,
+        "restored_by": principal.actor_id,
+        "site_state_before": snapshot_before.get("site_observable_state"),
+        "recovered_handoffs": recovered,
+        "retry_handoffs": retry,
+        "preserved_identities": {
+            "demo_task_id": default_demo_task_id(),
+            "workflow_finding_id": WORKFLOW_FINDING_ID,
+            "finding_legacy_mapped": mapped,
+        },
+    }

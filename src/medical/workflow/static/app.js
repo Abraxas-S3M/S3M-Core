@@ -49,6 +49,7 @@ function showView(name) {
 }
 
 let multimodalState = null;
+let careEpisodeShift = null;
 
 function authHeadersOnly() {
   const actor = document.getElementById("actor-select").value;
@@ -489,6 +490,55 @@ document.getElementById("btn-transfer").addEventListener("click", () =>
     })
   )
 );
+
+async function loadCareEpisodeShiftState() {
+  careEpisodeShift = await api("/care-episode/state");
+  const ob = careEpisodeShift.shift_obligation || {};
+  const shiftEl = document.getElementById("shift-status");
+  if (shiftEl) {
+    const pending = ob.pending_transfer || null;
+    shiftEl.textContent = pending
+      ? `Shift transfer pending → ${pending.proposed_owner_id} (owner ${ob.accountable_owner_id})`
+      : `Shift obligation ${ob.obligation_id || "—"} owned by ${ob.accountable_owner_id || "—"}`;
+  }
+}
+
+document.getElementById("btn-shift-propose").addEventListener("click", () =>
+  runAction(async () => {
+    if (!careEpisodeShift) await loadCareEpisodeShiftState();
+    const ob = careEpisodeShift.shift_obligation;
+    return api("/follow-up/actions", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "propose_transfer",
+        obligation_id: ob.obligation_id,
+        proposed_owner_id: "care-team-coordinator",
+        expected_revision: ob.revision,
+        command_key: `shift-propose-${Date.now()}`,
+        role: "clinician",
+      }),
+    }).then(loadCareEpisodeShiftState);
+  })
+);
+
+document.getElementById("btn-shift-accept").addEventListener("click", () =>
+  runAction(async () => {
+    if (!careEpisodeShift) await loadCareEpisodeShiftState();
+    const ob = careEpisodeShift.shift_obligation;
+    const rev = ob.revision + (ob.pending_transfer ? 1 : 0);
+    document.getElementById("actor-select").value = "care-team-coordinator";
+    return api("/follow-up/actions", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "accept_transfer",
+        obligation_id: ob.obligation_id,
+        expected_revision: rev,
+        command_key: `shift-accept-${Date.now()}`,
+        role: "clinician",
+      }),
+    }).then(loadCareEpisodeShiftState);
+  })
+);
 function escapeHtml(text) {
   return String(text)
     .replace(/&/g, "&amp;")
@@ -569,6 +619,8 @@ document.addEventListener("keydown", (ev) => {
     p: "btn-replay",
     a: "btn-ack",
     t: "btn-transfer",
+    h: "btn-shift-propose",
+    g: "btn-shift-accept",
     c: "btn-close",
     i: "btn-refresh-multimodal",
     v: "btn-load-review",
@@ -585,6 +637,7 @@ async function boot() {
   try {
     meta = await api("/meta");
     await refreshAll();
+    await loadCareEpisodeShiftState().catch(() => {});
   } catch (e) {
     setStatus("Failed to load demo. Is workflow enabled?", "error");
   }
