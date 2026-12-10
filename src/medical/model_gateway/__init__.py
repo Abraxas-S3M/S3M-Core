@@ -14,8 +14,10 @@ from src.medical.model_gateway.models import (
     ProviderKind,
 )
 from src.medical.model_gateway.policy import EgressPolicy, load_egress_policy
+from src.medical.model_gateway.repo_secrets import scan_repo_for_credential_patterns
 from src.medical.model_gateway.routing_models import GatewayRequestStatus, RoutingStrategy
 from src.medical.model_gateway.service import MedxModelGatewayService, get_medx_model_gateway_service
+from src.medical.model_gateway.suite import run_medical_suite_offline_exercise
 from src.medical.model_gateway.tasks import (
     TASK_EXTRACT_IMAGING_FOLLOWUP,
     FollowUpExtractionInput,
@@ -41,4 +43,6 @@ __all__ = [
     "get_medx_model_gateway_service",
     "load_egress_policy",
     "run_extract_imaging_followup",
+    "run_medical_suite_offline_exercise",
+    "scan_repo_for_credential_patterns",
 ]
