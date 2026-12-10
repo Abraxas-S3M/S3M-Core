@@ -1,0 +1,19 @@
+{
+  "package_schema": "medx.offline_release_package.v1",
+  "package_version": "2026-12-10",
+  "site_profiles": [
+    "site-synthetic-hospital-alpha",
+    "site-synthetic-hospital-beta"
+  ],
+  "artifacts": {
+    "fixtures/medical/hospital_acceptance/site_alpha_contract_v1.yaml": "f7f60e7de8260b22314db957426b0f952002ad750bde3ed8879f1aba8a7ed346",
+    "fixtures/medical/hospital_acceptance/site_beta_contract_v1.yaml": "bf1d9d713fcb6803da4b0d2bda57bf2e3975d54467b4c9e09dadaaf8a5f1658b",
+    "fixtures/medical/fhir/demo06/demo06_original.envelope.json": "0c13428be977c9c109164105b4a06b35e94d5115ce1d47616d55369cdb3e321d",
+    "fixtures/medical/fhir/demo06/demo06_amended.envelope.json": "77dff1f6d8ce6465b0145539c4f63a79344be803f5baa8449412b2f032070837",
+    "configs/medical/medx_hospital_launch_grants_v1.yaml": "59266b6a89f2c54f93b21f90c6ff1f31508e00a5c54387df9b85a00f27786743",
+    "configs/medical/medx_access_lifecycle_policy_v1.yaml": "f2b4b6b73ca4a3accfa9607aeac645bd1eb4861d89308eca05b7528a4eecdcf5",
+    "configs/medical/medx_imaging_followup_silent_pilot_protocol_v1.yaml": "bf535a3ee608b0fa10b54455a83fb40cc48d4716ce068457026ea08e0e733490",
+    "configs/medical/fhir_sites/site-synthetic-hospital-01.contract.yaml": "f8556afd0df35b261ad6c744dd13fb6d3e6505c79b7c8e982d36913d5e6792e5",
+    "configs/medical/fhir_sites/site-synthetic-hospital-02.contract.yaml": "2504c2dafdd8b4cacaf058326f7fce77d4c186d43c2bd4d9ea8bda91057ce450"
+  }
+}
