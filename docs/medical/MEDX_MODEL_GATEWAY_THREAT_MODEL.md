@@ -65,7 +65,7 @@ flowchart LR
 
 - Egress proxy / network deny policies on edge and regional tiers (see `tests/medical/test_model_gateway_security.py` socket guard + offline suite).
 - Redaction helpers strip restricted markers from operator surfaces (`src/medical/redaction.py`).
-- EXTERNAL_API transport limited to `synthetic` classification in staging; PHI classification hard-denies vendor lane (`PhiExternalTransportDenied`).
+- `EXTERNAL_API` providers default to disabled in `configs/medical/medx_model_gateway.yaml`; PHI is blocked unless BAA, ZDR, and residency checks pass — fuzz tests prove PHI never invokes an external provider under standard posture.
 - **Residual risk:** Clinician manually copies output to personal email — procedural control.
 
 ### T3 — API key theft
