@@ -16,13 +16,6 @@ from src.medical.persistence.store import MedxPersistenceStore, get_medx_store
 from src.medical.registry import MedxModelRegistry
 from src.medical.task_router.execution import get_model_execution_gate
 from src.medical.task_router.models import MedxSpecialistTaskRequest, RouteOutcome
-from src.medical.model_gateway.contract import (
-    build_gateway_request,
-    deterministic_fallback_audit,
-    gateway_response_to_contract,
-    is_blocked_or_abstained,
-)
-from src.medical.model_gateway.gateway import get_medx_model_gateway
 from src.medical.task_router.producers import dispatch_deterministic_producer
 from src.medical.task_router.registry import MedxProducerRegistry, ProducerEligibility, ProducerRegistration
 from src.medical.task_router.snapshots import (
@@ -433,6 +426,14 @@ class MedxTaskRouter:
             raise ProducerTimeoutError("forced_primary_timeout_for_fallback")
 
         if producer.execution_mode == "model":
+            from src.medical.model_gateway.contract import (
+                build_gateway_request,
+                deterministic_fallback_audit,
+                gateway_response_to_contract,
+                is_blocked_or_abstained,
+            )
+            from src.medical.model_gateway.gateway import get_medx_model_gateway
+
             if not producer.model_id:
                 raise RuntimeError("inadmissible:model_producer_missing_id")
             gate_open = get_model_execution_gate().try_execute(producer.model_id)
