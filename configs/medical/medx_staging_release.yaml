@@ -1,0 +1,53 @@
+# MEDX synthetic staging offline release — payload inventory only (no engines or shared deploy).
+domain: medx
+release_profile: synthetic_staging_offline_v1
+manifest_schema_version: "s3m.medx.staging_release_manifest/1"
+
+# Operator-facing release id; bump when upgrade rules change.
+release_id: medx-staging-synthetic-1.0.0
+prior_supported_release_ids:
+  - medx-staging-synthetic-0.9.0
+
+excluded_from_payload:
+  - configs/medical/medx_engines.yaml
+  - configs/medical/medx_storage.yaml
+  - docker/
+  - models/
+  - src/llm_core/
+  - packages/
+
+site_policy_files:
+  - configs/medical/medx_fhir_staging_local.yaml
+  - configs/medical/medx_fhir_backend.yaml
+  - configs/medical/medx_workflow_scope.yaml
+  - configs/medical/medx_cohort_policy_v1.yaml
+  - configs/medical/medx_personal_baseline_policy.yaml
+  - configs/medical/medx_task_router.yaml
+  - configs/medical/medx_sources.yaml
+  - configs/medical/medx_upstream_audits.yaml
+
+fixture_roots:
+  - fixtures/medical/pilot
+  - fixtures/medical/fhir/staging_rehearsal
+  - fixtures/medical/fhir/demo06
+  - fixtures/medical/staging_release
+
+required_feature_flags:
+  S3M_MEDX_API_ENABLED: "true"
+  S3M_MEDX_WORKFLOW_ENABLED: "true"
+  S3M_MEDX_INFERENCE_ENABLED: "false"
+
+schema_versions:
+  medx_persistence: 4
+  medx_pet_profile: 5
+  medx_fhir_staging_checkpoint: 1
+  medx_research_manifest: "medx_research_manifest_v1"
+
+dependency_pin_file: configs/medical/medx_staging_release_deps.txt
+
+stable_recovery_identities:
+  workflow_task_id: fu-imaging-nodule-demo
+  route_decision_id: route-decision-nodule-demo
+  synthetic_case_finding_id: finding-demo06-pulm-nodule
+  trusted_source_id: urn:medx:fixture:hospital-sim-local-01
+  connector_paused_stage: idle
