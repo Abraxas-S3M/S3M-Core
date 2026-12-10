@@ -35,3 +35,4 @@ data/security_audit/
 # Runtime key material written by comms/quantum/readiness modules during tests
 configs/keys/
 data/medx_demo/
+data/medical/*.db

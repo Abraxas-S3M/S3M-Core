@@ -127,6 +127,7 @@ class PatientCompanionResponseSubmit(BaseModel):
     body: str = Field(..., min_length=1, max_length=8000)
     command_key: str = Field(..., min_length=1, max_length=128)
     patient_id: str = Field(..., min_length=1, max_length=128)
+    language: str = Field(default="en", pattern="^(en|ar)$")
     correction_of_response_id: Optional[str] = Field(default=None, max_length=128)
 
 
@@ -145,3 +146,43 @@ class PatientCompanionCloseRequest(BaseModel):
 class PatientCompanionSharingRequest(BaseModel):
     scope: str = Field(..., pattern="^(device|diary)$")
     command_key: str = Field(..., min_length=1, max_length=128)
+
+
+class PatientCompanionLanguagePreferenceRequest(BaseModel):
+    language: str = Field(..., pattern="^(en|ar|english|arabic)$")
+
+
+class PatientCompanionLocalizedRequestCreate(BaseModel):
+    obligation_id: str = Field(..., min_length=1, max_length=128)
+    episode_id: str = Field(..., min_length=1, max_length=128)
+    template_key: str = Field(..., min_length=1, max_length=256)
+    purpose: str = Field(..., min_length=1, max_length=2000)
+    permitted_response_type: str = Field(default="text", max_length=64)
+    due_at: str = Field(..., min_length=10, max_length=64)
+    clinician_notes: str = Field(default="", max_length=4000)
+    command_key: str = Field(..., min_length=1, max_length=128)
+    expected_revision: int = Field(..., ge=1)
+    patient_language: Optional[str] = Field(default=None, max_length=16)
+
+
+class PatientCompanionOutboundMessageCreate(BaseModel):
+    episode_id: str = Field(..., min_length=1, max_length=128)
+    template_version_id: str = Field(..., min_length=1, max_length=128)
+    information_request_id: Optional[str] = Field(default=None, max_length=128)
+
+
+class PatientCompanionSimulatedDeliveryRequest(BaseModel):
+    delivery_key: str = Field(..., min_length=1, max_length=128)
+    language_preference: Optional[str] = Field(default=None, max_length=16)
+
+
+class PatientCompanionTemplateApproveRequest(BaseModel):
+    approving_role: str = Field(..., min_length=1, max_length=128)
+
+
+class PatientCompanionLocalizedResponseSubmit(BaseModel):
+    body: str = Field(..., min_length=1, max_length=8000)
+    command_key: str = Field(..., min_length=1, max_length=128)
+    patient_id: str = Field(..., min_length=1, max_length=128)
+    language: str = Field(default="en", pattern="^(en|ar)$")
+    correction_of_response_id: Optional[str] = Field(default=None, max_length=128)

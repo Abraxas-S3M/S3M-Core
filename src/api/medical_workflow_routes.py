@@ -13,6 +13,7 @@ from src.api.medical_models import (
     FollowUpWorkflowActionRequest,
     PatientCompanionCloseRequest,
     PatientCompanionCreateRequest,
+    PatientCompanionLocalizedRequestCreate,
     PatientCompanionResponseSubmit,
     PatientCompanionReviewRequest,
     PatientCompanionSharingRequest,
@@ -868,6 +869,34 @@ async def medx_patient_companion_create_request(
     )
 
 
+@workflow_router.post("/patient-companion/follow-up/requests/localized")
+async def medx_patient_companion_create_localized_request(
+    req: PatientCompanionLocalizedRequestCreate,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.patient_companion.follow_up_access import require_clinician_review
+    from src.medical.patient_companion.messaging_service import get_patient_messaging_service
+    from src.medical.workflow.access import require_patient
+
+    require_clinician_review(principal)
+    svc = get_patient_messaging_service()
+    ob = svc._exchange._follow_up.get_obligation(req.obligation_id)
+    require_patient(principal, str(ob.get("patient_id") or ""))
+    return svc.issue_localized_information_request(
+        obligation_id=req.obligation_id,
+        issuing_actor_id=principal.actor_id,
+        template_key=req.template_key,
+        purpose=req.purpose,
+        permitted_response_type=req.permitted_response_type,
+        due_at=req.due_at,
+        clinician_notes=req.clinician_notes,
+        command_key=req.command_key,
+        expected_revision=req.expected_revision,
+        episode_id=req.episode_id,
+        patient_language=req.patient_language,
+    )
+
+
 @workflow_router.post("/patient-companion/follow-up/requests/{request_id}/withdraw")
 async def medx_patient_companion_withdraw(
     request_id: str,
@@ -908,6 +937,7 @@ async def medx_patient_companion_submit_response(
         body=req.body,
         command_key=req.command_key,
         correction_of_response_id=req.correction_of_response_id,
+        language=req.language,
     )
 
 
