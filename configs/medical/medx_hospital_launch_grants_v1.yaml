@@ -1,0 +1,75 @@
+# Prompt 45 — clinician grants for hospital-context launch (synthetic local IdP).
+# Request bodies and browser query params cannot extend these grants.
+registry_version: "1"
+synthetic_label: SYNTHETIC_HOSPITAL_LAUNCH_GRANTS
+
+issuers:
+  - issuer_id: hospital-sim-local
+    fhir_iss: https://ehr.sim.local/fhir
+    default_site_id: site-synthetic-hospital-01
+    tenant_id: synthetic-tenant-a
+
+clinicians:
+  dr.radiologist@hospital-sim.local:
+    display_name: Dr. Riley Radiologist
+    site_ids:
+      - site-synthetic-hospital-01
+    capabilities:
+      - medx:read
+      - medx:review
+      - medx:assignment
+    patient_grants:
+      - patient-demo-06
+      - patient-demo-07
+    source_grants:
+      - medplum_synthetic_staging
+      - synthetic-radiology-pacs
+      - medplum
+    revoked: false
+  dr.coordinator@hospital-sim.local:
+    display_name: Dr. Casey Coordinator
+    site_ids:
+      - site-synthetic-hospital-01
+    capabilities:
+      - medx:read
+      - medx:review
+      - medx:assignment
+    patient_grants:
+      - patient-demo-06
+      - patient-demo-07
+    source_grants:
+      - medplum_synthetic_staging
+      - medplum
+    revoked: false
+  dr.revoked@hospital-sim.local:
+    display_name: Dr. Revoked Imaging
+    site_ids:
+      - site-synthetic-hospital-01
+    capabilities:
+      - medx:read
+      - medx:review
+    patient_grants:
+      - patient-demo-06
+    source_grants:
+      - medplum
+    revoked: true
+
+encounters:
+  - encounter_id: enc-demo06-imaging-2026-02-18
+    site_id: site-synthetic-hospital-01
+    patient_upstream_id: patient-demo-06
+    display: Imaging follow-up — amended chest imaging
+    default_unresolved_finding_id: finding-demo06-pulm-nodule
+    amended_report_upstream_id: rad-demo-06
+  - encounter_id: enc-demo07-ambulatory-2026-03-05
+    site_id: site-synthetic-hospital-01
+    patient_upstream_id: patient-demo-07
+    display: Ambulatory visit — demo07
+    default_unresolved_finding_id: null
+    amended_report_upstream_id: null
+
+ehr_launch:
+  launch_ttl_seconds: 120
+  authorization_code_ttl_seconds: 60
+  session_ttl_seconds: 28800
+  workbench_launch_path: /medx-hospital-workbench/launch/callback
