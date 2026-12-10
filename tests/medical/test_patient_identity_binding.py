@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from src.medical.pet.errors import MedxPetForbiddenError, MedxPetStaleWriteError
+from src.medical.pet.errors import MedxPetForbiddenError, MedxPetNotFoundError, MedxPetStaleWriteError
 from src.medical.pet.identity_binding.fixtures import (
     INTERNAL_PATIENT_ALICE,
     INTERNAL_PATIENT_BOB,
@@ -297,12 +297,18 @@ def test_simultaneous_confirm_one_wins(stack: tuple[PatientIdentityBindingServic
     mid = proposed["mapping"]["mapping_version_id"]
     ver = proposed["mapping"]["version"]
 
-    def _confirm() -> dict:
-        return svc.confirm_binding(pr, mapping_version_id=mid, expected_version=ver, reviewer_id="parallel")
+    def _confirm() -> dict | None:
+        try:
+            return svc.confirm_binding(
+                pr, mapping_version_id=mid, expected_version=ver, reviewer_id="parallel"
+            )
+        except (MedxPetStaleWriteError, MedxPetNotFoundError):
+            return None
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(lambda _: _confirm(), range(2)))
-    assert sum(1 for r in results if r["mapping"]["status"] == "confirmed") >= 1
+    confirmed = [r for r in results if r and r.get("mapping", {}).get("status") == "confirmed"]
+    assert len(confirmed) >= 1
 
 
 def test_retry_after_interrupted_reprocessing(stack: tuple[PatientIdentityBindingService, PatientEvidenceService, MedxWorkflowStore]) -> None:

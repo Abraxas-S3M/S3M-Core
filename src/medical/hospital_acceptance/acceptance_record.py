@@ -14,10 +14,9 @@ from src.medical.admission import admission_summary
 from src.medical.hospital_acceptance.constants import (
     ACCEPTANCE_RECORD_SCHEMA,
     HOSPITAL_ACCEPTANCE_LABEL,
-    MEDX_ACCEPTANCE_BASELINE_REF,
     PROMPT_SCOPE,
 )
-from src.medical.hospital_acceptance.scope_guard import medx_scope_diff
+from src.medical.hospital_acceptance.scope_guard import medx_scope_diff, resolve_acceptance_baseline_ref
 from src.medical.hospital_acceptance.store_layout import HospitalAcceptanceLayout
 from src.medical.persistence.migrations import CURRENT_SCHEMA_VERSION
 
@@ -34,25 +33,13 @@ def _git_commit() -> str:
         return "unknown"
 
 
-def _resolve_baseline() -> str:
-    try:
-        out = subprocess.check_output(
-            ["git", "rev-parse", MEDX_ACCEPTANCE_BASELINE_REF],
-            cwd=_repo_root(),
-            text=True,
-        )
-        return out.strip()
-    except Exception:
-        return MEDX_ACCEPTANCE_BASELINE_REF
-
-
 def build_acceptance_record(
     rehearsal: Dict[str, Any],
     *,
     layout: HospitalAcceptanceLayout,
     pytest_result: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    baseline = _resolve_baseline()
+    baseline = resolve_acceptance_baseline_ref()
     scope = medx_scope_diff(baseline_ref=baseline)
     checks = rehearsal.get("verified_checks") or []
     failed = [c for c in checks if not c.get("passed")]

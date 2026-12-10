@@ -1,0 +1,88 @@
+name: MEDX CI
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/**"
+      - "src/api/medical*"
+      - "tests/medical/**"
+      - "configs/medical/**"
+      - "fixtures/medical/**"
+      - "scripts/medical/**"
+      - "docs/medical/**"
+      - ".github/workflows/medx-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/medical/**"
+      - "src/api/medical*"
+      - "tests/medical/**"
+      - "configs/medical/**"
+      - "fixtures/medical/**"
+      - "scripts/medical/**"
+      - "docs/medical/**"
+      - ".github/workflows/medx-ci.yml"
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: medx-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  medx-fast:
+    name: medx-tests
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt \
+            -r requirements-api.txt
+          pip install pytest pytest-asyncio pytest-mock ruff
+      - name: MEDX pytest (exclude slow)
+        run: |
+          pytest tests/medical -q -m "not slow" --tb=short
+      - name: Ruff (src/medical Python delta)
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1 2>/dev/null || true
+          BASE="${{ github.event.pull_request.base.sha || 'origin/main' }}"
+          mapfile -t files < <(git diff --name-only "${BASE}"...HEAD -- 'src/medical' | grep '\.py$' || true)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No Python changes under src/medical; skipping ruff."
+            exit 0
+          fi
+          ruff check "${files[@]}"
+
+  medx-slow:
+    name: medx-slow
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt \
+            -r requirements-api.txt
+          pip install pytest pytest-asyncio pytest-mock
+      - name: MEDX slow integration marker
+        run: pytest tests/medical -q -m "slow" --tb=short

@@ -44,6 +44,7 @@ def test_recorded_repo_state_documents_head() -> None:
     assert state["reviewed_reference_commit"] == REVIEWED_REFERENCE_COMMIT
 
 
+@pytest.mark.slow
 def test_cross_feature_verification_scenario(medx_env: Path) -> None:
     del medx_env
     report = MedxCrossFeatureVerification().run()
