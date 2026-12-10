@@ -1,0 +1,44 @@
+# MEDX external model gateway — egress allowlist and provider policy.
+# Grok models remain disabled until operators enable tenant + set MEDX_XAI_API_KEY.
+domain: medx
+egress_allowed_hosts:
+  - api.x.ai
+  # US regional endpoint (different pricing — set base_url and model prices per row):
+  # - us-east-1.api.x.ai
+
+providers:
+  - id: xai
+    type: xai
+    enabled: false
+    base_url: https://api.x.ai/v1
+    api_key_env: MEDX_XAI_API_KEY
+    supports_json_schema: true
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    max_retries: 2
+    policy:
+      allowed_data_classes:
+        - SYNTHETIC
+      baa_executed: false
+      zero_data_retention: false
+    models:
+      - id: grok-4.3
+        enabled: false
+        default: true
+        escalation: false
+        context_window_tokens: 1048576
+        input_per_million_usd: 2.0
+        output_per_million_usd: 10.0
+        long_context_prompt_threshold: 200000
+        long_context_input_multiplier: 2.0
+        prices_verified_on: "2026-12-10"
+      - id: grok-4.7
+        enabled: false
+        default: false
+        escalation: true
+        context_window_tokens: 1048576
+        input_per_million_usd: 4.0
+        output_per_million_usd: 16.0
+        long_context_prompt_threshold: 200000
+        long_context_input_multiplier: 2.0
+        prices_verified_on: "2026-12-10"
