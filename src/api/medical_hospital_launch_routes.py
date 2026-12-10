@@ -13,7 +13,10 @@ from src.medical.workflow.hospital_launch.constants import IDP_COOKIE, SESSION_C
 from src.medical.workflow.hospital_launch.service import HospitalLaunchService, get_hospital_launch_service
 from src.medical.workflow.hospital_launch.views import (
     hospital_amended_report_view,
+    hospital_case_correlation_view,
+    hospital_follow_up_detail_view,
     hospital_follow_up_inbox_view,
+    hospital_patient_responses_view,
     hospital_timeline_view,
     hospital_workbench_home,
 )
@@ -219,6 +222,33 @@ async def hospital_workbench_amended_report(
 ) -> Dict[str, Any]:
     principal, ctx = launch_ctx
     return hospital_amended_report_view(principal=principal, ctx=ctx)
+
+
+@hospital_launch_router.get("/workbench/case-correlation")
+async def hospital_workbench_case_correlation(
+    launch_ctx: tuple[MedxWorkflowPrincipal, Any] = Depends(get_hospital_launch_principal),
+) -> Dict[str, Any]:
+    principal, ctx = launch_ctx
+    return hospital_case_correlation_view(principal=principal, ctx=ctx)
+
+
+@hospital_launch_router.get("/workbench/follow-up/obligations/{obligation_id}")
+async def hospital_workbench_follow_up_obligation(
+    obligation_id: str,
+    launch_ctx: tuple[MedxWorkflowPrincipal, Any] = Depends(get_hospital_launch_principal),
+) -> Dict[str, Any]:
+    principal, ctx = launch_ctx
+    return hospital_follow_up_detail_view(
+        principal=principal, ctx=ctx, obligation_id=obligation_id
+    )
+
+
+@hospital_launch_router.get("/workbench/patient-responses")
+async def hospital_workbench_patient_responses(
+    launch_ctx: tuple[MedxWorkflowPrincipal, Any] = Depends(get_hospital_launch_principal),
+) -> Dict[str, Any]:
+    principal, ctx = launch_ctx
+    return hospital_patient_responses_view(principal=principal, ctx=ctx)
 
 
 @hospital_launch_router.post("/session/logout")

@@ -1,0 +1,80 @@
+# MEDX site policy release baseline — pins approved capability versions per synthetic site.
+# Operator releases must validate against this catalog and existing YAML validators (fail closed).
+schema_version: medx.site_policy_release_baseline.v1
+release_family: medx.site_policy_release
+baseline_release_id: medx.site_policy.release.baseline.2026-12-10
+revision: "2026-12-10T08:00:00Z"
+description: >
+  Authoritative release reference for synthetic MEDX pilots. Each site binding identifies the
+  exact approved policy artifact per capability so replay and exports remain attributable.
+
+supported_sites:
+  - site-alpha
+  - site-bravo
+  - site-synthetic-hospital-01
+
+capabilities_catalog:
+  fhir_conformance:
+    label: FHIR conformance and intake
+    config_path: configs/medical/medx_fhir_backend.yaml
+    version_key: phase
+    site_overlay_path: configs/medical/medx_fhir_staging_local.yaml
+  access_lifecycle:
+    label: Clinician access and follow-up lifecycle
+    config_path: configs/medical/follow_up_policy_v1.yaml
+    version_key: policy_version
+  terminology:
+    label: Verified variant and concept bindings
+    config_path: configs/medical/genomics_verified_mappings_v1.yaml
+    version_key: registry_version
+  coverage:
+    label: Cohort suppression and forecast input coverage
+    config_path: configs/medical/medx_cohort_policy_v1.yaml
+    version_key: policy_version
+    companion_path: configs/medical/forecast_policy_v1.yaml
+  referral:
+    label: Specialist referral routing and transfer
+    config_path: configs/medical/medx_task_router.yaml
+    version_key: policy_version
+    companion_path: configs/medical/follow_up_policy_v1.yaml
+  export:
+    label: Research and federated export release
+    config_path: configs/medical/federated_research_release_policy_v1.yaml
+    version_key: policy_version
+
+in_flight_migration_defaults:
+  fhir_conformance: carry_forward
+  access_lifecycle: carry_forward_with_review
+  terminology: require_approved_migration
+  coverage: carry_forward_with_review
+  referral: carry_forward
+  export: require_approved_migration
+
+site_bindings:
+  site-alpha:
+    release_reference_id: medx.site_policy.release.baseline.2026-12-10.site-alpha
+    capabilities:
+      fhir_conformance: { policy_ref: "medx.fhir.backend@r4-intake-v1", content_digest: baseline }
+      access_lifecycle: { policy_ref: "medx.follow_up.synthetic@1", content_digest: baseline }
+      terminology: { policy_ref: "genomics.verified_mappings.v1", content_digest: baseline }
+      coverage: { policy_ref: "medx_cohort_policy_v1", content_digest: baseline }
+      referral: { policy_ref: "medx.task_router.v1", content_digest: baseline }
+      export: { policy_ref: "medx.federated_release.v1", content_digest: baseline }
+  site-bravo:
+    release_reference_id: medx.site_policy.release.baseline.2026-12-10.site-bravo
+    capabilities:
+      fhir_conformance: { policy_ref: "medx.fhir.backend@r4-intake-v1", content_digest: baseline }
+      access_lifecycle: { policy_ref: "medx.follow_up.synthetic@1", content_digest: baseline }
+      terminology: { policy_ref: "genomics.verified_mappings.v1", content_digest: baseline }
+      coverage: { policy_ref: "medx_cohort_policy_v1", content_digest: baseline }
+      referral: { policy_ref: "medx.task_router.v1", content_digest: baseline }
+      export: { policy_ref: "medx.federated_release.v1", content_digest: baseline }
+  site-synthetic-hospital-01:
+    release_reference_id: medx.site_policy.release.baseline.2026-12-10.site-hospital-01
+    capabilities:
+      fhir_conformance: { policy_ref: "medx.fhir.staging_local@pilot", content_digest: baseline }
+      access_lifecycle: { policy_ref: "medx.follow_up.synthetic@1", content_digest: baseline }
+      terminology: { policy_ref: "genomics.verified_mappings.v1", content_digest: baseline }
+      coverage: { policy_ref: "medx_cohort_policy_v1", content_digest: baseline }
+      referral: { policy_ref: "medx.task_router.v1", content_digest: baseline }
+      export: { policy_ref: "medx.federated_release.v1", content_digest: baseline }

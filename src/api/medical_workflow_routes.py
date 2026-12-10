@@ -28,6 +28,7 @@ from src.api.medical_pilot_routes import pilot_router
 from src.api.medical_silent_pilot_routes import silent_pilot_router
 from src.api.medical_imaging_operational_routes import operational_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
+from src.api.medical_care_episode_routes import care_episode_router
 from src.medical.follow_up.service import get_follow_up_inbox_service
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
 from src.medical.follow_up_export.contract import receiver_contract_record
@@ -104,6 +105,7 @@ from src.medical.workflow.service import (
 workflow_router = APIRouter(prefix="/workflow", tags=["MEDX Workflow"])
 workflow_router.include_router(findings_router)
 workflow_router.include_router(synthetic_case_router)
+workflow_router.include_router(care_episode_router)
 workflow_router.include_router(patient_companion_router)
 workflow_router.include_router(pilot_router)
 workflow_router.include_router(silent_pilot_router)
@@ -770,6 +772,31 @@ async def medx_synthetic_radiology_arbitration_fixture(
         batch_id=SYNTHETIC_BATCH_ID,
     )
     return {"registration": reg, "arbitration_run": run, "synthetic_label": "SYNTHETIC_RADIOLOGY_ARBITRATION"}
+
+
+@workflow_router.get("/follow-up/team-inbox")
+async def medx_follow_up_team_inbox(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import team_inbox_for_principal
+
+    return team_inbox_for_principal(principal=principal, service=get_follow_up_team_inbox_service())
+
+
+@workflow_router.post("/follow-up/team-inbox/process-escalations")
+async def medx_follow_up_team_inbox_process_escalations(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+    worker_id: str | None = None,
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import process_team_escalations_for_worker
+
+    return process_team_escalations_for_worker(
+        principal=principal,
+        service=get_follow_up_team_inbox_service(),
+        worker_id=worker_id,
+    )
 
 
 @workflow_router.get("/follow-up/inbox", response_model=FollowUpInboxResponse)
