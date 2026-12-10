@@ -85,6 +85,14 @@ PYTHONPATH=. python3 -m pytest -q tests/medical
 PYTHONPATH=. python3 -m pytest -q tests/medical/test_pilot_rehearsal.py
 ```
 
+## Prompt 30 handoff (batch baseline)
+
+After pilot Prompts 21–29, use **`docs/medical/MEDX_PROMPT_30_REHEARSAL_HANDOFF.md`** and:
+
+```bash
+PYTHONPATH=. python3 scripts/medical/run_medx_verification_checkpoint.py --baseline
+```
+
 ## Hospital pilot gaps
 
 See `data/medx_pilot_rehearsal/<run-id>/readiness_scorecard.json` → `known_gaps_hospital_pilot` (PHI intake, licensed models, SMART companion, live genomics feeds, IRB multi-site governance).

@@ -11,7 +11,9 @@
 | S3M operational GUI state | `data/s3m_operational.db` | (unchanged) |
 | R2 model vault | `medx/*` prefixes | configs/medical/medx_storage.yaml |
 
-**Schema version:** `5` in `schema_meta.version` (migrations in `src/medical/pet/schema.py`; v5 adds forecast ledger tables).
+**Schema version:** `6` in `schema_meta.version` (migrations in `src/medical/pet/schema.py`; v6 adds patient identity binding tables).
+
+See **`docs/medical/MEDX_PATIENT_IDENTITY_BINDING_HANDOFF.md`** for MPI review queue, correction, and reprocess semantics.
 
 ### Migration path
 

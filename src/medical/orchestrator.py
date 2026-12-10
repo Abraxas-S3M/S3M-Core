@@ -93,6 +93,13 @@ class MedxOrchestrator:
         apply_pilot_database_env()
         return MedxFhirStagingConnector().run_sync(resume=resume).to_dict()
 
+    def fhir_staging_preflight(self) -> Dict[str, Any]:
+        from src.medical.fhir.staging_config import apply_pilot_database_env
+        from src.medical.fhir.staging_connector import MedxFhirStagingConnector
+
+        apply_pilot_database_env()
+        return MedxFhirStagingConnector().run_preflight()
+
     def reset_fhir_intake_store(self) -> Dict[str, Any]:
         """Reset in-memory intake database for deterministic demonstrations."""
         reset_default_intake_store()

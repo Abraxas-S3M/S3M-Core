@@ -25,6 +25,7 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
     "genomic-reviewer": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:genomic_review", "medx:import"],
+        "access_grant_ids": ["grant-synth-genomic-review"],
         "patient_grants": ["synthetic-patient-genomic-*"],
         "source_grants": ["synthetic_genomics_lab_a", "synthetic_genomics_lab_b"],
     },
@@ -49,6 +50,7 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
     "demo-clinician": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:review", "medx:assignment", "medx:import"],
+        "access_grant_ids": ["grant-synth-clinician-care"],
         "patient_grants": ["synthetic-*", "patient-demo-*", "patient-syn-radiology-06"],
         "source_grants": [
             "medplum",
@@ -98,6 +100,7 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
     "demo-patient-alex": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:patient_respond"],
+        "access_grant_ids": ["grant-synth-patient-contribute", "grant-synth-sharing-device"],
         "patient_grants": ["patient-demo-alex"],
         "source_grants": [],
     },

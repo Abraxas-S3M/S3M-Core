@@ -33,8 +33,10 @@ bundle_intake:
     - Observation
   authorized_source_adapters:
     - medplum_synthetic_staging
+    - hospital_sim_site_beta
   source_namespaces:
     medplum_synthetic_staging: urn:medx:intake:medplum-staging
+    hospital_sim_site_beta: urn:medx:intake:hospital-sim-site-beta
   source_scope_prefix: urn:medx:intake:medplum-staging
   unresolved_reference_policy: quarantine_receipt
   reference_rules:
@@ -46,3 +48,6 @@ bundle_intake:
   predecessor_policy: envelope_or_adapter_metadata_only
   atomicity: all_or_nothing_on_commit
   idempotency: import_idempotency_key_per_source_adapter
+  terminology_mapping:
+    enabled: true
+    registry: configs/medical/medx_site_terminology_mappings_v1.yaml

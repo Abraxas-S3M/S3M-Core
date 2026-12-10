@@ -6,7 +6,7 @@ import json
 import logging
 from dataclasses import dataclass, field
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Set
+from typing import Any, Dict, Mapping, Optional, Set
 from urllib.parse import parse_qs, urlparse
 
 from src.medical.fhir.fixture_catalog import FixtureCatalog, FixturePage, load_fixture_catalog
@@ -104,6 +104,14 @@ class LocalFixtureFhirService:
         """Fail closed on bad fixture credentials without returning auth-tainted payloads."""
         self._authorize(authorization_header)
 
+    def fetch_capability_metadata(self, *, authorization_header: Optional[str]) -> Dict[str, Any]:
+        """Return server-advertised capability statement only — no clinical payload."""
+        self._authorize(authorization_header)
+        stmt = self.catalog.capability_statement
+        if not stmt:
+            raise FixtureServiceError("capability_metadata_unavailable", HTTPStatus.NOT_FOUND)
+        return dict(stmt)
+
 
 def fixture_replay_summary(service: LocalFixtureFhirService, page_id: str) -> Dict[str, Any]:
     """Operator-safe replay metadata — digest and ids only, no clinical payload or credentials."""
@@ -137,6 +145,10 @@ def serve_http_fixture_request(
         if method != "GET":
             return HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method_not_allowed"}
         parsed = urlparse(path)
+        if parsed.path == "/fhir/staging/capabilities":
+            auth = headers.get("Authorization") or headers.get("authorization")
+            body = service.fetch_capability_metadata(authorization_header=auth)
+            return HTTPStatus.OK, body
         if parsed.path != "/fhir/staging/pages":
             return HTTPStatus.NOT_FOUND, {"error": "not_found"}
         qs = parse_qs(parsed.query)

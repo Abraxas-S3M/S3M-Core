@@ -1,0 +1,27 @@
+# Synthetic receiving hospital — identical upstream MPI id, isolated tenant.
+contract_schema: medx.hospital_site_contract.v1
+contract_version: "2026-12-10"
+site_id: site-synthetic-hospital-beta
+display_name: Synthetic Academic Medical Center Beta
+tenant_id: tenant-hospital-beta
+
+operational_status: rehearsal
+
+upstream_patient_identity:
+  upstream_patient_id: patient-demo-06
+  identifier_system: urn:medx:synthetic:mpi
+
+authorized_internal_patient_id: patient-demo-06
+
+trusted_sources:
+  - source_adapter_id: medplum_synthetic_staging_receiver
+    source_namespace: urn:medx:intake:medplum-staging
+    declared_source_id: urn:medx:fixture:hospital-sim-beta-01
+
+handoff_receiver:
+  accepts_schema: medx.clinician_handoff.v1
+  requires_approver_role: receiving-attending
+
+export_policy:
+  clinician_reviewed_export_schema: medx.clinician_export.v1
+  import_only: true
