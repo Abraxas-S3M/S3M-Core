@@ -1,0 +1,24 @@
+# Prompt 43 — verified upstream source identity → MEDX patient_id (synthetic rehearsal).
+# Launch resolution fails closed when EHR context does not match a row here.
+registry_version: "1"
+synthetic_label: SYNTHETIC_HOSPITAL_SOURCE_PATIENT_MAPPING
+
+mappings:
+  - mapping_id: map-demo06-patient-v1
+    tenant_id: synthetic-tenant-a
+    site_id: site-synthetic-hospital-01
+    trusted_source_id: urn:medx:fixture:hospital-sim-local-01
+    source_adapter_id: medplum_synthetic_staging
+    source_namespace: urn:medx:intake:medplum-staging
+    resource_type: Patient
+    upstream_id: patient-demo-06
+    patient_id: patient-demo-06
+  - mapping_id: map-demo07-patient-v1
+    tenant_id: synthetic-tenant-a
+    site_id: site-synthetic-hospital-01
+    trusted_source_id: urn:medx:fixture:hospital-sim-local-01
+    source_adapter_id: medplum_synthetic_staging
+    source_namespace: urn:medx:intake:medplum-staging
+    resource_type: Patient
+    upstream_id: patient-demo-07
+    patient_id: patient-demo-07

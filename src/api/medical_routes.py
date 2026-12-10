@@ -378,3 +378,36 @@ async def medx_case_compare(
         return payload
     except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@medical_router.get("/fhir/terminology/catalog")
+async def medx_fhir_terminology_catalog() -> Dict[str, Any]:
+    """Reviewable mapping release catalog (synthetic registry digests only)."""
+    _ensure_api_enabled()
+    from src.medical.fhir.terminology.fixtures import catalog_summary, load_mapping_registry
+
+    return {
+        "releases": [r.to_dict() for r in load_mapping_registry()],
+        "digests": catalog_summary(),
+    }
+
+
+@medical_router.post("/fhir/terminology/releases/{release_id}/dry-run")
+async def medx_fhir_terminology_dry_run(release_id: str, patient_id: str | None = None) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    from src.medical.fhir.terminology.service import get_site_terminology_service
+
+    svc = get_site_terminology_service()
+    svc.bootstrap_registry()
+    return svc.dry_run_release(release_id, patient_id=patient_id)
+
+
+@medical_router.get("/fhir/terminology/derived/{derived_id}/operator-view")
+async def medx_fhir_terminology_operator_view(derived_id: str) -> Dict[str, Any]:
+    _ensure_api_enabled()
+    from src.medical.fhir.terminology.service import get_site_terminology_service
+
+    try:
+        return get_site_terminology_service().operator_view_for_derived(derived_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

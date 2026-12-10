@@ -11,6 +11,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.medical_routes import medical_router
+from src.api.medical_hospital_launch_routes import hospital_launch_router
 from src.api.medical_workflow_demo_routes import demo_router
 
 
@@ -34,8 +35,10 @@ def create_medx_demo_app() -> FastAPI:
     )
     app.include_router(medical_router, tags=["MEDX Healthcare"])
     app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
+    app.include_router(hospital_launch_router, prefix="/api/medx/workflow")
 
     static_dir = Path(__file__).resolve().parent / "static"
+    hospital_static = static_dir / "hospital"
     patient_static = static_dir / "patient"
     if static_dir.is_dir():
         app.mount("/medx-demo", StaticFiles(directory=str(static_dir), html=True), name="medx-demo")
@@ -45,9 +48,20 @@ def create_medx_demo_app() -> FastAPI:
             StaticFiles(directory=str(patient_static), html=True),
             name="medx-patient-demo",
         )
+    if hospital_static.is_dir():
+        ehr_dir = hospital_static / "ehr"
+        wb_dir = hospital_static / "workbench"
+        if ehr_dir.is_dir():
+            app.mount("/medx-hospital-ehr", StaticFiles(directory=str(ehr_dir), html=True), name="medx-hospital-ehr")
+        if wb_dir.is_dir():
+            app.mount(
+                "/medx-hospital-workbench",
+                StaticFiles(directory=str(wb_dir), html=True),
+                name="medx-hospital-workbench",
+            )
 
-        @app.get("/", include_in_schema=False)
-        async def _root() -> RedirectResponse:
-            return RedirectResponse(url="/medx-demo/")
+    @app.get("/", include_in_schema=False)
+    async def _root() -> RedirectResponse:
+        return RedirectResponse(url="/medx-demo/")
 
     return app
