@@ -9,6 +9,13 @@
     <main>
       <h1>MEDX access lifecycle — synthetic site</h1>
       <p class="banner">SYNTHETIC — NOT FOR CLINICAL USE</p>
+      <p>
+        <label id="admin-lang-label" for="admin-language-select">Language</label>
+        <select id="admin-language-select" aria-labelledby="admin-lang-label">
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </select>
+      </p>
       <section id="meta"></section>
       <h2>Effective grants</h2>
       <div id="grants"></div>
@@ -16,6 +23,8 @@
       <div id="revoked"></div>
       <h2>Recent authorization decisions</h2>
       <div id="decisions"></div>
+      <h2 id="mg05-heading">Model providers (MG-05)</h2>
+      <div id="mg05-providers" data-testid="mg05-providers-panel"></div>
     </main>
     <script>
       const ACTOR = "demo-auditor";
@@ -24,6 +33,52 @@
         "X-Medx-Fixture-Actor": ACTOR,
         "X-Medx-Fixture-Token": TOKEN,
       };
+      const ADMIN_I18N = {
+        en: {
+          language_label: "Language",
+          model_providers_heading: "Model providers (MG-05)",
+          col_enabled: "Enabled",
+          col_provider: "Provider",
+          col_engine: "Engine class",
+          col_model: "Model id",
+          col_data_classes: "Allowed data classes",
+          col_baa: "BAA",
+          col_zdr: "ZDR",
+          col_health: "Health",
+          col_mtd_spend: "MTD spend",
+          col_budget: "Budget",
+          yes: "Yes",
+          no: "No",
+          engine_internal: "Internal S3M",
+          engine_external: "External vendor",
+        },
+        ar: {
+          language_label: "اللغة",
+          model_providers_heading: "مزودو النماذج (MG-05)",
+          col_enabled: "مفعّل",
+          col_provider: "المزوّد",
+          col_engine: "فئة المحرك",
+          col_model: "معرّف النموذج",
+          col_data_classes: "فئات البيانات المسموحة",
+          col_baa: "اتفاقية BAA",
+          col_zdr: "حذف صفري",
+          col_health: "الصحة",
+          col_mtd_spend: "إنفاق الشهر",
+          col_budget: "الميزانية",
+          yes: "نعم",
+          no: "لا",
+          engine_internal: "S3M داخلي",
+          engine_external: "مورّد خارجي",
+        },
+      };
+      function adminStrings() {
+        const lang = document.getElementById("admin-language-select").value === "ar" ? "ar" : "en";
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.getElementById("admin-lang-label").textContent = ADMIN_I18N[lang].language_label;
+        document.getElementById("mg05-heading").textContent = ADMIN_I18N[lang].model_providers_heading;
+        return ADMIN_I18N[lang];
+      }
       function rowGrant(g) {
         const cats = (g.source_categories || []).join(", ");
         const actions = (g.permitted_actions || []).join(", ");
@@ -34,22 +89,61 @@
           <p><strong>Subject:</strong> ${g.subject_actor_id}</p>
           <p><strong>Status:</strong> ${g.status}</p></article>`;
       }
-      fetch("/api/medx/workflow/demo/access-lifecycle/admin", { headers })
-        .then((r) => r.json())
-        .then((data) => {
-          document.getElementById("meta").innerHTML = `<p>Site <code>${data.site_id}</code> · policy v${data.policy_version}</p>`;
-          document.getElementById("grants").innerHTML =
-            (data.effective_grants || []).map(rowGrant).join("") || "<p>None</p>";
-          document.getElementById("revoked").innerHTML =
-            (data.revoked_grants || []).map(rowGrant).join("") || "<p>None</p>";
-          const decisions = (data.recent_decisions || [])
-            .map(
-              (d) =>
-                `<li>${d.evaluated_at}: ${d.surface} → ${d.allowed ? "allow" : "deny"} (${(d.reason_codes || []).join(", ")})</li>`
-            )
-            .join("");
-          document.getElementById("decisions").innerHTML = `<ul>${decisions || "<li>None</li>"}</ul>`;
-        });
+      function renderMg05(data) {
+        const s = adminStrings();
+        const rows = (data.providers || [])
+          .map((p) => {
+            const name = document.documentElement.lang === "ar" ? p.display_name_ar : p.display_name_en;
+            const engine =
+              p.engine_class === "internal_s3m" ? s.engine_internal : s.engine_external;
+            const yesNo = (v) => (v ? s.yes : s.no);
+            return `<tr>
+              <td data-testid="provider-enabled">${p.enabled ? s.yes : s.no}</td>
+              <td>${name || p.provider_id}</td>
+              <td>${engine}</td>
+              <td><code>${p.model_id}</code></td>
+              <td>${(p.allowed_data_classes || []).join(", ")}</td>
+              <td>${yesNo(p.baa_attested)}</td>
+              <td>${yesNo(p.zdr_attested)}</td>
+              <td>${p.health_status}</td>
+              <td>${p.mtd_spend_usd} ${data.default_currency || "USD"}</td>
+              <td>${p.monthly_budget_usd} ${data.default_currency || "USD"}</td>
+            </tr>`;
+          })
+          .join("");
+        document.getElementById("mg05-providers").innerHTML = `
+          <table>
+            <thead><tr>
+              <th>${s.col_enabled}</th><th>${s.col_provider}</th><th>${s.col_engine}</th>
+              <th>${s.col_model}</th><th>${s.col_data_classes}</th><th>${s.col_baa}</th><th>${s.col_zdr}</th>
+              <th>${s.col_health}</th><th>${s.col_mtd_spend}</th><th>${s.col_budget}</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      }
+      Promise.all([
+        fetch("/api/medx/workflow/demo/access-lifecycle/admin", { headers }).then((r) => r.json()),
+        fetch("/api/medx/workflow/demo/model-governance/mg05/providers", { headers }).then((r) => r.json()),
+      ]).then(([data, mg05]) => {
+        document.getElementById("meta").innerHTML = `<p>Site <code>${data.site_id}</code> · policy v${data.policy_version}</p>`;
+        document.getElementById("grants").innerHTML =
+          (data.effective_grants || []).map(rowGrant).join("") || "<p>None</p>";
+        document.getElementById("revoked").innerHTML =
+          (data.revoked_grants || []).map(rowGrant).join("") || "<p>None</p>";
+        const decisions = (data.recent_decisions || [])
+          .map(
+            (d) =>
+              `<li>${d.evaluated_at}: ${d.surface} → ${d.allowed ? "allow" : "deny"} (${(d.reason_codes || []).join(", ")})</li>`
+          )
+          .join("");
+        document.getElementById("decisions").innerHTML = `<ul>${decisions || "<li>None</li>"}</ul>`;
+        renderMg05(mg05);
+      });
+      document.getElementById("admin-language-select").addEventListener("change", () => {
+        fetch("/api/medx/workflow/demo/model-governance/mg05/providers", { headers })
+          .then((r) => r.json())
+          .then(renderMg05);
+      });
     </script>
   </body>
 </html>

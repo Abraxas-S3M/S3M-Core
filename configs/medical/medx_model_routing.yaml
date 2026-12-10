@@ -1,0 +1,161 @@
+# MEDX model gateway routing — per task_id ordered provider candidates with constraints.
+# Tactical context: internal S3M (MedGemma) first, deterministic producer fallback; external only
+# when tenant opts in and data class permits. Disagreements are never auto-merged.
+domain: medx
+policy_version: medx.model_gateway.routing.v1
+default_strategy: primary_with_fallback
+default_candidate_template:
+  - provider_id: s3m.medgemma_2_e4b
+    constraints:
+      max_cost_usd_per_call: 0.15
+      max_latency_ms: 8000
+      required_data_class_support: [SYNTHETIC, DE_IDENTIFIED]
+      min_eval_score: 0.85
+  - provider_id: s3m.det.summarize_amended_report
+    constraints:
+      max_cost_usd_per_call: 0.0
+      max_latency_ms: 5000
+      required_data_class_support: [SYNTHETIC, DE_IDENTIFIED, PHI]
+      min_eval_score: 0.85
+
+tenant_external_opt_in:
+  synthetic-tenant-a:
+    external_providers_enabled: true
+  synthetic-tenant-b:
+    external_providers_enabled: false
+
+providers:
+  - provider_id: s3m.medgemma_2_e4b
+    kind: internal_s3m
+    engine_id: medgemma_2_e4b
+    display_name: S3M MedGemma 2 E4B
+    data_classes: [SYNTHETIC, DE_IDENTIFIED]
+    external: false
+  - provider_id: s3m.medgemma_2_26b
+    kind: internal_s3m
+    engine_id: medgemma_2_26b
+    display_name: S3M MedGemma 2 26B
+    data_classes: [SYNTHETIC, DE_IDENTIFIED]
+    external: false
+  - provider_id: s3m.det.summarize_amended_report
+    kind: deterministic_producer
+    producer_id: s3m.det.summarize_amended_report
+    display_name: Deterministic amended-report summarizer
+    data_classes: [SYNTHETIC, DE_IDENTIFIED, PHI]
+    external: false
+  - provider_id: s3m.det.source_discrepancy
+    kind: deterministic_producer
+    producer_id: s3m.det.source_discrepancy
+    display_name: Deterministic dual-feed discrepancy
+    data_classes: [SYNTHETIC, DE_IDENTIFIED, PHI]
+    external: false
+  - provider_id: s3m.det.checkpoint_delta
+    kind: deterministic_producer
+    producer_id: s3m.det.checkpoint_delta
+    display_name: Deterministic checkpoint delta summarizer
+    data_classes: [SYNTHETIC, DE_IDENTIFIED, PHI]
+    external: false
+  - provider_id: s3m.det.summarize_amended_report_fallback
+    kind: deterministic_producer
+    producer_id: s3m.det.summarize_amended_report_fallback
+    display_name: Deterministic amended-report fallback
+    data_classes: [SYNTHETIC, DE_IDENTIFIED, PHI]
+    external: false
+  - provider_id: external.fixture_shadow_summarizer
+    kind: external
+    display_name: External shadow summarizer (fixture)
+    data_classes: [SYNTHETIC]
+    external: true
+    requires_tenant_opt_in: true
+  - provider_id: external.fixture_vendor_b
+    kind: external
+    display_name: External vendor B (fixture)
+    data_classes: [SYNTHETIC]
+    external: true
+    requires_tenant_opt_in: true
+
+tasks:
+  summarize_amended_report:
+    strategy: primary_with_fallback
+    candidates:
+      - provider_id: s3m.medgemma_2_e4b
+        constraints:
+          max_cost_usd_per_call: 0.12
+          max_latency_ms: 6000
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED]
+          min_eval_score: 0.85
+      - provider_id: s3m.det.summarize_amended_report
+        constraints:
+          max_cost_usd_per_call: 0.0
+          max_latency_ms: 5000
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED, PHI]
+          min_eval_score: 0.88
+      - provider_id: external.fixture_shadow_summarizer
+        constraints:
+          max_cost_usd_per_call: 0.25
+          max_latency_ms: 4000
+          required_data_class_support: [SYNTHETIC]
+          min_eval_score: 0.80
+  summarize_amended_report_dual_probe:
+    strategy: dual_run_arbitrate
+    dual_run_provider_ids:
+      - s3m.medgemma_2_e4b
+      - external.fixture_shadow_summarizer
+    candidates:
+      - provider_id: s3m.medgemma_2_e4b
+        constraints:
+          max_cost_usd_per_call: 0.12
+          max_latency_ms: 6000
+          required_data_class_support: [SYNTHETIC]
+          min_eval_score: 0.85
+      - provider_id: external.fixture_shadow_summarizer
+        constraints:
+          max_cost_usd_per_call: 0.25
+          max_latency_ms: 4000
+          required_data_class_support: [SYNTHETIC]
+          min_eval_score: 0.80
+  identify_structured_source_discrepancy:
+    strategy: primary_with_fallback
+    candidates:
+      - provider_id: s3m.medgemma_2_e4b
+        constraints:
+          max_cost_usd_per_call: 0.10
+          max_latency_ms: 6000
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED]
+          min_eval_score: 0.85
+      - provider_id: s3m.det.source_discrepancy
+        constraints:
+          max_cost_usd_per_call: 0.0
+          max_latency_ms: 5000
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED, PHI]
+          min_eval_score: 0.88
+  summarize_checkpoint_delta:
+    strategy: primary_with_fallback
+    candidates:
+      - provider_id: s3m.medgemma_2_e4b
+        constraints:
+          max_cost_usd_per_call: 0.10
+          max_latency_ms: 6000
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED]
+          min_eval_score: 0.85
+      - provider_id: s3m.det.checkpoint_delta
+        constraints:
+          max_cost_usd_per_call: 0.0
+          max_latency_ms: 5000
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED, PHI]
+          min_eval_score: 0.88
+  review_germline_laboratory_report:
+    strategy: primary_with_fallback
+    candidates:
+      - provider_id: s3m.medgemma_2_26b
+        constraints:
+          max_cost_usd_per_call: 0.35
+          max_latency_ms: 12000
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED]
+          min_eval_score: 0.82
+      - provider_id: s3m.det.summarize_amended_report_fallback
+        constraints:
+          max_cost_usd_per_call: 0.0
+          max_latency_ms: 200
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED, PHI]
+          min_eval_score: 0.65

@@ -612,6 +612,17 @@ async def medx_demo_access_lifecycle_seed(
     }
 
 
+@demo_router.get("/model-governance/mg05/providers")
+async def medx_demo_mg05_providers_admin(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    from src.medical.model_governance.mg05_service import mg05_admin_providers_view
+
+    if not principal.has_capability(MedxCapability.READ):
+        raise HTTPException(status_code=403, detail="MEDX read capability required")
+    return mg05_admin_providers_view()
+
+
 @demo_router.get("/access-lifecycle/admin")
 async def medx_demo_access_lifecycle_admin(
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),

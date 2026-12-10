@@ -204,3 +204,77 @@ select:focus-visible {
   border-color: #1976d2;
   box-shadow: 0 0 0 2px #1976d240;
 }
+
+.provenance-chip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  border: 1px solid #5c6bc0;
+  background: rgba(92, 107, 192, 0.08);
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  margin: 0 0 0.5rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  text-align: start;
+}
+
+.chip-draft {
+  font-weight: 700;
+  color: #c62828;
+}
+
+.disagreement-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 720px) {
+  .disagreement-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.disagreement-banner {
+  background: rgba(198, 40, 40, 0.1);
+  border-left: 4px solid #c62828;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.model-draft-card {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+mark.citation-hit {
+  background: #ffeb3b;
+  padding: 0 0.15rem;
+}
+
+.model-review-panel {
+  margin-bottom: 1rem;
+}
+
+#mg05-providers table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+#mg05-providers th,
+#mg05-providers td {
+  border: 1px solid #888;
+  padding: 0.35rem 0.5rem;
+  text-align: start;
+}
