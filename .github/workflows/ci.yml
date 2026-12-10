@@ -18,6 +18,7 @@ env:
   PYTHONPATH: ${{ github.workspace }}
 
 jobs:
+  # Full MEDX module pytest + ruff: see .github/workflows/medx-ci.yml (medx-tests / medx-slow).
   medx-specialist-routing-offline:
     name: medx-routing-eval
     runs-on: ubuntu-latest
