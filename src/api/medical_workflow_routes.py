@@ -770,6 +770,31 @@ async def medx_synthetic_radiology_arbitration_fixture(
     return {"registration": reg, "arbitration_run": run, "synthetic_label": "SYNTHETIC_RADIOLOGY_ARBITRATION"}
 
 
+@workflow_router.get("/follow-up/team-inbox")
+async def medx_follow_up_team_inbox(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import team_inbox_for_principal
+
+    return team_inbox_for_principal(principal=principal, service=get_follow_up_team_inbox_service())
+
+
+@workflow_router.post("/follow-up/team-inbox/process-escalations")
+async def medx_follow_up_team_inbox_process_escalations(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
+    worker_id: str | None = None,
+) -> Dict[str, Any]:
+    from src.medical.follow_up.team_inbox.service import get_follow_up_team_inbox_service
+    from src.medical.workflow.team_inbox_access import process_team_escalations_for_worker
+
+    return process_team_escalations_for_worker(
+        principal=principal,
+        service=get_follow_up_team_inbox_service(),
+        worker_id=worker_id,
+    )
+
+
 @workflow_router.get("/follow-up/inbox", response_model=FollowUpInboxResponse)
 async def medx_follow_up_inbox(
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_principal),
