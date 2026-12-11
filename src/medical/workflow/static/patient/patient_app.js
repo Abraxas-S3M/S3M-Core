@@ -227,12 +227,16 @@ async function loadSession() {
 async function refreshMessages() {
   try {
     const inbox = await api("/messages/inbox");
+    const locale = selectedLocale();
     applyLayout({
-      language_preference: inbox.language_preference,
-      layout_direction: inbox.layout_direction,
+      language_preference: locale,
+      layout_direction: locale === "ar" ? "rtl" : "ltr",
       ui_strings: inbox.ui_strings,
     });
     renderCareMessages(inbox);
+    if (activeInfoRequest) {
+      applyLocaleWording({ request: activeInfoRequest });
+    }
   } catch {
     renderCareMessages({ care_messages: [] });
   }
@@ -275,6 +279,7 @@ document.getElementById("btn-apply-language").addEventListener("click", async ()
       applyLocaleWording({ request: activeInfoRequest });
     }
     setStatus(uiStrings.status_ready || "Ready.", "state-ready");
+    document.body.dataset.sessionReady = "true";
   } catch (e) {
     setStatus(String(e.message || e), "state-restricted");
   }
@@ -376,11 +381,22 @@ document.getElementById("info-response-form").addEventListener("submit", async (
 
 (async function init() {
   toggleFields();
+  const gen = sessionLoadGeneration;
   try {
     await loadSession();
+    if (gen !== sessionLoadGeneration) {
+      return;
+    }
     await refreshMessages();
+    if (gen !== sessionLoadGeneration) {
+      return;
+    }
     await refreshList();
+    if (gen !== sessionLoadGeneration) {
+      return;
+    }
     setStatus(uiStrings.status_ready || "Ready (offline-safe with demo seed).", "state-ready");
+    document.body.dataset.sessionReady = "true";
   } catch {
     setStatus("Seed demo workflow first (/api/medx/workflow/demo/seed).", "state-restricted");
   }
