@@ -207,3 +207,5 @@ async def replay_guard(
         return _svc().verify_replay_guard(checkpoint_id, site_id)
     except Exception as exc:
         raise _map_errors(exc) from exc
+# MX-03 convention export
+router = site_policy_router

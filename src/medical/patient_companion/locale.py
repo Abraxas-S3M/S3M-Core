@@ -88,33 +88,22 @@ def _is_ltr_token(token: str) -> bool:
 
 
 def patient_ui_strings(language: str) -> dict[str, str]:
+    """Load companion UI strings from merged i18n catalogs (API unchanged for callers)."""
+    from src.medical.i18n import translate
+
     lang = normalize_language(language)
-    if lang == PatientLanguage.AR.value:
-        return {
-            "page_title": "رفيق المريض (وهمي)",
-            "banner": "رفيق مريض وهمي — ليس للاستخدام السريري.",
-            "contributions_heading": "مساهماتي",
-            "messages_heading": "رسائل الرعاية",
-            "submit_entry": "إرسال إدخال",
-            "language_label": "اللغة",
-            "status_ready": "جاهز (عرض وهمي آمن دون اتصال).",
-            "fallback_notice": "الترجمة المعتمدة غير متوفرة؛ تم عرض النص الإنجليزي.",
-            "episode_request_for_update": "طلب تحديث",
-            "episode_response_received": "تم استلام الرد",
-            "episode_under_review": "قيد المراجعة",
-            "episode_follow_up_complete": "اكتمل المتابعة",
-        }
-    return {
-        "page_title": "My care companion (synthetic)",
-        "banner": "SYNTHETIC patient companion — not for clinical use.",
-        "contributions_heading": "My contributions",
-        "messages_heading": "Care messages",
-        "submit_entry": "Submit entry",
-        "language_label": "Language",
-        "status_ready": "Ready (offline-safe demo view).",
-        "fallback_notice": "Approved translation unavailable; showing English wording.",
-        "episode_request_for_update": "Request for update",
-        "episode_response_received": "Response received",
-        "episode_under_review": "Under review",
-        "episode_follow_up_complete": "Follow-up complete",
-    }
+    keys = (
+        "page_title",
+        "banner",
+        "contributions_heading",
+        "messages_heading",
+        "submit_entry",
+        "language_label",
+        "status_ready",
+        "fallback_notice",
+        "episode_request_for_update",
+        "episode_response_received",
+        "episode_under_review",
+        "episode_follow_up_complete",
+    )
+    return {key: translate(f"patient_companion.{key}", locale=lang) for key in keys}

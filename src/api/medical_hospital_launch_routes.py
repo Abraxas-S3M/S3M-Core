@@ -333,3 +333,5 @@ async def hospital_logout(response: Response) -> Dict[str, str]:
     response.delete_cookie(SESSION_COOKIE)
     response.delete_cookie(IDP_COOKIE)
     return {"status": "logged_out"}
+# MX-03 convention export
+router = hospital_launch_router

@@ -1,0 +1,14 @@
+{
+  "page_title": "My care companion (synthetic)",
+  "banner": "SYNTHETIC patient companion — not for clinical use.",
+  "contributions_heading": "My contributions",
+  "messages_heading": "Care messages",
+  "submit_entry": "Submit entry",
+  "language_label": "Language",
+  "status_ready": "Ready (offline-safe demo view).",
+  "fallback_notice": "Approved translation unavailable; showing English wording.",
+  "episode_request_for_update": "Request for update",
+  "episode_response_received": "Response received",
+  "episode_under_review": "Under review",
+  "episode_follow_up_complete": "Follow-up complete"
+}

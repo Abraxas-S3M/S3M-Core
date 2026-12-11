@@ -97,3 +97,5 @@ async def workflow_submit_review(
     except Exception as exc:
         LOGGER.debug("finding review failed", exc_info=True)
         raise _map_repo_error(exc) from exc
+# MX-03 convention export
+router = findings_router

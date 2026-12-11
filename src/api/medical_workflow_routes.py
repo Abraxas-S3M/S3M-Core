@@ -1373,3 +1373,6 @@ async def medx_patient_companion_sharing_revoke(
         scope=scope,
         patient_actor_id=principal.actor_id,
     )
+
+# MX-03 convention export
+router = workflow_router

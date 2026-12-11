@@ -1,0 +1,45 @@
+name: MEDX Hygiene
+
+on:
+  pull_request:
+    paths:
+      - "**"
+  push:
+    branches: [main]
+    paths:
+      - ".pre-commit-config.yaml"
+      - ".github/workflows/medx-hygiene.yml"
+      - "scripts/dev/**"
+      - "tests/medical/test_repo_hygiene.py"
+  workflow_dispatch:
+
+concurrency:
+  group: medx-hygiene-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: medx-hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install hooks tooling
+        run: |
+          pip install --upgrade pip
+          pip install pre-commit detect-secrets ruff
+      - name: Pre-commit (hygiene hooks)
+        run: |
+          pre-commit run detect-secrets --all-files
+          pre-commit run check-added-large-files --all-files
+          pre-commit run medx-reject-runtime-artifacts --all-files
+          pre-commit run ruff-medical --all-files || pre-commit run ruff --all-files
+      - name: Repo hygiene pytest
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          pip install pytest
+          pytest tests/medical/test_repo_hygiene.py -q

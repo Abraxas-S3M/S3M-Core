@@ -1,0 +1,13 @@
+module: imaging_follow_up
+purpose: Track synthetic imaging follow-up obligations and inbox workflows for clinician review.
+users: [radiologist, care_coordinator, workflow_operator]
+population: Synthetic imaging cases and demo hospital fixtures.
+outputs:
+  - Follow-up obligation lists (DRAFT — clinician review required)
+  - Summary export packages pending human approval
+prohibited_actions:
+  - Closing follow-up without documented human sign-off
+  - Sending clinical advice directly to patients
+device_rationale: Workflow assist only; operators remain accountable for closure decisions.
+jurisdictions: [synthetic_hospital_rehearsal]
+status: synthetic_engineering
