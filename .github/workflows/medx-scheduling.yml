@@ -1,0 +1,34 @@
+name: MEDX Scheduling
+
+on:
+  push:
+    paths:
+      - "src/medical/scheduling/**"
+      - "src/api/medical_scheduling_routes.py"
+      - "src/api/medical_routes.py"
+      - "tests/medical/scheduling/**"
+      - "configs/medical/i18n/scheduling.*.json"
+      - ".github/workflows/medx-scheduling.yml"
+  pull_request:
+    paths:
+      - "src/medical/scheduling/**"
+      - "src/api/medical_scheduling_routes.py"
+      - "src/api/medical_routes.py"
+      - "tests/medical/scheduling/**"
+      - "configs/medical/i18n/scheduling.*.json"
+
+jobs:
+  scheduling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-api.txt pytest ruff python-dateutil
+      - name: Ruff
+        run: ruff check src/medical/scheduling tests/medical/scheduling src/api/medical_scheduling_routes.py
+      - name: Pytest scheduling
+        run: python -m pytest tests/medical/scheduling -q --tb=short

@@ -1,0 +1,14 @@
+module: scheduling
+purpose: Self-scheduling and care-team appointment booking with waitlists (synthetic MEDX).
+users: [patient, clinician, care_coordinator]
+population: Synthetic fixtures only — no PHI.
+outputs:
+  - FHIR Schedule, Slot, and Appointment representations (DRAFT — clinician review required)
+  - Waitlist offers on cancellation (notification drafts only)
+  - Linked telehealth visits for virtual modalities (MX-11)
+prohibited_actions:
+  - Autonomous clinical scheduling decisions without human approval
+  - Outbound Medplum writes unless staging connector is explicitly enabled
+device_rationale: Operational scheduling support; all patient-facing text marked draft.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

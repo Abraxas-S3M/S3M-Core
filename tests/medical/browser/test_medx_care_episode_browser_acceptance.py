@@ -104,11 +104,18 @@ def test_patient_locale_response_recorded(
     expect(page.locator("#session-meta")).to_contain_text("Bound patient", timeout=15_000)
     expect(page.locator("#request-wording")).to_contain_text("cough", timeout=15_000)
     page.select_option("#language-select", "ar")
-    page.get_by_role("button", name="Apply").click()
+
+    def _language_pref_response(url: str) -> bool:
+        return "language-preference" in url
+
+    with page.expect_response(lambda res: _language_pref_response(res.url) and res.request.method == "POST"):
+        page.get_by_role("button", name="Apply").click()
+    page.wait_for_response(lambda res: "follow-up/home" in res.url, timeout=15_000)
+    expect(page.locator("#request-wording")).to_have_attribute("dir", "rtl", timeout=15_000)
     expect(page.locator("#request-wording")).to_contain_text("يُرجى", timeout=15_000)
     page.select_option("#language-select", "en")
-    expect(page.locator("#request-wording")).to_contain_text("cough", timeout=15_000)
     page.get_by_role("button", name="Apply").click()
+    expect(page.locator("#request-wording")).to_contain_text("cough", timeout=15_000)
     page.fill("#info-response-body", "SYNTHETIC — cough improved overnight.")
     page.get_by_role("button", name="Submit response").click()
     expect(page.locator("#info-phase")).to_contain_text("under_review", timeout=10_000)

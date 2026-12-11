@@ -1,0 +1,7 @@
+{
+  "health.banner": "Scheduling (synthetic) — DRAFT — clinician review required",
+  "booking.confirmed": "Your appointment request is recorded. DRAFT — clinician review required",
+  "waitlist.offer": "A waitlist slot is available. DRAFT — clinician review required",
+  "cancel.confirmed": "Appointment cancelled. DRAFT — clinician review required",
+  "appointment.reminder.body": "You have an upcoming appointment. DRAFT — clinician review required"
+}
