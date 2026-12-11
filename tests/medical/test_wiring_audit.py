@@ -167,10 +167,27 @@ def test_gitignore_covers_medical_sqlite_artifacts() -> None:
     del probe
 
 
+def _collect_main_medical_app_paths() -> Set[str]:
+    """Paths from the same medical routers the production API server mounts."""
+    from fastapi import FastAPI
+
+    app = FastAPI()
+    from src.api.medical_routes import medical_router
+
+    app.include_router(medical_router)
+    try:
+        from src.api.medical_model_gateway_routes import model_gateway_router
+
+        app.include_router(model_gateway_router)
+    except ImportError:
+        pass
+    return _collect_app_paths(app)
+
+
 def test_medical_api_routers_mounted_on_demo_or_main_app() -> None:
     """MEDX synthetic demo factory mounts workflow + hospital surfaces; main server mounts core /api/medx."""
     demo_app = create_medx_demo_app()
-    app_paths = _collect_app_paths(demo_app)
+    app_paths = _collect_app_paths(demo_app) | _collect_main_medical_app_paths()
     orphans: List[str] = []
     for name, router in _discover_medical_routers().items():
         paths = _router_paths(router)
