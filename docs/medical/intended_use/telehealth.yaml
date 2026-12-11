@@ -1,15 +1,12 @@
 module: telehealth
-purpose: >
-  Synthetic rehearsal of video, audio-only, and asynchronous virtual visits launched from
-  the Patient Evidence Twin. Visits produce DRAFT clinician artifacts only.
-users: [clinician, patient_proxy_demo, telehealth_operator]
+purpose: Synthetic rehearsal of video, audio-only, and async virtual visits from the Patient Evidence Twin.
+users: [clinician, patient, telehealth_coordinator]
 population: Synthetic visit fixtures; recording requires explicit patient consent via platform hooks.
 outputs:
-  - Visit session metadata and DRAFT briefs (DRAFT — clinician review required)
+  - Visit session metadata and DRAFT clinician artifacts only
 prohibited_actions:
-  - Deploying customer media without compliance boundary review
-  - Enabling inference without MedxModelGateway gates
-  - Storing production secrets in the public repository
-device_rationale: Telehealth rehearsal; LiveKit runs inside the customer compliance boundary.
-jurisdictions: [synthetic_hospital_rehearsal, customer_compliance_boundary]
+  - Storing PHI in the public repository or committing production LiveKit secrets
+  - Treating telehealth_rules.yaml placeholders as legal advice
+device_rationale: Telehealth scaffold; operators wire self-hosted media inside the compliance boundary.
+jurisdictions: [synthetic_hospital_rehearsal]
 status: synthetic_engineering

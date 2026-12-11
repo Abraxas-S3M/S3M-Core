@@ -1,16 +1,13 @@
 module: medx_crypto_agility
-purpose: >
-  Protect synthetic lifelong health and genomic payloads at rest with versioned,
-  algorithm-labeled envelopes and controlled re-encryption migration.
-users: [platform_security_engineering, medx_integration_operator]
-population: Synthetic payloads and engineering-lab fixtures only; no live PHI in the public repository.
+purpose: Versioned algorithm-labeled envelopes and controlled re-encryption for synthetic health and genomic payloads at rest.
+users: [platform_security_engineering, medx_integration]
+population: Synthetic lifelong health records and test fixtures; production PHI requires sovereign HSM/KMS wiring.
 outputs:
-  - Crypto suite capability matrix for operators (DRAFT — clinician review required)
-  - Envelope metadata for migration rehearsal
+  - Suite catalog and liboqs availability (DRAFT — clinician review required)
+  - Envelope metadata for migration rehearsals
 prohibited_actions:
-  - production PHI without sovereign HSM/KMS wiring
-  - bypassing human approval workflows
-  - placing clinical orders or delivering patient-facing advice
-device_rationale: Post-quantum agility rehearsal; humans authorize production crypto posture.
-jurisdictions: [engineering_lab, sovereign_deployment_review]
+  - Bypassing human approval workflows for key or suite changes
+  - Using repository defaults as production KMS or HSM policy
+device_rationale: Security posture scaffold; operators approve suite rotation before any regulated deployment.
+jurisdictions: [engineering_lab]
 status: synthetic_engineering

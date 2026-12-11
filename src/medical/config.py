@@ -82,6 +82,11 @@ def load_fhir_backend_config() -> Dict[str, Any]:
     return _load_yaml(_FHIR_BACKEND_PATH)
 
 
+def clear_fhir_backend_config_cache() -> None:
+    """Clear cached FHIR backend YAML after tests or env overrides."""
+    load_fhir_backend_config.cache_clear()  # type: ignore[attr-defined]
+
+
 @lru_cache(maxsize=1)
 def load_upstream_audits_doc() -> Dict[str, Any]:
     return _load_yaml(_UPSTREAM_AUDITS_PATH)
