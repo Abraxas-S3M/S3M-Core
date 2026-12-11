@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from src.api.medical_crypto_routes import router as medical_crypto_router
 from src.api.medical_hospital_launch_routes import hospital_launch_router
 from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_routes import medical_router
@@ -36,6 +37,7 @@ def create_medx_demo_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(medical_router, tags=["MEDX Healthcare"])
+    app.include_router(medical_crypto_router)
     app.include_router(model_gateway_router, tags=["MEDX Model Gateway"])
     app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
     app.include_router(hospital_launch_router, prefix="/api/medx/workflow")
