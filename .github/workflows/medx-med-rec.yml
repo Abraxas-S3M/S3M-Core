@@ -1,0 +1,35 @@
+name: MEDX Med Rec
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/med_rec/**"
+      - "src/api/medical_med_rec_routes.py"
+      - "tests/medical/med_rec/**"
+      - "fixtures/medical/med_rec/**"
+      - "configs/medical/i18n/med_rec.*.json"
+      - ".github/workflows/medx-med-rec.yml"
+  workflow_dispatch:
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  med-rec-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt
+          pip install pytest ruff httpx
+      - name: Ruff
+        run: ruff check src/medical/med_rec tests/medical/med_rec src/api/medical_med_rec_routes.py
+      - name: Pytest med rec
+        run: python -m pytest tests/medical/med_rec -q
