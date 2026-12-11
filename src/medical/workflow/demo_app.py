@@ -10,23 +10,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from src.api.medical_crypto_routes import router as medical_crypto_router
+from src.api.medical_hospital_launch_routes import hospital_launch_router
 from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_routes import medical_router
-<<<<<<< HEAD
-from src.api.medical_model_gateway_routes import model_gateway_router
-from src.api.medical_hospital_launch_routes import hospital_launch_router
-=======
->>>>>>> 37a663fe (fix(medx): satisfy wiring audit for gateway and follow-up producer (MX-08))
-from src.api.medical_model_gateway_routes import model_gateway_router
-from src.api.medical_hospital_launch_routes import hospital_launch_router
 from src.api.medical_workflow_demo_routes import demo_router
 from src.medical.workflow import dependencies as medx_workflow_dependencies
 
 
 def create_medx_demo_app() -> FastAPI:
     """MEDX-only app: enables workflow flag by default and mounts the synthetic web surface."""
-    from src.api.medical_model_gateway_routes import model_gateway_router
-
     os.environ.setdefault("S3M_MEDX_API_ENABLED", "true")
     os.environ.setdefault("S3M_MEDX_WORKFLOW_ENABLED", "true")
     os.environ.setdefault("S3M_MEDX_INFERENCE_ENABLED", "false")
@@ -44,6 +37,7 @@ def create_medx_demo_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(medical_router, tags=["MEDX Healthcare"])
+    app.include_router(medical_crypto_router, tags=["MEDX Crypto Agility"])
     app.include_router(model_gateway_router, tags=["MEDX Model Gateway"])
     app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
     app.include_router(hospital_launch_router, prefix="/api/medx/workflow")
