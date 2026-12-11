@@ -1,0 +1,28 @@
+# Synthetic demo likelihood-ratio table — NOT for clinical use; each row requires curation + citation in production.
+table_id: synthetic_respiratory_v1
+version: demo-2026.12.11
+citation: "Synthetic MEDX engineering fixture (MX-20)"
+other_mass: 0.1
+conditional_independence_assumption: true
+available_tests:
+  - cxr_infiltrate
+  - bnp_high
+  - wheeze
+candidates:
+  - dx_id: pneumonia
+    pretest: 0.30
+    lr:
+      fever: [2.0, 0.5]
+      crackles: [2.6, 0.6]
+      cxr_infiltrate: [8.0, 0.1]
+  - dx_id: heart_failure
+    pretest: 0.20
+    lr:
+      crackles: [2.0, 0.7]
+      bnp_high: [5.0, 0.1]
+      fever: [0.6, 1.2]
+  - dx_id: copd_exacerbation
+    pretest: 0.25
+    lr:
+      wheeze: [3.0, 0.6]
+      fever: [1.0, 1.0]

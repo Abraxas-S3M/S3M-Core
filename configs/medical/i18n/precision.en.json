@@ -1,4 +1,6 @@
 {
+  "signature.banner": "Personal health signature — synthetic Evidence Twin assembly — DRAFT — clinician review required",
+  "differential.banner": "Personalized diagnostic profile (decision support, not a diagnosis) — DRAFT — clinician review required",
   "precision.score.banner": "DRAFT — clinician review required: treatment route scores summarize evidence and safety; they do not authorize therapy.",
   "precision.explain.title": "Treatment route score basis",
   "precision.outcome.banner": "DRAFT — personal response estimates require clinician interpretation before changing care."
