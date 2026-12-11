@@ -50,7 +50,7 @@ jobs:
           grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
           pip install -r /tmp/requirements-no-torch.txt \
             -r requirements-api.txt
-          pip install pytest pytest-asyncio pytest-mock ruff
+          pip install pytest pytest-asyncio pytest-mock ruff jsonschema
       - name: MEDX pytest (exclude slow and browser)
         run: |
           pytest tests/medical -q -m "not slow and not browser" --tb=short
@@ -83,7 +83,7 @@ jobs:
           grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
           pip install -r /tmp/requirements-no-torch.txt \
             -r requirements-api.txt
-          pip install pytest pytest-asyncio pytest-mock pytest-playwright
+          pip install pytest pytest-asyncio pytest-mock pytest-playwright jsonschema
       - name: Install Playwright Chromium
         run: python -m playwright install --with-deps chromium
       - name: MEDX browser acceptance
@@ -106,6 +106,6 @@ jobs:
           grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
           pip install -r /tmp/requirements-no-torch.txt \
             -r requirements-api.txt
-          pip install pytest pytest-asyncio pytest-mock
+          pip install pytest pytest-asyncio pytest-mock jsonschema
       - name: MEDX slow integration marker
         run: pytest tests/medical -q -m "slow" --tb=short
