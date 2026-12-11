@@ -9,6 +9,17 @@ defaults:
   ncbi_email_env: NCBI_EMAIL
   ncbi_api_key_env: NCBI_API_KEY  # pragma: allowlist secret
 
+# Seam backends (MX-35): fixture is default; live requires S3M_MEDX_KNOWLEDGE_LIVE=1.
+module_backends:
+  patient_inputs:
+    knowledge_backend: fixture
+  literature:
+    knowledge_backend: fixture
+  genomics:
+    knowledge_backend: fixture
+  interactions:
+    knowledge_backend: fixture
+
 sources:
   pubmed:
     display_name: PubMed (NCBI E-utilities)
