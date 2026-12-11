@@ -1,17 +1,22 @@
 module: telehealth
-intended_use: |
-  MEDX telehealth supports synthetic rehearsal of video, audio-only, and asynchronous virtual visits
-  launched from the Patient Evidence Twin. Visits produce DRAFT clinician artifacts only; recording
-  requires explicit patient consent recorded through platform hooks.
-
-boundaries:
-  - Self-hosted LiveKit runs inside the customer compliance boundary; LiveKit Cloud BAA does not cover
-    customer-operated media servers.
-  - Compliance rules in configs/medical/telehealth_rules.yaml are placeholders for legal review — not legal advice.
-  - No PHI in the public repository; production secrets via environment variables only.
+purpose: >
+  Synthetic rehearsal of video, audio-only, and asynchronous virtual visits launched from the
+  Patient Evidence Twin. Visits produce DRAFT clinician artifacts only; recording and ambient
+  transcription require explicit patient consent. Ambient SOAP drafts use on-host faster-whisper
+  (optional) with default zero audio retention after transcript.
+users: [clinician, patient, interpreter, care_coordinator]
+population: Synthetic visit fixtures and demo tenants only.
+outputs:
+  - Visit lifecycle state, media join tokens, compliance evaluation results
+  - DRAFT pre-visit briefs, after-visit summaries, and cited SOAP ambient notes
+prohibited_actions:
+  - Clinical orders, dosing changes, or patient advice without human sign-off
+  - Sending PHI to external ASR or note services outside the customer boundary
+  - Retaining visit audio beyond configured retention without documented policy
+device_rationale: Telehealth coordination and documentation rehearsal; humans authorize release.
+jurisdictions: [synthetic_hospital_rehearsal]
+status: synthetic_engineering
 
 operators:
   - Set LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET for media tokens, or MEDX_TELEHEALTH_FAKE_MEDIA=1 in tests.
-  - AI visit briefs route through MedxModelGateway.invoke with inference disabled by default.
-  - Ambient visit documentation uses faster-whisper on-host (MEDX_WHISPER_ENABLED=1) or MEDX_AMBIENT_FAKE_TRANSCRIBER=1
-    in tests; default audio retention is zero bytes after transcript (retention_seconds=0).
+  - MEDX_WHISPER_ENABLED=1 for on-host ASR; MEDX_AMBIENT_FAKE_TRANSCRIBER=1 in unit tests.

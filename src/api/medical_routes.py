@@ -29,10 +29,12 @@ from src.api.medical_research_routes import research_router as research_workspac
 from src.api.medical_workflow_routes import workflow_router
 from src.api.medical_site_policy_routes import site_policy_router
 from src.api.medical_reminders_routes import reminders_router
+from src.api.medical_crypto_routes import router as crypto_router
 
 LOGGER = logging.getLogger(__name__)
 
 medical_router = APIRouter(prefix="/api/medx", tags=["MEDX Healthcare"])
+medical_router.include_router(crypto_router)
 medical_router.include_router(workflow_router)
 medical_router.include_router(forecast_router)
 medical_router.include_router(federated_research_router)
