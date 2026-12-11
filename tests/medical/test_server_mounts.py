@@ -10,7 +10,6 @@ import pytest
 from fastapi import APIRouter
 from fastapi.routing import APIRoute
 
-import src.api.server as server_module
 from src.api.server import app
 from src.medical.workflow.demo_app import create_medx_demo_app
 from tests.medical.test_wiring_audit import (

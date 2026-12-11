@@ -1,0 +1,36 @@
+name: MEDX Literature (MX-15)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/precision/**"
+      - "src/medical/literature/**"
+      - "src/api/medical_literature_routes.py"
+      - "tests/medical/precision/**"
+      - "tests/medical/literature/**"
+      - "fixtures/medical/literature/**"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  literature:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-api.txt
+          pip install pytest ruff httpx
+      - name: Ruff
+        run: ruff check src/medical/precision src/medical/literature tests/medical/precision tests/medical/literature src/api/medical_literature_routes.py
+      - name: Pytest
+        run: python -m pytest tests/medical/precision tests/medical/literature -q
