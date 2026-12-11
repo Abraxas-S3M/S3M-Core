@@ -534,6 +534,28 @@ modules:
     - engineering_lab
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
+  integrative:
+    purpose: >
+      Unified evidence scale for pharmaceutical, nutritional, botanical, nutraceutical,
+      Ayurvedic, functional and mind-body interventions with product-quality screening.
+    users:
+    - clinician
+    - pharmacist
+    population: Synthetic fixtures only.
+    outputs:
+    - IntegrativeAssessment with R1 evidence grade, quality screen, safety screen, sources
+    - RouteInputs preview for MX-21 route ranking (DRAFT — clinician review required)
+    prohibited_actions:
+    - Placing orders or recommending doses without human approval
+    - Treating traditional-use narrative as elevated evidence certainty
+    - Bypassing HOLD on unverified manufactured integrative products
+    device_rationale: >
+      Clinicians need one comparable evidence disposition across modalities before
+      precision routing; quality HOLD prevents silent use of unverified botanical/Ayurvedic products.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/integrative.yaml
   knowledge:
     purpose: Governed retrieval of public biomedical reference data with versioned caching and rate limits.
     users:
@@ -981,6 +1003,27 @@ modules:
     - engineering_lab
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
+  smart_interop:
+    purpose: >
+      SMART on FHIR launch (EHR and standalone) with PKCE and CDS Hooks cards surfacing
+      draft interaction, PGx, follow-up obligation, and RPM exception context in clinician workflow.
+    users:
+    - prescribing_clinician
+    - clinical_pharmacist
+    - care_coordinator
+    population: Synthetic EHR launches and medication orders in engineering rehearsals only.
+    outputs:
+    - SMART session metadata without exposing access tokens to browser URLs
+    - CDS Hook cards labeled DRAFT with suggestions that are never auto-accepted
+    prohibited_actions:
+    - Automated order placement, signing, or dose changes
+    - Patient-facing clinical advice without recorded human approval
+    device_rationale: >
+      EHR interoperability and CDS guidance support; clinicians remain accountable for all decisions.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/smart_interop.yaml
   staging_release:
     purpose: Synthetic MEDX staging release capabilities for hospital rehearsal; all algorithm output
       remains draft pending clinician review.
