@@ -1,0 +1,66 @@
+name: MEDX Medplum staging E2E
+
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: medx-medplum-staging-e2e-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+  S3M_MEDX_FHIR_BACKEND: medplum_staging
+  S3M_MEDX_MEDPLUM_BASE_URL: http://127.0.0.1:8103
+
+jobs:
+  medplum-staging-e2e:
+    name: medplum-synthea-e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt -r requirements-api.txt
+          pip install pytest pytest-asyncio pytest-mock ruff jsonschema
+      - name: Start disposable Medplum staging stack
+        run: |
+          docker compose -f docker-compose.medx-staging.yml up -d
+      - name: Wait for Medplum health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8103/healthcheck >/dev/null; then
+              echo "Medplum ready"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Medplum staging stack did not become healthy in time"
+          docker compose -f docker-compose.medx-staging.yml logs --tail=200 || true
+          exit 1
+      - name: Bootstrap synthetic cohort and load (when credentials present)
+        continue-on-error: true
+        env:
+          S3M_MEDX_MEDPLUM_CLIENT_ID: ${{ secrets.MEDX_MEDPLUM_STAGING_CLIENT_ID }}
+          S3M_MEDX_MEDPLUM_CLIENT_SECRET: ${{ secrets.MEDX_MEDPLUM_STAGING_CLIENT_SECRET }}
+        run: |
+          python scripts/medical/medx_synthea_generate_cohort.py
+          if [ -n "${S3M_MEDX_MEDPLUM_CLIENT_ID:-}" ] && [ -n "${S3M_MEDX_MEDPLUM_CLIENT_SECRET:-}" ]; then
+            python scripts/medical/medx_synthea_load_medplum.py
+          else
+            echo "Skipping live load — staging OAuth secrets not configured"
+          fi
+      - name: Slow pytest (recorded + optional live)
+        run: |
+          pytest tests/medical/test_medplum_staging_backend.py tests/medical/test_medplum_staging_e2e.py -q -m slow --tb=short
+      - name: Tear down staging stack
+        if: always()
+        run: docker compose -f docker-compose.medx-staging.yml down -v

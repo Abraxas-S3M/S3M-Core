@@ -7,10 +7,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict
 
-from src.medical.care_episode_acceptance.constants import (
-    CARE_EPISODE_ACCEPTANCE_LABEL,
-    SYNTHETIC_PATIENT_DEMO06,
-)
+from src.medical.care_episode_acceptance.constants import CARE_EPISODE_ACCEPTANCE_LABEL
 from src.medical.care_episode_acceptance.layout import CareEpisodeAcceptanceLayout
 from src.medical.care_episode_acceptance.shift_transfer_seed import seed_shift_transfer_obligation
 from src.medical.fhir.staging_config import clear_fhir_staging_local_config_cache
@@ -88,9 +85,7 @@ def bootstrap_isolated_release(
     demo_seed = seed_demo_workflow(db_path=layout.demo_sqlite)
     demo_patient_id = str(demo_seed["patient_id"])
 
-    shift = seed_shift_transfer_obligation(
-        db_path=str(layout.follow_up_db), patient_id=SYNTHETIC_PATIENT_DEMO06
-    )
+    shift = seed_shift_transfer_obligation(db_path=str(layout.follow_up_db), patient_id=demo_patient_id)
 
     from datetime import datetime, timezone
 

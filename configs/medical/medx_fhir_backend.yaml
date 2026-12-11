@@ -2,10 +2,12 @@
 domain: medx
 phase: 2
 execution_enabled: false
+# Runtime adapter: fixtures (in-process generator, default for CI) or medplum_staging (operator Docker stack).
+backend: fixtures
 primary_backend:
   id: medplum
   url: https://github.com/medplum/medplum
-  pinned_commit: cbd3db1e9785ffcda952f44687bd837471097d05
+  pinned_commit: cbd3db1e9785ffcda952f44687bd837471097d05  # pragma: allowlist secret
   license: Apache-2.0
   rationale: >
     Medplum provides a modern FHIR R4 REST API, OAuth2, and TypeScript SDK suited to
@@ -14,7 +16,7 @@ primary_backend:
 alternate_reference:
   id: hapi_fhir
   url: https://github.com/hapifhir/hapi-fhir
-  pinned_commit: af37885feef45ce579c2c306dbd5a08f5052e4ce
+  pinned_commit: af37885feef45ce579c2c306dbd5a08f5052e4ce  # pragma: allowlist secret
   license: Apache-2.0
   role: enterprise_interop_reference
 synthetic_mode:
@@ -51,3 +53,21 @@ bundle_intake:
   terminology_mapping:
     enabled: true
     registry: configs/medical/medx_site_terminology_mappings_v1.yaml
+medplum_staging:
+  # Operator-only live FHIR; credentials from environment — never commit secrets.
+  base_url_env: S3M_MEDX_MEDPLUM_BASE_URL
+  default_base_url: http://127.0.0.1:8103
+  fhir_path: /fhir/R4
+  oauth:
+    token_path: /oauth2/token
+    client_id_env: S3M_MEDX_MEDPLUM_CLIENT_ID
+    client_secret_env: S3M_MEDX_MEDPLUM_CLIENT_SECRET  # pragma: allowlist secret
+  synthea_cohort:
+    seed: 24024
+    population: 200
+    patient_id_prefix: synthea-mx24
+    # Cohort artifacts land under gitignored data/medical/ (see scripts/medical/medx_synthea_generate_cohort.py).
+    output_dir: data/medical/synthea/mx24_cohort
+  patient_resolution:
+    # Map Patient 360 seed to a deterministic synthetic cohort slot (0..population-1).
+    seed_modulus: 200
