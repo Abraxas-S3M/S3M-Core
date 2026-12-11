@@ -4,6 +4,7 @@ jsonschema>=4.21.0
 uvicorn[standard]>=0.24.0
 pydantic>=2.5.0
 python-multipart>=0.0.9
+cryptography>=41.0.0
 jsonschema>=4.22.0
 requests>=2.31.0
 llama-cpp-python>=0.2.0
