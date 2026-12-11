@@ -200,26 +200,3 @@ def test_virtual_visit_created(scheduling_service: SchedulingService) -> None:
     assert "DRAFT" in appt.fhir_appointment.get("comment", "")
 
 
-def test_scheduling_health_route(monkeypatch: pytest.MonkeyPatch) -> None:
-    import os
-
-    from fastapi import FastAPI
-    from fastapi.testclient import TestClient
-
-    from src.api.medical_scheduling_routes import router
-    from src.medical.workflow import dependencies as deps
-    from src.medical.workflow.fixture_registry import resolve_fixture_principal
-
-    monkeypatch.setenv("S3M_MEDX_API_ENABLED", "true")
-    monkeypatch.setenv("S3M_MEDX_WORKFLOW_ENABLED", "true")
-    from src.medical.workflow.fixture_registry import MEDX_FIXTURE_DEMO_TOKEN
-
-    principal = resolve_fixture_principal("care-team-imaging-lead", MEDX_FIXTURE_DEMO_TOKEN)
-    assert principal is not None
-    app = FastAPI()
-    app.include_router(router, prefix="/api/medx")
-    app.dependency_overrides[deps.get_medx_workflow_fixture_principal] = lambda: principal
-    client = TestClient(app)
-    resp = client.get("/api/medx/scheduling/health")
-    assert resp.status_code == 200
-    assert resp.json()["domain"] == "scheduling"

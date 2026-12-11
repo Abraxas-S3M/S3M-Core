@@ -30,6 +30,7 @@ from src.api.medical_workflow_routes import workflow_router
 from src.api.medical_site_policy_routes import site_policy_router
 from src.api.medical_reminders_routes import reminders_router
 from src.api.medical_scheduling_routes import scheduling_router
+from src.api.medical_crypto_routes import router as crypto_router
 
 LOGGER = logging.getLogger(__name__)
 
@@ -41,6 +42,7 @@ medical_router.include_router(research_workspace_router)
 medical_router.include_router(site_policy_router)
 medical_router.include_router(reminders_router)
 medical_router.include_router(scheduling_router)
+medical_router.include_router(crypto_router)
 
 
 def _ensure_api_enabled() -> None:
