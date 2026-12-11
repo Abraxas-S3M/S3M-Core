@@ -45,7 +45,7 @@ class MedxOrchestrator:
         self._task_router = task_router or get_medx_task_router()
 
     def status(self) -> Dict[str, Any]:
-        from src.medical.inference_providers.catalog import load_provider_catalog_cached
+        from src.medical.model_gateway.catalog import load_gateway_provider_catalog_cached
 
         return {
             "domain": "medx",
@@ -57,7 +57,7 @@ class MedxOrchestrator:
             "adapters": adapter_status_map(),
             "fhir_backend": fhir_backend_summary(),
             "task_router_policy": default_policy_version(),
-            "inference_providers": load_provider_catalog_cached().summary(),
+            "inference_providers": load_gateway_provider_catalog_cached().summary(),
         }
 
     def upstream_audits(self) -> Dict[str, Any]:

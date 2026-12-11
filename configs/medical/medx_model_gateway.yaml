@@ -104,6 +104,7 @@ providers:
   external.openai.gpt:
     kind: EXTERNAL_API
     vendor: openai
+    adapter: openai_compatible
     base_url: https://api.openai.com/v1
     enabled: false
     denylisted: false
@@ -165,7 +166,104 @@ providers:
   external.anthropic.claude:
     kind: EXTERNAL_API
     vendor: anthropic
-    base_url: https://api.anthropic.com/v1
+    adapter: anthropic
+    base_url: https://api.anthropic.com
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: false
+    zero_data_retention: false
+    api_key_env: ANTHROPIC_API_KEY
+    default_model: claude-sonnet
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+      - DEIDENTIFIED
+    connection:
+      base_url: https://api.anthropic.com
+      api_version: "2023-06-01"
+      default_model: claude-3-5-haiku-20241022
+      auth_env: ANTHROPIC_API_KEY
+    models:
+      claude-sonnet:
+        input_usd_per_mtok: "3.00"
+        cached_input_usd_per_mtok: "0.30"
+        output_usd_per_mtok: "15.00"
+        context_window: 200000
+        prices_verified_on: "2025-12-01"
+      claude-3-5-haiku-20241022:
+        input_usd_per_mtok: "1.00"
+        cached_input_usd_per_mtok: "0.10"
+        output_usd_per_mtok: "5.00"
+        context_window: 200000
+        prices_verified_on: "2025-12-01"
+
+  anthropic:
+    kind: EXTERNAL_API
+    vendor: anthropic
+    adapter: anthropic
+    catalog_id: anthropic
+    base_url: https://api.anthropic.com
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: false
+    zero_data_retention: false
+    api_key_env: ANTHROPIC_API_KEY
+    default_model: claude-3-5-haiku-20241022
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+    connection:
+      base_url: https://api.anthropic.com
+      api_version: "2023-06-01"
+      default_model: claude-3-5-haiku-20241022
+      auth_env: ANTHROPIC_API_KEY
+    models:
+      claude-3-5-haiku-20241022:
+        input_usd_per_mtok: "1.00"
+        cached_input_usd_per_mtok: "0.10"
+        output_usd_per_mtok: "5.00"
+        context_window: 200000
+        prices_verified_on: "2025-12-01"
+
+  openai:
+    kind: EXTERNAL_API
+    vendor: openai
+    adapter: openai_compatible
+    catalog_id: openai
+    base_url: https://api.openai.com/v1
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: false
+    zero_data_retention: false
+    api_key_env: OPENAI_API_KEY
+    default_model: gpt-4o-mini
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+    connection:
+      base_url: https://api.openai.com/v1
+      default_model: gpt-4o-mini
+      auth_env: OPENAI_API_KEY
+    models:
+      gpt-4o-mini:
+        input_usd_per_mtok: "0.40"
+        cached_input_usd_per_mtok: "0.10"
+        output_usd_per_mtok: "1.60"
+        context_window: 128000
+        prices_verified_on: "2025-12-01"
+
+  google_vertex_gemini:
+    kind: EXTERNAL_API
+    vendor: google
+    adapter: vertex
+    catalog_id: google_vertex_gemini
+    base_url: https://us-central1-aiplatform.googleapis.com
     enabled: false
     denylisted: false
     denylist_reason: ""
@@ -175,13 +273,169 @@ providers:
       - US
     allowed_data_classes:
       - SYNTHETIC
-      - DEIDENTIFIED
+    connection:
+      project_id: ""
+      region: us-central1
+      model_id: gemini-2.0-flash-001
+      auth_env: GOOGLE_APPLICATION_CREDENTIALS
     models:
-      claude-sonnet:
-        input_usd_per_mtok: "3.00"
-        cached_input_usd_per_mtok: "0.30"
-        output_usd_per_mtok: "15.00"
-        context_window: 200000
+      gemini-2.0-flash-001:
+        input_usd_per_mtok: "0.10"
+        cached_input_usd_per_mtok: "0.02"
+        output_usd_per_mtok: "0.40"
+        context_window: 128000
+        prices_verified_on: "2025-12-01"
+
+  mistral:
+    kind: EXTERNAL_API
+    vendor: mistral
+    adapter: openai_compatible
+    catalog_id: mistral
+    base_url: https://api.mistral.ai/v1
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: false
+    zero_data_retention: false
+    api_key_env: MISTRAL_API_KEY
+    default_model: mistral-small-latest
+    data_residency:
+      - EU
+    allowed_data_classes:
+      - SYNTHETIC
+    connection:
+      base_url: https://api.mistral.ai/v1
+      default_model: mistral-small-latest
+      auth_env: MISTRAL_API_KEY
+    models:
+      mistral-small-latest:
+        input_usd_per_mtok: "0.20"
+        cached_input_usd_per_mtok: "0.05"
+        output_usd_per_mtok: "0.60"
+        context_window: 32000
+        prices_verified_on: "2025-12-01"
+
+  azure_foundry:
+    kind: EXTERNAL_API
+    vendor: azure
+    adapter: openai_compatible
+    catalog_id: azure_foundry
+    base_url: ""
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: false
+    zero_data_retention: false
+    api_key_env: AZURE_OPENAI_API_KEY
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+    connection:
+      base_url: ""
+      api_version: "2024-10-21"
+      deployment_name: ""
+      default_model: ""
+      auth_env: AZURE_OPENAI_API_KEY
+    models:
+      azure-deployment:
+        input_usd_per_mtok: "0.50"
+        cached_input_usd_per_mtok: "0.10"
+        output_usd_per_mtok: "1.50"
+        context_window: 128000
+        prices_verified_on: "2025-12-01"
+
+  s3m_internal:
+    kind: INTERNAL_S3M
+    vendor: s3m
+    adapter: mg02
+    catalog_id: s3m_internal
+    base_url: http://127.0.0.1:8000/v1
+    enabled: false
+    denylisted: false
+    denylist_reason: ""
+    baa_executed: false
+    zero_data_retention: true
+    default_model: mistral-small
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+    connection:
+      base_url: http://127.0.0.1:8000/v1
+      default_model: mistral-small
+      internal_hostnames: []
+      lab_mode: false
+    models:
+      mistral-small:
+        input_usd_per_mtok: "0"
+        cached_input_usd_per_mtok: "0"
+        output_usd_per_mtok: "0"
+        context_window: 32000
+        prices_verified_on: "2025-12-01"
+
+  deepseek:
+    kind: EXTERNAL_API
+    vendor: deepseek
+    adapter: openai_compatible
+    catalog_id: deepseek
+    base_url: https://api.deepseek.com/v1
+    enabled: false
+    denylisted: true
+    denylist_reason: >-
+      Hosted API (api.deepseek.com): data processed and stored in the PRC; DHS order of
+      19 Oct 2026 removes DeepSeek products and third-party products built on DeepSeek technology from
+      US federal civilian agency systems; incompatible with Abraxas US government / military-medicine
+      positioning.
+    baa_executed: false
+    zero_data_retention: false
+    api_key_env: DEEPSEEK_API_KEY
+    default_model: deepseek-chat
+    data_residency:
+      - PRC
+    allowed_data_classes:
+      - SYNTHETIC
+    connection:
+      base_url: https://api.deepseek.com/v1
+      default_model: deepseek-chat
+      auth_env: DEEPSEEK_API_KEY
+    models:
+      deepseek-chat:
+        input_usd_per_mtok: "0"
+        cached_input_usd_per_mtok: "0"
+        output_usd_per_mtok: "0"
+        context_window: 8192
+        prices_verified_on: "2025-12-01"
+
+  deepseek_self_hosted:
+    kind: INTERNAL_S3M
+    vendor: deepseek
+    adapter: mg02
+    catalog_id: deepseek_self_hosted
+    base_url: http://127.0.0.1:8000/v1
+    enabled: false
+    denylisted: true
+    denylist_reason: >-
+      Self-hosted DeepSeek weights: ALSO denylisted pending written legal review, because the
+      DHS order's "built using DeepSeek technology" wording may reach derived products.
+    baa_executed: false
+    zero_data_retention: false
+    default_model: deepseek-r1-distill
+    data_residency:
+      - US
+    allowed_data_classes:
+      - SYNTHETIC
+    connection:
+      base_url: http://127.0.0.1:8000/v1
+      default_model: deepseek-r1-distill
+      internal_hostnames: []
+      lab_mode: false
+    models:
+      deepseek-r1-distill:
+        input_usd_per_mtok: "0"
+        cached_input_usd_per_mtok: "0"
+        output_usd_per_mtok: "0"
+        context_window: 8192
         prices_verified_on: "2025-12-01"
 
   external.denylisted.vendor:
@@ -204,3 +458,79 @@ providers:
         output_usd_per_mtok: "0"
         context_window: 8192
         prices_verified_on: "2025-12-01"
+
+mg05_admin:
+  domain: medx
+  policy_version: medx.model_providers.mg05.v1
+  synthetic_label: SYNTHETIC_MG05_PROVIDER_REGISTRY
+  metering_period: "2026-12-01"
+  default_currency: USD
+  providers:
+    - provider_id: s3m_internal_deterministic
+      display_name_en: "S3M internal (deterministic)"
+      display_name_ar: "S3M داخلي (حتمي)"
+      engine_class: internal_s3m
+      model_id: s3m.det.summarize_amended_report
+      model_revision: "1.0.0"
+      enabled: false
+      allowed_data_classes:
+        - synthetic_phi_fixture
+        - de_identified_research
+      baa_attested: true
+      zdr_attested: true
+      health_status: healthy
+      monthly_budget_usd: 0
+      mtd_spend_usd: 0
+    - provider_id: s3m_internal_medgemma
+      display_name_en: "S3M internal MedGemma slot"
+      display_name_ar: "S3M داخلي MedGemma"
+      engine_class: internal_s3m
+      model_id: medgemma_2_e4b
+      model_revision: not_acquired
+      enabled: false
+      allowed_data_classes:
+        - synthetic_phi_fixture
+      baa_attested: true
+      zdr_attested: true
+      health_status: admission_blocked
+      monthly_budget_usd: 2500
+      mtd_spend_usd: 0
+    - provider_id: external_vendor_rad_llm
+      display_name_en: "External vendor — radiology LLM (fixture)"
+      display_name_ar: "مورّد خارجي — نموذج أشعة (وهمي)"
+      engine_class: external_vendor
+      model_id: vendor.rad.llm.fixture
+      model_revision: "2026.03"
+      enabled: false
+      allowed_data_classes:
+        - synthetic_phi_fixture
+      baa_attested: false
+      zdr_attested: true
+      health_status: disabled
+      monthly_budget_usd: 1200
+      mtd_spend_usd: 0
+    - provider_id: external_vendor_guideline_copilot
+      display_name_en: "External vendor — guideline copilot (fixture)"
+      display_name_ar: "مورّد خارجي — مساعد إرشادات (وهمي)"
+      engine_class: external_vendor
+      model_id: vendor.guideline.copilot.fixture
+      model_revision: "2026.03"
+      enabled: false
+      allowed_data_classes:
+        - synthetic_phi_fixture
+        - public_guidelines
+      baa_attested: true
+      zdr_attested: false
+      health_status: disabled
+      monthly_budget_usd: 800
+      mtd_spend_usd: 0
+  producer_bindings:
+    producer-interval-radiology:
+      provider_id: s3m_internal_deterministic
+      synthetic_cost_usd: 0.0
+    producer-interval-guideline:
+      provider_id: external_vendor_guideline_copilot
+      synthetic_cost_usd: 0.042
+    s3m.det.summarize_amended_report:
+      provider_id: s3m_internal_deterministic
+      synthetic_cost_usd: 0.0
