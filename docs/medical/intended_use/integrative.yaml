@@ -1,0 +1,18 @@
+module: integrative
+purpose: >
+  Unified evidence scale for pharmaceutical, nutritional, botanical, nutraceutical,
+  Ayurvedic, functional and mind-body interventions with product-quality screening.
+users: [clinician, pharmacist]
+population: Synthetic fixtures only.
+outputs:
+  - IntegrativeAssessment with R1 evidence grade, quality screen, safety screen, sources
+  - RouteInputs preview for MX-21 route ranking (DRAFT — clinician review required)
+prohibited_actions:
+  - Placing orders or recommending doses without human approval
+  - Treating traditional-use narrative as elevated evidence certainty
+  - Bypassing HOLD on unverified manufactured integrative products
+device_rationale: >
+  Clinicians need one comparable evidence disposition across modalities before
+  precision routing; quality HOLD prevents silent use of unverified botanical/Ayurvedic products.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
