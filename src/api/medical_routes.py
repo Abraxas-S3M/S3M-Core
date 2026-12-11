@@ -28,6 +28,7 @@ from src.api.medical_federated_research_routes import research_router as federat
 from src.api.medical_research_routes import research_router as research_workspace_router
 from src.api.medical_workflow_routes import workflow_router
 from src.api.medical_site_policy_routes import site_policy_router
+from src.api.medical_reminders_routes import reminders_router
 
 LOGGER = logging.getLogger(__name__)
 
@@ -37,6 +38,7 @@ medical_router.include_router(forecast_router)
 medical_router.include_router(federated_research_router)
 medical_router.include_router(research_workspace_router)
 medical_router.include_router(site_policy_router)
+medical_router.include_router(reminders_router)
 
 
 def _ensure_api_enabled() -> None:

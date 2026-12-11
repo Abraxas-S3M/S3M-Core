@@ -1,0 +1,8 @@
+{
+  "reminder.medication.subject": "Medication reminder",
+  "reminder.reading.subject": "Monitoring reading reminder",
+  "reminder.appointment.subject": "Appointment reminder",
+  "reminder.screening.subject": "Screening reminder",
+  "reminder.follow_up.subject": "Follow-up reminder",
+  "reminder.delivery.disclaimer": "DRAFT — clinician review required"
+}
