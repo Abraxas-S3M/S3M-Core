@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Emit CycloneDX-style SBOM JSON for MEDX upstream acquisition manifest v2 (MX-04)."""
+"""Emit CycloneDX-style SBOM JSON for MEDX upstream acquisition manifest v2 (MX-04).
+
+Offline catalog metadata only; does not clone or execute upstream repositories.
+"""
 
 from __future__ import annotations
 
