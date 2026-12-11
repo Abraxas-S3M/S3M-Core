@@ -1,0 +1,26 @@
+version: smart_interop_v1
+synthetic_label: "SYNTHETIC — clinician review required on all CDS output"
+draft_notice: "DRAFT — clinician review required"
+
+smart:
+  enabled: true
+  # SMART Health IT sandbox (recorded fixtures in tests; no live network in pytest).
+  sandbox_iss: "https://launch.smarthealthit.org/v/r4/fhir"
+  sandbox_authorize_url: "https://launch.smarthealthit.org/v/r4/auth/authorize"
+  sandbox_token_url: "https://launch.smarthealthit.org/v/r4/auth/token"
+  client_id: "medx-synthetic-smart-client"
+  redirect_path: "/api/medical/smart/callback"
+  scopes_ehr: "launch launch/patient launch/encounter patient/*.rs user/*.rs openid fhirUser"
+  scopes_standalone: "patient/*.rs user/*.rs openid fhirUser"
+  pkce_method: "S256"
+  authorization_code_ttl_seconds: 120
+  access_token_ttl_seconds: 3600
+  precision_smart_app_url: "/medx-hospital-workbench/"
+
+cds_hooks:
+  jwt:
+    algorithm: "HS256"
+    # Operator secret via env S3M_MEDX_CDS_JWT_SECRET; default is synthetic test-only.
+    audience: "medx-cds-synthetic"
+    issuer: "smart-sandbox"
+  precision_app_link_template: "{base}launch/callback?cds=1"

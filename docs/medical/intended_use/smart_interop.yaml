@@ -1,0 +1,16 @@
+module: smart_interop
+purpose: >
+  SMART on FHIR launch (EHR and standalone) with PKCE and CDS Hooks cards surfacing
+  draft interaction, PGx, follow-up obligation, and RPM exception context in clinician workflow.
+users: [prescribing_clinician, clinical_pharmacist, care_coordinator]
+population: Synthetic EHR launches and medication orders in engineering rehearsals only.
+outputs:
+  - SMART session metadata without exposing access tokens to browser URLs
+  - CDS Hook cards labeled DRAFT with suggestions that are never auto-accepted
+prohibited_actions:
+  - Automated order placement, signing, or dose changes
+  - Patient-facing clinical advice without recorded human approval
+device_rationale: >
+  EHR interoperability and CDS guidance support; clinicians remain accountable for all decisions.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

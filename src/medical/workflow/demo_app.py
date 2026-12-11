@@ -11,7 +11,9 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.medical_crypto_routes import router as medical_crypto_router
+from src.api.medical_cds_hooks_routes import router as cds_hooks_router
 from src.api.medical_hospital_launch_routes import hospital_launch_router
+from src.api.medical_smart_interop_routes import router as smart_interop_router
 from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_routes import medical_router
 from src.api.medical_i18n_routes import router as medical_i18n_router
@@ -43,6 +45,8 @@ def create_medx_demo_app() -> FastAPI:
     app.include_router(model_gateway_router, tags=["MEDX Model Gateway"])
     app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
     app.include_router(hospital_launch_router, prefix="/api/medx/workflow")
+    app.include_router(smart_interop_router)
+    app.include_router(cds_hooks_router)
     app.dependency_overrides[medx_workflow_dependencies.get_medx_workflow_principal] = (
         medx_workflow_dependencies.get_medx_workflow_principal_or_fixture
     )

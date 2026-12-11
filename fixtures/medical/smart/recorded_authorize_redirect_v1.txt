@@ -1,0 +1,1 @@
+https://app.example/callback?code=SYNTHETIC_AUTH_CODE_V1&state=STATE_PLACEHOLDER

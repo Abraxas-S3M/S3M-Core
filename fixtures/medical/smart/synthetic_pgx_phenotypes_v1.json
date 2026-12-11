@@ -1,0 +1,11 @@
+{
+  "patient_phenotype_map": {
+    "Patient/synthetic-smart-01": {
+      "SLCO1B1": "decreased_function"
+    },
+    "patient-demo-06": {
+      "SLCO1B1": "decreased_function"
+    }
+  },
+  "note": "Synthetic PGx until MX-17 pgx module lands; no PHI."
+}

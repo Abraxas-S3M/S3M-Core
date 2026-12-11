@@ -1,0 +1,9 @@
+{
+  "health.banner": "تشغيل SMART وCDS — مسودة — مراجعة الطبيب مطلوبة",
+  "cds.patient_view.banner": "مسودة — مراجعة الطبيب مطلوبة",
+  "cds.patient_view.summary": "التزامات المتابعة واستثناءات RPM (ملخص مسودة)",
+  "cds.medication.banner": "مسودة — مراجعة الطبيب مطلوبة",
+  "cds.suggest.review_pgx": "مراجعة بديل موجه بالصيدلة الجينية (قرار الطبيب)",
+  "cds.suggest.alt_medication": "النظر في علاج بديل — قرار الطبيب",
+  "cds.link.precision_app": "فتح تطبيق Precision SMART"
+}

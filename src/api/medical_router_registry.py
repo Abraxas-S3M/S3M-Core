@@ -19,6 +19,7 @@ _API_DIR = Path(__file__).resolve().parent
 _MAIN_SERVER_MODULES = frozenset(
     {
         "medical_crypto_routes",
+        "medical_cds_hooks_routes",
         "medical_knowledge_routes",
         "medical_interactions_routes",
         "medical_model_gateway_routes",
