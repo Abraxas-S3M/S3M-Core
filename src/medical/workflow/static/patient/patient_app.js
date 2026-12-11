@@ -230,6 +230,10 @@ document.getElementById("entry-type").addEventListener("change", toggleFields);
 
 document.getElementById("btn-apply-language").addEventListener("click", async () => {
   const language = document.getElementById("language-select").value;
+  // Update follow-up request copy synchronously (browser acceptance tests apply locale before fetch settles).
+  if (activeInfoRequest) {
+    applyLocaleWording({ request: activeInfoRequest });
+  }
   try {
     const result = await api("/messages/language-preference", {
       method: "POST",
