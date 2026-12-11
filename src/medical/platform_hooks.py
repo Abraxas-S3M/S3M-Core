@@ -1,9 +1,10 @@
-"""MEDX platform hooks — consent, audit, notifications, i18n (MX-03 surface; extended by feature modules)."""
+"""MEDX platform hooks — consent, audit, notifications, i18n (MX-03; MX-07 enforcement)."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import sqlite3
 import threading
@@ -15,6 +16,10 @@ from typing import Any, Callable, Dict, List, Optional, TypeVar
 
 from fastapi import HTTPException
 
+from src.medical.access_lifecycle.enforcement import decide
+from src.medical.workflow.principal import MedxWorkflowPrincipal
+
+_LOG = logging.getLogger("medx.platform_hooks")
 _I18N_ROOT = Path("configs/medical/i18n")
 _AUDIT_LOCK = threading.RLock()
 _CONSENT_LOCK = threading.RLock()
@@ -116,7 +121,7 @@ def grant_consent(
     purpose: str,
     granted_by: Optional[str] = None,
 ) -> None:
-    """Test and operator helper — records an explicit consent grant."""
+    """Test and operator helper — records an explicit consent grant (telehealth / legacy hook)."""
     granted_at = datetime.now(timezone.utc).isoformat()
     with _CONSENT_LOCK:
         with _connect(_consent_db_path()) as conn:
@@ -145,32 +150,60 @@ def has_consent(*, tenant_id: str, subject_id: str, category: str, purpose: str)
     return row is not None
 
 
+def _resolve_principal(args: tuple[Any, ...], kwargs: Dict[str, Any]) -> Optional[MedxWorkflowPrincipal]:
+    principal = kwargs.get("principal")
+    if isinstance(principal, MedxWorkflowPrincipal):
+        return principal
+    for value in args:
+        if isinstance(value, MedxWorkflowPrincipal):
+            return value
+    return None
+
+
+def _resolve_patient_ref(kwargs: Dict[str, Any]) -> str:
+    for key in ("patient_ref", "patient_id", "subject_id"):
+        raw = kwargs.get(key)
+        if isinstance(raw, str) and raw.strip():
+            return raw.strip()
+    return ""
+
+
+def _enforce_consent(category: str, purpose: str, kwargs: Dict[str, Any], args: tuple[Any, ...]) -> None:
+    principal = _resolve_principal(args, kwargs)
+    patient_ref = _resolve_patient_ref(kwargs)
+    if principal is not None and patient_ref:
+        decision = decide(principal, patient_ref, category, purpose)
+        if not decision.allowed:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "reason": decision.reason,
+                    "category": decision.normalized_category,
+                    "purpose": decision.normalized_purpose,
+                },
+            )
+        return
+    tenant_id = str(kwargs.get("tenant_id") or kwargs.get("consent_tenant_id") or "")
+    subject_id = str(kwargs.get("subject_id") or kwargs.get("patient_id") or "")
+    if tenant_id and subject_id:
+        if not has_consent(tenant_id=tenant_id, subject_id=subject_id, category=category, purpose=purpose):
+            raise HTTPException(status_code=403, detail=f"consent_required:{category}:{purpose}")
+        return
+    raise HTTPException(status_code=400, detail="consent_context_missing")
+
+
 def require_consent(category: str, purpose: str) -> Callable[[F], F]:
-    """Decorator: fail closed when consent is not recorded for the visit/patient subject."""
+    """Decorator: MX-07 patient grants via principal, or MX-03 tenant/subject consent table."""
 
     def decorator(fn: F) -> F:
         @wraps(fn)
         async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
-            tenant_id = str(kwargs.get("tenant_id") or kwargs.get("consent_tenant_id") or "")
-            subject_id = str(kwargs.get("subject_id") or kwargs.get("patient_id") or "")
-            if not tenant_id or not subject_id:
-                raise HTTPException(status_code=400, detail="consent_context_missing")
-            if not has_consent(
-                tenant_id=tenant_id, subject_id=subject_id, category=category, purpose=purpose
-            ):
-                raise HTTPException(status_code=403, detail=f"consent_required:{category}:{purpose}")
+            _enforce_consent(category, purpose, kwargs, args)
             return await fn(*args, **kwargs)
 
         @wraps(fn)
         def sync_wrapper(*args: Any, **kwargs: Any) -> Any:
-            tenant_id = str(kwargs.get("tenant_id") or kwargs.get("consent_tenant_id") or "")
-            subject_id = str(kwargs.get("subject_id") or kwargs.get("patient_id") or "")
-            if not tenant_id or not subject_id:
-                raise HTTPException(status_code=400, detail="consent_context_missing")
-            if not has_consent(
-                tenant_id=tenant_id, subject_id=subject_id, category=category, purpose=purpose
-            ):
-                raise HTTPException(status_code=403, detail=f"consent_required:{category}:{purpose}")
+            _enforce_consent(category, purpose, kwargs, args)
             return fn(*args, **kwargs)
 
         import asyncio
@@ -188,27 +221,37 @@ _NOTIFICATION_LOCK = threading.RLock()
 
 def schedule_notification(
     *,
-    tenant_id: str,
-    recipient_id: str,
+    tenant_id: str = "",
+    recipient_id: str = "",
+    recipient_ref: str = "",
+    channel: str = "in_app",
     template_key: str,
     locale: str = "en",
     payload: Optional[Dict[str, Any]] = None,
 ) -> str:
-    """In-process notification queue — delivery integration arrives with MX-07."""
+    """In-process notification queue — delivery integration remains offline-first."""
+    recipient = recipient_id or recipient_ref
+    tid = tenant_id or "synthetic-tenant-a"
     notif_id = hashlib.sha256(
-        f"{tenant_id}|{recipient_id}|{template_key}|{datetime.now(timezone.utc).isoformat()}".encode()
+        f"{tid}|{recipient}|{template_key}|{datetime.now(timezone.utc).isoformat()}".encode()
     ).hexdigest()[:16]
     with _NOTIFICATION_LOCK:
         _NOTIFICATIONS.append(
             {
                 "notification_id": notif_id,
-                "tenant_id": tenant_id,
-                "recipient_id": recipient_id,
+                "tenant_id": tid,
+                "recipient_id": recipient,
+                "channel": channel,
                 "template_key": template_key,
                 "locale": locale,
                 "payload": payload or {},
             }
         )
+    append_audit(
+        "notification",
+        "scheduled",
+        {"notification_id": notif_id, "tenant_id": tid, "recipient": recipient, "template_key": template_key},
+    )
     return notif_id
 
 
@@ -233,7 +276,11 @@ def _load_locale(domain: str, locale: str) -> Dict[str, str]:
     if not path.is_file():
         _I18N_CACHE[key] = {}
         return _I18N_CACHE[key]
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _LOG.warning("i18n_load_failed domain=%s locale=%s err=%s", domain, locale, exc)
+        data = {}
     strings = data if isinstance(data, dict) else {}
     _I18N_CACHE[key] = {str(k): str(v) for k, v in strings.items()}
     return _I18N_CACHE[key]

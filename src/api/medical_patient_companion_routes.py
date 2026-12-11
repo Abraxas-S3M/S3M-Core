@@ -18,6 +18,7 @@ from src.medical.patient_companion.models import ClinicianReviewRequest, Contrib
 from src.medical.patient_companion.messaging_service import get_patient_messaging_service
 from src.medical.patient_companion.service import get_patient_companion_service
 from src.medical.workflow.capabilities import MedxCapability
+from src.api.medical_consent_routes import router as consent_router
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
@@ -25,6 +26,8 @@ patient_companion_router = APIRouter(
     prefix="/patient-companion",
     tags=["MEDX Patient Companion"],
 )
+
+patient_companion_router.include_router(consent_router)
 
 
 @patient_companion_router.get("/demo/session")
