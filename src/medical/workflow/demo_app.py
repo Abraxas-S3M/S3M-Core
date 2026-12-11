@@ -16,6 +16,7 @@ from src.api.medical_hospital_launch_routes import hospital_launch_router
 from src.api.medical_smart_interop_routes import router as smart_interop_router
 from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_routes import medical_router
+from src.api.medical_i18n_routes import router as medical_i18n_router
 from src.api.medical_workflow_demo_routes import demo_router
 from src.medical.workflow import dependencies as medx_workflow_dependencies
 
@@ -39,6 +40,7 @@ def create_medx_demo_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(medical_router, tags=["MEDX Healthcare"])
+    app.include_router(medical_i18n_router, tags=["MEDX i18n"])
     app.include_router(medical_crypto_router, tags=["MEDX Crypto Agility"])
     app.include_router(model_gateway_router, tags=["MEDX Model Gateway"])
     app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
@@ -50,9 +52,12 @@ def create_medx_demo_app() -> FastAPI:
     )
 
     static_dir = Path(__file__).resolve().parent / "static"
+    shared_static = static_dir / "shared"
     operator_static = static_dir / "operator"
     hospital_static = static_dir / "hospital"
     patient_static = static_dir / "patient"
+    if shared_static.is_dir():
+        app.mount("/medx-ui", StaticFiles(directory=str(shared_static), html=False), name="medx-ui")
     if static_dir.is_dir():
         app.mount("/medx-demo", StaticFiles(directory=str(static_dir), html=True), name="medx-demo")
     if patient_static.is_dir():

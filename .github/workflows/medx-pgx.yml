@@ -1,0 +1,35 @@
+name: MEDX Pharmacogenomics (MX-17)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/pgx/**"
+      - "src/api/medical_pgx_routes.py"
+      - "configs/medical/pgx_pharmcat.yaml"
+      - "fixtures/medical/pgx/**"
+      - "tests/medical/pgx/**"
+      - ".github/workflows/medx-pgx.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/medical/pgx/**"
+      - "src/api/medical_pgx_routes.py"
+      - "tests/medical/pgx/**"
+
+permissions:
+  contents: read
+
+jobs:
+  pgx-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install API dependencies
+        run: pip install -r requirements-api.txt pytest httpx pyyaml
+      - name: PGx unit tests
+        run: python -m pytest tests/medical/pgx -q
+      - name: Ruff (pgx paths)
+        run: pip install ruff && ruff check src/medical/pgx tests/medical/pgx src/api/medical_pgx_routes.py

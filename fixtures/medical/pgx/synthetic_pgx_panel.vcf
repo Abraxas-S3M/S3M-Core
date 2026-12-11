@@ -1,0 +1,11 @@
+##fileformat=VCFv4.2
+##fileDate=20260101
+##source=MEDX_synthetic_fixture_MX17
+##reference=GRCh38
+##contig=<ID=chr10,length=133797422>
+##contig=<ID=chr19,length=58617616>
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Synthetic depth">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	SYNTH001
+chr10	94761900	rs4244285	G	A	60	PASS	DP=120	GT	0/1
+chr19	40991281	rs4149056	T	C	60	PASS	DP=110	GT	0/1

@@ -1,0 +1,16 @@
+# Medical terminology glossary reviewer sign-off (MX-31) — synthetic training only.
+schema_version: 1
+catalog_domain: glossary
+locales: [en, ar]
+status: draft_pending_linguist
+reviewer:
+  name: null  # Assign before clinical pilot — never PHI
+  role: Clinical Arabic linguist
+  organization: Hospital language services (synthetic)
+signoff:
+  required_before_pilot: true
+  signed_at: null
+  signature_method: documented_email_or_ticket
+notes: |
+  Keys live in configs/medical/i18n/glossary.{en,ar}.json.
+  reviewer_signoff string in-catalog mirrors this file status for UI banners.

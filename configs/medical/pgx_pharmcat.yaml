@@ -1,0 +1,6 @@
+# PharmCAT container contract for MX-17 (synthetic engineering pin — verify at upstream acquisition).
+# Runtime uses network-isolated Docker; tests use recorded JSON only.
+pharmcat:
+  docker_image: "pgkb/pharmcat:2.15.4"
+  network_disabled: true
+  output_filename: "pharmcat.report.json"

@@ -1,0 +1,45 @@
+{
+  "resourceType": "Observation",
+  "id": "obs-synth-cyp2c19-lab",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "laboratory"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "81227-4",
+        "display": "Pharmacogenomic study"
+      }
+    ],
+    "text": "CYP2C19 pharmacogene result"
+  },
+  "subject": {"reference": "Patient/synthetic-pgx-001"},
+  "effectiveDateTime": "2026-01-01T12:00:00Z",
+  "performer": [{"display": "Synthetic Reference Lab"}],
+  "valueCodeableConcept": {
+    "text": "normal_metabolizer"
+  },
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/pharmacogenomic-gene",
+      "valueCodeableConcept": {
+        "coding": [{"system": "https://www.genenames.org", "code": "CYP2C19"}],
+        "text": "CYP2C19"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/pharmacogenomic-diplotype",
+      "valueString": "*1/*1"
+    }
+  ],
+  "note": [{"text": "Synthetic lab-reported PGx phenotype — engineering fixture only."}]
+}

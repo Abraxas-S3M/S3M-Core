@@ -1,9 +1,25 @@
 {
   "nutrition.title": "Meal log",
   "nutrition.cultural_banner": "Regional foods (Gulf, Mediterranean, South Asian) — synthetic fixtures",
+  "nutrition.what_eat": "What did you eat?",
+  "nutrition.barcode": "Barcode (optional)",
+  "nutrition.cultural": "Cultural food (fixture)",
+  "nutrition.when": "When",
+  "nutrition.save": "Save meal",
   "supplements.title": "Supplements",
+  "supplements.dsl_id": "DSLD product id",
+  "supplements.botanical": "Botanical free text",
+  "supplements.when": "When",
+  "supplements.save": "Save",
+  "supplements.name": "Supplement name",
+  "supplements.dose": "Dose",
   "lifestyle.title": "Lifestyle",
+  "lifestyle.activity": "Activity",
+  "lifestyle.save": "Save lifestyle entry",
   "pro.title": "Symptoms and questionnaires",
+  "pro.symptom": "Symptom",
+  "pro.submit": "Submit questionnaire",
   "draft_notice": "DRAFT — clinician review required",
-  "pro.risk_routed": "Your responses were sent to the care team for review — not automated advice"
+  "pro.risk_routed": "Your responses were sent to the care team for review — not automated advice",
+  "home_link": "← Companion home"
 }
