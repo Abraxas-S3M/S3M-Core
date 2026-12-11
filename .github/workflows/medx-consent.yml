@@ -1,0 +1,34 @@
+name: MEDX consent (MX-07)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/access_lifecycle/**"
+      - "src/medical/platform_hooks.py"
+      - "src/api/medical_consent_routes.py"
+      - "tests/medical/test_medx_consent.py"
+      - "configs/medical/i18n/consent.*.json"
+  push:
+    branches:
+      - main
+    paths:
+      - "src/medical/access_lifecycle/**"
+      - "src/medical/platform_hooks.py"
+      - "tests/medical/test_medx_consent.py"
+
+jobs:
+  consent-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install -e .
+          pip install -r requirements-api.txt pytest pytest-asyncio httpx httpx2 jsonschema pyyaml
+      - name: Consent unit tests
+        run: python -m pytest tests/medical/test_medx_consent.py -q
+      - name: Ruff (consent paths)
+        run: pip install ruff && ruff check src/medical/access_lifecycle/consent_*.py src/medical/platform_hooks.py src/api/medical_consent_routes.py tests/medical/test_medx_consent.py
