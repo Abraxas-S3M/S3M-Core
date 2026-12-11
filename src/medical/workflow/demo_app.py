@@ -75,8 +75,8 @@ def create_medx_demo_app() -> FastAPI:
             name="medx-operator-demo",
         )
 
-    @app.get("/", include_in_schema=False)
-    async def _root() -> RedirectResponse:
+    @app.get("/")
+    async def _root_redirect() -> RedirectResponse:
         return RedirectResponse(url="/medx-demo/")
 
     return app
