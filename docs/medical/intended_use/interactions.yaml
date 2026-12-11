@@ -1,0 +1,14 @@
+module: interactions
+purpose: >
+  Mechanism-based screening for drug–drug, herb, supplement, food, gene interactions
+  and therapeutic duplication; draft findings for clinician review only.
+users: [clinical_pharmacist, prescribing_clinician, care_coordinator]
+population: Synthetic medication and supplement lists in demo workflows.
+outputs:
+  - Ranked interaction findings with provenance (source, version, evidence pointer)
+prohibited_actions:
+  - Automated order placement or dose changes
+  - Patient-facing clinical advice without human approval
+device_rationale: Supports medication reconciliation rehearsal; humans interpret all findings.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
