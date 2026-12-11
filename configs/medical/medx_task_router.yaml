@@ -135,3 +135,15 @@ producers:
     output_contract_version: s3m.medical.followup_extraction.v1
     execution_mode: deterministic
     timeout_ms: 3000
+  - producer_id: s3m.stub.model.extract_imaging_followup
+    producer_version: "0.0.0-stub"
+    supported_tasks:
+      - extract_imaging_followup_recommendation
+    input_requirements:
+      modalities:
+        - fhir_diagnostic_report_text
+      min_source_revision_keys: 0
+    output_contract_version: s3m.medical.followup_extraction.v1
+    execution_mode: model
+    timeout_ms: 10000
+    model_id: medgemma_2_e4b
