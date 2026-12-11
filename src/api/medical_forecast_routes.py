@@ -202,3 +202,5 @@ async def seed_demo(
     principal = _principal_from_headers(tenant_id, actor_id, patient_scope)
     evidence = get_patient_evidence_service()
     return seed_forecast_demo_patient(evidence, principal)
+# MX-03 convention export
+router = forecast_router

@@ -138,3 +138,5 @@ async def demo06_run_verification_checkpoint(
     from src.medical.synthetic_case.verification import MedxCrossFeatureVerification
 
     return MedxCrossFeatureVerification(get_synthetic_case_service()).run().to_dict()
+# MX-03 convention export
+router = synthetic_case_router

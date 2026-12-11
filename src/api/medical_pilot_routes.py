@@ -91,3 +91,5 @@ async def pilot_scorecard(
         rehearsal or {},
         run_pytest=False,
     )
+# MX-03 convention export
+router = pilot_router

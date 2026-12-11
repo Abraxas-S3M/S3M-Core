@@ -203,3 +203,5 @@ async def patient_companion_clinician_workbench(
     if patient_id:
         assert_patient_scope(principal, patient_id)
     return bundle
+# MX-03 convention export
+router = patient_companion_router

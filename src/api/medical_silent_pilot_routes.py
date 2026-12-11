@@ -45,3 +45,5 @@ async def silent_pilot_agenda(
         "agenda_awaiting_hospital_owner": protocol.get("agenda_awaiting_hospital_owner"),
         "acceptance_thresholds": protocol.get("acceptance_thresholds"),
     }
+# MX-03 convention export
+router = silent_pilot_router

@@ -300,6 +300,7 @@ def test_insufficient_evidence_modality_on_snapshot(
     )
     result = router.route(_base_request(authorized_snapshot_id="snap-wrong-mod"))
     assert result["outcome"] == RouteOutcome.INSUFFICIENT_EVIDENCE
+<<<<<<< HEAD
 
 
 def test_deterministic_imaging_followup_producer_dispatch() -> None:
@@ -332,3 +333,5 @@ def test_deterministic_imaging_followup_producer_dispatch() -> None:
     assert contract.bounded_task == "extract_imaging_followup_recommendation"
     assert contract.candidate_findings
     assert "DRAFT" in contract.candidate_findings[0].summary
+=======
+>>>>>>> a5deff2f (feat(medx): repo hygiene and parallel-agent scaffolding (MX-03))

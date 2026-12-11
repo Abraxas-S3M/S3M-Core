@@ -1,0 +1,14 @@
+{
+  "page_title": "رفيق المريض (وهمي)",
+  "banner": "رفيق مريض وهمي — ليس للاستخدام السريري.",
+  "contributions_heading": "مساهماتي",
+  "messages_heading": "رسائل الرعاية",
+  "submit_entry": "إرسال إدخال",
+  "language_label": "اللغة",
+  "status_ready": "جاهز (عرض وهمي آمن دون اتصال).",
+  "fallback_notice": "الترجمة المعتمدة غير متوفرة؛ تم عرض النص الإنجليزي.",
+  "episode_request_for_update": "طلب تحديث",
+  "episode_response_received": "تم استلام الرد",
+  "episode_under_review": "قيد المراجعة",
+  "episode_follow_up_complete": "اكتمل المتابعة"
+}

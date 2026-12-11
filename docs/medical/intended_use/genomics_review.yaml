@@ -1,0 +1,12 @@
+module: genomics_review
+purpose: Present synthetic germline evidence panels for specialist review in offline demos.
+users: [genetic_counselor, molecular_pathologist, auditor]
+population: Synthetic genomic fixtures and verified mapping catalogs.
+outputs:
+  - Evidence briefs labeled DRAFT — clinician review required
+prohibited_actions:
+  - Issuing diagnostic conclusions without human approval
+  - Mixing live patient genomics into the public repository
+device_rationale: Educational rehearsal surface; not a primary diagnostic device.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
