@@ -1,5 +1,6 @@
 # S3M Phase 4 - API & CLI Dependencies
 fastapi>=0.104.0
+jsonschema>=4.21.0
 uvicorn[standard]>=0.24.0
 pydantic>=2.5.0
 jsonschema>=4.20.0
