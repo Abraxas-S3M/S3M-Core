@@ -1,0 +1,13 @@
+module: precision_ui
+purpose: Clinician precision route table and bilingual patient explanations (synthetic fixtures); patient release requires clinician approval.
+users: [care_team_clinician, patient_companion]
+population: Synthetic fixtures only; no PHI in repository.
+outputs:
+  - DRAFT route scores, differential summaries, and patient plain-language options
+  - Gate labels HOLD / DO NOT USE (not score bars)
+prohibited_actions:
+  - Autonomous treatment selection or dosing
+  - Patient-visible summaries without recorded clinician release
+device_rationale: Precision scoring outputs require human review before patient communication.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

@@ -15,8 +15,9 @@ from src.api.medical_cds_hooks_routes import router as cds_hooks_router
 from src.api.medical_hospital_launch_routes import hospital_launch_router
 from src.api.medical_smart_interop_routes import router as smart_interop_router
 from src.api.medical_model_gateway_routes import model_gateway_router
-from src.api.medical_routes import medical_router
 from src.api.medical_i18n_routes import router as medical_i18n_router
+from src.api.medical_precision_routes import router as precision_router
+from src.api.medical_routes import medical_router
 from src.api.medical_workflow_demo_routes import demo_router
 from src.medical.workflow import dependencies as medx_workflow_dependencies
 
@@ -43,6 +44,7 @@ def create_medx_demo_app() -> FastAPI:
     app.include_router(medical_i18n_router, tags=["MEDX i18n"])
     app.include_router(medical_crypto_router, tags=["MEDX Crypto Agility"])
     app.include_router(model_gateway_router, tags=["MEDX Model Gateway"])
+    app.include_router(precision_router)
     app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
     app.include_router(hospital_launch_router, prefix="/api/medx/workflow")
     app.include_router(smart_interop_router)

@@ -1,0 +1,146 @@
+{
+  "case_id": "syn-precision-001",
+  "signature_summary": {
+    "title": "Synthetic pharmacogenomic signature — SLCO1B1 · CYP2C19",
+    "summary": "DRAFT — clinician review required. Mechanism-linked transport and metabolism variants suggest elevated statin exposure risk and altered PPI activation.",
+    "markers": [
+      {"gene": "SLCO1B1", "variant": "rs4149056", "effect": "reduced_hepatic_uptake"},
+      {"gene": "CYP2C19", "variant": "rs4244285", "effect": "poor_metabolizer"}
+    ]
+  },
+  "differential": [
+    {"hypothesis_id": "h1", "label": "Statin-associated myopathy (transport-limited clearance)", "probability": 0.41},
+    {"hypothesis_id": "h2", "label": "Alternative cause myalgia (non-pharmacologic)", "probability": 0.34}
+  ],
+  "remainder_probability": 0.25,
+  "next_best_test": {
+    "name": "Repeat CK + targeted SLCO1B1 phenotype assay (synthetic panel)",
+    "rationale": "Separates transport-limited statin exposure from unrelated myalgia in this fixture cohort."
+  },
+  "ceiling_score": 0.88,
+  "routes": [
+    {
+      "route_id": "route-low-dose-rosuva",
+      "name": "Rosuvastatin 5 mg + enhanced monitoring",
+      "role_label": "Conditional first-line",
+      "score": 0.74,
+      "gate": null,
+      "dimension_breakdown": [
+        {
+          "dimension": "efficacy",
+          "weight": 0.35,
+          "score": 0.8,
+          "citations": [{"id": "cit-1", "label": "Synthetic LABEL excerpt — rosuvastatin LDL lowering"}]
+        },
+        {
+          "dimension": "safety",
+          "weight": 0.4,
+          "score": 0.62,
+          "citations": [{"id": "cit-2", "label": "ClinPGx fixture — SLCO1B1 statin transport"}]
+        },
+        {
+          "dimension": "feasibility",
+          "weight": 0.25,
+          "score": 0.78,
+          "citations": [{"id": "cit-3", "label": "Formulary synthetic row — tier 2"}]
+        }
+      ],
+      "score_sensitivity": [
+        {"factor": "Confirmed normal CK trend", "direction": "increase", "magnitude": "moderate"},
+        {"factor": "Concurrent gemfibrozil", "direction": "decrease", "magnitude": "large"}
+      ]
+    },
+    {
+      "route_id": "route-pravastatin",
+      "name": "Pravastatin 20 mg",
+      "role_label": "Safer transport profile",
+      "score": 0.69,
+      "gate": null,
+      "dimension_breakdown": [
+        {
+          "dimension": "efficacy",
+          "weight": 0.35,
+          "score": 0.65,
+          "citations": [{"id": "cit-4", "label": "Synthetic meta-summary — pravastatin LDL"}]
+        },
+        {
+          "dimension": "safety",
+          "weight": 0.4,
+          "score": 0.82,
+          "citations": [{"id": "cit-5", "label": "Mechanism graph fixture — reduced OATP1B1 pressure"}]
+        },
+        {
+          "dimension": "feasibility",
+          "weight": 0.25,
+          "score": 0.7,
+          "citations": [{"id": "cit-6", "label": "Formulary synthetic row — tier 1"}]
+        }
+      ],
+      "score_sensitivity": [
+        {"factor": "LDL remains above goal at 12 weeks", "direction": "decrease", "magnitude": "moderate"}
+      ]
+    },
+    {
+      "route_id": "route-simvastatin-high",
+      "name": "Simvastatin 80 mg",
+      "role_label": "Not recommended",
+      "score": null,
+      "gate": "DO NOT USE",
+      "dimension_breakdown": [],
+      "score_sensitivity": []
+    },
+    {
+      "route_id": "route-await-ck",
+      "name": "Hold lipid therapy pending CK trend",
+      "role_label": "Safety hold",
+      "score": null,
+      "gate": "HOLD",
+      "dimension_breakdown": [],
+      "score_sensitivity": [
+        {"factor": "CK normalizes ×2", "direction": "increase", "magnitude": "large"}
+      ]
+    }
+  ],
+  "patient_explanation": {
+    "en": {
+      "headline": "Your care team is comparing cholesterol medicine options",
+      "proven": [
+        "Lower doses of some statins can still lower LDL in many people.",
+        "Muscle symptoms should be reported promptly so the team can adjust."
+      ],
+      "unproven": [
+        "This demo does not predict your individual response — only illustrates how options are explained."
+      ],
+      "unsafe": [
+        "High-dose simvastatin is marked unsafe for this synthetic signature until a clinician reviews alternatives."
+      ],
+      "options_plain": [
+        {"route_id": "route-low-dose-rosuva", "title": "Lower dose with closer labs", "status": "proven_with_monitoring"},
+        {"route_id": "route-pravastatin", "title": "Different statin that may be gentler", "status": "proven"},
+        {"route_id": "route-simvastatin-high", "title": "High-dose simvastatin", "status": "unsafe"},
+        {"route_id": "route-await-ck", "title": "Wait for lab trend", "status": "hold"}
+      ],
+      "approval_required_notice": "A clinician must approve this summary before you can view it in the patient portal."
+    },
+    "ar": {
+      "headline": "يقارن فريق الرعاية خيارات أدوية الكوليسترول",
+      "proven": [
+        "جرعات أقل من بعض الستاتينات قد تخفض LDL لدى كثير من الأشخاص.",
+        "يجب إبلاغ الفريق فورًا عند أعراض العضلات."
+      ],
+      "unproven": [
+        "هذا العرض التوضيحي لا يتنبأ باستجابتك الفردية — يوضح طريقة الشرح فقط."
+      ],
+      "unsafe": [
+        "جرعة سيمفاستاتين العالية مُعلَّمة كغير آمنة لهذا التوقيع التجريبي إلى أن يراجع الطبيب البدائل."
+      ],
+      "options_plain": [
+        {"route_id": "route-low-dose-rosuva", "title": "جرعة أقل مع متابعة أقرب", "status": "proven_with_monitoring"},
+        {"route_id": "route-pravastatin", "title": "ستاتين مختلف قد يكون ألطف", "status": "proven"},
+        {"route_id": "route-simvastatin-high", "title": "سيمفاستاتين عالي الجرعة", "status": "unsafe"},
+        {"route_id": "route-await-ck", "title": "انتظار نتيجة التحليل", "status": "hold"}
+      ],
+      "approval_required_notice": "يجب أن يوافق الطبيب على هذا الملخص قبل عرضه في بوابة المريض."
+    }
+  }
+}

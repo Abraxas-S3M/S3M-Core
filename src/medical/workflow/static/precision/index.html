@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEDX — Precision engine (clinician, synthetic)</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="precision.css" />
+  </head>
+  <body>
+    <header class="banner" role="banner">
+      <p class="synthetic-tag">SYNTHETIC — NOT FOR CLINICAL USE</p>
+      <h1 id="page-title">Precision engine — clinician view</h1>
+      <p><a href="/medx-demo/">← Workflow demo home</a></p>
+      <p id="draft-banner" class="precision-draft">DRAFT — clinician review required</p>
+    </header>
+    <main id="main" tabindex="-1">
+      <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+
+      <section aria-labelledby="sig-heading">
+        <h2 id="sig-heading">Signature summary</h2>
+        <div id="signature-summary"></div>
+      </section>
+
+      <section aria-labelledby="diff-heading">
+        <h2 id="diff-heading">Differential</h2>
+        <table class="route-table" id="differential-table" aria-describedby="diff-caption">
+          <caption id="diff-caption" class="sr-only">
+            Differential hypotheses with estimated probabilities and remainder mass
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Hypothesis</th>
+              <th scope="col">Probability</th>
+            </tr>
+          </thead>
+          <tbody id="differential-body"></tbody>
+        </table>
+        <p id="remainder-line"></p>
+        <p id="next-test-line"></p>
+      </section>
+
+      <section aria-labelledby="routes-heading">
+        <h2 id="routes-heading">Treatment routes</h2>
+        <p id="ceiling-legend">Score ceiling shown as vertical line on bars (synthetic fixture).</p>
+        <table class="route-table" id="routes-table">
+          <caption class="sr-only">Treatment routes with scores or safety gates</caption>
+          <thead>
+            <tr>
+              <th scope="col">Route</th>
+              <th scope="col">Role</th>
+              <th scope="col">Score / gate</th>
+              <th scope="col">Dimensions</th>
+            </tr>
+          </thead>
+          <tbody id="routes-body"></tbody>
+        </table>
+      </section>
+
+      <section class="toolbar-actions" aria-label="Clinician actions">
+        <button type="button" id="btn-approve-patient">Approve patient release</button>
+        <a id="patient-link" href="/medx-patient-demo/precision.html">Open patient view</a>
+      </section>
+
+      <aside
+        id="dimension-drawer"
+        class="drawer"
+        role="region"
+        aria-labelledby="drawer-title"
+        hidden
+      >
+        <h3 id="drawer-title">Dimension breakdown</h3>
+        <div id="drawer-content"></div>
+        <h4>What would change this score</h4>
+        <ul id="sensitivity-list"></ul>
+        <button type="button" id="drawer-close">Close drawer</button>
+      </aside>
+    </main>
+    <script src="precision.js"></script>
+  </body>
+</html>

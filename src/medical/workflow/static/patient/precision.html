@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEDX — Your medicine options (synthetic)</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../precision/precision.css" />
+    <style>
+      .patient-block { border: 1px solid #ccc; border-radius: 6px; padding: 0.75rem; margin: 0.5rem 0; }
+      .patient-block.unsafe { border-left: 4px solid var(--cb-red); }
+      .patient-block.proven { border-left: 4px solid var(--cb-green); }
+      .lang-toolbar { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    </style>
+  </head>
+  <body>
+    <div class="patient-banner" id="patient-banner" role="status">SYNTHETIC patient portal</div>
+    <header class="toolbar">
+      <h1 id="page-heading">Your medicine options</h1>
+      <p><a href="index.html">← Companion home</a></p>
+      <h2 id="locale-toolbar" class="lang-toolbar">
+        <span id="language-label">Language</span>
+        <select id="language-select" aria-labelledby="language-label">
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </select>
+      </h2>
+      <p id="approval-notice" class="precision-draft"></p>
+    </header>
+    <main id="main" tabindex="-1">
+      <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+      <div id="content" hidden></div>
+    </main>
+    <script src="precision_patient.js"></script>
+  </body>
+</html>
