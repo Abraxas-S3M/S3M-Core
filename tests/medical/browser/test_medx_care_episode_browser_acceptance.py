@@ -46,6 +46,29 @@ def acceptance_results() -> List[Dict[str, Any]]:
     return []
 
 
+def test_bilingual_patient_locale_response_recorded(
+    page: Page, medx_demo_server: str, acceptance_results: List[Dict[str, Any]]
+) -> None:
+    page.goto(f"{medx_demo_server}/medx-patient-demo/", wait_until="networkidle")
+    expect(page.locator("#request-wording")).to_contain_text("cough", timeout=15_000)
+    page.select_option("#language-select", "ar")
+    page.locator("#btn-apply-language").click()
+    expect(page.locator("#request-wording")).to_contain_text("يُرجى", timeout=15_000)
+    page.select_option("#language-select", "en")
+    expect(page.locator("#request-wording")).to_contain_text("cough", timeout=15_000)
+    page.locator("#btn-apply-language").click()
+    page.fill("#info-response-body", "SYNTHETIC — cough improved overnight.")
+    page.get_by_role("button", name="Submit response").click()
+    expect(page.locator("#info-phase")).to_contain_text("under_review", timeout=10_000)
+    _record(
+        acceptance_results,
+        check_id="patient_bilingual_request_response",
+        passed=True,
+        executed_in_browser=True,
+        expected_actions=4,
+    )
+
+
 def test_clinician_ehr_launch_multimodal_and_amended_review(
     page: Page, medx_demo_server: str, acceptance_results: List[Dict[str, Any]]
 ) -> None:
@@ -92,28 +115,6 @@ def test_coordinator_shift_transfer_acceptance(
         acceptance_results,
         check_id="coordinator_shift_transfer_ownership",
         passed=accepted,
-        executed_in_browser=True,
-        expected_actions=4,
-    )
-
-
-def test_patient_locale_response_recorded(
-    page: Page, medx_demo_server: str, acceptance_results: List[Dict[str, Any]]
-) -> None:
-    page.goto(f"{medx_demo_server}/medx-patient-demo/")
-    page.select_option("#language-select", "ar")
-    page.get_by_role("button", name="Apply").click()
-    expect(page.locator("#request-wording")).to_contain_text("يُرجى", timeout=15_000)
-    page.select_option("#language-select", "en")
-    page.get_by_role("button", name="Apply").click()
-    expect(page.locator("#request-wording")).to_contain_text("cough", timeout=15_000)
-    page.fill("#info-response-body", "SYNTHETIC — cough improved overnight.")
-    page.get_by_role("button", name="Submit response").click()
-    expect(page.locator("#info-phase")).to_contain_text("under_review", timeout=10_000)
-    _record(
-        acceptance_results,
-        check_id="patient_bilingual_request_response",
-        passed=True,
         executed_in_browser=True,
         expected_actions=4,
     )

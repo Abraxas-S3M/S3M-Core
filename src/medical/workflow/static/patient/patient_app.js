@@ -5,6 +5,7 @@ const WORKFLOW_DEMO = "/api/medx/workflow/demo";
 
 let uiStrings = {};
 let currentLanguage = "en";
+let languageApplySeq = 0;
 
 function headers() {
   return {
@@ -186,7 +187,7 @@ function applyLocaleWording(item) {
   activeInfoRequest = req;
 }
 
-async function loadInfoRequests(patientId) {
+async function loadInfoRequests(patientId, { applyWording = true } = {}) {
   const res = await fetch(
     `${WORKFLOW_DEMO}/patient-companion/follow-up/home?patient_id=${encodeURIComponent(patientId)}`,
     { headers: headers() }
@@ -194,7 +195,12 @@ async function loadInfoRequests(patientId) {
   if (!res.ok) return;
   const home = await res.json();
   const first = (home.information_requests || [])[0];
-  if (first) applyLocaleWording(first);
+  if (!first) return;
+  activeInfoRequest = first.request || {};
+  document.getElementById("info-phase").textContent = `Phase: ${activeInfoRequest.patient_phase || "—"}`;
+  if (applyWording) {
+    applyLocaleWording(first);
+  }
 }
 
 async function loadSession() {
@@ -210,11 +216,7 @@ async function loadSession() {
 async function refreshMessages() {
   try {
     const inbox = await api("/messages/inbox");
-    applyLayout({
-      language_preference: inbox.language_preference,
-      layout_direction: inbox.layout_direction,
-      ui_strings: inbox.ui_strings,
-    });
+    // Do not re-apply inbox language here — Apply/session own preference updates.
     renderCareMessages(inbox);
   } catch {
     renderCareMessages({ care_messages: [] });
@@ -228,24 +230,51 @@ async function refreshList() {
 
 document.getElementById("entry-type").addEventListener("change", toggleFields);
 
+function refreshActiveRequestWording(localeOverride) {
+  if (!activeInfoRequest) {
+    return;
+  }
+  const locale = localeOverride || selectedLocale();
+  const wordings = activeInfoRequest.locale_wordings || {};
+  const text = wordings[locale] || activeInfoRequest.patient_visible_wording || "";
+  const el = document.getElementById("request-wording");
+  if (el) {
+    el.textContent = text;
+    el.dir = locale === "ar" ? "rtl" : "ltr";
+  }
+}
+
+document.getElementById("language-select").addEventListener("change", () => {
+  refreshActiveRequestWording(document.getElementById("language-select").value);
+});
+
 document.getElementById("btn-apply-language").addEventListener("click", async () => {
+  const seq = ++languageApplySeq;
   const language = document.getElementById("language-select").value;
+  refreshActiveRequestWording(language);
   try {
     const result = await api("/messages/language-preference", {
       method: "POST",
       body: JSON.stringify({ language }),
     });
+    if (seq !== languageApplySeq) {
+      return;
+    }
     applyLayout({
       language_preference: result.preference.language,
       layout_direction: language === "ar" ? "rtl" : "ltr",
       ui_strings: result.ui,
     });
     await refreshMessages();
-    const session = await api("/session");
-    await loadInfoRequests(session.patient_id);
+    if (seq !== languageApplySeq) {
+      return;
+    }
+    refreshActiveRequestWording(language);
     setStatus(uiStrings.status_ready || "Ready.", "state-ready");
   } catch (e) {
-    setStatus(String(e.message || e), "state-restricted");
+    if (seq === languageApplySeq) {
+      setStatus(String(e.message || e), "state-restricted");
+    }
   }
 });
 
