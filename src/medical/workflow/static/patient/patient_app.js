@@ -167,6 +167,7 @@ function renderEntries(rows) {
 }
 
 let activeInfoRequest = null;
+let sessionLoadGeneration = 0;
 
 function selectedLocale() {
   return document.getElementById("language-select")?.value || currentLanguage || "en";
@@ -199,12 +200,27 @@ async function loadInfoRequests(patientId) {
 }
 
 async function loadSession() {
+  const gen = sessionLoadGeneration;
   const session = await api("/session");
-  applyLayout(session);
+  if (gen !== sessionLoadGeneration) {
+    return session;
+  }
+  const locale = selectedLocale();
+  applyLayout({
+    language_preference: locale,
+    layout_direction: locale === "ar" ? "rtl" : "ltr",
+    ui_strings: session.ui_strings,
+  });
   document.getElementById("session-meta").textContent =
     (currentLanguage === "ar" ? "مريض مرتبط " : "Bound patient ") +
     `${session.patient_id} (${session.binding_id})`;
   await loadInfoRequests(session.patient_id);
+  if (gen !== sessionLoadGeneration) {
+    return session;
+  }
+  if (activeInfoRequest) {
+    applyLocaleWording({ request: activeInfoRequest });
+  }
   return session;
 }
 
@@ -231,6 +247,8 @@ document.getElementById("entry-type").addEventListener("change", toggleFields);
 
 document.getElementById("btn-apply-language").addEventListener("click", async () => {
   const language = document.getElementById("language-select").value;
+  sessionLoadGeneration += 1;
+  const gen = sessionLoadGeneration;
   try {
     const result = await api("/messages/language-preference", {
       method: "POST",
@@ -241,9 +259,18 @@ document.getElementById("btn-apply-language").addEventListener("click", async ()
       layout_direction: language === "ar" ? "rtl" : "ltr",
       ui_strings: result.ui,
     });
+    if (gen !== sessionLoadGeneration) {
+      return;
+    }
     await refreshMessages();
+    if (gen !== sessionLoadGeneration) {
+      return;
+    }
     const session = await api("/session");
     await loadInfoRequests(session.patient_id);
+    if (gen !== sessionLoadGeneration) {
+      return;
+    }
     if (activeInfoRequest) {
       applyLocaleWording({ request: activeInfoRequest });
     }
