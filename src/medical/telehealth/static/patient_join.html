@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MEDX Telehealth — Patient join</title>
+    <link rel="stylesheet" href="/api/medx/workflow/telehealth/static/patient_join.css" />
+  </head>
+  <body>
+    <h1 id="title">Join your virtual visit</h1>
+    <p id="deviceCheck">Check camera and microphone before joining</p>
+    <video id="preview" autoplay playsinline muted></video>
+    <button id="joinBtn" type="button">Join visit</button>
+    <p id="status" class="status"></p>
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+    <script src="/api/medx/workflow/telehealth/static/patient_join.js"></script>
+  </body>
+</html>

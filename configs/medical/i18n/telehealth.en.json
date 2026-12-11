@@ -1,0 +1,11 @@
+{
+  "visit.room.title": "Clinician virtual visit room",
+  "visit.patient.title": "Join your virtual visit",
+  "visit.device_check": "Check camera and microphone before joining",
+  "visit.join": "Join visit",
+  "visit.evidence_panel": "Evidence Twin",
+  "visit.rpm_trend": "RPM trend (synthetic)",
+  "visit.notes": "Clinical notes (not saved automatically)",
+  "avs.heading": "After-visit summary",
+  "avs.body_template": "Synthetic follow-up for visit {visit_id} ({visit_type}). Medication and activity guidance require clinician sign-off."
+}

@@ -1,0 +1,5 @@
+body { font-family: system-ui, sans-serif; margin: 1rem; }
+.layout { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+.video-pane { min-height: 320px; background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 8px; }
+.side-panel pre { background: #f1f5f9; padding: 0.5rem; font-size: 12px; overflow: auto; }
+.meta { color: #64748b; }
