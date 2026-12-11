@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: medplum
-      POSTGRES_PASSWORD: medplum
+      POSTGRES_PASSWORD: medplum  # pragma: allowlist secret
       POSTGRES_DB: medplum
     volumes:
       - medx-medplum-postgres-data:/var/lib/postgresql/data
