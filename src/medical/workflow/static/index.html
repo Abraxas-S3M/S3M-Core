@@ -8,8 +8,8 @@
   </head>
   <body>
     <header class="banner" role="banner">
-      <p class="synthetic-tag" aria-live="polite">SYNTHETIC — NOT FOR CLINICAL USE</p>
-      <h1>MEDX Workflow Demo</h1>
+      <p class="synthetic-tag" aria-live="polite" data-i18n="workflow.demo.synthetic_banner">SYNTHETIC — NOT FOR CLINICAL USE</p>
+      <h1 data-i18n="workflow.demo.title">MEDX Workflow Demo</h1>
       <p class="synthetic-tag">
         <a href="/medx-hospital-ehr/">Hospital EHR launch entry</a> ·
         <a href="/medx-patient-demo/">Patient portal</a> ·
@@ -26,15 +26,18 @@
     </header>
 
     <aside class="demo-controls" aria-label="Demo controls">
-      <label>
-        Fixture actor
-        <select id="actor-select">
+      <label for="demo-locale-select" data-i18n="workflow.language_label">Language</label>
+      <select id="demo-locale-select" aria-label="Interface language">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
+      <label for="actor-select" data-i18n="workflow.controls.actor_label">Fixture actor</label>
+      <select id="actor-select">
           <option value="care-team-radiologist">care-team-radiologist</option>
           <option value="care-team-coordinator">care-team-coordinator</option>
           <option value="care-team-revoked-imaging">care-team-revoked-imaging</option>
           <option value="demo-patient-alex">demo-patient-alex</option>
         </select>
-      </label>
       <button type="button" id="btn-reset" accesskey="r">Reset demo (R)</button>
       <button type="button" id="btn-unrelated" accesskey="u">Unrelated edit (U)</button>
       <button type="button" id="btn-material" accesskey="m">Material amendment (M)</button>
@@ -102,6 +105,7 @@
       </section>
     </main>
 
+    <script src="shared/medx_locale.js"></script>
     <script src="app.js" defer></script>
   </body>
 </html>

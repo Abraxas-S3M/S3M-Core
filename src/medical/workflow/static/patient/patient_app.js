@@ -5,6 +5,22 @@ const WORKFLOW_DEMO = "/api/medx/workflow/demo";
 
 let uiStrings = {};
 let currentLanguage = "en";
+let infoLoadGeneration = 0;
+
+function s(key, fallback) {
+  const val = uiStrings[key];
+  return val !== undefined && val !== "" ? val : fallback || key;
+}
+
+function onLanguageSelectPreview() {
+  const locale = selectedLocale();
+  currentLanguage = locale;
+  document.documentElement.lang = locale === "ar" ? "ar" : "en";
+  document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+  if (activeInfoRequest) {
+    applyLocaleWording({ request: activeInfoRequest });
+  }
+}
 
 function headers() {
   return {
@@ -39,13 +55,13 @@ function applyLayout(session) {
     uiStrings.submit_entry || "Submit entry";
   document.getElementById("language-label").textContent =
     uiStrings.language_label || "Language";
-  document.getElementById("submit-button").textContent =
-    lang === "ar" ? "إرسال" : "Submit";
+  document.getElementById("submit-button").textContent = s("btn_submit", "Submit");
+  document.getElementById("btn-apply-language").textContent = s("language_apply", "Apply");
   document.getElementById("language-select").value = lang;
   const sample =
     lang === "ar"
-      ? "عينة مختلطة الاتجاه: تقرير MR-CT-2024-0008 · 2026-05-01 · 8 mm · 6.8 %"
-      : "Mixed-direction sample: report MR-CT-2024-0008 · 2026-05-01 · 8 mm · 6.8 %";
+      ? s("mixed_direction_sample_ar", s("mixed_direction_sample", ""))
+      : s("mixed_direction_sample", "");
   const sampleEl = document.getElementById("mixed-direction-sample");
   sampleEl.textContent = sample;
   sampleEl.dir = lang === "ar" ? "rtl" : "ltr";
@@ -59,6 +75,9 @@ function setStatus(text, kind) {
 
 function fmtWhen(iso) {
   if (!iso) return "";
+  if (window.MedxLocale && typeof MedxLocale.formatWhen === "function") {
+    return MedxLocale.formatWhen(iso, { locale: currentLanguage });
+  }
   try {
     const loc = currentLanguage === "ar" ? "ar" : undefined;
     return new Date(iso).toLocaleString(loc, { dateStyle: "medium", timeStyle: "short" });
@@ -68,14 +87,11 @@ function fmtWhen(iso) {
 }
 
 function reviewLabel(state, submission) {
-  if (submission === "validation_failed")
-    return currentLanguage === "ar" ? "استلام مع مشكلة تحقق" : "MEDX received — validation issue";
-  if (state === "pending_review")
-    return currentLanguage === "ar" ? "بانتظار مراجعة الفريق" : "MEDX received — awaiting care-team review";
-  if (state === "accepted") return currentLanguage === "ar" ? "راجعه الفريق" : "Reviewed by care team";
-  if (state === "discrepancy_noted")
-    return currentLanguage === "ar" ? "ملاحظة اختلاف" : "Care team noted discrepancy";
-  if (state === "rejected") return currentLanguage === "ar" ? "غير مقبول" : "Not accepted into clinical record";
+  if (submission === "validation_failed") return s("review.validation_failed");
+  if (state === "pending_review") return s("review.pending");
+  if (state === "accepted") return s("review.accepted");
+  if (state === "discrepancy_noted") return s("review.discrepancy");
+  if (state === "rejected") return s("review.rejected");
   return state;
 }
 
@@ -104,8 +120,7 @@ function renderCareMessages(inbox) {
   const root = document.getElementById("care-messages");
   const cards = inbox.care_messages || [];
   if (!cards.length) {
-    root.innerHTML =
-      currentLanguage === "ar" ? "<p>لا توجد رسائل بعد.</p>" : "<p>No care messages yet.</p>";
+    root.innerHTML = `<p>${escapeHtml(s("messages.empty", "No care messages yet."))}</p>`;
     return;
   }
   root.innerHTML = cards
@@ -132,7 +147,7 @@ function renderCareMessages(inbox) {
 function renderEntries(rows) {
   const root = document.getElementById("entries");
   if (!rows.length) {
-    root.innerHTML = currentLanguage === "ar" ? "<p>لا إدخالات بعد.</p>" : "<p>No entries yet.</p>";
+    root.innerHTML = `<p>${escapeHtml(s("entries.empty", "No entries yet."))}</p>`;
     return;
   }
   root.innerHTML = rows
@@ -150,9 +165,9 @@ function renderEntries(rows) {
         <div>${fmtWhen(r.submitted_at)}</div>
         <div>${reviewLabel(r.review_status, r.submission_status)}</div>
         ${errs ? `<p class="err">${escapeHtml(errs)}</p>` : ""}
-        <button type="button" data-cid="${r.contribution_id}" class="correct-btn">${
-          currentLanguage === "ar" ? "تصحيح" : "Correct / add note"
-        }</button>
+        <button type="button" data-cid="${r.contribution_id}" class="correct-btn">${escapeHtml(
+          s("btn_correct", "Correct / add note")
+        )}</button>
       </article>`;
     })
     .join("");
@@ -182,11 +197,15 @@ function applyLocaleWording(item) {
     el.textContent = text;
     el.dir = locale === "ar" ? "rtl" : "ltr";
   }
-  document.getElementById("info-phase").textContent = `Phase: ${req.patient_phase || "—"}`;
+  const phaseEl = document.getElementById("info-phase");
+  if (phaseEl) {
+    phaseEl.textContent = `${s("info.phase", "Phase")}: ${req.patient_phase || "—"}`;
+  }
   activeInfoRequest = req;
 }
 
 async function loadInfoRequests(patientId) {
+  const generation = ++infoLoadGeneration;
   const res = await fetch(
     `${WORKFLOW_DEMO}/patient-companion/follow-up/home?patient_id=${encodeURIComponent(patientId)}`,
     { headers: headers() }
@@ -196,6 +215,7 @@ async function loadInfoRequests(patientId) {
     return;
   }
   const home = await res.json();
+  if (generation !== infoLoadGeneration) return;
   const first = (home.information_requests || [])[0];
   if (first) {
     applyLocaleWording(first);
@@ -208,8 +228,7 @@ async function loadSession() {
   const session = await api("/session");
   applyLayout(session);
   document.getElementById("session-meta").textContent =
-    (currentLanguage === "ar" ? "مريض مرتبط " : "Bound patient ") +
-    `${session.patient_id} (${session.binding_id})`;
+    `${s("session.bound_patient", "Bound patient")} ${session.patient_id} (${session.binding_id})`;
   await loadInfoRequests(session.patient_id);
   return session;
 }
@@ -235,10 +254,8 @@ async function refreshList() {
 
 document.getElementById("entry-type").addEventListener("change", toggleFields);
 
-document.getElementById("language-select")?.addEventListener("change", () => {
-  if (activeInfoRequest) {
-    applyLocaleWording({ request: activeInfoRequest });
-  }
+["change", "input"].forEach((evt) => {
+  document.getElementById("language-select")?.addEventListener(evt, onLanguageSelectPreview);
 });
 
 document.getElementById("btn-apply-language").addEventListener("click", async () => {
@@ -279,7 +296,7 @@ document.getElementById("submit-form").addEventListener("submit", async (ev) => 
   const type = document.getElementById("entry-type").value;
   const occurredLocal = document.getElementById("occurred-at").value;
   if (!occurredLocal) {
-    errEl.textContent = currentLanguage === "ar" ? "أدخل الوقت." : "Enter when it happened.";
+    errEl.textContent = s("error.enter_time", "Enter when it happened.");
     return;
   }
   const occurred_at = new Date(occurredLocal).toISOString();
@@ -297,7 +314,7 @@ document.getElementById("submit-form").addEventListener("submit", async (ev) => 
       notes: document.getElementById("symptom-notes").value,
     };
     if (!body.symptom_diary.symptom_label) {
-      errEl.textContent = currentLanguage === "ar" ? "العرض مطلوب." : "Symptom label is required.";
+      errEl.textContent = s("error.symptom_required", "Symptom label is required.");
       return;
     }
   } else if (type === "home_measurement") {
@@ -313,25 +330,21 @@ document.getElementById("submit-form").addEventListener("submit", async (ev) => 
       correction_text: document.getElementById("correction-text").value.trim(),
     };
     if (!body.correction.targets_contribution_id || !body.correction.correction_text) {
-      errEl.textContent =
-        currentLanguage === "ar" ? "الهدف والملاحظة مطلوبان." : "Target contribution and note are required.";
+      errEl.textContent = s("error.correction_required", "Target contribution and note are required.");
       return;
     }
   }
   try {
-    setStatus(currentLanguage === "ar" ? "جاري الإرسال…" : "Submitting…");
+    setStatus(s("status.submitting", "Submitting…"));
     const result = await api("/contributions", { method: "POST", body: JSON.stringify(body) });
     if (result.idempotent_replay)
-      setStatus(currentLanguage === "ar" ? "طلب مكرر." : "MEDX already had this request (retry).", "state-ready");
+      setStatus(s("status.duplicate", "MEDX already had this request (retry)."), "state-ready");
     else if (result.revision && result.revision.submission_status === "validation_failed")
-      setStatus(
-        currentLanguage === "ar" ? "استلام مع مشاكل." : "MEDX received entry with validation issues.",
-        "state-stale"
-      );
-    else setStatus(currentLanguage === "ar" ? "تم الاستلام." : "MEDX received your entry.", "state-ready");
+      setStatus(s("status.validation_issues", "MEDX received entry with validation issues."), "state-stale");
+    else setStatus(s("status.received", "MEDX received your entry."), "state-ready");
     await refreshList();
   } catch (e) {
-    setStatus(currentLanguage === "ar" ? "فشل الإرسال" : "Submit failed", "state-restricted");
+    setStatus(s("status.submit_failed", "Submit failed"), "state-restricted");
     errEl.textContent = String(e.message || e);
   }
 });
@@ -339,7 +352,7 @@ document.getElementById("submit-form").addEventListener("submit", async (ev) => 
 document.getElementById("info-response-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   if (!activeInfoRequest?.request_id) {
-    setStatus("No active information request.", "state-restricted");
+    setStatus(s("info.no_request", "No active information request."), "state-restricted");
     return;
   }
   const body = document.getElementById("info-response-body").value.trim();
@@ -359,7 +372,7 @@ document.getElementById("info-response-form").addEventListener("submit", async (
       }
     );
     if (!res.ok) throw new Error(await res.text());
-    setStatus("Response recorded — awaiting care-team review.", "state-ready");
+    setStatus(s("info.response_recorded", "Response recorded — awaiting care-team review."), "state-ready");
     await loadInfoRequests(session.patient_id);
   } catch (e) {
     setStatus(String(e.message || e), "state-restricted");
@@ -368,12 +381,26 @@ document.getElementById("info-response-form").addEventListener("submit", async (
 
 (async function init() {
   toggleFields();
+  if (window.MedxLocale) {
+    try {
+      const hijriToggle = document.getElementById("hijri-toggle");
+      if (hijriToggle) {
+        hijriToggle.checked = localStorage.getItem("medx_show_hijri") === "1";
+        hijriToggle.addEventListener("change", () => {
+          MedxLocale.setShowHijri(hijriToggle.checked);
+        });
+        MedxLocale.setShowHijri(hijriToggle.checked);
+      }
+    } catch (_e) {
+      /* optional */
+    }
+  }
   try {
     await loadSession();
     await refreshMessages();
     await refreshList();
     setStatus(uiStrings.status_ready || "Ready (offline-safe with demo seed).", "state-ready");
   } catch {
-    setStatus("Seed demo workflow first (/api/medx/workflow/demo/seed).", "state-restricted");
+    setStatus(s("seed.required", "Seed demo workflow first."), "state-restricted");
   }
 })();

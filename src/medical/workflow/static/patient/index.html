@@ -6,12 +6,6 @@
     <title>MEDX Patient Companion (Synthetic)</title>
     <link rel="stylesheet" href="../styles.css" />
     <style>
-      .patient-banner {
-        background: #1a3a5c;
-        color: #fff;
-        padding: 0.75rem 1rem;
-        font-size: 0.9rem;
-      }
       .entry-card,
       .message-card {
         border: 1px solid #ccc;
@@ -46,19 +40,31 @@
         font-family: system-ui, sans-serif;
         line-height: 1.5;
       }
+      header.toolbar ul {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-left: 1.2rem;
+      }
+      header.toolbar ul a {
+        display: block;
+        min-height: 2.75rem;
+        padding: 0.65rem 0.25rem;
+        line-height: 1.5;
+      }
     </style>
   </head>
   <body>
     <div class="patient-banner" id="patient-banner" role="status"></div>
     <header class="toolbar">
-      <h1 id="page-heading">My contributions</h1>
-      <p><a href="devices.html">My connected devices (RPM)</a></p>
-      <p>Patient inputs (MX-09):</p>
+      <h1 id="page-heading" data-i18n="patient_companion.contributions_heading">My contributions</h1>
+      <p><a href="devices.html" data-i18n="workflow.patient.inputs.rpm_link">My connected devices (RPM)</a></p>
+      <p data-i18n="workflow.patient.inputs.mx09_heading">Patient inputs (MX-09):</p>
       <ul>
-        <li><a href="inputs_nutrition.html">Meal log</a></li>
-        <li><a href="inputs_supplements.html">Supplements</a></li>
-        <li><a href="inputs_lifestyle.html">Lifestyle</a></li>
-        <li><a href="inputs_pro.html">Symptoms &amp; questionnaires</a></li>
+        <li><a href="inputs_nutrition.html" data-i18n="workflow.patient.inputs.meal_log">Meal log</a></li>
+        <li><a href="inputs_supplements.html" data-i18n="workflow.patient.inputs.supplements">Supplements</a></li>
+        <li><a href="inputs_lifestyle.html" data-i18n="workflow.patient.inputs.lifestyle">Lifestyle</a></li>
+        <li><a href="inputs_pro.html" data-i18n="workflow.patient.inputs.pro">Symptoms &amp; questionnaires</a></li>
       </ul>
       <div id="session-meta"></div>
       <div class="lang-toolbar" aria-label="Language preference">
@@ -68,17 +74,19 @@
           <option value="ar">العربية</option>
         </select>
         <button type="button" id="btn-apply-language">Apply</button>
+        <input type="checkbox" id="hijri-toggle" aria-describedby="hijri-toggle-label" />
+        <label id="hijri-toggle-label" for="hijri-toggle" data-i18n="patient_companion.hijri_toggle">Show Hijri calendar</label>
       </div>
       <div id="status" class="status" aria-live="polite"></div>
     </header>
     <main>
       <section aria-labelledby="messages-heading">
-        <h2 id="messages-heading">Care messages</h2>
+        <h2 id="messages-heading" data-i18n="patient_companion.messages_heading">Care messages</h2>
         <p class="mixed-sample" id="mixed-direction-sample" dir="auto"></p>
         <div id="care-messages"></div>
       </section>
       <section aria-labelledby="new-entry-heading">
-        <h2 id="new-entry-heading">Submit entry</h2>
+        <h2 id="new-entry-heading" data-i18n="patient_companion.submit_entry">Submit entry</h2>
         <form id="submit-form">
           <label for="entry-type">Type</label>
           <select id="entry-type" name="entry-type">
@@ -118,7 +126,7 @@
         </form>
       </section>
       <section aria-labelledby="info-req-heading">
-        <h2 id="info-req-heading">Care team request</h2>
+        <h2 id="info-req-heading" data-i18n="patient_companion.info_req_heading">Care team request</h2>
         <div id="request-wording" class="panel" dir="auto"></div>
         <form id="info-response-form">
           <label for="info-response-body">Your response</label>
@@ -128,10 +136,11 @@
         <p id="info-phase" class="status" role="status"></p>
       </section>
       <section aria-labelledby="recent-heading">
-        <h2 id="recent-heading">Recent entries</h2>
+        <h2 id="recent-heading" data-i18n="patient_companion.recent_heading">Recent entries</h2>
         <div id="entries"></div>
       </section>
     </main>
+    <script src="../shared/medx_locale.js"></script>
     <script src="patient_app.js"></script>
   </body>
 </html>

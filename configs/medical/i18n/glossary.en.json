@@ -1,0 +1,14 @@
+{
+  "reviewer_signoff": "DRAFT — bilingual glossary pending named clinical linguist approval (synthetic training set).",
+  "reviewer_name": "Unassigned (synthetic)",
+  "reviewer_role": "Clinical Arabic linguist",
+  "term.hypertension": "High blood pressure — sustained elevation needing clinician interpretation.",
+  "term.hypoglycemia": "Low blood glucose — may require urgent follow-up.",
+  "term.hba1c": "Glycated hemoglobin (HbA1c) — average glucose over ~3 months.",
+  "term.cough": "Cough — symptom descriptor; not a diagnosis.",
+  "term.rpm": "Remote patient monitoring — device trends for clinician review.",
+  "term.draft_notice": "DRAFT — clinician review required",
+  "term.consent": "Recorded permission for a specific data use.",
+  "term.hemoptysis": "Coughing blood — requires urgent clinical assessment.",
+  "term.pulmonary_nodule": "Small lung finding on imaging — follow-up per clinician plan."
+}

@@ -2,6 +2,10 @@ const FIXTURE_TOKEN = "medx-synthetic-fixture-v1";
 const API = "/api/medx/workflow/demo";
 
 let meta = { default_task_id: "", default_record_id: "", default_route_decision_id: "" };
+
+function wt(key, fallback) {
+  return window.MedxLocale ? MedxLocale.t(`workflow.${key}`, fallback) : fallback;
+}
 let actionGeneration = 0;
 let reviewView = null;
 let selectedCandidateId = null;
@@ -242,7 +246,7 @@ function renderBaselineChart(timelineData) {
   const median = chart.baseline_median;
   const medianY = median ? yScale(parseFloat(median)) : null;
   region.innerHTML = `
-    <div class="baseline-chart" role="img" aria-label="${chart.accessible_summary || "HbA1c baseline chart"}">
+    <div class="baseline-chart" role="group" aria-label="${chart.accessible_summary || "HbA1c baseline chart"}">
       <h3>${bl.title || "Personal baseline"}</h3>
       <p id="baseline-summary">${chart.accessible_summary || ""}</p>
       <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-labelledby="baseline-summary">
@@ -356,7 +360,7 @@ function renderInbox(data) {
 }
 
 async function refreshAll() {
-  setStatus("Loading…");
+  setStatus(wt("status.loading", "Loading…"));
   try {
     const [timeline, brief, inbox, multimodal] = await Promise.all([
       api("/timeline"),
@@ -368,10 +372,10 @@ async function refreshAll() {
     renderChangeBrief(brief);
     renderInbox(inbox);
     await renderMultimodalReview(multimodal);
-    setStatus("Loaded synthetic workflow state.", "ok");
+    setStatus(wt("status.loaded", "Loaded synthetic workflow state."), "ok");
   } catch (e) {
     if (e.stale) {
-      setStatus("Stale action ignored — newer request in flight.", "stale");
+      setStatus(wt("status.stale", "Stale action ignored — newer request in flight."), "stale");
       return;
     }
     setStatus(String(e.message), "error");
@@ -380,7 +384,7 @@ async function refreshAll() {
 
 async function runAction(fn) {
   actionGeneration += 1;
-  setStatus("Working…");
+  setStatus(wt("status.working", "Working…"));
   try {
     const result = await fn();
     await refreshAll();
@@ -636,13 +640,24 @@ document.addEventListener("keydown", (ev) => {
 });
 
 async function boot() {
+  if (window.MedxLocale) {
+    const select = document.getElementById("demo-locale-select");
+    const locale = (select && select.value) || localStorage.getItem("medx_locale") || "en";
+    if (select) select.value = locale;
+    await MedxLocale.init({ domains: ["workflow"], locale, applyDom: true });
+    select?.addEventListener("change", async () => {
+      const lang = select.value;
+      localStorage.setItem("medx_locale", lang);
+      await MedxLocale.init({ domains: ["workflow"], locale: lang, applyDom: true });
+    });
+  }
   showView("timeline");
   try {
     meta = await api("/meta");
     await refreshAll();
     await loadCareEpisodeShiftState().catch(() => {});
   } catch (e) {
-    setStatus("Failed to load demo. Is workflow enabled?", "error");
+    setStatus(wt("status.load_failed", "Failed to load demo. Is workflow enabled?"), "error");
   }
 }
 

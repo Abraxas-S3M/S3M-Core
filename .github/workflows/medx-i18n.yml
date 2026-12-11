@@ -1,0 +1,34 @@
+name: medx-i18n
+
+on:
+  pull_request:
+    paths:
+      - "configs/medical/i18n/**"
+      - "src/medical/i18n.py"
+      - "src/medical/locale_format.py"
+      - "src/api/medical_i18n_routes.py"
+      - "src/medical/workflow/static/**"
+      - "src/medical/telehealth/static/**"
+      - "src/medical/access_lifecycle/static/**"
+      - "tests/medical/test_i18n*.py"
+      - "tests/medical/test_locale_format.py"
+      - "tests/medical/browser/test_medx_i18n_accessibility.py"
+      - "fixtures/medical/a11y/**.gz"
+      - ".github/workflows/medx-i18n.yml"
+
+jobs:
+  i18n:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-api.txt httpx pytest playwright pytest-playwright
+          playwright install chromium
+      - name: Unit tests
+        run: python -m pytest tests/medical/test_i18n_catalogs.py tests/medical/test_i18n_api_routes.py tests/medical/test_i18n_rtl_layout.py tests/medical/test_locale_format.py -q
+      - name: Browser a11y (axe-core)
+        run: python -m pytest tests/medical/browser/test_medx_i18n_accessibility.py -q -m browser

@@ -7,22 +7,24 @@
   </head>
   <body>
     <header class="toolbar">
-      <h1>Supplements</h1>
-      <p><a href="index.html">← Companion home</a></p>
-      <p class="patient-banner">DRAFT — clinician review required</p>
+      <h1 data-pi18n="supplements.title">Supplements</h1>
+      <p><a href="index.html" data-pi18n-home>← Companion home</a></p>
+      <p class="patient-banner" data-pi18n="draft_notice">DRAFT — clinician review required</p>
     </header>
     <main>
       <form id="supp-form">
-        <label>DSLD product id</label>
+        <label data-pi18n="supplements.dsl_id">DSLD product id</label>
         <input id="dsld" value="dsld-syn-1001" />
-        <label>Botanical free text</label>
+        <label data-pi18n="supplements.botanical">Botanical free text</label>
         <input id="botanical" placeholder="ashwagandha turmeric" />
-        <label>When</label>
+        <label data-pi18n="supplements.when">When</label>
         <input id="measured-at" type="datetime-local" required />
-        <button type="submit">Save</button>
+        <button type="submit" data-pi18n="supplements.save">Save</button>
       </form>
       <pre id="result"></pre>
     </main>
+    <script src="../shared/medx_locale.js"></script>
+    <script src="inputs_i18n_boot.js"></script>
     <script src="inputs_supplements.js"></script>
   </body>
 </html>
