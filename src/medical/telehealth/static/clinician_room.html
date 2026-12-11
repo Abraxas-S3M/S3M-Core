@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MEDX Telehealth — Clinician room</title>
+    <link rel="stylesheet" href="/api/medx/workflow/telehealth/static/clinician_room.css" />
+  </head>
+  <body>
+    <header>
+      <h1 id="title">Clinician virtual visit room</h1>
+      <p id="visitLabel" class="meta"></p>
+    </header>
+    <main class="layout">
+      <section class="video-pane">
+        <div id="videoContainer">LiveKit video connects here (CDN SDK)</div>
+      </section>
+      <aside class="side-panel">
+        <h2>Evidence Twin</h2>
+        <pre id="petPanel">Loading…</pre>
+        <h2>RPM trend (synthetic)</h2>
+        <canvas id="rpmChart" width="280" height="120"></canvas>
+        <h2>Notes</h2>
+        <textarea id="notes" rows="6" placeholder="Draft notes — clinician review required"></textarea>
+      </aside>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+    <script src="/api/medx/workflow/telehealth/static/clinician_room.js"></script>
+  </body>
+</html>
