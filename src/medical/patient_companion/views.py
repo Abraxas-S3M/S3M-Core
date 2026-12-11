@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
+from src.medical.research_lab.firewall import strip_research_keys_from_view
 from src.medical.patient_companion.follow_up_domain_models import (
     InformationRequest,
     InformationRequestStatus,
@@ -75,7 +76,7 @@ def patient_companion_home(
                 "responses": [redact_response_for_patient(r) for r in resp if r.status != PatientResponseStatus.SUPERSEDED],
             }
         )
-    return {
+    payload = {
         "patient_id": patient_id,
         "information_requests": items,
         "sharing_consents": [
@@ -89,6 +90,7 @@ def patient_companion_home(
             for g in grants
         ],
     }
+    return strip_research_keys_from_view(payload)
 
 
 def clinician_request_bundle(
