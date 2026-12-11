@@ -1,0 +1,53 @@
+name: MEDX Precision Diagnostics (MX-20)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/precision/**"
+      - "src/api/medical_precision_routes.py"
+      - "configs/medical/dx_lr_tables/**"
+      - "tests/medical/precision/**"
+      - "configs/medical/i18n/precision.*.json"
+      - "docs/medical/intended_use/precision_diagnostics.yaml"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  precision-diagnostics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-api.txt
+          pip install pytest ruff httpx
+      - name: Ruff
+        run: |
+          ruff check \
+            src/medical/precision/diagnostic_confidence.py \
+            src/medical/precision/diagnostic_service.py \
+            src/medical/precision/dx_lr_loader.py \
+            src/medical/precision/models.py \
+            src/medical/precision/signature.py \
+            src/medical/precision/ports.py \
+            src/medical/precision/authz.py \
+            src/api/medical_precision_routes.py \
+            tests/medical/precision/test_diagnostic_confidence.py \
+            tests/medical/precision/test_precision_mx20_diagnostic.py \
+            tests/medical/precision/test_precision_mx20_routes.py
+      - name: Pytest
+        run: |
+          python -m pytest \
+            tests/medical/precision/test_diagnostic_confidence.py \
+            tests/medical/precision/test_precision_mx20_diagnostic.py \
+            tests/medical/precision/test_precision_mx20_routes.py \
+            -q

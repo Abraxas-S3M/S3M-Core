@@ -1,0 +1,17 @@
+module: precision_diagnostics
+purpose: >
+  Personal health signature assembly from Evidence Twin and domain feeds, plus ranked Bayesian
+  differential with explicit remainder and next-best-test (R4). Narratives are draft decision support only.
+users: [attending_clinician, genetics_counselor, clinical_pharmacist]
+population: Synthetic patients and curated demo likelihood-ratio tables only.
+outputs:
+  - PersonalHealthSignature with per-section source fact refs
+  - PersonalizedDiagnosticProfile with R4 probabilities, LR contributions, missing findings, next-best test
+  - Optional MedGemma narrative that cannot alter numeric snapshot
+prohibited_actions:
+  - Automated diagnosis or treatment orders
+  - Patient-facing clinical advice without human approval
+  - Use of demo LR tables for live care without clinical curation
+device_rationale: Rehearses precision diagnostics workflow; humans interpret all draft outputs.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
