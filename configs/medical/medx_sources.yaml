@@ -127,3 +127,100 @@ source_repos:
     purpose: "molecular interaction research; no clinical decisions"
     upstream_commit: "b1ebfc46ecf57f5414e0d1a6f9027bbb122c53bc"
     license_review: catalog_audited_phase2
+
+# MX-04 — new upstream components (metadata only; PIN_ON_ACQUISITION until operator records SHA on Hetzner).
+# Does not replace source_repos above; Phase 2 twelve-repo audits remain unchanged until each row is admitted.
+upstream_acquisition_v2:
+  data_license_notes:
+    - id: open_food_facts
+      licence: ODbL-1.0
+      note: "Share-alike data licence — live lookup only; never merge product rows into a MEDX database."
+    - id: usda_fooddata_central
+      licence: public-domain
+      note: "USDA FoodData Central — public domain; cache allowed with source attribution in UI."
+    - id: clinpgx_data
+      licence: CC-BY-SA-4.0
+      note: "Cache with attribution; legal review required before redistribution outside deployment boundary."
+    - id: cpic_guidelines
+      licence: verify_at_acquisition
+      note: "Verify current CPIC terms at pinned acquisition SHA before clinical decision support wiring (MX-17)."
+  components:
+    - id: pharmcat
+      repo: PharmGKB/PharmCAT
+      purpose: "PGx calling for pharmacogenomics pipeline (MX-17)"
+      licence: MPL-2.0
+      integration_mode: service
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+      integration_notes: "Docker image pgkb/pharmcat; admit only after container scan and licence verification at SHA."
+    - id: hgvs
+      repo: biocommons/hgvs
+      purpose: "Variant parse and normalization (MX-18)"
+      licence: Apache-2.0
+      integration_mode: library
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+    - id: vrs_python
+      repo: ga4gh/vrs-python
+      purpose: "GA4GH VRS identifiers for variants (MX-18)"
+      licence: Apache-2.0
+      integration_mode: library
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+    - id: presidio
+      repo: microsoft/presidio
+      purpose: "Text de-identification for synthetic and staging pipelines (MX-06)"
+      licence: MIT
+      integration_mode: library
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+      integration_notes: "May also run as analyzers/anonymizer services; no PHI in public repo fixtures."
+    - id: fhir_tools_anonymization
+      repo: microsoft/FHIR-Tools-for-Anonymization
+      purpose: "FHIR Safe Harbor anonymization CLI/service (MX-06)"
+      licence: MIT
+      integration_mode: service
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+    - id: livekit_server
+      repo: livekit/livekit
+      purpose: "Telehealth real-time media server (MX-11)"
+      licence: Apache-2.0
+      integration_mode: service
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+    - id: livekit_python_sdk
+      repo: livekit/python-sdks
+      purpose: "Python SDK for LiveKit telehealth sessions (MX-11)"
+      licence: Apache-2.0
+      integration_mode: library
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+    - id: faster_whisper
+      repo: SYSTRAN/faster-whisper
+      purpose: "Local speech transcription without cloud egress (MX-30)"
+      licence: MIT
+      integration_mode: library
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+    - id: openmhealth_schemas
+      repo: openmhealth/schemas
+      purpose: "Wearable and patient-generated health data schemas (MX-09/MX-10)"
+      licence: Apache-2.0
+      integration_mode: schema
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+    - id: fhirclient
+      repo: smart-on-fhir/client-py
+      purpose: "SMART on FHIR launch and OAuth client (MX-23)"
+      licence: Apache-2.0
+      integration_mode: library
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
+    - id: liboqs_python
+      repo: open-quantum-safe/liboqs-python
+      purpose: "ML-KEM and post-quantum crypto bindings for sovereign deployments (MX-28)"
+      licence: MIT
+      integration_mode: library
+      pinned_sha: PIN_ON_ACQUISITION
+      security_review: pending
