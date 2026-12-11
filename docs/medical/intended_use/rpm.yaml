@@ -1,14 +1,17 @@
 module: medx_rpm
-version: "1.0"
-intended_use: >
+purpose: >
   Synthetic remote patient monitoring rehearsal: ingest wearable/device exports,
-  detect drift against personal baselines with care-team absolute thresholds,
-  route explainable DRAFT alerts to the follow-up inbox, and surface billing
-  documentation counters only (no claim submission).
-not_for:
+  detect drift against personal baselines, route explainable DRAFT alerts to the
+  follow-up inbox, and surface billing documentation counters only (no claim submission).
+users: [clinician, care_coordinator, workflow_operator]
+population: Synthetic wearable streams and demo patients only.
+outputs:
+  - RPM drift alerts labeled DRAFT — clinician review required
+  - Billing documentation counter hints (not claims)
+prohibited_actions:
   - autonomous clinical decisions
-  - real PHI or production wearables
+  - real PHI or production wearables in the public repository
   - insurance claim transmission
-human_in_the_loop:
-  - clinician reviews all RPM alerts before action
-  - billing codes are documentation hints requiring human attestation
+device_rationale: Monitoring assist for rehearsal; clinicians review all alerts before action.
+jurisdictions: [synthetic_hospital_rehearsal]
+status: synthetic_engineering
