@@ -300,3 +300,35 @@ def test_insufficient_evidence_modality_on_snapshot(
     )
     result = router.route(_base_request(authorized_snapshot_id="snap-wrong-mod"))
     assert result["outcome"] == RouteOutcome.INSUFFICIENT_EVIDENCE
+
+
+def test_deterministic_imaging_followup_producer_dispatch() -> None:
+    from src.medical.config import load_task_router_config
+    from src.medical.task_router.producers import dispatch_deterministic_producer
+    from src.medical.task_router.registry import MedxProducerRegistry
+    from src.medical.task_router.snapshots import TrustedEvidenceSnapshot
+
+    registry = MedxProducerRegistry(load_task_router_config())
+    registration = registry.get("s3m.det.extract_imaging_followup_recommendation")
+    assert registration is not None
+    snapshot = TrustedEvidenceSnapshot(
+        snapshot_id="snap-followup",
+        tenant_id="tenant-a",
+        patient_id="patient-syn",
+        modalities=frozenset({"fhir_diagnostic_report_text"}),
+        source_revision_keys=("tenant-a:medplum:rev1:abc",),
+        payload={
+            "report_text": (
+                "8 mm nodule in right upper lobe. Follow-up CT in 3 months per Fleischner."
+            ),
+        },
+    )
+    contract = dispatch_deterministic_producer(
+        registration,
+        snapshot=snapshot,
+        purpose="clinician_review_queue",
+        task_id="extract_imaging_followup_recommendation",
+    )
+    assert contract.bounded_task == "extract_imaging_followup_recommendation"
+    assert contract.candidate_findings
+    assert "DRAFT" in contract.candidate_findings[0].summary
