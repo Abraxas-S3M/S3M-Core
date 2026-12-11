@@ -172,10 +172,10 @@ function selectedLocale() {
   return document.getElementById("language-select")?.value || currentLanguage || "en";
 }
 
-function applyLocaleWording(item) {
-  const req = item?.request || {};
+function applyLocaleWording(item, localeOverride) {
+  const req = item?.request || item || {};
   const wordings = req.locale_wordings || {};
-  const locale = selectedLocale();
+  const locale = localeOverride || selectedLocale();
   const text = wordings[locale] || req.patient_visible_wording || "";
   const el = document.getElementById("request-wording");
   if (el) {
@@ -186,7 +186,12 @@ function applyLocaleWording(item) {
   activeInfoRequest = req;
 }
 
-async function loadInfoRequests(patientId) {
+function refreshActiveRequestWording(locale) {
+  if (!activeInfoRequest) return;
+  applyLocaleWording({ request: activeInfoRequest }, locale);
+}
+
+async function loadInfoRequests(patientId, localeOverride) {
   const res = await fetch(
     `${WORKFLOW_DEMO}/patient-companion/follow-up/home?patient_id=${encodeURIComponent(patientId)}`,
     { headers: headers() }
@@ -194,7 +199,7 @@ async function loadInfoRequests(patientId) {
   if (!res.ok) return;
   const home = await res.json();
   const first = (home.information_requests || [])[0];
-  if (first) applyLocaleWording(first);
+  if (first) applyLocaleWording(first, localeOverride);
 }
 
 async function loadSession() {
@@ -228,6 +233,10 @@ async function refreshList() {
 
 document.getElementById("entry-type").addEventListener("change", toggleFields);
 
+document.getElementById("language-select").addEventListener("change", () => {
+  refreshActiveRequestWording(document.getElementById("language-select").value);
+});
+
 document.getElementById("btn-apply-language").addEventListener("click", async () => {
   const language = document.getElementById("language-select").value;
   try {
@@ -240,9 +249,11 @@ document.getElementById("btn-apply-language").addEventListener("click", async ()
       layout_direction: language === "ar" ? "rtl" : "ltr",
       ui_strings: result.ui,
     });
-    await refreshMessages();
+    document.getElementById("language-select").value = language;
+    refreshActiveRequestWording(language);
     const session = await api("/session");
-    await loadInfoRequests(session.patient_id);
+    await loadInfoRequests(session.patient_id, language);
+    refreshActiveRequestWording(language);
     setStatus(uiStrings.status_ready || "Ready.", "state-ready");
   } catch (e) {
     setStatus(String(e.message || e), "state-restricted");
