@@ -33,11 +33,17 @@ from src.medical.rpm.service import get_rpm_service
 hospital_launch_router = APIRouter(prefix="/hospital-launch/demo", tags=["MEDX Hospital Launch Demo"])
 
 
-def _load_rpm_ui_strings() -> Dict[str, str]:
+def _load_rpm_ui_strings(locale: str = "en") -> Dict[str, str]:
     import json
     from pathlib import Path
 
-    path = Path(__file__).resolve().parents[2] / "configs" / "medical" / "i18n" / "rpm.en.json"
+    from src.medical.patient_companion.locale import normalize_language
+
+    lang = normalize_language(locale)
+    root = Path(__file__).resolve().parents[2] / "configs" / "medical" / "i18n"
+    path = root / f"rpm.{lang}.json"
+    if not path.is_file():
+        path = root / "rpm.en.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
@@ -283,6 +289,7 @@ async def hospital_workbench_patient_responses(
 
 @hospital_launch_router.get("/workbench/rpm")
 async def hospital_workbench_rpm(
+    language: str = "en",
     launch_ctx: tuple[MedxWorkflowPrincipal, Any] = Depends(get_hospital_launch_principal),
 ) -> Dict[str, Any]:
     principal, ctx = launch_ctx
@@ -291,7 +298,7 @@ async def hospital_workbench_rpm(
         patient_id=patient_id,
         owner_actor_id=principal.actor_id,
     )
-    panel["ui_strings"] = _load_rpm_ui_strings()
+    panel["ui_strings"] = _load_rpm_ui_strings(language)
     return panel
 
 

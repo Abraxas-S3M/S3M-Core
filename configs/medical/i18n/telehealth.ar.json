@@ -1,6 +1,7 @@
 {
   "visit.room.title": "غرفة الزيارة الافتراضية للطبيب",
   "visit.patient.title": "انضم إلى زيارتك الافتراضية",
+  "synthetic_visit_label": "زيارة {visit_id} — اصطناعي",
   "visit.device_check": "تحقق من الكاميرا والميكروفون قبل الانضمام",
   "visit.join": "انضم إلى الزيارة",
   "visit.evidence_panel": "توأم الأدلة",
