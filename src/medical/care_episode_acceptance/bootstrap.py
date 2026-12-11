@@ -88,9 +88,7 @@ def bootstrap_isolated_release(
     demo_seed = seed_demo_workflow(db_path=layout.demo_sqlite)
     demo_patient_id = str(demo_seed["patient_id"])
 
-    shift = seed_shift_transfer_obligation(
-        db_path=str(layout.follow_up_db), patient_id=SYNTHETIC_PATIENT_DEMO06
-    )
+    shift = seed_shift_transfer_obligation(db_path=str(layout.follow_up_db), patient_id=demo_patient_id)
 
     from datetime import datetime, timezone
 
