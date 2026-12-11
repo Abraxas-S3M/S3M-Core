@@ -1,0 +1,15 @@
+# Synthetic operator profile for DICOMweb / OHIF rehearsal — no live PHI endpoints.
+version: imaging_interop_v1
+dicomweb:
+  # Operator-run Orthanc or DCM4CHEE container; MEDX never phones home in pytest.
+  base_url: "http://127.0.0.1:8042/dicom-web"
+  enabled: false
+ohif:
+  viewer_base_url: "http://127.0.0.1:3000"
+  viewer_path: "/viewer"
+  token_ttl_seconds: 300
+monai_sandbox:
+  # Admission checked against model registry + manifest gate (evaluate_model_admission).
+  default_bundle_model_id: "monai_synthetic_ct_bundle"
+  container_image: "medx/monai-sandbox:synthetic"
+  isolation_profile: "gvisor-operator"

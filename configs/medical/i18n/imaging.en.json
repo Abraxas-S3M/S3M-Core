@@ -1,0 +1,5 @@
+{
+  "interop.search.banner": "DICOMweb study list — DRAFT — clinician review required",
+  "interop.viewer.banner": "OHIF viewer hand-off — DRAFT — clinician review required",
+  "interop.monai.banner": "MONAI sandbox output is research/validation only — DRAFT — clinician review required"
+}
