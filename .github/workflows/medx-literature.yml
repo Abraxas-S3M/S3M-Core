@@ -10,6 +10,9 @@ on:
       - "tests/medical/literature/**"
       - "fixtures/medical/literature/**"
 
+permissions:
+  contents: read
+
 jobs:
   literature:
     runs-on: ubuntu-latest
