@@ -1,0 +1,117 @@
+# MEDX public biomedical knowledge egress allowlist — synthetic engineering only.
+# Runtime fetches must use src/medical/knowledge/egress.py; tests use recorded fixtures only.
+product: Abraxas S3M MEDX
+draft_notice: "DRAFT — clinician review required"
+
+defaults:
+  cache_ttl_seconds: 86400
+  ncbi_tool_env: NCBI_TOOL
+  ncbi_email_env: NCBI_EMAIL
+  ncbi_api_key_env: NCBI_API_KEY
+
+sources:
+  pubmed:
+    display_name: PubMed (NCBI E-utilities)
+    allowed_hosts:
+      - eutils.ncbi.nlm.nih.gov
+    base_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/
+    licence: NCBI entrez terms of use
+    cache_ttl_seconds: 43200
+    rate_limit_per_second: 3
+    rate_limit_per_second_with_api_key: 10
+    record_id_kind: PMID
+  pmc_oa:
+    display_name: PMC open-access subset
+    allowed_hosts:
+      - www.ncbi.nlm.nih.gov
+      - ftp.ncbi.nlm.nih.gov
+    base_url: https://www.ncbi.nlm.nih.gov/pmc/
+    licence: PMC OA subset licence per article
+    cache_ttl_seconds: 43200
+    rate_limit_per_second: 3
+    rate_limit_per_second_with_api_key: 10
+    record_id_kind: PMCID
+  pubtator3:
+    display_name: PubTator3 annotations
+    allowed_hosts:
+      - www.ncbi.nlm.nih.gov
+    base_url: https://www.ncbi.nlm.nih.gov/research/pubtator3-api/
+    licence: NCBI PubTator terms
+    cache_ttl_seconds: 43200
+    rate_limit_per_second: 3
+    rate_limit_per_second_with_api_key: 10
+    record_id_kind: PMID
+  clinicaltrials_v2:
+    display_name: ClinicalTrials.gov API v2
+    allowed_hosts:
+      - clinicaltrials.gov
+    base_url: https://clinicaltrials.gov/api/v2/
+    licence: ClinicalTrials.gov terms
+    cache_ttl_seconds: 3600
+    rate_limit_per_second: 5
+    record_id_kind: NCT
+  dailymed:
+    display_name: DailyMed SPL
+    allowed_hosts:
+      - dailymed.nlm.nih.gov
+    base_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/
+    licence: Public domain (US government)
+    cache_ttl_seconds: 86400
+    rate_limit_per_second: 3
+    record_id_kind: SetID
+  rxnorm:
+    display_name: RxNorm (RxNav REST)
+    allowed_hosts:
+      - rxnav.nlm.nih.gov
+    base_url: https://rxnav.nlm.nih.gov/REST/
+    licence: NLM RxNorm licence
+    cache_ttl_seconds: 86400
+    rate_limit_per_second: 3
+    record_id_kind: RxCUI
+  medlineplus_connect:
+    display_name: MedlinePlus Connect
+    allowed_hosts:
+      - connect.medlineplus.gov
+    base_url: https://connect.medlineplus.gov/service/
+    licence: Public domain (US government)
+    cache_ttl_seconds: 86400
+    rate_limit_per_second: 3
+    record_id_kind: LOINC
+  dsld:
+    display_name: NIH Dietary Supplement Label Database
+    allowed_hosts:
+      - dsld.od.nih.gov
+    base_url: https://dsld.od.nih.gov/api/
+    licence: Public domain (US government)
+    cache_ttl_seconds: 86400
+    rate_limit_per_second: 3
+    record_id_kind: DSLD
+  usda_fdc:
+    display_name: USDA FoodData Central
+    allowed_hosts:
+      - api.nal.usda.gov
+    base_url: https://api.nal.usda.gov/fdc/v1/
+    licence: CC0 1.0
+    cache_ttl_seconds: 86400
+    rate_limit_per_second: 5
+    api_key_env: USDA_FDC_API_KEY
+    record_id_kind: FDC
+  openfda:
+    display_name: openFDA
+    allowed_hosts:
+      - api.fda.gov
+    base_url: https://api.fda.gov/
+    licence: Public domain (US government)
+    cache_ttl_seconds: 3600
+    rate_limit_per_second: 4
+    record_id_kind: openfda_id
+  clinpgx:
+    display_name: ClinPGx / CPIC
+    allowed_hosts:
+      - api.clinpgx.org
+    base_url: https://api.clinpgx.org/v1/
+    licence: CC BY-SA 4.0
+    attribution: "ClinPGx data © PharmGKB / CPIC — CC BY-SA 4.0"
+    cache_ttl_seconds: 86400
+    rate_limit_per_second: 2
+    record_id_kind: clinpgx_id
