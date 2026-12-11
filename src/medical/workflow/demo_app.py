@@ -12,9 +12,13 @@ from fastapi.staticfiles import StaticFiles
 
 from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_routes import medical_router
+<<<<<<< HEAD
 from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_hospital_launch_routes import hospital_launch_router
+=======
+>>>>>>> 37a663fe (fix(medx): satisfy wiring audit for gateway and follow-up producer (MX-08))
 from src.api.medical_model_gateway_routes import model_gateway_router
+from src.api.medical_hospital_launch_routes import hospital_launch_router
 from src.api.medical_workflow_demo_routes import demo_router
 from src.medical.workflow import dependencies as medx_workflow_dependencies
 
