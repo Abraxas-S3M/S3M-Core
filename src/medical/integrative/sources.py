@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Protocol
 
 class KnowledgeSearchPort(Protocol):
     def search(self, source: str, query: str) -> Dict[str, Any]:
-        ...
+        raise NotImplementedError
 
 
 @dataclass
