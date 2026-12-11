@@ -231,6 +231,25 @@ modules:
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/deid.yaml
+  e2e:
+    purpose: Synthetic MEDX e2e capabilities for hospital rehearsal; all algorithm output remains draft
+      pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
   evidence_twin:
     purpose: Synthetic MEDX evidence twin capabilities for hospital rehearsal; all algorithm output remains
       draft pending clinician review.
@@ -553,6 +572,26 @@ modules:
     - engineering_lab
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/literature.yaml
+  med_rec:
+    purpose: Reconcile medications and supplements across EHR, pharmacy, and patient-reported sources
+      (synthetic only).
+    users:
+    - clinician
+    - pharmacist
+    population: Synthetic fixtures only.
+    outputs:
+    - Proposed merged medication list with discrepancy findings
+    - Clinician-approved canonical list (audit logged)
+    - Interaction screening item feed (MX-16) and treatment route score stub (MX-21)
+    prohibited_actions:
+    - Automatic updates to the active medication list without clinician reconcile action
+    - Placing orders or changing doses
+    device_rationale: Supports admission and transition medication reconciliation rehearsal; humans approve
+      every list change.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/med_rec.yaml
   military:
     purpose: 'Synthetic military medicine rehearsal for exposure-linked surveillance mapping, k-anonymous
       unit readiness, and clinician-completed medical board packets.
@@ -655,6 +694,30 @@ modules:
     - engineering_lab
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/patient_inputs.yaml
+  payer:
+    purpose: Evidence-linked prior-authorization documentation via Da Vinci CRD/DTR/PAS and NPHIES message
+      stubs.
+    users:
+    - clinician
+    - payer_operator
+    population: Synthetic patients, Evidence Twin fixtures, and payer sandbox messages only.
+    outputs:
+    - CDS Hooks CRD documentation cards (DRAFT — clinician review required)
+    - DTR QuestionnaireResponse drafts with PET citation refs
+    - PAS Claim/ClaimResponse bundles for exchange (no adjudication)
+    - NPHIES eligibility, prior authorization, and claim message bundles (sandbox)
+    prohibited_actions:
+    - Autonomous or recommended adverse coverage determinations
+    - Binding payer approvals or denials without human adjudication
+    - Placing orders or changing care based on payer stub responses
+    device_rationale: Documentation and interoperability rehearsal; humans validate before exchange with
+      live payers.
+    jurisdictions:
+    - engineering_lab
+    - US_DaVinci_rehearsal
+    - KSA_NPHIES_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/payer.yaml
   persistence:
     purpose: Synthetic MEDX persistence capabilities for hospital rehearsal; all algorithm output remains
       draft pending clinician review.
@@ -694,9 +757,8 @@ modules:
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
   pgx:
-    purpose: 'Synthetic pharmacogenomics pipeline — PharmCAT phenotype calling, lab FHIR observation
-      ingestion, CPIC/ClinPGx guideline lookup, and genomics-reporting FHIR export for prescribing
-      workflow drafts.
+    purpose: 'Synthetic pharmacogenomics pipeline — PharmCAT phenotype calling, lab FHIR observation ingestion,
+      CPIC/ClinPGx guideline lookup, and genomics-reporting FHIR export for prescribing workflow drafts.
 
       '
     users:
@@ -740,25 +802,30 @@ modules:
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
   precision:
-    purpose: 'Mechanism-based screening for drug–drug, herb, supplement, food, gene interactions and therapeutic
-      duplication; draft findings for clinician review only.
+    purpose: 'Evidence-summary treatment route scoring (R3) with safety gates first, governance-controlled
+      dimension weights, and N-of-1 outcome learning (R6) for personal fit — draft outputs only.
 
       '
     users:
-    - clinical_pharmacist
     - prescribing_clinician
-    - care_coordinator
-    population: Synthetic medication and supplement lists in demo workflows.
+    - clinical_pharmacist
+    - integrative_medicine_clinician
+    population: Synthetic multi-domain treatment option lists in demo workflows.
     outputs:
-    - Ranked interaction findings with provenance (source, version, evidence pointer)
+    - Ranked route scores with ceilings, confidence intervals, and clinician-review explanations
+    - Recorded weights version and inputs hash for audit
     prohibited_actions:
     - Automated order placement or dose changes
-    - Patient-facing clinical advice without human approval
-    device_rationale: Supports medication reconciliation rehearsal; humans interpret all findings.
+    - Patient-facing treatment decisions without human approval
+    - Applying federated research aggregates directly to bedside scores
+    device_rationale: 'Non-device clinical decision support design — presents basis for independent clinician
+      review until regulatory classification (MX-33) is decided.
+
+      '
     jurisdictions:
     - engineering_lab
     status: synthetic_engineering
-    intended_use_doc: docs/medical/intended_use/interactions.yaml
+    intended_use_doc: docs/medical/intended_use/precision.yaml
   reminders:
     purpose: Synthetic scheduling and delivery of patient reminders for demonstration and automated testing
       only.
@@ -816,6 +883,28 @@ modules:
     - engineering_lab
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
+  research_lab:
+    purpose: Isolated molecular hypothesis experiments (CellGemma perturbation ranking, scGPT embeddings,
+      Boltz structure rehearsal) on synthetic cohorts — outputs cannot bind to care automation.
+    users:
+    - researcher
+    - auditor
+    population: Synthetic single-cell and structure fixtures only; no PHI.
+    outputs:
+    - Ranked gene perturbation lists (DRAFT — clinician review required)
+    - Embedding summaries and synthetic structure artifact references (research classification)
+    - Reproducibility manifests with runner contract pins
+    prohibited_actions:
+    - Referencing research_lab outputs from treatment route scoring (RouteInput), CDS cards, patient views,
+      or reports
+    - Automatic promotion into care without a validated study record
+    - Patient-specific treatment orders or dosing changes
+    device_rationale: Research plane separation prevents preclinical model hypotheses from leaking into
+      MEDX care workflows.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/research_lab.yaml
   rpm:
     purpose: Synthetic remote patient monitoring rehearsal with drift detection and DRAFT alerts to the
       follow-up inbox.
