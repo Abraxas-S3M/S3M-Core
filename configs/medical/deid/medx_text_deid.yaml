@@ -1,0 +1,18 @@
+# MEDX clinical text de-identification posture (MX-06).
+# Automated pipelines do not replace expert determination before any real-data use.
+version: medx.deid.text.v1
+residual_risk_threshold: 0.85
+date_shift:
+  strategy: stable_hmac_per_patient_key
+  max_abs_days: 1825
+recognizers:
+  - mrn_formats
+  - sa_national_id
+  - iqama
+  - greek_amka
+  - us_ssn
+  - phone
+  - email
+  - address
+  - date_shift
+  - arabic_gazetteer
