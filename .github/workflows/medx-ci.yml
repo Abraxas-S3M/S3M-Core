@@ -50,10 +50,10 @@ jobs:
           grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
           pip install -r /tmp/requirements-no-torch.txt \
             -r requirements-api.txt
-          pip install pytest pytest-asyncio pytest-mock ruff
-      - name: MEDX pytest (exclude slow)
+          pip install pytest pytest-asyncio pytest-mock ruff jsonschema
+      - name: MEDX pytest (exclude slow and browser)
         run: |
-          pytest tests/medical -q -m "not slow" --tb=short
+          pytest tests/medical -q -m "not slow and not browser" --tb=short
       - name: Ruff (src/medical Python delta)
         run: |
           set -euo pipefail
@@ -65,6 +65,29 @@ jobs:
             exit 0
           fi
           ruff check "${files[@]}"
+
+  medx-browser:
+    name: medx-browser
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt \
+            -r requirements-api.txt
+          pip install pytest pytest-asyncio pytest-mock pytest-playwright jsonschema
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: MEDX browser acceptance
+        run: pytest tests/medical/browser -q -m browser --tb=short
 
   medx-slow:
     name: medx-slow
@@ -83,6 +106,6 @@ jobs:
           grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
           pip install -r /tmp/requirements-no-torch.txt \
             -r requirements-api.txt
-          pip install pytest pytest-asyncio pytest-mock
+          pip install pytest pytest-asyncio pytest-mock jsonschema
       - name: MEDX slow integration marker
         run: pytest tests/medical -q -m "slow" --tb=short

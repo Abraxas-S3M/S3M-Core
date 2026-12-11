@@ -11,12 +11,16 @@ from functools import lru_cache
 from threading import Lock
 from typing import Any, Dict, List, Optional
 
+from src.medical.admission import evaluate_model_admission
 from src.medical.handoff.specialist_producer import SpecialistProducerContract, validate_producer_contract
 from src.medical.persistence.store import MedxPersistenceStore, get_medx_store
 from src.medical.registry import MedxModelRegistry
 from src.medical.task_router.execution import get_model_execution_gate
 from src.medical.task_router.models import MedxSpecialistTaskRequest, RouteOutcome
-from src.medical.task_router.producers import dispatch_deterministic_producer
+from src.medical.task_router.producers import (
+    TASK_EXTRACT_IMAGING_FOLLOWUP,
+    dispatch_deterministic_producer,
+)
 from src.medical.task_router.registry import MedxProducerRegistry, ProducerEligibility, ProducerRegistration
 from src.medical.task_router.snapshots import (
     SnapshotAccessError,
@@ -233,6 +237,17 @@ class MedxTaskRouter:
 
         eligible.sort(key=lambda p: p.producer_id)
         fallback_eligible.sort(key=lambda p: p.producer_id)
+        if request.task_id == TASK_EXTRACT_IMAGING_FOLLOWUP and len(eligible) > 1:
+            model_ready = [
+                p
+                for p in eligible
+                if p.execution_mode == "model"
+                and p.model_id
+                and evaluate_model_admission(p.model_id).inference_allowed
+            ]
+            deterministic_ready = [p for p in eligible if p.execution_mode == "deterministic"]
+            if model_ready and deterministic_ready:
+                eligible = model_ready + [p for p in eligible if p not in model_ready]
         primary = eligible[0]
         fallbacks = list(fallback_eligible)
         decision.selection = primary.producer_id
@@ -433,6 +448,7 @@ class MedxTaskRouter:
                 is_blocked_or_abstained,
             )
             from src.medical.model_gateway.gateway import get_medx_model_gateway
+            from src.medical.task_router.producers import produce_extract_imaging_followup_recommendation
 
             if not producer.model_id:
                 raise RuntimeError("inadmissible:model_producer_missing_id")
@@ -453,6 +469,19 @@ class MedxTaskRouter:
                     task_id=request.task_id,
                     task_params=request.task_params,
                 )
+
+            if request.task_id == TASK_EXTRACT_IMAGING_FOLLOWUP:
+                started = time.monotonic()
+                contract = produce_extract_imaging_followup_recommendation(
+                    registration=producer,
+                    snapshot=snapshot,
+                    purpose=request.purpose,
+                    task_params=request.task_params,
+                )
+                elapsed_ms = (time.monotonic() - started) * 1000.0
+                if elapsed_ms > timeout_ms and not producer.fallback_only:
+                    raise ProducerTimeoutError(f"producer exceeded {timeout_ms}ms")
+                return contract
 
             gateway_request = build_gateway_request(
                 producer=producer,

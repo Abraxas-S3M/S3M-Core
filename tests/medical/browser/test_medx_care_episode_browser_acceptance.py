@@ -7,6 +7,8 @@ from typing import Any, Dict, List
 
 import pytest
 
+pytestmark = pytest.mark.browser
+
 pytest.importorskip("playwright.sync_api")
 from playwright.sync_api import Page, expect
 
@@ -232,6 +234,7 @@ def test_keyboard_focus_and_stale_review_path(
     )
 
 
+@pytest.mark.browser
 def test_write_browser_acceptance_report(
     acceptance_results: List[Dict[str, Any]], tmp_path: Path, medx_demo_server: str
 ) -> None:

@@ -1,0 +1,134 @@
+# Telehealth compliance rule sets — effective-dated; legal_review_required on every rule.
+# Synthetic MEDX policy rehearsal only — not legal advice.
+
+rule_sets:
+  - id: dea_telemedicine_2027
+    effective_from: "2027-01-01"
+    effective_to: null
+    jurisdiction: US
+    rules:
+      - id: dea_two_way_av_controlled
+        message: "Controlled substance telemedicine requires synchronous two-way audio-video."
+        outcome_when_failed: block
+        citations:
+          - "21 CFR 1306.09 (placeholder)"
+          - "DEA telemedicine special registration (effective 2027-01-01)"
+        legal_review_required: true
+        checks:
+          - kind: require_visit_types
+            values: [video]
+            when_controlled_substance: true
+      - id: dea_patient_identity
+        message: "Patient identity must be verified before controlled-substance telemedicine."
+        outcome_when_failed: block
+        citations:
+          - "DEA telemedicine practice standards (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: require_flag
+            flag: patient_identity_verified
+      - id: dea_prescriber_us
+        message: "Prescriber must be physically located in the United States."
+        outcome_when_failed: block
+        citations:
+          - "DEA registration locality (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: require_flag
+            flag: prescriber_physically_in_us
+      - id: dea_state_registration
+        message: "State telemedicine registration required for controlled substances."
+        outcome_when_failed: warn
+        citations:
+          - "State telemedicine registration (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: require_flag
+            flag: state_telemedicine_registered
+      - id: dea_pdmp_multistate
+        message: "Multi-state PDMP query must be recorded before prescribing."
+        outcome_when_failed: warn
+        citations:
+          - "PDMP interstate compact (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: require_flag
+            flag: pdmp_check_recorded
+      - id: dea_epcs_only
+        message: "Electronic prescribing only for controlled substances via telemedicine."
+        outcome_when_failed: block
+        citations:
+          - "EPCS mandates (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: require_flag
+            flag: electronic_prescribing_only
+
+  - id: dea_temporary_authority_2027
+    effective_from: "2027-01-01"
+    effective_to: "2027-08-15"
+    jurisdiction: US
+    rules:
+      - id: dea_temp_registration_applicant
+        message: "Temporary DEA telemedicine authority applies to pending special registrants until 2027-08-15."
+        outcome_when_failed: ok
+        citations:
+          - "Federal Register DEA telemedicine interim authority (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: informational
+            flag: dea_special_registration_applicant
+
+  - id: medicare_telehealth_flex_2027
+    effective_from: "2026-01-01"
+    effective_to: "2027-12-31"
+    jurisdiction: US
+    rules:
+      - id: medicare_home_originating
+        message: "Medicare flexibilities allow home as originating site through 2027-12-31."
+        outcome_when_failed: ok
+        citations:
+          - "CMS telehealth flexibilities (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: allow_originating_site
+            values: [home, clinic]
+      - id: medicare_audio_only_list
+        message: "Audio-only visits permitted only for services on the CMS audio-only list."
+        outcome_when_failed: warn
+        citations:
+          - "CMS audio-only telehealth list (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: require_audio_only_listed
+            when_visit_type: audio_only
+
+  - id: ksa_seha_placeholder
+    effective_from: "2026-01-01"
+    effective_to: null
+    jurisdiction: KSA
+    rules:
+      - id: ksa_seha_contract
+        message: "Seha Virtual Hospital integration contract required for KSA tenants (placeholder)."
+        outcome_when_failed: warn
+        citations:
+          - "MOH Seha Virtual Hospital integration (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: require_flag
+            flag: seha_integration_contract
+
+  - id: eu_placeholder
+    effective_from: "2026-01-01"
+    effective_to: null
+    jurisdiction: EU
+    rules:
+      - id: eu_cross_border_placeholder
+        message: "EU cross-border telehealth rules vary by member state (placeholder)."
+        outcome_when_failed: warn
+        citations:
+          - "EU eHealth cross-border directive (placeholder)"
+        legal_review_required: true
+        checks:
+          - kind: require_flag
+            flag: member_state_telehealth_ack
