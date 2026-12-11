@@ -37,7 +37,7 @@ def create_medx_demo_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(medical_router, tags=["MEDX Healthcare"])
-    app.include_router(medical_crypto_router)
+    app.include_router(medical_crypto_router, tags=["MEDX Crypto Agility"])
     app.include_router(model_gateway_router, tags=["MEDX Model Gateway"])
     app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
     app.include_router(hospital_launch_router, prefix="/api/medx/workflow")

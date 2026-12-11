@@ -12,6 +12,7 @@ from src.medical.workflow.dependencies import get_medx_workflow_principal
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 model_gateway_router = APIRouter(prefix="/medx/v1/model-gateway", tags=["MEDX Model Gateway"])
+router = model_gateway_router
 
 
 def _ensure_enabled() -> None:

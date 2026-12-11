@@ -135,6 +135,7 @@ producers:
     output_contract_version: s3m.medical.followup_extraction.v1
     # Executed via model gateway producer catalog; task-router row is registration-only.
     execution_mode: model
+    model_id: s3m.internal.medgemma
     registration_only: true
     timeout_ms: 3000
   - producer_id: s3m.stub.model.extract_imaging_followup
