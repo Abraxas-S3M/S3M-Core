@@ -1,0 +1,17 @@
+{
+  "pharmcatVersion": "2.15.4-synthetic-fixture",
+  "geneResults": [
+    {
+      "gene": "CYP2C19",
+      "diplotype": "*1/*2",
+      "phenotype": "intermediate_metabolizer",
+      "activityScore": 1.0
+    },
+    {
+      "gene": "SLCO1B1",
+      "diplotype": "*1/*5",
+      "phenotype": "decreased_function",
+      "activityScore": 1.0
+    }
+  ]
+}

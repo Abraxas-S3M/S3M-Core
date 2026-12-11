@@ -1,0 +1,20 @@
+module: pgx
+purpose: >
+  Synthetic pharmacogenomics pipeline — PharmCAT phenotype calling, lab FHIR observation
+  ingestion, CPIC/ClinPGx guideline lookup, and genomics-reporting FHIR export for prescribing
+  workflow drafts.
+users: [clinician, pharmacist, genomic_reviewer]
+population: Synthetic fixtures only; no real genomes or PHI.
+outputs:
+  - Resolved PGx phenotypes (DRAFT — clinician review required)
+  - CPIC-style recommendation text with guideline version and citation
+  - Review tasks when lab and PharmCAT disagree
+  - FHIR Genomics Reporting IG-style Bundle export
+prohibited_actions:
+  - Automated dose changes or order placement without human approval
+  - Clinical advice direct to patients without clinician review
+device_rationale: >
+  Composable PGx layer for MEDX precision prescribing; feeds MX-16 interaction screening and
+  MX-21 personal-fit when integrated.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
