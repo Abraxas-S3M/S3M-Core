@@ -1,0 +1,16 @@
+module: payer
+purpose: Evidence-linked prior-authorization documentation via Da Vinci CRD/DTR/PAS and NPHIES message stubs.
+users: [clinician, payer_operator]
+population: Synthetic patients, Evidence Twin fixtures, and payer sandbox messages only.
+outputs:
+  - CDS Hooks CRD documentation cards (DRAFT — clinician review required)
+  - DTR QuestionnaireResponse drafts with PET citation refs
+  - PAS Claim/ClaimResponse bundles for exchange (no adjudication)
+  - NPHIES eligibility, prior authorization, and claim message bundles (sandbox)
+prohibited_actions:
+  - Autonomous or recommended adverse coverage determinations
+  - Binding payer approvals or denials without human adjudication
+  - Placing orders or changing care based on payer stub responses
+device_rationale: Documentation and interoperability rehearsal; humans validate before exchange with live payers.
+jurisdictions: [engineering_lab, US_DaVinci_rehearsal, KSA_NPHIES_rehearsal]
+status: synthetic_engineering
