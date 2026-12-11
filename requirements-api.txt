@@ -9,3 +9,6 @@ llama-cpp-python>=0.2.0
 opa-python-client
 boto3>=1.34.0
 python-dateutil>=2.8.2
+# Optional MX-18 live normalization on operator hosts (CI uses recorded VRS fixtures):
+# hgvs>=1.5.4
+# vrs-python>=0.8.5
