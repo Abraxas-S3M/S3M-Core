@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 from src.medical.config import load_fhir_backend_config
 from src.medical.fhir.synthetic import SyntheticPatientBundle, generate_synthetic_bundle
@@ -80,6 +80,11 @@ class HapiFhirReferenceBackend(FhirBackend):
 
 
 def get_primary_fhir_backend() -> FhirBackend:
+    from src.medical.fhir.medplum_staging_backend import MedplumStagingFhirBackend, resolve_runtime_backend_id
+
+    runtime = resolve_runtime_backend_id()
+    if runtime == "medplum_staging":
+        return MedplumStagingFhirBackend()
     cfg = load_fhir_backend_config()
     primary_id = str((cfg.get("primary_backend") or {}).get("id") or "medplum")
     if primary_id == "hapi_fhir":
@@ -95,7 +100,10 @@ def fhir_backend_summary() -> Dict[str, Any]:
     synthetic = load_fhir_backend_config().get("synthetic_mode") or {}
     staging = load_fhir_staging_local_config()
     future = staging.get("future_hospital_endpoint") or {}
+    from src.medical.fhir.medplum_staging_backend import resolve_runtime_backend_id
+
     return {
+        "runtime_backend": resolve_runtime_backend_id(),
         "primary": primary,
         "alternate_reference": alt,
         "synthetic_mode": synthetic,
