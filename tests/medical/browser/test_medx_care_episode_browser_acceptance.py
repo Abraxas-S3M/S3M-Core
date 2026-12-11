@@ -41,12 +41,6 @@ def _record(
     )
 
 
-@pytest.fixture(scope="session")
-def acceptance_results() -> List[Dict[str, Any]]:
-    # Session scope: pytest-playwright collects [chromium] tests separately from the report writer.
-    return []
-
-
 def test_clinician_ehr_launch_multimodal_and_amended_review(
     page: Page, medx_demo_server: str, acceptance_results: List[Dict[str, Any]]
 ) -> None:

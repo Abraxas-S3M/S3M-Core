@@ -1,0 +1,45 @@
+name: MEDX Precision UI
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/precision/ui_*.py"
+      - "src/medical/precision/engine_port.py"
+      - "src/medical/precision/ui_models.py"
+      - "src/medical/workflow/static/precision/**"
+      - "src/medical/workflow/static/patient/precision.html"
+      - "src/medical/workflow/static/patient/precision_patient.js"
+      - "src/api/medical_precision_routes.py"
+      - "tests/medical/precision/test_precision_ui_routes_mx22.py"
+      - "tests/medical/browser/test_precision_engine_ui_mx22.py"
+      - "fixtures/medical/precision/**"
+      - "configs/medical/i18n/precision.*.json"
+      - ".github/workflows/medx-precision-ui.yml"
+  workflow_dispatch:
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  precision-ui-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt
+          pip install -r requirements-api.txt
+          pip install pytest ruff httpx
+      - name: Ruff
+        run: >-
+          ruff check src/medical/precision/ui_models.py src/medical/precision/ui_store.py
+          src/medical/precision/ui_service.py src/medical/precision/engine_port.py
+          src/api/medical_precision_routes.py tests/medical/precision/test_precision_ui_routes_mx22.py
+      - name: Pytest precision UI
+        run: python -m pytest tests/medical/precision/test_precision_ui_routes_mx22.py -q

@@ -3,5 +3,10 @@
   "differential.banner": "Personalized diagnostic profile (decision support, not a diagnosis) — DRAFT — clinician review required",
   "precision.score.banner": "DRAFT — clinician review required: treatment route scores summarize evidence and safety; they do not authorize therapy.",
   "precision.explain.title": "Treatment route score basis",
-  "precision.outcome.banner": "DRAFT — personal response estimates require clinician interpretation before changing care."
+  "precision.outcome.banner": "DRAFT — personal response estimates require clinician interpretation before changing care.",
+  "draft_banner": "DRAFT — clinician review required",
+  "clinician_title": "Precision engine — clinician view",
+  "patient_title": "Your medicine options",
+  "approval_required": "Your clinician must approve this summary before it appears here.",
+  "ceiling_legend": "Score ceiling shown as vertical line on bars."
 }
