@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Generator
+from typing import Any, Dict, Generator, List
 
 import pytest
 
@@ -46,6 +46,7 @@ def medx_demo_server(care_episode_release: Path) -> Generator[str, None, None]:
         release_root / "pet_workflow_stores" / "medx_fhir_staging_checkpoint.db"
     )
     env["S3M_MEDX_FHIR_STAGING_OPERATIONAL_STATUS"] = "paused"
+    env["S3M_MEDX_PRECISION_UI_DB"] = str(release_root / "precision_ui_release.db")
     proc = subprocess.Popen(
         [
             sys.executable,
@@ -82,6 +83,21 @@ def medx_demo_server(care_episode_release: Path) -> Generator[str, None, None]:
 @pytest.fixture(scope="session")
 def browser_context_args(browser_context_args: dict) -> dict:
     return {**browser_context_args, "locale": "en-US"}
+
+
+@pytest.fixture(scope="session")
+def acceptance_results() -> List[Dict[str, Any]]:
+    """Shared across browser modules; care episode acceptance appends, report test reads last."""
+    return []
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Report writer has no Playwright page fixture and must run after in-browser checks."""
+    tail = [item for item in items if item.name == "test_write_browser_acceptance_report"]
+    if not tail:
+        return
+    rest = [item for item in items if item.name != "test_write_browser_acceptance_report"]
+    items[:] = rest + tail
 
 
 pytest.importorskip("playwright")

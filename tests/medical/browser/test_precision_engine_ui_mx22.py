@@ -18,6 +18,11 @@ def test_clinician_gates_and_ceiling_line(page, medx_demo_server: str) -> None:
 def test_patient_view_requires_approval(page, medx_demo_server: str) -> None:
     page.goto(f"{medx_demo_server}/medx-patient-demo/precision.html")
     page.wait_for_selector("#status")
+    page.wait_for_function(
+        "() => { const t = document.getElementById('status')?.textContent || ''; "
+        "return t.toLowerCase().includes('approval') || t.includes('انتظار') || t.includes('موافقة'); }",
+        timeout=15_000,
+    )
     status = page.locator("#status").inner_text()
     assert "approval" in status.lower() or "انتظار" in status or "موافقة" in status
     page.goto(f"{medx_demo_server}/medx-demo/precision/")
