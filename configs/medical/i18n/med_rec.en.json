@@ -1,0 +1,4 @@
+{
+  "health.banner": "Medication reconciliation (synthetic) — DRAFT — clinician review required",
+  "reconciliation.banner": "Compare EHR, pharmacy, and patient-reported therapies before approving the canonical list."
+}

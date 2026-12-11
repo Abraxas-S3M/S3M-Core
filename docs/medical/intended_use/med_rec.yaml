@@ -1,0 +1,14 @@
+module: med_rec
+purpose: Reconcile medications and supplements across EHR, pharmacy, and patient-reported sources (synthetic only).
+users: [clinician, pharmacist]
+population: Synthetic fixtures only.
+outputs:
+  - Proposed merged medication list with discrepancy findings
+  - Clinician-approved canonical list (audit logged)
+  - Interaction screening item feed (MX-16) and treatment route score stub (MX-21)
+prohibited_actions:
+  - Automatic updates to the active medication list without clinician reconcile action
+  - Placing orders or changing doses
+device_rationale: Supports admission and transition medication reconciliation rehearsal; humans approve every list change.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
