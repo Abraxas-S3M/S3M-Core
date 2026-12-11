@@ -1,0 +1,9 @@
+{
+  "3017620422003": {
+    "provider": "open_food_facts",
+    "barcode": "3017620422003",
+    "product_name": "SYNTHETIC OFF LOOKUP — Hazelnut spread",
+    "odbl_ephemeral": true,
+    "note": "Fixture only; ODbL records must not be persisted in MEDX stores"
+  }
+}

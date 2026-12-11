@@ -1,0 +1,35 @@
+name: MEDX Patient Inputs
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/patient_inputs/**"
+      - "src/api/medical_patient_inputs_routes.py"
+      - "tests/medical/patient_inputs/**"
+      - "fixtures/medical/patient_inputs/**"
+      - "configs/medical/i18n/patient_inputs.*.json"
+      - ".github/workflows/medx-patient-inputs.yml"
+  workflow_dispatch:
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  patient-inputs-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt
+          pip install pytest ruff
+      - name: Ruff
+        run: ruff check src/medical/patient_inputs tests/medical/patient_inputs src/api/medical_patient_inputs_routes.py
+      - name: Pytest patient inputs
+        run: python -m pytest tests/medical/patient_inputs -q

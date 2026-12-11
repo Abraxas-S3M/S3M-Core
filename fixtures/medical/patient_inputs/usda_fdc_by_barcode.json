@@ -1,0 +1,9 @@
+{
+  "062825001234": {
+    "provider": "usda_fdc",
+    "barcode": "062825001234",
+    "description": "SYNTHETIC — Plain yogurt (cup)",
+    "brand": "Demo Dairy",
+    "nutrients": [{"name": "Energy", "amount": 150, "unit": "kcal"}]
+  }
+}

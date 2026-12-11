@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEDX — Meal log (Synthetic)</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <h1 id="page-heading">Meal log</h1>
+      <p><a href="index.html">← Companion home</a></p>
+      <p id="draft-banner" class="patient-banner">DRAFT — clinician review required</p>
+    </header>
+    <main>
+      <form id="meal-form">
+        <label for="free-text">What did you eat?</label>
+        <textarea id="free-text" rows="3"></textarea>
+        <label for="barcode">Barcode (optional)</label>
+        <input id="barcode" maxlength="32" />
+        <label for="cultural">Cultural food (fixture)</label>
+        <select id="cultural"></select>
+        <label for="measured-at">When</label>
+        <input id="measured-at" type="datetime-local" required />
+        <button type="submit">Save meal</button>
+      </form>
+      <pre id="result"></pre>
+    </main>
+    <script src="inputs_nutrition.js"></script>
+  </body>
+</html>

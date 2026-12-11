@@ -133,11 +133,18 @@ class PatientEvidenceTwinService:
         internal_patient_id: str,
         granted_feed_ids: Set[str],
     ) -> List[Dict[str, Any]]:
-        return build_evidence_timeline(
+        timeline = build_evidence_timeline(
             self._store,
             tenant_id=tenant_id,
             internal_patient_id=internal_patient_id,
             granted_feed_ids=granted_feed_ids,
+        )
+        from src.medical.patient_inputs.service import get_patient_inputs_service
+
+        return get_patient_inputs_service().evidence_timeline_for_patient(
+            tenant_id=tenant_id,
+            patient_id=internal_patient_id,
+            base_timeline=timeline,
         )
 
     def evidence_detail(
