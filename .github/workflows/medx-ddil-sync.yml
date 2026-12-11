@@ -1,0 +1,33 @@
+name: MEDX DDIL Sync
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/ddil_sync/**"
+      - "src/medical/crypto/**"
+      - "src/api/medical_ddil_sync_routes.py"
+      - "configs/medical/ddil_sync_bandwidth.yaml"
+      - "tests/medical/ddil_sync/**"
+      - ".github/workflows/medx-ddil-sync.yml"
+  workflow_dispatch:
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  ddil-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-api.txt pytest ruff cryptography
+      - name: DDIL sync tests
+        run: pytest tests/medical/ddil_sync tests/medical/crypto -q --tb=short -m "not slow and not browser"
+      - name: Ruff
+        run: ruff check src/medical/ddil_sync tests/medical/ddil_sync src/api/medical_ddil_sync_routes.py
