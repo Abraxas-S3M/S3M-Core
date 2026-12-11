@@ -10,7 +10,8 @@ import sqlite3
 import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
+from datetime import timezone as dt_timezone
 from functools import wraps
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, TypeVar, Union
@@ -99,7 +100,7 @@ def _init_consent(conn: sqlite3.Connection) -> None:
 
 def append_audit(domain: str, event: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     """Hash-chained audit entry for every state change (tamper-evident operations log)."""
-    recorded_at = datetime.now(timezone.utc).isoformat()
+    recorded_at = datetime.now(dt_timezone.utc).isoformat()
     body = json.dumps(payload, sort_keys=True, default=str)
     with _AUDIT_LOCK:
         with _connect(_audit_db_path()) as conn:
@@ -131,7 +132,7 @@ def grant_consent(
     granted_by: Optional[str] = None,
 ) -> None:
     """Test and operator helper — records an explicit consent grant (telehealth / legacy hook)."""
-    granted_at = datetime.now(timezone.utc).isoformat()
+    granted_at = datetime.now(dt_timezone.utc).isoformat()
     with _CONSENT_LOCK:
         with _connect(_consent_db_path()) as conn:
             _init_consent(conn)
@@ -290,7 +291,7 @@ def schedule_notification(
     recipient = recipient_id or recipient_ref
     tid = tenant_id or "synthetic-tenant-a"
     notif_id = hashlib.sha256(
-        f"{tid}|{recipient}|{template_key}|{datetime.now(timezone.utc).isoformat()}".encode()
+        f"{tid}|{recipient}|{template_key}|{datetime.now(dt_timezone.utc).isoformat()}".encode()
     ).hexdigest()[:16]
     with _NOTIFICATION_LOCK:
         _NOTIFICATIONS.append(
