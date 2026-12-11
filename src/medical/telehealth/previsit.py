@@ -6,8 +6,6 @@ from typing import Dict, List, Optional
 from uuid import uuid4
 
 from src.medical.flags import medx_inference_enabled
-from src.medical.model_gateway.gateway import get_medx_model_gateway
-from src.medical.model_gateway.models import DataClassification, GatewayMessage, GatewayRequest
 from src.medical.telehealth.models import PrevisitQuestionnaire, VisitBriefDraft, VisitRecord, utc_now_iso
 from src.medical.telehealth.store import TelehealthStore
 
@@ -31,6 +29,13 @@ class PrevisitService:
             q_summary = "; ".join(f"{k}: {v}" for k, v in sorted(previsit.responses.items()))
 
         if medx_inference_enabled():
+            from src.medical.model_gateway.gateway import get_medx_model_gateway
+            from src.medical.model_gateway.models import (
+                DataClassification,
+                GatewayMessage,
+                GatewayRequest,
+            )
+
             gw = get_medx_model_gateway()
             req = GatewayRequest(
                 request_id=str(uuid4()),
