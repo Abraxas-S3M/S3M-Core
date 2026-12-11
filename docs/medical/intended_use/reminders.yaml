@@ -1,12 +1,15 @@
 module: medx_reminders
-intended_use: >
+purpose: >
   Synthetic scheduling and delivery of patient reminders (medication, RPM readings,
   appointments, screening, follow-up) for demonstration and automated testing only.
-  Not for autonomous clinical decisions or patient-specific treatment changes.
-human_review_required: true
-synthetic_data_only: true
-external_channels:
-  - email
-  - sms
-  - push
-  note: Recorded fakes in tests; production requires explicit patient consent per channel.
+users: [patient, clinician, care_coordinator]
+population: Synthetic fixtures only.
+outputs:
+  - Reminder rules, instances, and in-app delivery queue
+  - Optional email, SMS, and push via recorded fakes in tests
+prohibited_actions:
+  - Autonomous clinical decisions or treatment changes
+  - Production channel delivery without explicit patient consent per channel
+device_rationale: Prompts patients per care plan; clinicians own clinical response.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

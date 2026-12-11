@@ -240,6 +240,9 @@ document.getElementById("btn-apply-language").addEventListener("click", async ()
       layout_direction: language === "ar" ? "rtl" : "ltr",
       ui_strings: result.ui,
     });
+    if (activeInfoRequest) {
+      applyLocaleWording({ request: activeInfoRequest });
+    }
     await refreshMessages();
     const session = await api("/session");
     await loadInfoRequests(session.patient_id);
