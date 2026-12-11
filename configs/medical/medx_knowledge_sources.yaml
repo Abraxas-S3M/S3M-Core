@@ -7,7 +7,7 @@ defaults:
   cache_ttl_seconds: 86400
   ncbi_tool_env: NCBI_TOOL
   ncbi_email_env: NCBI_EMAIL
-  ncbi_api_key_env: NCBI_API_KEY
+  ncbi_api_key_env: NCBI_API_KEY  # pragma: allowlist secret
 
 sources:
   pubmed:
@@ -94,7 +94,7 @@ sources:
     licence: CC0 1.0
     cache_ttl_seconds: 86400
     rate_limit_per_second: 5
-    api_key_env: USDA_FDC_API_KEY
+    api_key_env: USDA_FDC_API_KEY  # pragma: allowlist secret
     record_id_kind: FDC
   openfda:
     display_name: openFDA

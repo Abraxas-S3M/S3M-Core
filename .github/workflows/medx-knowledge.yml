@@ -17,6 +17,9 @@ on:
       - "configs/medical/medx_knowledge_sources.yaml"
       - "tests/medical/knowledge/**"
 
+permissions:
+  contents: read
+
 jobs:
   knowledge-tests:
     runs-on: ubuntu-latest

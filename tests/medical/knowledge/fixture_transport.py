@@ -26,7 +26,7 @@ class FixtureKnowledgeTransport(httpx.BaseTransport):
         if host == "evil.example":
             return httpx.Response(418, text="blocked")
 
-        if "eutils.ncbi.nlm.nih.gov" in host:
+        if host == "eutils.ncbi.nlm.nih.gov":
             if "esearch" in path:
                 return _load(_FIXTURE_ROOT / "pubmed" / "esearch.json")
             return _load(_FIXTURE_ROOT / "pubmed" / "efetch.xml")
