@@ -1,4 +1,4 @@
-"""Live Medplum staging FHIR backend — synthetic Synthea cohort only."""
+"""Live Medplum staging FHIR backend for synthetic Synthea cohort rehearsal only."""
 
 from __future__ import annotations
 
