@@ -17,16 +17,16 @@ class KnowledgeConnector(Protocol):
     """MX-05-shaped connector: MeSH/PubTator normalisation and multi-source search."""
 
     def normalize_terms(self, terms: List[str]) -> List[str]:
-        ...
+        raise NotImplementedError
 
     def search_pubmed(self, query: str, *, limit: int = 20) -> List[RetrievedRecord]:
-        ...
+        raise NotImplementedError
 
     def search_clinical_trials(self, query: str, *, limit: int = 10) -> List[RetrievedRecord]:
-        ...
+        raise NotImplementedError
 
     def search_dailymed(self, drug_terms: List[str], *, limit: int = 5) -> List[RetrievedRecord]:
-        ...
+        raise NotImplementedError
 
 
 def _load_bundle(name: str) -> dict:
