@@ -191,10 +191,17 @@ async function loadInfoRequests(patientId) {
     `${WORKFLOW_DEMO}/patient-companion/follow-up/home?patient_id=${encodeURIComponent(patientId)}`,
     { headers: headers() }
   );
-  if (!res.ok) return;
+  if (!res.ok) {
+    if (activeInfoRequest) applyLocaleWording({ request: activeInfoRequest });
+    return;
+  }
   const home = await res.json();
   const first = (home.information_requests || [])[0];
-  if (first) applyLocaleWording(first);
+  if (first) {
+    applyLocaleWording(first);
+  } else if (activeInfoRequest) {
+    applyLocaleWording({ request: activeInfoRequest });
+  }
 }
 
 async function loadSession() {
@@ -243,6 +250,9 @@ document.getElementById("btn-apply-language").addEventListener("click", async ()
     await refreshMessages();
     const session = await api("/session");
     await loadInfoRequests(session.patient_id);
+    if (activeInfoRequest) {
+      applyLocaleWording({ request: activeInfoRequest });
+    }
     setStatus(uiStrings.status_ready || "Ready.", "state-ready");
   } catch (e) {
     setStatus(String(e.message || e), "state-restricted");
