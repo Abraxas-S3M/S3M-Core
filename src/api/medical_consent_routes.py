@@ -73,7 +73,7 @@ async def consent_ui_strings(locale: str = Query("en", max_length=16)) -> Dict[s
         "refresh",
         "synthetic_label",
     ]
-    return {k: t(k, locale) for k in keys}
+    return {k: t(k, locale, domain="consent") for k in keys}
 
 
 @router.get("/grants")
