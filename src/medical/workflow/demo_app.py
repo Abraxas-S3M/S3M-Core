@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from src.api.medical_routes import medical_router
 from src.api.medical_hospital_launch_routes import hospital_launch_router
+from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_workflow_demo_routes import demo_router
 from src.medical.workflow import dependencies as medx_workflow_dependencies
 
@@ -35,6 +36,7 @@ def create_medx_demo_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(medical_router, tags=["MEDX Healthcare"])
+    app.include_router(model_gateway_router, tags=["MEDX Model Gateway"])
     app.include_router(demo_router, prefix="/api/medx/workflow", tags=["MEDX Workflow Demo"])
     app.include_router(hospital_launch_router, prefix="/api/medx/workflow")
     app.dependency_overrides[medx_workflow_dependencies.get_medx_workflow_principal] = (

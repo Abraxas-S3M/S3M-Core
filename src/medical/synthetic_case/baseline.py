@@ -15,7 +15,6 @@ from typing import Any, Dict, List
 
 from fastapi.testclient import TestClient
 
-from src.api.server import app
 from src.medical.synthetic_case.constants import FIXTURE_AMENDED, FIXTURE_ORIGINAL
 from src.medical.synthetic_case.verification import (
     MedxCrossFeatureVerification,
@@ -46,6 +45,8 @@ def verify_medx_disable_isolation() -> VerificationStep:
     """
     Prove MEDX can be turned off independently and fixture demo routes stay off the shared app.
     """
+    from src.api.server import app
+
     saved: Dict[str, str | None] = {
         "S3M_MEDX_API_ENABLED": os.environ.get("S3M_MEDX_API_ENABLED"),
         "S3M_MEDX_WORKFLOW_ENABLED": os.environ.get("S3M_MEDX_WORKFLOW_ENABLED"),
