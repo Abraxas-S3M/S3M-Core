@@ -1,0 +1,204 @@
+"""Telehealth API — virtual visits, media tokens, compliance, and static clinician/patient rooms."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+
+from src.medical.platform_hooks import grant_consent, require_consent, t
+from src.medical.telehealth.models import VisitType
+from src.medical.telehealth.service import (
+    RecordingConsentError,
+    TelehealthService,
+    get_telehealth_service,
+)
+from src.medical.telehealth.visits import VisitLifecycleError
+
+router = APIRouter(prefix="/telehealth", tags=["MEDX Telehealth"])
+
+_STATIC = Path(__file__).resolve().parents[1] / "medical" / "telehealth" / "static"
+
+
+class LaunchFromPetRequest(BaseModel):
+    tenant_id: str = Field(..., min_length=1, max_length=128)
+    patient_id: str = Field(..., min_length=1, max_length=128)
+    clinician_id: str = Field(..., min_length=1, max_length=128)
+    visit_type: VisitType = VisitType.VIDEO
+    pet_patient_id: Optional[str] = None
+    pet_fact_refs: List[str] = Field(default_factory=list)
+    compliance_context: Dict[str, Any] = Field(default_factory=dict)
+    evaluation_date: str = Field(default="2026-12-31", min_length=10, max_length=10)
+
+
+class PrevisitRequest(BaseModel):
+    responses: Dict[str, str] = Field(default_factory=dict)
+
+
+class JoinTokenRequest(BaseModel):
+    participant_identity: str = Field(..., min_length=1, max_length=128)
+    ttl_seconds: int = Field(default=600, ge=60, le=3600)
+
+
+class ConsentGrantRequest(BaseModel):
+    tenant_id: str
+    subject_id: str
+    category: str
+    purpose: str
+    granted_by: Optional[str] = None
+
+
+class ComplianceCheckRequest(BaseModel):
+    evaluation_date: str
+    jurisdiction: str = "US"
+    visit_type: VisitType
+    context: Dict[str, Any] = Field(default_factory=dict)
+
+
+class SignOffRequest(BaseModel):
+    clinician_id: str = Field(..., min_length=1, max_length=128)
+    locale: str = "en"
+
+
+def _svc() -> TelehealthService:
+    return get_telehealth_service()
+
+
+@router.post("/visits/launch-from-pet")
+async def launch_from_pet(body: LaunchFromPetRequest) -> Dict[str, Any]:
+    return _svc().launch_from_evidence_twin(**body.model_dump())
+
+
+@router.get("/visits/{visit_id}")
+async def get_visit(visit_id: str) -> Dict[str, Any]:
+    visit = _svc()._store.get_visit(visit_id)  # noqa: SLF001 — read-only surface
+    if visit is None:
+        raise HTTPException(status_code=404, detail="visit_not_found")
+    return visit.model_dump()
+
+
+@router.post("/visits/{visit_id}/previsit")
+async def save_previsit(visit_id: str, body: PrevisitRequest) -> Dict[str, Any]:
+    q = _svc()._previsit.save_questionnaire(visit_id, body.responses)  # noqa: SLF001
+    return q.model_dump()
+
+
+@router.post("/visits/{visit_id}/brief")
+async def draft_brief(visit_id: str) -> Dict[str, Any]:
+    visit = _svc()._store.get_visit(visit_id)  # noqa: SLF001
+    if visit is None:
+        raise HTTPException(status_code=404, detail="visit_not_found")
+    brief = _svc()._previsit.draft_visit_brief(visit)  # noqa: SLF001
+    return brief.model_dump()
+
+
+@router.post("/visits/{visit_id}/join-token")
+async def issue_join_token(visit_id: str, body: JoinTokenRequest) -> Dict[str, Any]:
+    try:
+        token = _svc().join_token(
+            visit_id, participant_identity=body.participant_identity, ttl_seconds=body.ttl_seconds
+        )
+    except VisitLifecycleError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {
+        "token": token.token,
+        "room_name": token.room_name,
+        "expires_at": token.expires_at,
+        "ttl_seconds": token.ttl_seconds,
+    }
+
+
+@router.post("/visits/{visit_id}/recording/start")
+@require_consent("recording", "treatment")
+async def start_recording(
+    visit_id: str,
+    tenant_id: str,
+    patient_id: str,
+) -> Dict[str, Any]:
+    try:
+        return _svc().start_recording(visit_id, tenant_id=tenant_id, patient_id=patient_id)
+    except RecordingConsentError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except VisitLifecycleError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/visits/{visit_id}/complete")
+async def complete_visit(visit_id: str) -> Dict[str, Any]:
+    try:
+        return _svc().complete_visit(visit_id)
+    except VisitLifecycleError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/compliance/evaluate")
+async def evaluate_compliance(body: ComplianceCheckRequest) -> Dict[str, Any]:
+    from src.medical.telehealth.compliance_rules import evaluate_compliance as eval_rules
+
+    results = eval_rules(
+        evaluation_date=body.evaluation_date,
+        jurisdiction=body.jurisdiction,
+        visit_type=body.visit_type,
+        context=body.context,
+    )
+    return {"results": [r.model_dump() for r in results]}
+
+
+@router.post("/consent/grant")
+async def consent_grant(body: ConsentGrantRequest) -> Dict[str, str]:
+    grant_consent(**body.model_dump())
+    return {"status": "granted"}
+
+
+@router.post("/visits/{visit_id}/avs/sign-off")
+async def avs_sign_off(visit_id: str, body: SignOffRequest) -> Dict[str, Any]:
+    try:
+        avs = _svc()._after.clinician_sign_off(  # noqa: SLF001
+            visit_id, locale=body.locale, clinician_id=body.clinician_id
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return avs.model_dump()
+
+
+@router.post("/visits/{visit_id}/avs/release")
+async def avs_release(visit_id: str, locale: str = "en") -> Dict[str, Any]:
+    try:
+        avs = _svc()._after.release_to_patient(visit_id, locale=locale)  # noqa: SLF001
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return avs.model_dump()
+
+
+@router.get("/i18n/{key}")
+async def i18n_lookup(key: str, locale: str = "en") -> Dict[str, str]:
+    return {"key": key, "locale": locale, "text": t(key, locale)}
+
+
+@router.get("/ui/clinician/{visit_id}")
+async def clinician_room_page(visit_id: str) -> FileResponse:
+    path = _STATIC / "clinician_room.html"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="ui_missing")
+    return FileResponse(path)
+
+
+@router.get("/ui/patient/{visit_id}")
+async def patient_join_page(visit_id: str) -> FileResponse:
+    path = _STATIC / "patient_join.html"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="ui_missing")
+    return FileResponse(path)
+
+
+@router.get("/static/{asset_name}")
+async def telehealth_static(asset_name: str) -> FileResponse:
+    if ".." in asset_name or "/" in asset_name:
+        raise HTTPException(status_code=400, detail="invalid_asset")
+    path = _STATIC / asset_name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="not_found")
+    return FileResponse(path)
