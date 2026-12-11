@@ -274,6 +274,108 @@ def produce_invalid_fixture(
     )
 
 
+def _diagnostic_report_text_from_snapshot(snapshot: TrustedEvidenceSnapshot) -> str:
+    """Resolve radiology report plain text from trusted snapshot payload or synthetic demo06 fixture."""
+    payload = snapshot.payload or {}
+    report_text = str(
+        payload.get("report_text")
+        or payload.get("diagnostic_report_text")
+        or payload.get("conclusion")
+        or payload.get("amended_impression")
+        or ""
+    ).strip()
+    if report_text:
+        return report_text
+    if _DEMO06_AMENDED.is_file():
+        env = json.loads(_DEMO06_AMENDED.read_text(encoding="utf-8"))
+        for entry in (env.get("bundle") or {}).get("entry") or []:
+            res = (entry or {}).get("resource") or {}
+            if res.get("resourceType") == "DiagnosticReport":
+                return str(res.get("conclusion") or res.get("id") or "").strip()
+    return ""
+
+
+def produce_extract_imaging_followup_recommendation(
+    *,
+    registration: ProducerRegistration,
+    snapshot: TrustedEvidenceSnapshot,
+    purpose: str,
+) -> SpecialistProducerContract:
+    """Map offline follow-up extractor output into specialist producer contract (draft only)."""
+    from src.medical.model_gateway.producers.deterministic_followup import produce_deterministic_followup
+    from src.medical.model_gateway.tasks import FollowUpExtractionInput
+
+    report_text = _diagnostic_report_text_from_snapshot(snapshot)
+    if not report_text:
+        return SpecialistProducerContract(
+            contract_version=CONTRACT_VERSION,
+            bounded_task="extract_imaging_followup_recommendation",
+            purpose=purpose,
+            tenant_id=snapshot.tenant_id,
+            patient_id=snapshot.patient_id,
+            evidence_snapshot_id=snapshot.snapshot_id,
+            authorized_evidence_snapshot={"source_revision_keys": list(snapshot.source_revision_keys)},
+            producer_id=registration.producer_id,
+            producer_version=registration.producer_version,
+            abstention_reasons=["insufficient_diagnostic_report_text"],
+        )
+
+    extracted = produce_deterministic_followup(FollowUpExtractionInput(report_text=report_text))
+    if extracted.abstain:
+        return SpecialistProducerContract(
+            contract_version=CONTRACT_VERSION,
+            bounded_task="extract_imaging_followup_recommendation",
+            purpose=purpose,
+            tenant_id=snapshot.tenant_id,
+            patient_id=snapshot.patient_id,
+            evidence_snapshot_id=snapshot.snapshot_id,
+            authorized_evidence_snapshot={"source_revision_keys": list(snapshot.source_revision_keys)},
+            producer_id=registration.producer_id,
+            producer_version=registration.producer_version,
+            abstention_reasons=[str(extracted.abstain_reason or "abstained")],
+        )
+
+    anchors = [_anchor_from_revision_key(k, tenant_id=snapshot.tenant_id) for k in snapshot.source_revision_keys[:1]]
+    anchor_path = anchors[0].path if anchors else "radiology_report"
+    candidate_findings: list[CandidateFinding] = []
+    citation_edges: list[CitationEdge] = []
+    for idx, finding in enumerate(extracted.findings):
+        external_id = f"imaging-followup-{idx}-{snapshot.snapshot_id}"
+        candidate_findings.append(
+            CandidateFinding(
+                external_id=external_id,
+                summary=f"DRAFT — clinician review required: {finding.finding_text[:200]}",
+                confidence=0.72,
+            )
+        )
+        citation_edges.append(
+            CitationEdge(
+                edge_type="derived_from",
+                from_finding_external_id=external_id,
+                to_anchor_path=anchor_path,
+            )
+        )
+
+    return SpecialistProducerContract(
+        contract_version=CONTRACT_VERSION,
+        bounded_task="extract_imaging_followup_recommendation",
+        purpose=purpose,
+        tenant_id=snapshot.tenant_id,
+        patient_id=snapshot.patient_id,
+        evidence_snapshot_id=snapshot.snapshot_id,
+        authorized_evidence_snapshot={
+            "source_revision_keys": list(snapshot.source_revision_keys),
+            "followup_extraction": extracted.to_dict(),
+        },
+        producer_id=registration.producer_id,
+        producer_version=registration.producer_version,
+        candidate_findings=candidate_findings,
+        source_anchors=anchors,
+        citation_edges=citation_edges,
+        assumptions=["synthetic_fixture", "human_review_required", "draft_clinical_nlp"],
+    )
+
+
 def produce_review_germline_laboratory_report(
     *,
     registration: ProducerRegistration,
@@ -388,6 +490,12 @@ def dispatch_deterministic_producer(
         )
     if task_id == "review_germline_laboratory_report":
         return produce_review_germline_laboratory_report(
+            registration=registration,
+            snapshot=snapshot,
+            purpose=purpose,
+        )
+    if task_id == "extract_imaging_followup_recommendation":
+        return produce_extract_imaging_followup_recommendation(
             registration=registration,
             snapshot=snapshot,
             purpose=purpose,
