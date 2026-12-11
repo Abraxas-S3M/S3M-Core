@@ -7,10 +7,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict
 
-from src.medical.care_episode_acceptance.constants import (
-    CARE_EPISODE_ACCEPTANCE_LABEL,
-    SYNTHETIC_PATIENT_DEMO06,
-)
+from src.medical.care_episode_acceptance.constants import CARE_EPISODE_ACCEPTANCE_LABEL
 from src.medical.care_episode_acceptance.layout import CareEpisodeAcceptanceLayout
 from src.medical.care_episode_acceptance.shift_transfer_seed import seed_shift_transfer_obligation
 from src.medical.fhir.staging_config import clear_fhir_staging_local_config_cache
