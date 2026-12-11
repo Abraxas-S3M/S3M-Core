@@ -39,13 +39,14 @@ jobs:
       - name: Pre-commit (hygiene hooks)
         run: |
           set -euo pipefail
-          git fetch origin main --depth=1 2>/dev/null || true
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            BASE_REF="origin/${{ github.event.pull_request.base.ref }}"
+            git fetch origin "${{ github.event.pull_request.base.ref }}" --depth=1
           else
-            BASE_SHA="origin/main"
+            BASE_REF="origin/main"
+            git fetch origin main --depth=1
           fi
-          mapfile -t changed < <(git diff --name-only "${BASE_SHA}"...HEAD || true)
+          mapfile -t changed < <(git diff --name-only "${BASE_REF}"...HEAD || true)
           if [ "${#changed[@]}" -eq 0 ]; then
             echo "No changed files; skipping detect-secrets delta scan"
           else
@@ -61,4 +62,4 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}
         run: |
           pip install pytest
-          pytest tests/medical/test_repo_hygiene.py -q
+          pytest tests/medical/test_repo_hygiene.py -q --noconftest
