@@ -1,5 +1,36 @@
 {
   "data": [
-    {"id": "CYP2C19", "symbol": "CYP2C19", "name": "Synthetic pharmacogene fixture"}
+    {
+      "id": "CYP2C19",
+      "symbol": "CYP2C19",
+      "name": "Synthetic pharmacogene fixture",
+      "cpicGuidelines": [
+        {
+          "drug": "clopidogrel",
+          "drugRxNorm": "32968",
+          "appliesToPhenotypes": ["poor_metabolizer", "intermediate_metabolizer"],
+          "recommendationText": "Consider alternative antiplatelet therapy or increased monitoring. DRAFT — clinician review required.",
+          "strength": "strong",
+          "guidelineVersion": "CPIC-2013-clopidogrel-v1",
+          "citation": "https://cpicpgx.org/guidelines/guideline-for-clopidogrel-and-cyp2c19/"
+        }
+      ]
+    },
+    {
+      "id": "SLCO1B1",
+      "symbol": "SLCO1B1",
+      "name": "Synthetic SLCO1B1 fixture",
+      "cpicGuidelines": [
+        {
+          "drug": "simvastatin",
+          "drugRxNorm": "36567",
+          "appliesToPhenotypes": ["decreased_function", "poor_function"],
+          "recommendationText": "Prescribe lower simvastatin dose or select alternative statin. DRAFT — clinician review required.",
+          "strength": "moderate",
+          "guidelineVersion": "CPIC-2014-simvastatin-slco1b1-v2",
+          "citation": "https://cpicpgx.org/guidelines/guideline-for-statins-and-slco1b1/"
+        }
+      ]
+    }
   ]
 }
