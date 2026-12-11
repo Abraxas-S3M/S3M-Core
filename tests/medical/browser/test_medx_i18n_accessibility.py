@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 from pathlib import Path
 
 import pytest
@@ -11,12 +12,13 @@ pytestmark = [pytest.mark.browser, pytest.mark.slow]
 pytest.importorskip("playwright.sync_api")
 from playwright.sync_api import Page, expect
 
-_AXE = Path(__file__).resolve().parents[3] / "fixtures" / "medical" / "a11y" / "axe.min.js"
+_AXE_GZ = Path(__file__).resolve().parents[3] / "fixtures" / "medical" / "a11y" / "axe.min.js.gz"
 
 
 def _run_axe(page: Page) -> list[dict]:
-    assert _AXE.is_file(), "vendored axe.min.js required for offline browser tests"
-    page.add_script_tag(path=str(_AXE))
+    assert _AXE_GZ.is_file(), "vendored axe.min.js.gz required for offline browser tests"
+    source = gzip.decompress(_AXE_GZ.read_bytes()).decode("utf-8")
+    page.add_script_tag(content=source)
     results = page.evaluate(
         """async () => {
         const res = await window.axe.run(document, {
@@ -30,8 +32,9 @@ def _run_axe(page: Page) -> list[dict]:
 
 @pytest.mark.browser
 def test_patient_demo_axe_zero_violations(page: Page, medx_demo_server: str) -> None:
+    page.add_init_script("localStorage.setItem('medx_locale', 'en');")
     page.goto(f"{medx_demo_server}/medx-patient-demo/")
-    expect(page.locator("#session-meta")).to_contain_text("Bound patient", timeout=15_000)
+    expect(page.locator("#session-meta")).to_contain_text("medx-companion-demo-binding", timeout=15_000)
     violations = _run_axe(page)
     assert violations == [], [v.get("id") for v in violations][:5]
 

@@ -13,7 +13,7 @@ on:
       - "tests/medical/test_i18n*.py"
       - "tests/medical/test_locale_format.py"
       - "tests/medical/browser/test_medx_i18n_accessibility.py"
-      - "fixtures/medical/a11y/**"
+      - "fixtures/medical/a11y/**.gz"
       - ".github/workflows/medx-i18n.yml"
 
 jobs:
