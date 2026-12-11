@@ -212,3 +212,5 @@ async def identity_scoped_patient_chart(
     except Exception as exc:
         _handle_pet_errors(exc)
         raise
+# MX-03 convention export
+router = identity_router

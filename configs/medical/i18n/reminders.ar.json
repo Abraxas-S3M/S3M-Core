@@ -1,0 +1,8 @@
+{
+  "reminder.medication.subject": "تذكير بالدواء",
+  "reminder.reading.subject": "تذكير بقراءة المراقبة",
+  "reminder.appointment.subject": "تذكير بالموعد",
+  "reminder.screening.subject": "تذكير بالفحص",
+  "reminder.follow_up.subject": "تذكير بالمتابعة",
+  "reminder.delivery.disclaimer": "مسودة — يلزم مراجعة الطبيب"
+}

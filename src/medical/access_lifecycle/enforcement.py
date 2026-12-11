@@ -4,12 +4,24 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
+from src.medical.access_lifecycle.consent_enforcement import decide as decide_consent_purpose
+from src.medical.access_lifecycle.consent_models import ConsentDecision
 from src.medical.access_lifecycle.models import AccessCheckContext, CheckSurface
 from src.medical.access_lifecycle.service import MedxAccessLifecycleService
 from src.medical.case.replay import MedxCaseReplayService
 from src.medical.research.authz import ResearchAuthorizationError, ResearchPurposeGrant
 from src.medical.research.models import ValidationFailureCode
 from src.medical.workflow.principal import MedxWorkflowPrincipal
+
+
+def decide(
+    principal: MedxWorkflowPrincipal,
+    patient_ref: str,
+    category: str,
+    purpose: str,
+) -> ConsentDecision:
+    """Platform consent hook — patient-controlled category and purpose enforcement."""
+    return decide_consent_purpose(principal, patient_ref, category, purpose)
 
 
 def replay_checkpoint_with_lifecycle(

@@ -36,3 +36,5 @@ async def get_model_gateway_decision(
 ) -> Dict[str, Any]:
     _ensure_enabled()
     return get_medx_model_gateway_service().get_decision_audit(principal=principal, request_id=request_id)
+# MX-03 convention export
+router = model_gateway_router

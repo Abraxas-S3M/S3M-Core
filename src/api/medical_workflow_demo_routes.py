@@ -780,3 +780,6 @@ async def medx_demo_care_episode_referral_seed(
     seeded["seeded_by"] = principal.actor_id
     seeded["synthetic"] = True
     return seeded
+
+# MX-03 convention export
+router = demo_router

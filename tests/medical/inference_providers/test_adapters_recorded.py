@@ -13,14 +13,22 @@ from src.medical.inference_providers.registry import MedxInferenceProviderRegist
 from src.medical.inference_providers.transport import HttpRequest, HttpResponse, RecordedExchange, RecordedTransport
 
 _REPO = Path(__file__).resolve().parents[3]
-_CATALOG = _REPO / "configs" / "medical" / "medx_inference_providers.yaml"
+_CATALOG = _REPO / "configs" / "medical" / "medx_model_gateway.yaml"
 
 
 def _catalog_with_enabled(*provider_ids: str) -> MedxProviderCatalog:
-    raw = yaml.safe_load(_CATALOG.read_text(encoding="utf-8"))
+    from src.medical.model_gateway.catalog import legacy_catalog_document
+
+    legacy = legacy_catalog_document().model_dump(mode="python")
     for pid in provider_ids:
-        raw["providers"][pid]["enabled"] = True
-    doc = validate_catalog_document(raw)
+        legacy["providers"][pid]["enabled"] = True
+    doc = validate_catalog_document(
+        {
+            "version": 1,
+            "domain": "medx",
+            "providers": {pid: legacy["providers"][pid] for pid in provider_ids},
+        }
+    )
     return MedxProviderCatalog(document=doc, source_path=_CATALOG)
 
 

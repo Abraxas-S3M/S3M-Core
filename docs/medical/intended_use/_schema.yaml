@@ -1,0 +1,15 @@
+# MEDX intended-use document schema (synthetic engineering governance).
+required_fields:
+  - module
+  - purpose
+  - users
+  - population
+  - outputs
+  - prohibited_actions
+  - device_rationale
+  - jurisdictions
+  - status
+allowed_status:
+  - synthetic_engineering
+  - clinical_evaluation
+  - production_restricted

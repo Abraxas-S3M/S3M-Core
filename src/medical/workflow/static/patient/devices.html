@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MEDX — My devices (Synthetic)</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <h1 id="page-heading">My connected devices</h1>
+      <p><a href="./index.html">← Back to companion</a></p>
+      <p id="draft-banner" class="patient-banner">DRAFT — clinician review required</p>
+      <div id="status" class="status" aria-live="polite"></div>
+    </header>
+    <main>
+      <section aria-labelledby="devices-heading">
+        <h2 id="devices-heading">Devices</h2>
+        <div id="devices-list"></div>
+      </section>
+      <section aria-labelledby="programs-heading">
+        <h2 id="programs-heading">Monitoring programs</h2>
+        <div id="programs-list"></div>
+      </section>
+    </main>
+    <script src="devices.js"></script>
+  </body>
+</html>

@@ -151,7 +151,7 @@ async function submitReview(action) {
 }
 
 function showView(name) {
-  for (const id of ["home", "timeline", "follow-up", "report", "patient"]) {
+  for (const id of ["home", "timeline", "follow-up", "report", "rpm", "patient"]) {
     const viewId = id === "patient" ? "patient-responses" : id;
     document.getElementById("view-" + viewId).classList.toggle("hidden", id !== name);
     const navKey = id === "patient" ? "patient-responses" : id;
@@ -166,6 +166,62 @@ document.querySelectorAll(".nav-tabs a").forEach((a) => {
     showView(slug === "patient-responses" ? "patient" : slug);
   });
 });
+
+function renderSparkline(values, band) {
+  if (!values || !values.length) return "<p><em>No RPM readings yet.</em></p>";
+  const min = Math.min(...values, band?.low ?? values[0]);
+  const max = Math.max(...values, band?.high ?? values[0]);
+  const span = max - min || 1;
+  const points = values
+    .map((v, i) => {
+      const x = (i / Math.max(values.length - 1, 1)) * 280 + 10;
+      const y = 90 - ((v - min) / span) * 70;
+      return `${x},${y}`;
+    })
+    .join(" ");
+  let bandRect = "";
+  if (band && band.low != null && band.high != null) {
+    const yHi = 90 - ((band.high - min) / span) * 70;
+    const yLo = 90 - ((band.low - min) / span) * 70;
+    bandRect = `<rect x="10" y="${yHi}" width="280" height="${Math.max(yLo - yHi, 1)}" fill="rgba(46,125,50,0.15)"/>`;
+  }
+  return `<svg width="300" height="100" role="img" aria-label="RPM trend chart">
+    ${bandRect}
+    <polyline fill="none" stroke="#1565c0" stroke-width="2" points="${points}" />
+  </svg>`;
+}
+
+function renderRpmPanel(panel) {
+  const ui = panel.ui_strings || {};
+  const draft = ui.rpm_draft_banner || panel.draft_label || "DRAFT — clinician review required";
+  const programs = (panel.programs || [])
+    .map((p) => {
+      const alerts = (p.alerts || [])
+        .map((a) => `<li><code>${escapeHtml(a.kind)}</code> — ${escapeHtml(a.detail)}</li>`)
+        .join("");
+      return `<article class="panel">
+        <h3>${escapeHtml(p.program_display || p.program_key)}</h3>
+        <p class="meta">${escapeHtml(ui.rpm_trend_heading || "Trend vs personal band")}</p>
+        ${renderSparkline(p.values_tail, p.personal_band)}
+        <p class="meta">${p.insufficient_baseline ? escapeHtml(ui.rpm_insufficient_baseline || "") : ""}</p>
+        <ul>${alerts || `<li>${escapeHtml(ui.rpm_no_alerts || "No alerts")}</li>`}</ul>
+      </article>`;
+    })
+    .join("");
+  const billing = (panel.billing_periods || [])
+    .map(
+      (b) =>
+        `<li><code>${escapeHtml(b.period_label)}</code> — ${b.reading_days} reading days · ${b.management_minutes} mgmt min</li>`
+    )
+    .join("");
+  return `<p class="synthetic-tag">${escapeHtml(draft)}</p>
+    <h2>${escapeHtml(ui.rpm_panel_title || "Remote monitoring")}</h2>
+    ${programs}
+    <h3>${escapeHtml(ui.rpm_alerts_heading || "Alerts")}</h3>
+    <ul>${(panel.alerts || []).map((a) => `<li><code>${escapeHtml(a.kind)}</code> ${escapeHtml(a.detail)}</li>`).join("") || `<li>${escapeHtml(ui.rpm_no_alerts || "None")}</li>`}</ul>
+    <h3>${escapeHtml(ui.rpm_billing_heading || "Billing counters")}</h3>
+    <ul>${billing}</ul>`;
+}
 
 function renderFollowUp(follow) {
   const obId = follow.authoritative_obligation_id;
@@ -221,6 +277,12 @@ async function refreshAll() {
   `;
   document.getElementById("view-follow-up").innerHTML = renderFollowUp(follow);
   await bindObligationOpen(follow.authoritative_obligation_id);
+  try {
+    const rpmPanel = await api("/workbench/rpm");
+    document.getElementById("view-rpm").innerHTML = renderRpmPanel(rpmPanel);
+  } catch (rpmErr) {
+    document.getElementById("view-rpm").innerHTML = `<p class="meta">RPM panel unavailable: ${escapeHtml(String(rpmErr))}</p>`;
+  }
   const responses = await api("/workbench/patient-responses");
   document.getElementById("view-patient-responses").innerHTML = `
     <p>${responses.empty_note || `${responses.items.length} patient contribution(s)`}</p>

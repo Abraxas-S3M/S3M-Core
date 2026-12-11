@@ -1,0 +1,6 @@
+{
+  "crypto.suites.title": "Crypto agility suites",
+  "crypto.suites.draft_label": "DRAFT — clinician review required",
+  "crypto.error.downgrade": "Requested crypto suite is below site policy minimum",
+  "crypto.error.integrity": "Envelope integrity verification failed"
+}

@@ -106,3 +106,5 @@ async def coverage_simulation(
     scoped = filter_episodes_for_principal(episodes, principal)
     snap = scoped[0].snapshot_at if scoped else ""
     return run_coverage_simulation(scoped, policy=policy, snapshot_at=snap)
+# MX-03 convention export
+router = operational_router

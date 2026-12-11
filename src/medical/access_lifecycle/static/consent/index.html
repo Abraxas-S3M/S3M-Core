@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consent dashboard</title>
+    <link rel="stylesheet" href="consent.css" />
+  </head>
+  <body>
+    <header>
+      <h1 id="title">Consent</h1>
+      <p id="banner" class="banner"></p>
+      <label>
+        <span id="language-label">Language</span>
+        <select id="locale-select">
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </select>
+      </label>
+    </header>
+    <main dir="auto">
+      <section>
+        <h2 id="grants-heading"></h2>
+        <button type="button" id="btn-refresh"></button>
+        <ul id="grant-list"></ul>
+      </section>
+      <section>
+        <h2 id="access-log-heading"></h2>
+        <ul id="access-log"></ul>
+      </section>
+      <section>
+        <h2 id="add-grant-heading"></h2>
+        <form id="grant-form">
+          <label
+            ><span id="lbl-grantee-ref"></span
+            ><input id="grantee-ref" value="demo-clinician" required
+          /></label>
+          <label
+            ><span id="lbl-grantee-type"></span>
+            <select id="grantee-type">
+              <option value="person">person</option>
+              <option value="organisation">organisation</option>
+              <option value="app">app</option>
+              <option value="research_study">research_study</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend id="lbl-categories"></legend>
+            <label><input type="checkbox" name="cat" value="clinical" checked /> clinical</label>
+            <label><input type="checkbox" name="cat" value="labs" /> labs</label>
+            <label><input type="checkbox" name="cat" value="imaging" /> imaging</label>
+            <label><input type="checkbox" name="cat" value="genomics" /> genomics</label>
+            <label><input type="checkbox" name="cat" value="sud_part2" /> sud_part2</label>
+          </fieldset>
+          <fieldset>
+            <legend id="lbl-purposes"></legend>
+            <label><input type="checkbox" name="purp" value="treatment" checked /> treatment</label>
+            <label><input type="checkbox" name="purp" value="care_coordination" /> care_coordination</label>
+            <label><input type="checkbox" name="purp" value="research" /> research</label>
+          </fieldset>
+          <label><span id="lbl-valid-to"></span><input id="valid-to" type="datetime-local" /></label>
+          <button type="submit" id="btn-submit-grant"></button>
+        </form>
+      </section>
+      <p id="synthetic-label" class="fine-print"></p>
+    </main>
+    <script src="consent.js"></script>
+  </body>
+</html>

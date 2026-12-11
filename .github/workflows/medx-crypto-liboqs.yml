@@ -1,0 +1,36 @@
+name: MEDX crypto liboqs
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/crypto/**"
+      - "tests/medical/crypto/**"
+      - ".github/workflows/medx-crypto-liboqs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  medx-crypto-pq:
+    name: medx-crypto-hybrid
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt -r requirements-security.txt pytest
+          pip install liboqs-python || pip install oqs
+      - name: Hybrid MEDX crypto tests
+        run: |
+          pytest tests/medical/crypto/test_hybrid_envelope.py \
+            tests/medical/crypto/test_migration.py::test_migration_to_hybrid_and_back -q --tb=short

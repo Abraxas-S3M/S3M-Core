@@ -1,0 +1,10 @@
+{
+  "rpm_panel_title": "المراقبة عن بُعد",
+  "rpm_draft_banner": "مسودة — مراجعة الطبيب مطلوبة",
+  "rpm_trend_heading": "الاتجاه مقابل النطاق الشخصي",
+  "rpm_alerts_heading": "التنبيهات النشطة",
+  "rpm_billing_heading": "عدادات توثيق الفوترة",
+  "rpm_devices_heading": "الأجهزة المتصلة",
+  "rpm_no_alerts": "لا توجد تنبيهات مراقبة عن بُعد",
+  "rpm_insufficient_baseline": "جاري بناء خط الأساس الشخصي — التنبيهات متوقفة"
+}

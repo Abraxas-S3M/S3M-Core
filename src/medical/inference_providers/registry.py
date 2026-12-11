@@ -1,8 +1,9 @@
-"""Resolve MEDX inference providers and construct adapters (denylist cannot be overridden)."""
+"""Deprecated shim — resolves adapters from the unified model gateway catalog."""
 
 from __future__ import annotations
 
 import os
+import warnings
 from typing import Mapping, Optional
 
 from src.medical.inference_providers.base import MedxInferenceProviderAdapter
@@ -24,7 +25,7 @@ def _resolve_api_key(entry: ProviderEntry, environ: Mapping[str, str]) -> str:
 
 
 class MedxInferenceProviderRegistry:
-    """Config-driven factory for MEDX LLM vendor adapters."""
+    """Config-driven factory for MEDX LLM vendor adapters (gateway-backed)."""
 
     def __init__(
         self,
@@ -33,6 +34,11 @@ class MedxInferenceProviderRegistry:
         transport: Optional[TransportFn] = None,
         environ: Optional[Mapping[str, str]] = None,
     ) -> None:
+        warnings.warn(
+            "MedxInferenceProviderRegistry is deprecated; use MedxModelGateway",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         self._catalog = catalog or load_provider_catalog()
         self._transport = transport
         self._environ = dict(environ or os.environ)
@@ -48,11 +54,6 @@ class MedxInferenceProviderRegistry:
         return entry
 
     def assert_invocable(self, provider_id: str, *, data_class: str = "SYNTHETIC") -> ProviderEntry:
-        """
-        Enforce denylist, enablement, and data-class policy before any outbound call.
-
-        Denylisted providers remain blocked even when tenant overlays or env vars set enabled=true.
-        """
         entry = self.get_entry(provider_id)
         if entry.denylisted:
             raise MedxProviderDenylisted(provider_id, str(entry.denylist_reason or ""))
@@ -72,16 +73,16 @@ class MedxInferenceProviderRegistry:
         api_key = _resolve_api_key(entry, self._environ)
         adapter = entry.adapter
         if adapter == "openai_compatible":
-            from src.medical.inference_providers.openai_compatible import OpenAICompatibleProvider
+            from src.medical.model_gateway.providers.openai_compatible_chat import OpenAICompatibleChatProvider
 
-            return OpenAICompatibleProvider(
+            return OpenAICompatibleChatProvider(
                 provider_id=provider_id,
                 entry=entry,
                 transport=transport,
                 api_key=api_key,
             )
         if adapter == "vertex":
-            from src.medical.inference_providers.vertex import VertexGeminiProvider
+            from src.medical.model_gateway.providers.vertex_gemini import VertexGeminiProvider
 
             return VertexGeminiProvider(
                 provider_id=provider_id,
@@ -90,7 +91,7 @@ class MedxInferenceProviderRegistry:
                 api_key=api_key,
             )
         if adapter == "anthropic":
-            from src.medical.inference_providers.anthropic import AnthropicMessagesProvider
+            from src.medical.model_gateway.providers.anthropic_messages import AnthropicMessagesProvider
 
             return AnthropicMessagesProvider(
                 provider_id=provider_id,
@@ -99,9 +100,9 @@ class MedxInferenceProviderRegistry:
                 api_key=api_key,
             )
         if adapter == "mg02":
-            from src.medical.inference_providers.mg02 import Mg02VllmProvider
+            from src.medical.model_gateway.providers.vllm_mg02_chat import Mg02VllmChatProvider
 
-            return Mg02VllmProvider(
+            return Mg02VllmChatProvider(
                 provider_id=provider_id,
                 entry=entry,
                 transport=transport,

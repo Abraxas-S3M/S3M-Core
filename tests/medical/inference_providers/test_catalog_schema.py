@@ -16,7 +16,7 @@ from src.medical.inference_providers.errors import MedxProviderConfigError
 
 
 _REPO = Path(__file__).resolve().parents[3]
-_CATALOG = _REPO / "configs" / "medical" / "medx_inference_providers.yaml"
+_CATALOG = _REPO / "configs" / "medical" / "medx_model_gateway.yaml"
 
 _EXPECTED_IDS = {
     "openai",
@@ -77,8 +77,10 @@ def test_entry_json_schema_has_required_fields() -> None:
 
 
 def test_invalid_denylist_without_reason_rejects() -> None:
-    raw = yaml.safe_load(_CATALOG.read_text(encoding="utf-8"))
-    raw["providers"]["openai"]["denylisted"] = True
-    raw["providers"]["openai"]["denylist_reason"] = ""
+    from src.medical.model_gateway.catalog import legacy_catalog_document
+
+    legacy = legacy_catalog_document().model_dump(mode="python")
+    legacy["providers"]["openai"]["denylisted"] = True
+    legacy["providers"]["openai"]["denylist_reason"] = ""
     with pytest.raises(MedxProviderConfigError):
-        validate_catalog_document(raw)
+        validate_catalog_document({"version": 1, "domain": "medx", "providers": legacy["providers"]})

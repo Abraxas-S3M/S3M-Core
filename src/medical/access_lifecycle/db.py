@@ -80,5 +80,47 @@ def migrate_access_lifecycle_schema(conn: sqlite3.Connection | None = None) -> N
 
             CREATE INDEX IF NOT EXISTS idx_medx_access_decision_actor
                 ON medx_access_decision (tenant_id, evaluated_at DESC);
+
+            CREATE TABLE IF NOT EXISTS medx_patient_consent_grant (
+                grant_id TEXT PRIMARY KEY,
+                patient_ref TEXT NOT NULL,
+                grantee_type TEXT NOT NULL,
+                grantee_ref TEXT NOT NULL,
+                categories_json TEXT NOT NULL,
+                purposes_json TEXT NOT NULL,
+                valid_from TEXT NOT NULL,
+                valid_to TEXT,
+                status TEXT NOT NULL,
+                revoked_at TEXT,
+                recorded_at TEXT NOT NULL,
+                issuer_patient_actor_id TEXT NOT NULL DEFAULT ''
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_medx_patient_consent_patient
+                ON medx_patient_consent_grant (patient_ref, status);
+
+            CREATE TABLE IF NOT EXISTS medx_consent_access_log (
+                entry_id TEXT PRIMARY KEY,
+                patient_ref TEXT NOT NULL,
+                accessor_actor_id TEXT NOT NULL,
+                category TEXT NOT NULL,
+                purpose TEXT NOT NULL,
+                grant_id TEXT,
+                occurred_at TEXT NOT NULL,
+                reason TEXT NOT NULL DEFAULT 'permitted_access'
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_medx_consent_access_log_patient
+                ON medx_consent_access_log (patient_ref, occurred_at DESC);
+
+            CREATE TABLE IF NOT EXISTS medx_platform_audit (
+                audit_id TEXT PRIMARY KEY,
+                domain TEXT NOT NULL,
+                event TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                recorded_at TEXT NOT NULL,
+                prev_hash TEXT NOT NULL,
+                row_hash TEXT NOT NULL
+            );
             """
         )

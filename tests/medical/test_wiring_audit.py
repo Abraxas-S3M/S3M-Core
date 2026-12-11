@@ -39,6 +39,9 @@ def _collect_app_paths(app) -> Set[str]:
     """HTTP paths from OpenAPI (avoids double-prefix bugs on nested include_router)."""
     paths: Set[str] = set()
     try:
+        # Medical routers mount late during `server` import; drop cached schema so paths match.
+        if getattr(app, "openapi_schema", None) is not None:
+            app.openapi_schema = None
         for path in app.openapi().get("paths", {}):
             paths.add(_norm_path(path))
     except Exception:  # noqa: BLE001
@@ -50,19 +53,13 @@ def _collect_app_paths(app) -> Set[str]:
 
 
 def _discover_medical_routers() -> Dict[str, APIRouter]:
+    """Discover routers via MX-03 registry (`router` export on medical_*_routes.py)."""
+    from src.api.medical_router_registry import discover_medical_routers
+
     routers: Dict[str, APIRouter] = {}
-    seen: Set[int] = set()
-    api_dir = _REPO / "src" / "api"
-    for path in sorted(api_dir.glob("medical_*.py")):
-        if path.name == "medical_models.py":
-            continue
-        mod = importlib.import_module(f"src.api.{path.stem}")
-        for attr, value in vars(mod).items():
-            if attr.endswith("_router") and isinstance(value, APIRouter):
-                if id(value) in seen:
-                    continue
-                seen.add(id(value))
-                routers[f"{path.stem}:{attr}"] = value
+    for item in discover_medical_routers():
+        if item.ok and item.router is not None:
+            routers[item.module] = item.router
     return routers
 
 
@@ -167,18 +164,44 @@ def test_gitignore_covers_medical_sqlite_artifacts() -> None:
     del probe
 
 
+def _collect_main_medical_app_paths() -> Set[str]:
+    """Paths from the same medical routers the production API server mounts."""
+    from fastapi import FastAPI
+
+    from src.api.medical_router_registry import mount_medical_routers
+
+    app = FastAPI()
+    mount_medical_routers(app)
+    return _collect_app_paths(app)
+
+
 def test_medical_api_routers_mounted_on_demo_or_main_app() -> None:
     """MEDX synthetic demo factory mounts workflow + hospital surfaces; main server mounts core /api/medx."""
     demo_app = create_medx_demo_app()
-    app_paths = _collect_app_paths(demo_app)
+    demo_paths = _collect_app_paths(demo_app)
+    main_paths = _collect_main_medical_app_paths()
     orphans: List[str] = []
     for name, router in _discover_medical_routers().items():
         paths = _router_paths(router)
         if not paths:
             continue
-        if not any(_path_mounted(p, app_paths) for p in paths):
+        on_demo = any(_path_mounted(p, demo_paths) for p in paths)
+        on_main = any(_path_mounted(p, main_paths) for p in paths)
+        if not (on_demo or on_main):
             orphans.append(name)
     assert not orphans, f"orphan medical routers (no route on main or demo app): {orphans}"
+
+
+def test_medical_discovered_routers_match_main_or_demo_server() -> None:
+    """MX-03 discovered routers must appear on the main API or synthetic demo app."""
+    demo_app = create_medx_demo_app()
+    app_paths = _collect_app_paths(demo_app) | _collect_main_medical_app_paths()
+    failures: List[str] = []
+    for name, router in _discover_medical_routers().items():
+        for path in _router_paths(router):
+            if not _path_mounted(path, app_paths):
+                failures.append(f"{name}:{path}")
+    assert not failures, "discovered router paths missing on main/demo apps:\n" + "\n".join(failures)
 
 
 def test_static_html_pages_reachable_from_demo_app() -> None:

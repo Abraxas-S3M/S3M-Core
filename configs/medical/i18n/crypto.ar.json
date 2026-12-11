@@ -1,0 +1,6 @@
+{
+  "crypto.suites.title": "مجموعات التشفير المرن",
+  "crypto.suites.draft_label": "مسودة — يلزم مراجعة الطبيب",
+  "crypto.error.downgrade": "مجموعة التشفير المطلوبة أقل من الحد الأدنى لسياسة الموقع",
+  "crypto.error.integrity": "فشل التحقق من سلامة الغلاف"
+}

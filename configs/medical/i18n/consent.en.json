@@ -1,0 +1,19 @@
+{
+  "page_title": "Sharing and consent (synthetic)",
+  "banner": "SYNTHETIC — control who sees your health data, for what purpose, and for how long.",
+  "grants_heading": "Active sharing grants",
+  "access_log_heading": "Who accessed my data",
+  "add_grant": "Add grant",
+  "revoke": "Revoke",
+  "grantee_ref": "Recipient ID",
+  "grantee_type": "Recipient type",
+  "categories": "Data categories",
+  "purposes": "Purposes",
+  "valid_to": "Valid until (optional)",
+  "no_grants": "No sharing grants yet — access is denied by default.",
+  "no_access_log": "No recorded access yet.",
+  "language_label": "Language",
+  "submit_grant": "Save grant",
+  "refresh": "Refresh",
+  "synthetic_label": "DRAFT — clinician review required for any clinical use."
+}

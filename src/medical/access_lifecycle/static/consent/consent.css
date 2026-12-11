@@ -1,0 +1,27 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 1rem 2rem;
+  max-width: 52rem;
+}
+.banner {
+  background: #f4f0d8;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+.fine-print {
+  font-size: 0.85rem;
+  color: #444;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+li.grant-row {
+  border: 1px solid #ccc;
+  margin: 0.5rem 0;
+  padding: 0.5rem;
+  border-radius: 4px;
+}
+button {
+  margin: 0.25rem 0.5rem 0.25rem 0;
+}

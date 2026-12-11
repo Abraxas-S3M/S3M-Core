@@ -1,0 +1,32 @@
+name: MEDX Reminders
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/reminders/**"
+      - "src/medical/platform_hooks.py"
+      - "src/api/medical_reminders_routes.py"
+      - "tests/medical/reminders/**"
+      - ".github/workflows/medx-reminders.yml"
+  workflow_dispatch:
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-api.txt pytest ruff python-dateutil
+      - name: Reminder tests
+        run: pytest tests/medical/reminders -q --tb=short
+      - name: Ruff
+        run: ruff check src/medical/reminders src/medical/platform_hooks.py tests/medical/reminders

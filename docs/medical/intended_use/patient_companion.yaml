@@ -1,0 +1,13 @@
+module: patient_companion
+purpose: Bilingual synthetic patient companion UI for care messages and contribution capture.
+users: [patient_proxy_demo, clinician_reviewer, workflow_operator]
+population: Synthetic patient sessions bound to fixture principals.
+outputs:
+  - Patient-visible messages marked DRAFT — clinician review required
+  - Contribution drafts awaiting clinician review
+prohibited_actions:
+  - Delivering unsupervised clinical advice to patients
+  - Enabling AI execution without gateway gates
+device_rationale: Patient engagement rehearsal; clinicians approve outbound content.
+jurisdictions: [synthetic_hospital_rehearsal]
+status: synthetic_engineering
