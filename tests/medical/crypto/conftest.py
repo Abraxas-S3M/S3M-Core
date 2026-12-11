@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import pytest
 
-from src.medical.crypto.algorithms import MedxCryptoSuite
 from src.medical.crypto.classical_provider import ClassicalCryptoProvider
 from src.medical.crypto.key_management import MedxCryptoKeyRing, synthetic_key_id
 from src.medical.crypto.liboqs_probe import liboqs_available

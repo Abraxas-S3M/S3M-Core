@@ -14,17 +14,23 @@ from src.medical.crypto.provider import KemKeyPair, SigningKeyPair
 class KeyManagementBackend(Protocol):
     """Abstraction over HSM/KMS or local dev persistence."""
 
-    def store_kem_keypair(self, keypair: KemKeyPair) -> None: ...
+    def store_kem_keypair(self, keypair: KemKeyPair) -> None:
+        pass
 
-    def store_signing_keypair(self, keypair: SigningKeyPair) -> None: ...
+    def store_signing_keypair(self, keypair: SigningKeyPair) -> None:
+        pass
 
-    def load_kem_public_key(self, key_id: str) -> bytes: ...
+    def load_kem_public_key(self, key_id: str) -> bytes:
+        pass
 
-    def load_kem_secret_key(self, key_id: str) -> bytes: ...
+    def load_kem_secret_key(self, key_id: str) -> bytes:
+        pass
 
-    def load_signing_public_key(self, key_id: str) -> bytes: ...
+    def load_signing_public_key(self, key_id: str) -> bytes:
+        pass
 
-    def load_signing_secret_key(self, key_id: str) -> bytes: ...
+    def load_signing_secret_key(self, key_id: str) -> bytes:
+        pass
 
 
 @dataclass

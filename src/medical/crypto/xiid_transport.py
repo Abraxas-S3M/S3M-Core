@@ -24,11 +24,14 @@ class XiidTransportCapabilities:
 class XiidTransportClient(Protocol):
     """Contract for MX-29 sync — implementation supplied by XiiD integration layer."""
 
-    def negotiate(self) -> XiidTransportCapabilities: ...
+    def negotiate(self) -> XiidTransportCapabilities:
+        pass
 
-    def send_bundle(self, header: SyncBundleHeader, payload_ciphertext: bytes) -> str: ...
+    def send_bundle(self, header: SyncBundleHeader, payload_ciphertext: bytes) -> str:
+        pass
 
-    def receive_bundle(self, transfer_id: str) -> tuple[SyncBundleHeader, bytes]: ...
+    def receive_bundle(self, transfer_id: str) -> tuple[SyncBundleHeader, bytes]:
+        pass
 
 
 @dataclass

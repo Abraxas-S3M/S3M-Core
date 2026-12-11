@@ -32,24 +32,33 @@ class CryptoProvider(Protocol):
     """Agile crypto backend selected by suite identifier."""
 
     @property
-    def suite(self) -> MedxCryptoSuite: ...
+    def suite(self) -> MedxCryptoSuite:
+        raise NotImplementedError
 
-    def generate_kem_keypair(self, key_id: str) -> KemKeyPair: ...
+    def generate_kem_keypair(self, key_id: str) -> KemKeyPair:
+        raise NotImplementedError
 
-    def generate_signing_keypair(self, key_id: str) -> SigningKeyPair: ...
+    def generate_signing_keypair(self, key_id: str) -> SigningKeyPair:
+        raise NotImplementedError
 
-    def encapsulate(self, recipient_public_key: bytes) -> KemEncapsulation: ...
+    def encapsulate(self, recipient_public_key: bytes) -> KemEncapsulation:
+        raise NotImplementedError
 
-    def decapsulate(self, ciphertext: bytes, secret_key: bytes) -> bytes: ...
+    def decapsulate(self, ciphertext: bytes, secret_key: bytes) -> bytes:
+        raise NotImplementedError
 
     def encrypt_aes_gcm(
         self, plaintext: bytes, key: bytes, nonce: bytes, aad: bytes
-    ) -> bytes: ...
+    ) -> bytes:
+        raise NotImplementedError
 
     def decrypt_aes_gcm(
         self, ciphertext: bytes, key: bytes, nonce: bytes, aad: bytes
-    ) -> bytes: ...
+    ) -> bytes:
+        raise NotImplementedError
 
-    def sign(self, message: bytes, secret_key: bytes) -> bytes: ...
+    def sign(self, message: bytes, secret_key: bytes) -> bytes:
+        raise NotImplementedError
 
-    def verify(self, message: bytes, signature: bytes, public_key: bytes) -> bool: ...
+    def verify(self, message: bytes, signature: bytes, public_key: bytes) -> bool:
+        raise NotImplementedError
