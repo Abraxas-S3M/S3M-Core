@@ -63,3 +63,14 @@ def test_tracked_env_files_use_placeholders_only() -> None:
             "1",
         }
         assert allowed, f".env value looks non-placeholder: {stripped[:40]}..."
+
+
+def test_medical_test_module_basenames_are_unique() -> None:
+    """tests/medical subfolders have no __init__.py, so two files with the same name break collection."""
+    from collections import Counter
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent
+    names = Counter(p.name for p in root.rglob("test_*.py") if "__pycache__" not in p.parts)
+    dupes = sorted(n for n, c in names.items() if c > 1)
+    assert not dupes, f"duplicate test module names under tests/medical: {dupes}"

@@ -107,6 +107,45 @@ def ensure_genomics_schema(conn: Optional[sqlite3.Connection] = None) -> None:
             ON medx_genomics_review_item(patient_id, status);
         CREATE INDEX IF NOT EXISTS idx_genomics_receipt_source
             ON medx_genomics_release_receipt(source_id, release_version);
+
+        CREATE TABLE IF NOT EXISTS medx_genomics_vrs_identity (
+            vrs_id TEXT PRIMARY KEY,
+            canonical_hgvs TEXT NOT NULL,
+            transcript_id TEXT NOT NULL,
+            genome_build TEXT NOT NULL,
+            liftover_json TEXT,
+            normalize_backend TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS medx_genomics_vrs_classification (
+            snapshot_id TEXT PRIMARY KEY,
+            vrs_id TEXT NOT NULL,
+            classification TEXT NOT NULL,
+            source_id TEXT NOT NULL,
+            release_version TEXT NOT NULL,
+            receipt_id TEXT NOT NULL,
+            variant_key TEXT NOT NULL,
+            recorded_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_genomics_vrs_classification
+            ON medx_genomics_vrs_classification(vrs_id, recorded_at DESC);
+
+        CREATE TABLE IF NOT EXISTS medx_genomics_reinterpretation_event (
+            event_id TEXT PRIMARY KEY,
+            vrs_id TEXT NOT NULL,
+            old_classification TEXT,
+            new_classification TEXT NOT NULL,
+            source_id TEXT NOT NULL,
+            release_version TEXT NOT NULL,
+            receipt_id TEXT NOT NULL,
+            variant_key TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            review_required INTEGER NOT NULL DEFAULT 1,
+            recorded_at TEXT NOT NULL,
+            UNIQUE (vrs_id, new_classification, release_version)
+        );
         """
     )
     db.commit()
@@ -387,6 +426,132 @@ def fetch_review_item(conn: sqlite3.Connection, review_item_id: str) -> Optional
         (review_item_id,),
     ).fetchone()
     return dict(row) if row else None
+
+
+def next_reinterpretation_event_id() -> str:
+    return f"vrs-ev-{uuid4().hex[:12]}"
+
+
+def upsert_vrs_identity(conn: sqlite3.Connection, row: Dict[str, Any]) -> None:
+    conn.execute(
+        """
+        INSERT INTO medx_genomics_vrs_identity
+        (vrs_id, canonical_hgvs, transcript_id, genome_build, liftover_json, normalize_backend, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(vrs_id) DO UPDATE SET
+          canonical_hgvs = excluded.canonical_hgvs,
+          transcript_id = excluded.transcript_id,
+          genome_build = excluded.genome_build,
+          liftover_json = COALESCE(excluded.liftover_json, medx_genomics_vrs_identity.liftover_json),
+          normalize_backend = excluded.normalize_backend,
+          updated_at = excluded.updated_at
+        """,
+        (
+            row["vrs_id"],
+            row["canonical_hgvs"],
+            row["transcript_id"],
+            row["genome_build"],
+            row.get("liftover_json"),
+            row["normalize_backend"],
+            row["updated_at"],
+        ),
+    )
+
+
+def insert_classification_snapshot(conn: sqlite3.Connection, row: Dict[str, Any]) -> str:
+    sid = row.get("snapshot_id") or str(uuid4())
+    conn.execute(
+        """
+        INSERT INTO medx_genomics_vrs_classification
+        (snapshot_id, vrs_id, classification, source_id, release_version, receipt_id, variant_key, recorded_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            sid,
+            row["vrs_id"],
+            row["classification"],
+            row["source_id"],
+            row["release_version"],
+            row["receipt_id"],
+            row["variant_key"],
+            row["recorded_at"],
+        ),
+    )
+    return sid
+
+
+def latest_classification_for_vrs(conn: sqlite3.Connection, vrs_id: str) -> Optional[Dict[str, Any]]:
+    row = conn.execute(
+        """
+        SELECT * FROM medx_genomics_vrs_classification
+        WHERE vrs_id = ?
+        ORDER BY recorded_at DESC
+        LIMIT 1
+        """,
+        (vrs_id,),
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def reinterpretation_event_exists(
+    conn: sqlite3.Connection,
+    *,
+    vrs_id: str,
+    new_classification: str,
+    release_version: str,
+) -> bool:
+    row = conn.execute(
+        """
+        SELECT 1 FROM medx_genomics_reinterpretation_event
+        WHERE vrs_id = ? AND new_classification = ? AND release_version = ?
+        LIMIT 1
+        """,
+        (vrs_id, new_classification, release_version),
+    ).fetchone()
+    return row is not None
+
+
+def insert_reinterpretation_event(
+    conn: sqlite3.Connection,
+    payload: Dict[str, Any],
+    *,
+    event_id: str,
+    recorded_at: str,
+) -> str:
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO medx_genomics_reinterpretation_event
+        (event_id, vrs_id, old_classification, new_classification, source_id, release_version,
+         receipt_id, variant_key, payload_json, review_required, recorded_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            event_id,
+            payload["variant"],
+            payload.get("old"),
+            payload["new"],
+            payload["source_id"],
+            payload["release_version"],
+            payload["receipt_id"],
+            payload["variant_key"],
+            json.dumps(payload, sort_keys=True),
+            1 if payload.get("review_required", True) else 0,
+            recorded_at,
+        ),
+    )
+    return event_id
+
+
+def list_reinterpretation_events_for_receipt(conn: sqlite3.Connection, receipt_id: str) -> List[Dict[str, Any]]:
+    rows = conn.execute(
+        """
+        SELECT * FROM medx_genomics_reinterpretation_event
+        WHERE receipt_id = ?
+        ORDER BY recorded_at
+        """,
+        (receipt_id,),
+    ).fetchall()
+    return [dict(r) for r in rows]
 
 
 def list_audit_for_item(conn: sqlite3.Connection, review_item_id: str) -> List[Dict[str, Any]]:

@@ -1,0 +1,13 @@
+module: literature
+purpose: Patient-context literature retrieval with GRADE-style certainty and citation-bound draft answers.
+users: [clinician, researcher]
+population: Synthetic Personal Health Signatures and recorded literature fixtures only.
+outputs:
+  - Graded evidence summaries (DRAFT — clinician review required)
+  - Citation-verified literature answer drafts
+prohibited_actions:
+  - Autonomous clinical decisions from AI text
+  - Answers without in-set PMID/NCT/SetID citations
+device_rationale: Clinician decision-support documentation; humans validate before care actions.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

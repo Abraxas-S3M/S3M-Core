@@ -1,0 +1,41 @@
+{
+  "synthetic_label": "SYNTHETIC — recorded VRS normalization outputs for offline tests (MX-18)",
+  "schema_version": 1,
+  "genome_build_default": "GRCh38",
+  "entries": [
+    {
+      "canonical_hgvs": "NM_000277.2:c.1319G>A",
+      "inputs": [
+        "NM_000277.2:c.1319G>A",
+        "NM_000277.2:c.1319g>a",
+        "NM_000277.2 : c.1319G > A"
+      ],
+      "transcript_id": "NM_000277.2",
+      "genome_build": "GRCh38",
+      "vrs_id": "ga4gh:VA.synthetic.000277_1319ga",
+      "hgvs_normalize_source": "recorded_fixture"
+    },
+    {
+      "canonical_hgvs": "NM_000138.4:c.8051G>A",
+      "inputs": [
+        "NM_000138.4:c.8051G>A",
+        "NM_000138.4:c.8051g>a"
+      ],
+      "transcript_id": "NM_000138.4",
+      "genome_build": "GRCh38",
+      "vrs_id": "ga4gh:VA.synthetic.000138_8051ga",
+      "hgvs_normalize_source": "recorded_fixture"
+    },
+    {
+      "canonical_hgvs": "NM_004333.2:c.1799T>A",
+      "inputs": [
+        "NM_004333.2:c.1799T>A",
+        "NM_004333.2:c.1799t>a"
+      ],
+      "transcript_id": "NM_004333.2",
+      "genome_build": "GRCh38",
+      "vrs_id": "ga4gh:VA.synthetic.004333_1799ta",
+      "hgvs_normalize_source": "recorded_fixture"
+    }
+  ]
+}

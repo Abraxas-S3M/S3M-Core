@@ -13,7 +13,13 @@ from jsonschema import Draft202012Validator
 from src.medical.flags import medx_inference_enabled
 from src.medical.model_gateway.audit_store import MedxModelGatewayAuditStore, prompt_digest
 from src.medical.model_gateway.cost_ledger import MedxModelGatewayCostLedger
-from src.medical.model_gateway.models import GatewayRequest, GatewayResponse, ProviderKind, TokenUsage
+from src.medical.model_gateway.models import (
+    DataClassification,
+    GatewayRequest,
+    GatewayResponse,
+    ProviderKind,
+    TokenUsage,
+)
 from src.medical.model_gateway.policy import EgressPolicy, estimate_cost_usd, load_egress_policy
 from src.medical.model_gateway.providers.base import Provider
 from src.medical.model_gateway.providers.s3m_internal import S3MInternalProvider
@@ -149,6 +155,20 @@ class MedxModelGateway:
             )
 
         provider_cfg, model_id, impl = selected
+        if (
+            provider_cfg.kind == ProviderKind.EXTERNAL_API
+            and request.data_classification == DataClassification.DEIDENTIFIED
+        ):
+            from src.medical.model_gateway.deid_attestation import verify_deidentification_attestation
+
+            attestation_deny = verify_deidentification_attestation(request)
+            if attestation_deny:
+                return self._blocked(
+                    request,
+                    attestation_deny,
+                    provider_id=provider_cfg.provider_id,
+                    model_id=model_id,
+                )
         pricing = provider_cfg.models[model_id]
         start = time.perf_counter()
         result = impl.invoke(request, model_id=model_id, deadline_ms=request.deadline_ms)

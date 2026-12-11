@@ -1,0 +1,26 @@
+template_key: copd
+version: 1
+approver_id: clinician-synthetic-pulmonary
+approved_at: "2026-01-15T00:00:00+00:00"
+condition_label: COPD action plan (synthetic)
+goals:
+  - id: symptom-control
+    description: Reduce exacerbation risk using team action zones
+    measure_code: "59408-5"
+    target_value: "SpO2 and symptom diary per pulmonary protocol"
+    lifecycle_status: active
+tasks:
+  - id: inhaler-schedule
+    title: Controller inhaler reminder
+    schedule:
+      reminder_kind: medication
+      template_key: medication_dose
+      rrule: "FREQ=DAILY;BYHOUR=8"
+      channels: [in_app]
+  - id: pulse-ox
+    title: Pulse oximetry spot check
+    schedule:
+      reminder_kind: reading
+      template_key: rpm_reading
+      rrule: "FREQ=DAILY;BYHOUR=18"
+      channels: [in_app]

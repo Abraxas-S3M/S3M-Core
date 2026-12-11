@@ -1,0 +1,5 @@
+{
+  "deid.draft_notice": "DRAFT — clinician review required. Automated de-identification is not guaranteed complete; expert determination is required before real-data use.",
+  "deid.residual_failed": "Residual identifier risk check failed — output withheld.",
+  "deid.health.banner": "Synthetic de-identification service (MX-06)."
+}

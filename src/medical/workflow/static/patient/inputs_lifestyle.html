@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MEDX — Lifestyle (Synthetic)</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <h1>Lifestyle</h1>
+      <p><a href="index.html">← Companion home</a></p>
+      <p class="patient-banner">DRAFT — clinician review required</p>
+    </header>
+    <main>
+      <form id="life-form">
+        <label>Steps today</label>
+        <input id="steps" type="number" value="4500" />
+        <label>When</label>
+        <input id="measured-at" type="datetime-local" required />
+        <button type="submit">Save activity</button>
+      </form>
+      <pre id="result"></pre>
+    </main>
+    <script src="inputs_lifestyle.js"></script>
+  </body>
+</html>

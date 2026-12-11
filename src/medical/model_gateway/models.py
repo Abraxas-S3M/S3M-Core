@@ -44,6 +44,7 @@ class GatewayRequest(BaseModel):
     deadline_ms: int = Field(default=30_000, ge=100, le=600_000)
     evidence_refs: List[str] = Field(default_factory=list)
     deidentification_attestation_id: Optional[str] = Field(default=None, max_length=256)
+    deidentified_payload_sha256: Optional[str] = Field(default=None, min_length=64, max_length=64)
     preferred_engine_id: Optional[str] = Field(default=None, max_length=128)
     execution_gate_preapproved: bool = False
 

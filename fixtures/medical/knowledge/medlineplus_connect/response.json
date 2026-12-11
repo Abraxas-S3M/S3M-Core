@@ -1,0 +1,11 @@
+{
+  "feed": {
+    "entry": [
+      {
+        "id": "topic-synthetic-1",
+        "title": {"$t": "Synthetic patient education topic"},
+        "link": {"href": "https://medlineplus.gov/synthetic.html"}
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+# DDIL bandwidth scheduling — lower sort_key egress first (MX-29).
+draft_notice: "DRAFT — clinician review required"
+priority_classes:
+  critical:
+    sort_key: 0
+    description: Critical alerts and unstable vitals summaries
+  high:
+    sort_key: 1
+    description: Time-sensitive care coordination updates
+  routine:
+    sort_key: 2
+    description: Standard clinical fact append stream
+  bulk:
+    sort_key: 3
+    description: Deferred reference attachments and archives
+chunking:
+  default_max_chunk_bytes: 4096
+  resumable: true

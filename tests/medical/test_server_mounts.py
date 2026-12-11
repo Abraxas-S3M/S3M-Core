@@ -10,7 +10,6 @@ import pytest
 from fastapi import APIRouter
 from fastapi.routing import APIRoute
 
-import src.api.server as server_module
 from src.api.server import app
 from src.medical.workflow.demo_app import create_medx_demo_app
 from tests.medical.test_wiring_audit import (
@@ -43,8 +42,15 @@ def test_medical_router_has_route_on_production_or_demo_app(name: str, router: A
 
 
 def test_model_gateway_router_imported_on_server_module() -> None:
-    assert server_module.model_gateway_router is not None, (
-        "model_gateway_router was not imported on server"
+    from src.api.medical_router_registry import discover_medical_routers
+
+    gateways = [
+        item
+        for item in discover_medical_routers()
+        if item.ok and item.module == "medical_model_gateway_routes"
+    ]
+    assert gateways and gateways[0].router is not None, (
+        "medical_model_gateway_routes must export router for main-server mounting"
     )
 
 

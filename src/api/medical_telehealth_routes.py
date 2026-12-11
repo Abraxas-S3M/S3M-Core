@@ -5,17 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from src.medical.platform_hooks import grant_consent, require_consent, t
 from src.medical.telehealth.models import VisitType
-from src.medical.telehealth.service import (
-    RecordingConsentError,
-    TelehealthService,
-    get_telehealth_service,
-)
+from src.medical.telehealth.errors import RecordingConsentError
+from src.medical.telehealth.service import TelehealthService, get_telehealth_service
 from src.medical.telehealth.visits import VisitLifecycleError
 
 router = APIRouter(prefix="/telehealth", tags=["MEDX Telehealth"])
@@ -61,6 +58,14 @@ class ComplianceCheckRequest(BaseModel):
 class SignOffRequest(BaseModel):
     clinician_id: str = Field(..., min_length=1, max_length=128)
     locale: str = "en"
+
+
+class VisitNoteEditRequest(BaseModel):
+    edits: Dict[str, str] = Field(default_factory=dict)
+
+
+class VisitNoteSignOffRequest(BaseModel):
+    clinician_id: str = Field(..., min_length=1, max_length=128)
 
 
 def _svc() -> TelehealthService:
@@ -109,6 +114,62 @@ async def issue_join_token(visit_id: str, body: JoinTokenRequest) -> Dict[str, A
         "expires_at": token.expires_at,
         "ttl_seconds": token.ttl_seconds,
     }
+
+
+@router.post("/visits/{visit_id}/ambient/transcribe")
+async def ambient_transcribe_and_draft(
+    visit_id: str,
+    tenant_id: str,
+    patient_id: str,
+    speaker_labels: bool = False,
+    retention_seconds: int = 0,
+    audio: UploadFile = File(...),
+) -> Dict[str, Any]:
+    """Local transcription + cited SOAP draft; recording consent enforced in service layer."""
+    payload = await audio.read()
+    if len(payload) > 32 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="audio_too_large")
+    try:
+        return _svc().ambient_transcribe_and_draft(
+            visit_id,
+            payload,
+            tenant_id=tenant_id,
+            patient_id=patient_id,
+            speaker_labels=speaker_labels,
+            retention_seconds=retention_seconds,
+        )
+    except RecordingConsentError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/visits/{visit_id}/ambient/note")
+async def get_ambient_visit_note(visit_id: str) -> Dict[str, Any]:
+    note = _svc()._visit_notes.get(visit_id)  # noqa: SLF001
+    if note is None:
+        raise HTTPException(status_code=404, detail="visit_note_not_found")
+    return note.model_dump()
+
+
+@router.post("/visits/{visit_id}/ambient/note/edit")
+async def edit_ambient_visit_note(visit_id: str, body: VisitNoteEditRequest) -> Dict[str, Any]:
+    try:
+        note = _svc()._visit_notes.apply_clinician_edits(visit_id, body.edits)  # noqa: SLF001
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return note.model_dump()
+
+
+@router.post("/visits/{visit_id}/ambient/note/sign-off")
+async def sign_off_ambient_visit_note(visit_id: str, body: VisitNoteSignOffRequest) -> Dict[str, Any]:
+    try:
+        note = _svc()._visit_notes.clinician_sign_off(  # noqa: SLF001
+            visit_id, clinician_id=body.clinician_id
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return note.model_dump()
 
 
 @router.post("/visits/{visit_id}/recording/start")

@@ -1,0 +1,26 @@
+template_key: type_2_diabetes
+version: 1
+approver_id: clinician-synthetic-endocrine
+approved_at: "2026-01-15T00:00:00+00:00"
+condition_label: Type 2 diabetes self-management (synthetic)
+goals:
+  - id: a1c-goal
+    description: Progress toward individualized A1c goal with care team
+    measure_code: "4548-4"
+    target_value: "Per team target — not a automated decision"
+    lifecycle_status: active
+tasks:
+  - id: glucose-log
+    title: Log blood glucose per team schedule
+    schedule:
+      reminder_kind: reading
+      template_key: rpm_reading
+      rrule: "FREQ=DAILY;BYHOUR=7"
+      channels: [in_app]
+  - id: foot-check
+    title: Weekly foot inspection reminder
+    schedule:
+      reminder_kind: screening
+      template_key: medication_dose
+      rrule: "FREQ=WEEKLY;BYDAY=SU"
+      channels: [in_app]

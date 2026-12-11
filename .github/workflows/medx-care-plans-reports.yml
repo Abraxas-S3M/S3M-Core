@@ -1,0 +1,40 @@
+name: MEDX Care Plans and Reports
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/care_plans/**"
+      - "src/medical/reports/**"
+      - "src/api/medical_care_plans_routes.py"
+      - "src/api/medical_reports_routes.py"
+      - "tests/medical/care_plans/**"
+      - "tests/medical/reports/**"
+      - "configs/medical/care_plan_templates/**"
+      - "configs/medical/i18n/care_plans.*.json"
+      - "configs/medical/i18n/reports.*.json"
+      - ".github/workflows/medx-care-plans-reports.yml"
+  workflow_dispatch:
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  care-plans-reports-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt
+          pip install -r requirements-api.txt
+          pip install pytest ruff
+      - name: Ruff
+        run: ruff check src/medical/care_plans src/medical/reports tests/medical/care_plans tests/medical/reports src/api/medical_care_plans_routes.py src/api/medical_reports_routes.py
+      - name: Pytest MX-13
+        run: python -m pytest tests/medical/care_plans tests/medical/reports -q

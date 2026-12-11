@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
+
+SOAPSectionName = Literal["subjective", "objective", "assessment", "plan"]
 
 
 class VisitType(str, Enum):
@@ -95,6 +97,49 @@ class AfterVisitSummaryDraft(BaseModel):
     signed_off_by: Optional[str] = None
     signed_off_at: Optional[str] = None
     released_at: Optional[str] = None
+
+
+class TranscriptSpan(BaseModel):
+    """Time-bounded slice of visit audio — cited by ambient SOAP drafts for auditability."""
+
+    span_id: str = Field(..., min_length=1, max_length=64)
+    start_ms: int = Field(..., ge=0)
+    end_ms: int = Field(..., ge=0)
+    text: str = Field(..., min_length=1, max_length=16_384)
+    speaker: Optional[str] = Field(default=None, max_length=64)
+
+
+class VisitTranscript(BaseModel):
+    visit_id: str
+    full_text: str
+    spans: List[TranscriptSpan] = Field(default_factory=list)
+    created_at: str
+    audio_retained: bool = False
+    audio_deleted_at: Optional[str] = None
+
+
+class CitedStatement(BaseModel):
+    text: str = Field(..., min_length=1, max_length=4096)
+    transcript_span_ids: List[str] = Field(default_factory=list)
+    evidence_fact_refs: List[str] = Field(default_factory=list)
+
+
+class SoapSection(BaseModel):
+    section: SOAPSectionName
+    statements: List[CitedStatement] = Field(default_factory=list)
+
+
+class VisitNoteDraft(BaseModel):
+    """SOAP visit note draft — every retained statement must cite transcript or Evidence Twin facts."""
+
+    visit_id: str
+    label: str = "DRAFT — clinician review required"
+    sections: List[SoapSection] = Field(default_factory=list)
+    inference_used: bool = False
+    clinician_edits: Dict[SOAPSectionName, str] = Field(default_factory=dict)
+    clinician_signed_off: bool = False
+    signed_off_by: Optional[str] = None
+    signed_off_at: Optional[str] = None
 
 
 def utc_now_iso() -> str:

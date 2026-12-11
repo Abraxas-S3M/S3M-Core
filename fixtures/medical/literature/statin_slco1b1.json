@@ -1,0 +1,43 @@
+{
+  "pubmed": {
+    "records": [
+      {
+        "ref_id": "PMID:30000001",
+        "title": "SLCO1B1 genotype and statin-associated myopathy risk",
+        "abstract": "Randomized clinical trial. n=842 participants with SLCO1B1 variant carriers showed higher myopathy rates on simvastatin. Relative risk=2.3 for variant carriers.",
+        "publication_types": ["Journal Article", "Randomized Controlled Trial"],
+        "mesh_terms": ["SLCO1B1 protein, human", "Hydroxymethylglutaryl-CoA Reductase Inhibitors"]
+      },
+      {
+        "ref_id": "PMID:30000002",
+        "title": "Meta-analysis of statin pharmacogenomics",
+        "abstract": "Meta-analysis of randomized trials. n=5100 combined participants. Heterogeneity I-squared 22 percent.",
+        "publication_types": ["Meta-Analysis"],
+        "mesh_terms": ["Pharmacogenomic Testing", "Simvastatin"]
+      }
+    ]
+  },
+  "clinicaltrials": {
+    "records": [
+      {
+        "ref_id": "NCT:00001111",
+        "title": "Pharmacogenomic statin safety cohort",
+        "abstract": "Observational cohort of statin initiators with SLCO1B1 genotyping.",
+        "publication_types": ["Clinical Trial"],
+        "mesh_terms": ["Cohort Studies"]
+      }
+    ]
+  },
+  "dailymed": {
+    "records": [
+      {
+        "ref_id": "SetID:abc111",
+        "title": "Simvastatin tablet label — warnings",
+        "abstract": "Muscle symptoms: counsel patients on myopathy risk; consider genotype-guided dosing in research settings only.",
+        "section": "Warnings",
+        "publication_types": [],
+        "mesh_terms": []
+      }
+    ]
+  }
+}

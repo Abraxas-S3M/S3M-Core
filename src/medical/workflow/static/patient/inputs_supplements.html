@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MEDX — Supplements (Synthetic)</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <h1>Supplements</h1>
+      <p><a href="index.html">← Companion home</a></p>
+      <p class="patient-banner">DRAFT — clinician review required</p>
+    </header>
+    <main>
+      <form id="supp-form">
+        <label>DSLD product id</label>
+        <input id="dsld" value="dsld-syn-1001" />
+        <label>Botanical free text</label>
+        <input id="botanical" placeholder="ashwagandha turmeric" />
+        <label>When</label>
+        <input id="measured-at" type="datetime-local" required />
+        <button type="submit">Save</button>
+      </form>
+      <pre id="result"></pre>
+    </main>
+    <script src="inputs_supplements.js"></script>
+  </body>
+</html>

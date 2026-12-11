@@ -34,6 +34,7 @@ from src.api.medical_identity_routes import identity_router
 from src.api.medical_pilot_routes import pilot_router
 from src.api.medical_silent_pilot_routes import silent_pilot_router
 from src.api.medical_imaging_operational_routes import operational_router
+from src.api.medical_imaging_interop_routes import imaging_interop_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
 from src.api.medical_care_episode_routes import care_episode_router
 from src.api.medical_rpm_routes import rpm_router
@@ -129,6 +130,7 @@ workflow_router.include_router(patient_companion_router)
 workflow_router.include_router(pilot_router)
 workflow_router.include_router(silent_pilot_router)
 workflow_router.include_router(operational_router)
+workflow_router.include_router(imaging_interop_router)
 workflow_router.include_router(identity_router)
 workflow_router.include_router(rpm_router)
 workflow_router.include_router(telehealth_router)

@@ -19,10 +19,20 @@ _API_DIR = Path(__file__).resolve().parent
 _MAIN_SERVER_MODULES = frozenset(
     {
         "medical_crypto_routes",
+        "medical_knowledge_routes",
+        "medical_interactions_routes",
         "medical_model_gateway_routes",
         "medical_system_routes",
+        "medical_literature_routes",
     }
 )
+
+
+# Routers whose prefix is absolute under this namespace are mounted on the main app automatically,
+# so a new domain (scripts/medical/new_domain.py uses prefix "/api/medical/<name>") needs no edit to
+# this file, src/api/medical_routes.py or src/api/server.py. Never nest such a router under
+# `medical_router` (prefix /api/medx): that produces doubled paths like /api/medx/api/medical/...
+AUTO_MOUNT_PREFIX = "/api/medical/"
 
 
 @dataclass(frozen=True)
@@ -36,6 +46,14 @@ class MedicalRouterDiscovery:
     @property
     def ok(self) -> bool:
         return self.import_error is None and self.router is not None
+
+
+def is_main_server_router(item: "MedicalRouterDiscovery") -> bool:
+    """True when the router is mounted directly on the main API app."""
+    if item.module in _MAIN_SERVER_MODULES:
+        return True
+    prefix = getattr(item.router, "prefix", "") or ""
+    return prefix.startswith(AUTO_MOUNT_PREFIX)
 
 
 def discover_medical_routers() -> List[MedicalRouterDiscovery]:
@@ -91,11 +109,21 @@ def iter_http_paths(router: APIRouter) -> Set[str]:
 
 def mount_medical_routers(app: FastAPI) -> None:
     """Mount MEDX healthcare routers on the main API app with one call."""
+    import sys
+
+    from src.api.medical_model_gateway_routes import model_gateway_router
     from src.api.medical_routes import medical_router
+
+    server_module = sys.modules.get("src.api.server")
+    if server_module is not None:
+        setattr(server_module, "model_gateway_router", model_gateway_router)
+    server_mod = sys.modules.get("src.api.server")
+    if server_mod is not None:
+        server_mod.model_gateway_router = model_gateway_router
 
     app.include_router(medical_router, tags=["MEDX Healthcare"])
     for item in discover_medical_routers():
-        if not item.ok or item.module not in _MAIN_SERVER_MODULES:
+        if not item.ok or not is_main_server_router(item):
             continue
         assert item.router is not None
         tags = list(item.router.tags or [])

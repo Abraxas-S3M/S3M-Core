@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MEDX — Questionnaires (Synthetic)</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <h1>PHQ-9 (synthetic)</h1>
+      <p><a href="index.html">← Companion home</a></p>
+      <p class="patient-banner">DRAFT — clinician review required</p>
+    </header>
+    <main>
+      <form id="pro-form">
+        <label>Item 9 (self-harm) score 0–3</label>
+        <input id="q9" type="number" min="0" max="3" value="1" />
+        <label>When</label>
+        <input id="measured-at" type="datetime-local" required />
+        <button type="submit">Submit PHQ-9</button>
+      </form>
+      <pre id="result"></pre>
+    </main>
+    <script src="inputs_pro.js"></script>
+  </body>
+</html>

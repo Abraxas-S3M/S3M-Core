@@ -10,6 +10,9 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from src.cortex.immunity.federated import (
     CLASSES,
@@ -28,12 +31,24 @@ pytestmark = pytest.mark.cortex
 K = len(CLASSES)
 
 
+def _deterministic_tenant_key(tenant_id: str) -> X25519PrivateKey:
+    """Fixed keys so pairwise masks are reproducible in CI (live tenants use random keys)."""
+    material = HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=b"s3m-collective-immunity-test",
+        info=tenant_id.encode(),
+    ).derive(b"mask-statistics")
+    return X25519PrivateKey.from_private_bytes(material)
+
+
 def _tenants(n=5, per_class=6, seed=0):
     rng = np.random.default_rng(seed)
     out = []
     for i in range(n):
+        tid = f"t{i}"
         incs = [Incident(c, bool(rng.random() < 0.3)) for c in CLASSES for _ in range(per_class)]
-        out.append(Tenant(f"t{i}", incidents=incs))
+        out.append(Tenant(tid, incidents=incs, key=_deterministic_tenant_key(tid)))
     return out
 
 

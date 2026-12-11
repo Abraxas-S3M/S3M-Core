@@ -13,6 +13,7 @@ from src.medical.genomics.comparison_engine import (
 from src.medical.genomics.comparison_policy import GenomicsComparisonPolicy, WatchOutcomeKind
 from src.medical.genomics.evidence_foundation.fixtures import load_release_fixture
 from src.medical.genomics.evidence_foundation.models import CuratedEvidenceRelease, LabVariantInterpretation
+from src.medical.genomics.evidence_history import LivingGenomeEvidenceHistory, attach_to_watch_ingest
 from src.medical.genomics.review_bridge import GenomicsReviewBridge
 from src.medical.genomics import store as genomics_store
 from src.medical.workflow.db import get_medx_workflow_connection
@@ -29,6 +30,7 @@ class GenomicReinterpretationWatchService:
     ) -> None:
         self._policy = policy or GenomicsComparisonPolicy.load()
         self._bridge = GenomicsReviewBridge(self._policy)
+        self._evidence_history = LivingGenomeEvidenceHistory()
 
     def _lab_index(self, conn) -> Dict[str, LabVariantInterpretation]:
         raw = genomics_store.fetch_lab_findings(conn)
@@ -236,6 +238,18 @@ class GenomicReinterpretationWatchService:
 
             genomics_store.insert_dedup(conn, dedup_key=dedup_key, outcome_id=outcome_id, review_item_id=review_item_id)
 
+        reinterpretation_events = self._evidence_history.record_release(
+            conn,
+            release=release,
+            receipt_id=receipt_id,
+        )
+        attach_to_watch_ingest(
+            self,
+            release=release,
+            receipt_id=receipt_id,
+            reinterpretation_events=reinterpretation_events,
+        )
+
         conn.commit()
         return {
             "status": "ingested",
@@ -246,6 +260,7 @@ class GenomicReinterpretationWatchService:
             "outcomes": outcomes,
             "review_items_created": review_created,
             "mapping_reviews": mapping_reviews,
+            "reinterpretation_events": [e.to_dict() for e in reinterpretation_events],
         }
 
     @staticmethod
