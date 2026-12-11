@@ -1,0 +1,10 @@
+{
+  "rpm_panel_title": "Remote monitoring",
+  "rpm_draft_banner": "DRAFT — clinician review required",
+  "rpm_trend_heading": "Trend vs personal band",
+  "rpm_alerts_heading": "Active alerts",
+  "rpm_billing_heading": "Billing documentation counters",
+  "rpm_devices_heading": "Connected devices",
+  "rpm_no_alerts": "No open RPM alerts",
+  "rpm_insufficient_baseline": "Building personal baseline — alerts paused"
+}

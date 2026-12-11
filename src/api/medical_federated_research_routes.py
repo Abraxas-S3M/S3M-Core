@@ -133,3 +133,5 @@ async def run_audit(run_id: str) -> Dict[str, Any]:
     _ensure_api_enabled()
     coord: FederatedResearchCoordinator = _demo_stack()["coordinator"]
     return coord.persisted_data_audit(run_id)
+# MX-03 convention export
+router = research_router

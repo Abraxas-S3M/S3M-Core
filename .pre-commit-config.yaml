@@ -6,3 +6,25 @@ repos:
         entry: python formal/roe/roe_model_checker.py
         language: system
         pass_filenames: false
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+  - repo: local
+    hooks:
+      - id: medx-reject-runtime-artifacts
+        name: reject SQLite DB and data/medical runtime paths
+        entry: python scripts/dev/precommit_reject_runtime_artifacts.py
+        language: system
+        types: [file]
+      - id: ruff-medical
+        name: ruff (src/medical)
+        entry: ruff check
+        language: system
+        files: ^src/medical/.*\.py$

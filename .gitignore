@@ -1,6 +1,10 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+data/**/*.db
+*.db-shm
+*.db-wal
+*.sqlite*
 data/integrations/geoint-merged/
 
 # Cloud deployment secrets

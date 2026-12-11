@@ -247,3 +247,5 @@ async def export_research_run(
         raise HTTPException(status_code=404, detail="run not found") from exc
     except ResearchAuthorizationError as exc:
         raise _auth_error(exc) from exc
+# MX-03 convention export
+router = research_router

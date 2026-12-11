@@ -134,3 +134,5 @@ async def care_episode_timeline_revoked_radiology(
     return get_care_episode_service().timeline(
         DEMO06_IMAGING_EPISODE_ID, denied_sources=denied
     )
+# MX-03 convention export
+router = care_episode_router

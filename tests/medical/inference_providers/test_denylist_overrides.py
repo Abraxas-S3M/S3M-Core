@@ -13,7 +13,7 @@ from src.medical.inference_providers.registry import MedxInferenceProviderRegist
 from src.medical.inference_providers.transport import HttpRequest, HttpResponse
 
 _REPO = Path(__file__).resolve().parents[3]
-_CATALOG = _REPO / "configs" / "medical" / "medx_inference_providers.yaml"
+_CATALOG = _REPO / "configs" / "medical" / "medx_model_gateway.yaml"
 
 
 def _noop_transport(request: HttpRequest) -> HttpResponse:
@@ -56,11 +56,12 @@ def test_denylist_not_cleared_by_tenant_overlay(tmp_path: Path) -> None:
 
 
 def test_enabled_true_in_shipped_yaml_still_blocked_when_denylisted() -> None:
-    raw = yaml.safe_load(_CATALOG.read_text(encoding="utf-8"))
-    raw["providers"]["deepseek"]["enabled"] = True
     from src.medical.inference_providers.catalog import validate_catalog_document, MedxProviderCatalog
+    from src.medical.model_gateway.catalog import legacy_catalog_document
 
-    patched = validate_catalog_document(raw)
+    legacy = legacy_catalog_document().model_dump(mode="python")
+    legacy["providers"]["deepseek"]["enabled"] = True
+    patched = validate_catalog_document({"version": 1, "domain": "medx", "providers": legacy["providers"]})
     catalog = MedxProviderCatalog(document=patched, source_path=_CATALOG)
     assert catalog.get("deepseek").enabled is True
     registry = MedxInferenceProviderRegistry(catalog, transport=_noop_transport)

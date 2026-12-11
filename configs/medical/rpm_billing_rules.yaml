@@ -1,0 +1,39 @@
+# RPM billing documentation support only — no claim submission (synthetic).
+version: rpm_billing_rules_v1
+effective_from: "2026-01-01T00:00:00+00:00"
+note: "Counters for clinician documentation; payer rules vary by contract."
+codes:
+  "99453":
+    display: Device supply with setup / patient education
+    kind: setup_once_per_episode
+  "99454":
+    display: Device supply — readings transmitted (16+ days / 30-day period)
+    kind: reading_days
+    min_reading_days: 16
+    period_days: 30
+  "99445":
+  # 2026 short-duration reading-day code (synthetic effective dating in rules engine).
+    display: Device supply — readings transmitted (2–15 days / 30-day period)
+    kind: reading_days_short
+    min_reading_days: 2
+    max_reading_days: 15
+    period_days: 30
+    effective_from: "2026-01-01T00:00:00+00:00"
+  "99457":
+    display: Treatment management — first 20 minutes / calendar month
+    kind: management_minutes
+    min_minutes: 20
+    period: calendar_month
+  "99458":
+    display: Treatment management — additional 20 minutes / calendar month
+    kind: management_minutes_increment
+    minute_block: 20
+    requires_code: "99457"
+    period: calendar_month
+  "99470":
+    display: Treatment management — short duration (10–19 minutes / calendar month)
+    kind: management_minutes_short
+    min_minutes: 10
+    max_minutes: 19
+    period: calendar_month
+    effective_from: "2026-01-01T00:00:00+00:00"

@@ -15,8 +15,8 @@ _ENGINES_PATH = _REPO / "configs" / "medical" / "medx_engines.yaml"
 _FHIR_BACKEND_PATH = _REPO / "configs" / "medical" / "medx_fhir_backend.yaml"
 _UPSTREAM_AUDITS_PATH = _REPO / "configs" / "medical" / "medx_upstream_audits.yaml"
 _TASK_ROUTER_PATH = _REPO / "configs" / "medical" / "medx_task_router.yaml"
-_INFERENCE_PROVIDERS_PATH = _REPO / "configs" / "medical" / "medx_inference_providers.yaml"
 _MODEL_ROUTING_PATH = _REPO / "configs" / "medical" / "medx_model_routing.yaml"
+_GATEWAY_CATALOG_PATH = _REPO / "configs" / "medical" / "medx_model_gateway.yaml"
 _MG06_EVAL_PATH = _REPO / "configs" / "medical" / "medx_model_gateway_eval_mg06.yaml"
 
 
@@ -44,8 +44,10 @@ def load_engines_config() -> Dict[str, Any]:
 
 @lru_cache(maxsize=1)
 def load_inference_providers_config() -> Dict[str, Any]:
-    """Raw MEDX inference provider catalog (validated at use sites via inference_providers.catalog)."""
-    return _load_yaml(_INFERENCE_PROVIDERS_PATH)
+    """Raw MEDX provider catalog excerpt from medx_model_gateway.yaml."""
+    doc = _load_yaml(_GATEWAY_CATALOG_PATH)
+    providers = doc.get("providers") or {}
+    return {"version": 1, "domain": "medx", "providers": providers if isinstance(providers, dict) else {}}
 
 
 @lru_cache(maxsize=1)

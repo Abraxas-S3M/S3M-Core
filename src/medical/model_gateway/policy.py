@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional
 
 import yaml
 
@@ -48,6 +48,9 @@ class ProviderConfig:
     connect_timeout_seconds: float = 10.0
     read_timeout_seconds: float = 120.0
     supports_json_schema: bool = True
+    adapter: str = ""
+    catalog_id: str = ""
+    connection: Dict[str, Any] = field(default_factory=dict)
 
     def default_model_id(self) -> Optional[str]:
         if not self.models:
@@ -239,6 +242,9 @@ def _parse_provider(provider_id: str, raw: Mapping[str, Any]) -> ProviderConfig:
         connect_timeout_seconds=float(raw.get("connect_timeout_seconds") or 10.0),
         read_timeout_seconds=float(raw.get("read_timeout_seconds") or 120.0),
         supports_json_schema=bool(raw.get("supports_json_schema", True)),
+        adapter=str(raw.get("adapter") or ""),
+        catalog_id=str(raw.get("catalog_id") or ""),
+        connection=dict(raw.get("connection") or {}) if isinstance(raw.get("connection"), dict) else {},
     )
 
 
@@ -261,6 +267,9 @@ def load_egress_policy(path: Optional[Path] = None) -> EgressPolicy:
             egress_allowed_hosts=frozenset(),
         )
     doc: Dict[str, Any] = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+    from src.medical.model_gateway.catalog import assert_no_duplicate_provider_ids_across_files
+
+    assert_no_duplicate_provider_ids_across_files(gateway_doc=doc)
     hosts = {str(h).strip().lower() for h in (doc.get("egress_allowed_hosts") or []) if str(h).strip()}
     providers: Dict[str, ProviderConfig] = {}
     for pid, pdata in (doc.get("providers") or {}).items():
