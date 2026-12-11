@@ -215,11 +215,15 @@ except Exception:
     quad_engine_router = None
 try:
     from src.api.medical_routes import medical_router
-except Exception:
+except Exception as exc:
+    logging.getLogger(__name__).warning("MEDX router import failed (medical_routes): %s", exc)
     medical_router = None
 try:
     from src.api.medical_model_gateway_routes import model_gateway_router
-except Exception:
+except Exception as exc:
+    logging.getLogger(__name__).warning(
+        "MEDX router import failed (medical_model_gateway_routes): %s", exc
+    )
     model_gateway_router = None
 try:
     from src.edge_runtime.bootstrap import get_edge_runtime

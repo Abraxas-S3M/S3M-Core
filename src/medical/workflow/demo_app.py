@@ -19,6 +19,8 @@ from src.medical.workflow import dependencies as medx_workflow_dependencies
 
 def create_medx_demo_app() -> FastAPI:
     """MEDX-only app: enables workflow flag by default and mounts the synthetic web surface."""
+    from src.api.medical_model_gateway_routes import model_gateway_router
+
     os.environ.setdefault("S3M_MEDX_API_ENABLED", "true")
     os.environ.setdefault("S3M_MEDX_WORKFLOW_ENABLED", "true")
     os.environ.setdefault("S3M_MEDX_INFERENCE_ENABLED", "false")
