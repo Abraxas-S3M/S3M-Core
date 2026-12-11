@@ -1,0 +1,19 @@
+module: precision
+purpose: >
+  Evidence-summary treatment route scoring (R3) with safety gates first, governance-controlled
+  dimension weights, and N-of-1 outcome learning (R6) for personal fit — draft outputs only.
+users: [prescribing_clinician, clinical_pharmacist, integrative_medicine_clinician]
+population: Synthetic multi-domain treatment option lists in demo workflows.
+outputs:
+  - Ranked route scores with ceilings, confidence intervals, and clinician-review explanations
+  - Recorded weights version and inputs hash for audit
+prohibited_actions:
+  - Automated order placement or dose changes
+  - Patient-facing treatment decisions without human approval
+  - Applying federated research aggregates directly to bedside scores
+device_rationale: >
+  Non-device clinical decision support design — presents basis for independent clinician review
+  until regulatory classification (MX-33) is decided.
+intended_use: evidence summary (non-device CDS design)
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
