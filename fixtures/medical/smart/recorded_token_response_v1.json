@@ -1,0 +1,8 @@
+{
+  "access_token": "SYNTHETIC_ACCESS_TOKEN_V1",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "scope": "launch patient/*.rs user/*.rs openid fhirUser",
+  "patient": "Patient/synthetic-smart-01",
+  "id_token": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJzeW50aGV0aWMtY2xpbmljaWFuIn0."
+}

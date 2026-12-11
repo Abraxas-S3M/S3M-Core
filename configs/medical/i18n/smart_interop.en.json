@@ -1,0 +1,9 @@
+{
+  "health.banner": "SMART + CDS interoperability — DRAFT — clinician review required",
+  "cds.patient_view.banner": "DRAFT — clinician review required",
+  "cds.patient_view.summary": "MEDX follow-up obligations and RPM exceptions (draft summary)",
+  "cds.medication.banner": "DRAFT — clinician review required",
+  "cds.suggest.review_pgx": "Review PGx-guided alternative (clinician decision)",
+  "cds.suggest.alt_medication": "Consider alternative therapy — clinician decision",
+  "cds.link.precision_app": "Open Precision Engine SMART app"
+}

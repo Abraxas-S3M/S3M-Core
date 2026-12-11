@@ -20,6 +20,7 @@ from src.medical.workflow.hospital_launch.constants import DEFAULT_FHIR_ISS, SYN
 from src.medical.workflow.hospital_launch.models import VerifiedLaunchContext
 from src.medical.workflow.hospital_launch.principal import principal_from_launch_context
 from src.medical.workflow.hospital_launch.store import HospitalLaunchStore
+from src.medical.smart_interop.config import load_smart_interop_config
 
 _TRUSTED_SOURCE = "urn:medx:fixture:hospital-sim-local-01"
 
@@ -108,7 +109,11 @@ class HospitalLaunchService:
                 "synthetic_label": SYNTHETIC_LABEL,
                 "iss": ctx.iss,
                 "launch": launch_id,
-                "smart_scopes_simulated": ["launch", "launch/patient", "launch/encounter"],
+                "smart_scopes": str(
+                    (load_smart_interop_config().get("smart") or {}).get("scopes_ehr")
+                    or "launch patient/*.rs user/*.rs openid fhirUser"
+                ).split(),
+                "smart_pkce": True,
                 "workbench_launch_url": f"{workbench}?iss={ctx.iss}&launch={launch_id}",
                 "encounter_id": ctx.encounter_id,
                 "patient_id": ctx.patient_id,
@@ -124,7 +129,13 @@ class HospitalLaunchService:
         requested_scopes: Optional[str] = None,
     ) -> Dict[str, str]:
         """Simulated SMART authorization — returns one-time code, not an access token in the URL."""
-        del requested_scopes  # scopes validated implicitly via grants file
+        smart_scopes = str(
+            (load_smart_interop_config().get("smart") or {}).get("scopes_ehr") or ""
+        ).split()
+        if requested_scopes:
+            requested = {s for s in requested_scopes.replace(",", " ").split() if s}
+            if not requested.issubset(set(smart_scopes)):
+                raise HTTPException(status_code=400, detail="unsupported_smart_scope")
         ctx = self._store.get_pending_launch(launch_id)
         if ctx is None:
             raise HTTPException(status_code=400, detail="invalid_or_expired_launch")
