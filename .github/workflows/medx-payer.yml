@@ -1,0 +1,36 @@
+name: MEDX Payer (MX-26)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/payer/**"
+      - "src/api/medical_payer_routes.py"
+      - "tests/medical/payer/**"
+      - "fixtures/medical/payer/**"
+      - "configs/medical/i18n/payer.*.json"
+      - "docs/medical/intended_use/payer.yaml"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  payer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-api.txt
+          pip install pytest ruff httpx
+      - name: Ruff
+        run: ruff check src/medical/payer tests/medical/payer src/api/medical_payer_routes.py
+      - name: Pytest
+        run: python -m pytest tests/medical/payer -q

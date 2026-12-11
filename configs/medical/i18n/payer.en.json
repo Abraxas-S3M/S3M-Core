@@ -1,0 +1,8 @@
+{
+  "health.banner": "Prior-authorization documentation (US Da Vinci + KSA NPHIES) — DRAFT — clinician review required",
+  "crd.card.summary": "Coverage requirements documentation (synthetic payer stub)",
+  "dtr.populated": "Questionnaire populated from Patient Evidence Twin with citation-backed answers",
+  "pas.submitted": "PAS Claim bundle prepared for exchange — not an adjudication outcome",
+  "nphies.eligibility": "NPHIES eligibility message (synthetic sandbox)",
+  "safeguard.banner": "MEDX does not recommend or record adverse coverage determinations"
+}
