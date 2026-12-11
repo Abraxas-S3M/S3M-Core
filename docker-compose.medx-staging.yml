@@ -61,10 +61,10 @@ services:
       MEDPLUM_DATABASE_PORT: 5432
       MEDPLUM_DATABASE_DBNAME: medplum
       MEDPLUM_DATABASE_USERNAME: medplum
-      MEDPLUM_DATABASE_PASSWORD: medplum
+      MEDPLUM_DATABASE_PASSWORD: medplum  # pragma: allowlist secret
       MEDPLUM_REDIS_HOST: medx-staging-redis
       MEDPLUM_REDIS_PORT: 6379
-      MEDPLUM_REDIS_PASSWORD: medplum
+      MEDPLUM_REDIS_PASSWORD: medplum  # pragma: allowlist secret
       MEDPLUM_BINARY_STORAGE: file:./binary/
       MEDPLUM_MAX_JSON_SIZE: 1mb
       MEDPLUM_MAX_BATCH_SIZE: 50mb
