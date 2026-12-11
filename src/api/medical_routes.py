@@ -34,6 +34,7 @@ from src.api.medical_scheduling_routes import scheduling_router
 from src.api.medical_care_plans_routes import care_plans_router
 from src.api.medical_reports_routes import reports_router
 from src.api.medical_ddil_sync_routes import ddil_sync_router
+from src.api.medical_patient_inputs_routes import patient_inputs_router
 
 LOGGER = logging.getLogger(__name__)
 
@@ -49,6 +50,7 @@ medical_router.include_router(scheduling_router)
 medical_router.include_router(care_plans_router)
 medical_router.include_router(reports_router)
 medical_router.include_router(ddil_sync_router)
+medical_router.include_router(patient_inputs_router)
 
 
 def _ensure_api_enabled() -> None:

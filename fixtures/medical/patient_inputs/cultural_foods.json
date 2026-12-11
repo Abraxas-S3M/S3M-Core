@@ -1,0 +1,10 @@
+{
+  "foods": [
+    {"id": "gulf-kabsa", "region": "gulf", "name_en": "Kabsa", "name_ar": "كبسة", "tags": ["rice", "spiced"]},
+    {"id": "gulf-harees", "region": "gulf", "name_en": "Harees", "name_ar": "هريس", "tags": ["wheat", "slow_cooked"]},
+    {"id": "med-hummus", "region": "mediterranean", "name_en": "Hummus", "name_ar": "حمص", "tags": ["legume"]},
+    {"id": "med-tabouleh", "region": "mediterranean", "name_en": "Tabouleh", "name_ar": "تبولة", "tags": ["parsley", "bulgur"]},
+    {"id": "sa-dal", "region": "south_asian", "name_en": "Masoor dal", "name_ar": "دال مسور", "tags": ["lentil"]},
+    {"id": "sa-biryani", "region": "south_asian", "name_en": "Chicken biryani", "name_ar": "برياني دجاج", "tags": ["rice", "spiced"]}
+  ]
+}

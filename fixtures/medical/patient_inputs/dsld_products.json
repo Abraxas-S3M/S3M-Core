@@ -1,0 +1,9 @@
+{
+  "dsld-syn-1001": {
+    "product_id": "dsld-syn-1001",
+    "label": "SYNTHETIC — Vitamin D3 1000 IU",
+    "ingredients": [
+      {"name": "Cholecalciferol", "amount": "25 mcg"}
+    ]
+  }
+}
