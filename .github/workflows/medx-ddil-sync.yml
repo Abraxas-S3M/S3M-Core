@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install -r requirements-api.txt pytest ruff cryptography
+          pip install -r requirements-api.txt pytest ruff cryptography httpx
       - name: DDIL sync tests
         run: pytest tests/medical/ddil_sync tests/medical/crypto -q --tb=short -m "not slow and not browser"
       - name: Ruff
