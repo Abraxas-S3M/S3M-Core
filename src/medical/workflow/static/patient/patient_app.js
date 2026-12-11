@@ -176,7 +176,8 @@ function applyLocaleWording(item) {
   const req = item?.request || {};
   const wordings = req.locale_wordings || {};
   const locale = selectedLocale();
-  const text = wordings[locale] || req.patient_visible_wording || "";
+  const baseLocale = locale.split("-")[0];
+  const text = wordings[locale] || wordings[baseLocale] || req.patient_visible_wording || "";
   const el = document.getElementById("request-wording");
   if (el) {
     el.textContent = text;
@@ -243,6 +244,9 @@ document.getElementById("btn-apply-language").addEventListener("click", async ()
     await refreshMessages();
     const session = await api("/session");
     await loadInfoRequests(session.patient_id);
+    if (activeInfoRequest) {
+      applyLocaleWording({ request: activeInfoRequest });
+    }
     setStatus(uiStrings.status_ready || "Ready.", "state-ready");
   } catch (e) {
     setStatus(String(e.message || e), "state-restricted");

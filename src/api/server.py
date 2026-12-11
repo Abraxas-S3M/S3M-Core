@@ -219,6 +219,10 @@ except Exception as exc:
     logging.getLogger(__name__).warning("MEDX router registry import failed: %s", exc)
     mount_medical_routers = None
 try:
+    from src.api.medical_model_gateway_routes import model_gateway_router
+except Exception:
+    model_gateway_router = None
+try:
     from src.edge_runtime.bootstrap import get_edge_runtime
 except Exception:
     get_edge_runtime = lambda: None

@@ -18,6 +18,7 @@ _API_DIR = Path(__file__).resolve().parent
 # Routers included directly on the main API server (leaf modules use nested includes elsewhere).
 _MAIN_SERVER_MODULES = frozenset(
     {
+        "medical_crypto_routes",
         "medical_interactions_routes",
         "medical_model_gateway_routes",
         "medical_system_routes",

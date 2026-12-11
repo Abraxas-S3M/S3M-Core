@@ -1,13 +1,14 @@
-module_id: medx.consent_engine
-title: Patient consent and purpose-of-use enforcement
-intended_use: >
-  Synthetic MEDX demo only. Patients control sharing by recipient, data category,
-  purpose, and time window. Enforcement is deny-by-default behind platform require_consent.
-not_for:
-  - clinical_decision_making
-  - automated_care_delivery
-deployment_tiers:
-  - edge
-  - regional
-human_oversight: required
-synthetic_data_only: true
+module: consent_engine
+purpose: >
+  Synthetic MEDX consent and purpose-of-use enforcement for demo patients only.
+  Patients control sharing by recipient, data category, purpose, and time window.
+users: [patient, platform_operator]
+population: Synthetic demo principals and fixture patients.
+outputs:
+  - Consent grant state (DRAFT — clinician review required)
+prohibited_actions:
+  - Clinical decision automation
+  - Bypassing deny-by-default enforcement in production
+device_rationale: Platform hook enforcement for parallel agent domains; humans authorize sharing.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
