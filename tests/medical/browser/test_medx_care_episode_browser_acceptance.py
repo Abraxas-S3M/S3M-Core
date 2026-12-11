@@ -101,8 +101,16 @@ def test_patient_locale_response_recorded(
     page: Page, medx_demo_server: str, acceptance_results: List[Dict[str, Any]]
 ) -> None:
     page.goto(f"{medx_demo_server}/medx-patient-demo/")
+    expect(page.locator("#request-wording")).to_contain_text("cough", timeout=15_000)
     page.select_option("#language-select", "ar")
-    page.get_by_role("button", name="Apply").click()
+
+    def _language_pref_response(url: str) -> bool:
+        return "language-preference" in url
+
+    with page.expect_response(lambda res: _language_pref_response(res.url) and res.request.method == "POST"):
+        page.get_by_role("button", name="Apply").click()
+    page.wait_for_response(lambda res: "follow-up/home" in res.url, timeout=15_000)
+    expect(page.locator("#request-wording")).to_have_attribute("dir", "rtl", timeout=15_000)
     expect(page.locator("#request-wording")).to_contain_text("يُرجى", timeout=15_000)
     page.select_option("#language-select", "en")
     page.get_by_role("button", name="Apply").click()
