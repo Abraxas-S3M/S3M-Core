@@ -1,0 +1,35 @@
+name: MEDX RPM
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/rpm/**"
+      - "src/api/medical_rpm_routes.py"
+      - "tests/medical/rpm/**"
+      - "configs/medical/rpm_*.yaml"
+      - "configs/medical/i18n/rpm.*.json"
+      - ".github/workflows/medx-rpm.yml"
+  workflow_dispatch:
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  rpm-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt
+          pip install pytest ruff
+      - name: Ruff
+        run: ruff check src/medical/rpm tests/medical/rpm src/api/medical_rpm_routes.py
+      - name: Pytest RPM
+        run: python -m pytest tests/medical/rpm -q
