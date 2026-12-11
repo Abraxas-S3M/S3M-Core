@@ -18,6 +18,7 @@ from src.medical.workflow.dependencies import get_medx_workflow_fixture_principa
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 reminders_router = APIRouter(prefix="/reminders", tags=["MEDX Reminders"])
+router = reminders_router  # MX-03 convention: every medical_*_routes.py exports `router`
 
 
 def _ensure_api_enabled() -> None:

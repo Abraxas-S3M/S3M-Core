@@ -103,7 +103,7 @@ def scaffold(name: str, *, repo_root: Path | None = None) -> list[Path]:
     )
     created.append(routes_path)
 
-    test_path = root / "tests" / "medical" / name / "test_smoke.py"
+    test_path = root / "tests" / "medical" / name / f"test_{name}_smoke.py"  # unique basename: test dirs have no __init__.py
     _write(
         test_path,
         (

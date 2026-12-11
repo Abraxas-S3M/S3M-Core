@@ -16,6 +16,7 @@ from src.medical.workflow.dependencies import get_medx_workflow_fixture_principa
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 rpm_router = APIRouter(prefix="/rpm", tags=["MEDX Remote Patient Monitoring"])
+router = rpm_router  # MX-03 convention: every medical_*_routes.py exports `router`
 
 _I18N_ROOT = Path(__file__).resolve().parents[2] / "configs" / "medical" / "i18n"
 

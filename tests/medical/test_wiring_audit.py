@@ -291,3 +291,26 @@ def test_medx_engine_manifest_files_exist() -> None:
         if not path.is_file():
             missing.append(manifest)
     assert not missing, f"missing engine manifest files: {missing}"
+
+
+def test_no_doubled_medical_api_prefixes() -> None:
+    """Routers with an absolute /api/medical/ prefix must not be nested under /api/medx (integration fix, Waves 6-7)."""
+    demo_app = create_medx_demo_app()
+    paths = _collect_app_paths(demo_app) | _collect_main_medical_app_paths()
+    doubled = sorted(p for p in paths if "/api/medx/api/" in p or "/api/medical/api/" in p)
+    assert not doubled, f"doubled API prefixes: {doubled[:5]}"
+
+
+def test_absolute_prefix_routers_mounted_at_their_prefix_on_main() -> None:
+    """Every discovered router with prefix /api/medical/<name> is served at exactly that prefix on the main app."""
+    from src.api.medical_router_registry import AUTO_MOUNT_PREFIX, discover_medical_routers
+
+    main_paths = _collect_main_medical_app_paths()
+    missing = []
+    for item in discover_medical_routers():
+        prefix = getattr(item.router, "prefix", "") or ""
+        if item.ok and prefix.startswith(AUTO_MOUNT_PREFIX):
+            if not any(p.startswith(prefix) for p in main_paths):
+                missing.append(f"{item.module} ({prefix})")
+    assert not missing, f"routers not mounted at their own prefix on the main app: {missing}"
+

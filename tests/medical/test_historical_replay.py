@@ -148,7 +148,7 @@ def test_api_historical_routes() -> None:
     assert "Historical checkpoint" in demo.text
 
 
-def test_record_handoff_artifacts() -> None:
+def test_record_handoff_artifacts(tmp_path: Path) -> None:
     _, replay, meta = _fresh_service()
     grants = MedxViewerGrants.from_role("clinician")
     reconstructed = replay.snapshot_at_checkpoint(meta["checkpoint_ids"]["after_first_review"], grants)
@@ -162,6 +162,7 @@ def test_record_handoff_artifacts() -> None:
         "reconstructed_review": reconstructed,
         "before_after_comparison": comparison,
     }
-    out = Path(__file__).resolve().parents[2] / "docs" / "medical" / "HISTORICAL_REPLAY_HANDOFF.json"
+    # Written to a temp dir: tests must not rewrite tracked docs (it dirtied every agent's working tree).
+    out = tmp_path / "HISTORICAL_REPLAY_HANDOFF.json"
     out.write_text(json.dumps(handoff, indent=2, default=str), encoding="utf-8")
     assert out.exists()

@@ -14,6 +14,7 @@ MEDX lives under `src/medical/**`, `src/api/medical_*_routes.py`, `configs/medic
 - One module per domain: `src/api/medical_<domain>_routes.py`
 - Export `router: APIRouter` (legacy `*_router` names may remain as aliases).
 - `src/api/medical_router_registry.py` discovers modules and `src/api/server.py` calls `mount_medical_routers(app)` once.
+- Routers with prefix `/api/medical/<name>` (the `new_domain.py` default) are mounted on the main app automatically — do **not** add them to `src/api/medical_routes.py`, `_MAIN_SERVER_MODULES` or `server.py`. Nesting one under `medical_router` (prefix `/api/medx`) creates doubled paths; `test_no_doubled_medical_api_prefixes` fails if that happens.
 - Import failures log at WARNING and appear on `GET /api/medical/system/routers` (policy admin principal).
 
 ## Platform hooks

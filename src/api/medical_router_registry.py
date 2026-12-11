@@ -28,6 +28,13 @@ _MAIN_SERVER_MODULES = frozenset(
 )
 
 
+# Routers whose prefix is absolute under this namespace are mounted on the main app automatically,
+# so a new domain (scripts/medical/new_domain.py uses prefix "/api/medical/<name>") needs no edit to
+# this file, src/api/medical_routes.py or src/api/server.py. Never nest such a router under
+# `medical_router` (prefix /api/medx): that produces doubled paths like /api/medx/api/medical/...
+AUTO_MOUNT_PREFIX = "/api/medical/"
+
+
 @dataclass(frozen=True)
 class MedicalRouterDiscovery:
     """One discovered `medical_*_routes.py` module and its exported router."""
@@ -39,6 +46,14 @@ class MedicalRouterDiscovery:
     @property
     def ok(self) -> bool:
         return self.import_error is None and self.router is not None
+
+
+def is_main_server_router(item: "MedicalRouterDiscovery") -> bool:
+    """True when the router is mounted directly on the main API app."""
+    if item.module in _MAIN_SERVER_MODULES:
+        return True
+    prefix = getattr(item.router, "prefix", "") or ""
+    return prefix.startswith(AUTO_MOUNT_PREFIX)
 
 
 def discover_medical_routers() -> List[MedicalRouterDiscovery]:
@@ -108,7 +123,7 @@ def mount_medical_routers(app: FastAPI) -> None:
 
     app.include_router(medical_router, tags=["MEDX Healthcare"])
     for item in discover_medical_routers():
-        if not item.ok or item.module not in _MAIN_SERVER_MODULES:
+        if not item.ok or not is_main_server_router(item):
             continue
         assert item.router is not None
         tags = list(item.router.tags or [])
