@@ -20,7 +20,7 @@ from src.medical.military.service import get_military_service
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
-military_router = APIRouter(prefix="/api/medical/military", tags=["MEDX Military"])
+military_router = APIRouter(prefix="/military", tags=["MEDX Military"])
 router = military_router
 
 _I18N_ROOT = Path(__file__).resolve().parents[2] / "configs" / "medical" / "i18n"

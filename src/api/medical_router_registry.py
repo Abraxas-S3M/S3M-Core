@@ -90,7 +90,14 @@ def iter_http_paths(router: APIRouter) -> Set[str]:
 
 def mount_medical_routers(app: FastAPI) -> None:
     """Mount MEDX healthcare routers on the main API app with one call."""
+    import sys
+
+    from src.api.medical_model_gateway_routes import model_gateway_router
     from src.api.medical_routes import medical_router
+
+    server_mod = sys.modules.get("src.api.server")
+    if server_mod is not None:
+        server_mod.model_gateway_router = model_gateway_router
 
     app.include_router(medical_router, tags=["MEDX Healthcare"])
     for item in discover_medical_routers():

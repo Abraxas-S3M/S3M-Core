@@ -1,15 +1,20 @@
 module: medx_crypto_agility
-version: "0.1.0"
-intended_use: >
+purpose: >
   Protect synthetic lifelong health and genomic payloads at rest with versioned,
   algorithm-labeled envelopes and controlled re-encryption migration. Does not
   place clinical orders or deliver patient-facing advice.
-not_intended_for:
+users:
+  - platform_security_engineering
+  - medx_integration_operator
+population: Synthetic payloads and engineering fixtures only.
+outputs:
+  - Versioned crypto envelope metadata and suite catalog (DRAFT — clinician review required)
+prohibited_actions:
   - production PHI without sovereign HSM/KMS wiring
   - bypassing human approval workflows
-operators:
-  - platform security engineering
-  - MEDX integration (MX-29 sync bundles)
-clinical_safety:
-  ai_output_label: "DRAFT — clinician review required"
-  inference_enabled: false
+device_rationale: >
+  Algorithm agility and PQ-ready hybrid suites reduce long-term exposure of
+  archived military medicine artifacts without changing clinical workflows.
+jurisdictions:
+  - engineering_lab
+status: synthetic_engineering

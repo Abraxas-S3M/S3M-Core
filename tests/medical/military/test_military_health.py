@@ -68,7 +68,7 @@ def test_commander_cannot_fetch_clinician_board_packet(
     commander = make_commander()
     app.dependency_overrides[get_medx_workflow_fixture_principal] = lambda: commander
     client = TestClient(app)
-    resp = client.get("/api/medical/military/medical-board/board-syn-alpha")
+    resp = client.get("/military/medical-board/board-syn-alpha")
     assert resp.status_code == 403
     body = resp.text.lower()
     assert "diagnos" in body or "clinician" in body
@@ -80,7 +80,7 @@ def test_commander_summary_excludes_diagnoses(isolated_military_store: MilitaryS
     commander = make_commander()
     app.dependency_overrides[get_medx_workflow_fixture_principal] = lambda: commander
     client = TestClient(app)
-    resp = client.get("/api/medical/military/medical-board/board-syn-alpha/commander-summary")
+    resp = client.get("/military/medical-board/board-syn-alpha/commander-summary")
     assert resp.status_code == 200
     payload = resp.json()
     assert "conditions" not in payload
@@ -96,7 +96,7 @@ def test_clinician_packet_has_citations(isolated_military_store: MilitaryStore) 
     clinician = make_clinician()
     app.dependency_overrides[get_medx_workflow_fixture_principal] = lambda: clinician
     client = TestClient(app)
-    resp = client.get("/api/medical/military/medical-board/board-syn-alpha")
+    resp = client.get("/military/medical-board/board-syn-alpha")
     assert resp.status_code == 200
     packet = resp.json()
     assert packet["conditions"]
@@ -111,5 +111,5 @@ def test_commander_denied_exposure_signature_route(isolated_military_store: Mili
     commander = make_commander()
     app.dependency_overrides[get_medx_workflow_fixture_principal] = lambda: commander
     client = TestClient(app)
-    resp = client.get("/api/medical/military/exposure/signature/syn-member-alpha")
+    resp = client.get("/military/exposure/signature/syn-member-alpha")
     assert resp.status_code == 403
