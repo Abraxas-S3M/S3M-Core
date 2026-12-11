@@ -28,8 +28,21 @@ from src.medical.workflow.models import ClinicianReviewAction
 from src.medical.workflow.review_factory import get_demo_specialist_review_service
 from src.medical.workflow.specialist_review_service import STABLE_ROUTE_DECISION_ID
 from src.medical.workflow.principal import MedxWorkflowPrincipal
+from src.medical.rpm.service import get_rpm_service
 
 hospital_launch_router = APIRouter(prefix="/hospital-launch/demo", tags=["MEDX Hospital Launch Demo"])
+
+
+def _load_rpm_ui_strings() -> Dict[str, str]:
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "configs" / "medical" / "i18n" / "rpm.en.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return {str(k): str(v) for k, v in (data or {}).items()}
 
 
 class IdpLoginRequest(BaseModel):
@@ -266,6 +279,20 @@ async def hospital_workbench_patient_responses(
 ) -> Dict[str, Any]:
     principal, ctx = launch_ctx
     return hospital_patient_responses_view(principal=principal, ctx=ctx)
+
+
+@hospital_launch_router.get("/workbench/rpm")
+async def hospital_workbench_rpm(
+    launch_ctx: tuple[MedxWorkflowPrincipal, Any] = Depends(get_hospital_launch_principal),
+) -> Dict[str, Any]:
+    principal, ctx = launch_ctx
+    patient_id = str(getattr(ctx, "patient_id", "") or "")
+    panel = get_rpm_service().workbench_panel(
+        patient_id=patient_id,
+        owner_actor_id=principal.actor_id,
+    )
+    panel["ui_strings"] = _load_rpm_ui_strings()
+    return panel
 
 
 @hospital_launch_router.get("/workbench/model-review")

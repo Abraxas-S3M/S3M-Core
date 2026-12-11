@@ -11,6 +11,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.medical_routes import medical_router
+from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_hospital_launch_routes import hospital_launch_router
 from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_workflow_demo_routes import demo_router

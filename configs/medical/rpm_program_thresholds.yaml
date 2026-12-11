@@ -1,0 +1,72 @@
+# Care-team absolute thresholds and drift parameters per RPM program (synthetic demo).
+# Personal-baseline drift (R5) still applies; abs_* gates route regardless of baseline.
+version: rpm_program_thresholds_v1
+alert_fatigue:
+  dedupe_window_hours: 12
+  max_alerts_per_patient_per_day: 5
+programs:
+  blood_pressure_systolic:
+    program_id: rpm-bp-sys
+    display: Blood pressure (systolic)
+    primary_loinc: "8480-6"
+    drift:
+      baseline_window: 14
+      min_baseline: 7
+      ewma_lambda: 0.3
+      z_alert: 3.0
+      cusum_k: 0.5
+      cusum_h: 4.0
+    abs_high: 180.0
+    abs_low: 90.0
+  glucose_cgm:
+    program_id: rpm-glucose
+    display: Glucose / CGM
+    primary_loinc: "2339-0"
+    drift:
+      baseline_window: 14
+      min_baseline: 7
+      ewma_lambda: 0.25
+      z_alert: 3.0
+      cusum_k: 0.5
+      cusum_h: 4.0
+    abs_high: 250.0
+    abs_low: 54.0
+  weight_hf:
+    program_id: rpm-weight-hf
+    display: Weight (heart failure)
+    primary_loinc: "29463-7"
+    drift:
+      baseline_window: 14
+      min_baseline: 7
+      ewma_lambda: 0.2
+      z_alert: 2.5
+      cusum_k: 0.4
+      cusum_h: 3.5
+    abs_high: null
+    abs_low: null
+  spo2:
+    program_id: rpm-spo2
+    display: Oxygen saturation
+    primary_loinc: "2708-6"
+    drift:
+      baseline_window: 14
+      min_baseline: 7
+      ewma_lambda: 0.3
+      z_alert: 3.0
+      cusum_k: 0.5
+      cusum_h: 4.0
+    abs_high: null
+    abs_low: 88.0
+  heart_rate:
+    program_id: rpm-hr
+    display: Heart rate
+    primary_loinc: "8867-4"
+    drift:
+      baseline_window: 14
+      min_baseline: 7
+      ewma_lambda: 0.3
+      z_alert: 3.0
+      cusum_k: 0.5
+      cusum_h: 4.0
+    abs_high: 120.0
+    abs_low: 45.0

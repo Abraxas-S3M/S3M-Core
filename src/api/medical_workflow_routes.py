@@ -36,6 +36,7 @@ from src.api.medical_silent_pilot_routes import silent_pilot_router
 from src.api.medical_imaging_operational_routes import operational_router
 from src.api.medical_synthetic_case_routes import synthetic_case_router
 from src.api.medical_care_episode_routes import care_episode_router
+from src.api.medical_rpm_routes import rpm_router
 from src.api.medical_telehealth_routes import router as telehealth_router
 from src.medical.follow_up.service import get_follow_up_inbox_service
 from src.medical.follow_up.workflow_router import FollowUpWorkflowRouter
@@ -129,6 +130,7 @@ workflow_router.include_router(pilot_router)
 workflow_router.include_router(silent_pilot_router)
 workflow_router.include_router(operational_router)
 workflow_router.include_router(identity_router)
+workflow_router.include_router(rpm_router)
 workflow_router.include_router(telehealth_router)
 
 
