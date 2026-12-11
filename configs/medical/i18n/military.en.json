@@ -1,0 +1,8 @@
+{
+  "health.banner": "Military health (synthetic) — DRAFT — clinician review required",
+  "readiness.unit.title": "Unit readiness aggregate (commander view)",
+  "readiness.suppressed": "Readiness counts suppressed for small-cell privacy",
+  "exposure.signature.title": "Exposure signature contribution",
+  "medical_board.title": "Medical board packet — clinician completion required",
+  "commander.summary.title": "Medical board commander summary (no diagnoses)"
+}

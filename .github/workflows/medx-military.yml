@@ -1,0 +1,35 @@
+name: MEDX Military Health
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/military/**"
+      - "src/api/medical_military_routes.py"
+      - "tests/medical/military/**"
+      - "configs/medical/military_exposure_protocols.yaml"
+      - "configs/medical/i18n/military.*.json"
+      - ".github/workflows/medx-military.yml"
+  workflow_dispatch:
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  military-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt
+          pip install pytest ruff
+      - name: Ruff
+        run: ruff check src/medical/military tests/medical/military src/api/medical_military_routes.py
+      - name: Pytest military
+        run: python -m pytest tests/medical/military -q

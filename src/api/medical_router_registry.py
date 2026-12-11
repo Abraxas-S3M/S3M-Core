@@ -102,6 +102,9 @@ def mount_medical_routers(app: FastAPI) -> None:
     server_module = sys.modules.get("src.api.server")
     if server_module is not None:
         setattr(server_module, "model_gateway_router", model_gateway_router)
+    server_mod = sys.modules.get("src.api.server")
+    if server_mod is not None:
+        server_mod.model_gateway_router = model_gateway_router
 
     app.include_router(medical_router, tags=["MEDX Healthcare"])
     for item in discover_medical_routers():

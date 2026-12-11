@@ -1,0 +1,23 @@
+module: medx_military
+purpose: >
+  Synthetic military medicine rehearsal for exposure-linked surveillance mapping,
+  k-anonymous unit readiness, and clinician-completed medical board packets.
+users:
+  - unit_commander
+  - military_clinician
+  - readiness_staff
+population: Synthetic service members and units only (no real PHI).
+outputs:
+  - Exposure signature protocol recommendations (DRAFT — clinician review required)
+  - Unit readiness aggregates with small-cell suppression
+  - Evidence-cited medical board packets for clinicians
+prohibited_actions:
+  - autonomous clinical decisions
+  - commander access to individual diagnoses
+  - insurance or deployment orders without human approval
+device_rationale: >
+  Privacy-preserving readiness reporting separates commander aggregates from
+  diagnosis-bearing clinician workflows during contested-care rehearsals.
+jurisdictions:
+  - engineering_lab
+status: synthetic_engineering
