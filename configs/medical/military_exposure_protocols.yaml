@@ -1,0 +1,27 @@
+# Clinician-curated surveillance mappings for synthetic military exposure rehearsal (MX-27).
+# Maps agent classes to screening protocols — not autonomous orders.
+version: "1"
+draft_notice: "DRAFT — clinician review required"
+protocols:
+  - id: burn_pit_surveillance_v1
+    title: Burn pit / combustion byproduct surveillance (synthetic)
+    agent_classes:
+      - particulate
+      - combustion_byproduct
+    screening_interval_months: 12
+  - id: chemical_agent_screen_v1
+    title: Chemical agent class screening (synthetic)
+    agent_classes:
+      - chemical
+      - vesicant
+    screening_interval_months: 24
+  - id: noise_hearing_v1
+    title: Hazardous noise hearing conservation (synthetic)
+    agent_classes:
+      - acoustic
+    screening_interval_months: 12
+  - id: ionizing_radiation_v1
+    title: Ionizing radiation medical surveillance (synthetic)
+    agent_classes:
+      - ionizing_radiation
+    screening_interval_months: 12
