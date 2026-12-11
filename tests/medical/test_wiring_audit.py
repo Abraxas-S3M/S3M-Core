@@ -14,7 +14,10 @@ from fastapi.routing import APIRoute
 from starlette.routing import Mount, Route
 
 from src.medical.config import load_engines_config, load_task_router_config
-from src.medical.task_router.producers import dispatch_deterministic_producer
+from src.medical.task_router.producers import (
+    DISPATCHABLE_DETERMINISTIC_TASK_IDS,
+    dispatch_deterministic_producer,
+)
 from src.medical.task_router.registry import MedxProducerRegistry
 from src.medical.workflow.demo_app import create_medx_demo_app
 
@@ -26,16 +29,6 @@ _HREF_RE = re.compile(
     r"""(?:href|src)\s*=\s*["']([^"']+)["']|fetch\s*\(\s*["']([^"']+)["']""",
     re.IGNORECASE,
 )
-
-_DISPATCHABLE_TASKS = frozenset(
-    {
-        "summarize_amended_report",
-        "identify_structured_source_discrepancy",
-        "summarize_checkpoint_delta",
-        "review_germline_laboratory_report",
-    }
-)
-
 
 def _norm_path(path: str) -> str:
     collapsed = path.rstrip("/") or "/"
@@ -153,7 +146,7 @@ def _producer_has_dispatch_target(reg) -> bool:
         return True
     if reg.registration_only and reg.execution_mode == "model":
         return True
-    return all(task in _DISPATCHABLE_TASKS for task in reg.supported_tasks)
+    return all(task in DISPATCHABLE_DETERMINISTIC_TASK_IDS for task in reg.supported_tasks)
 
 
 def test_gitignore_covers_medical_sqlite_artifacts() -> None:
