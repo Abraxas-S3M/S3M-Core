@@ -20,6 +20,7 @@ _MAIN_SERVER_MODULES = frozenset(
     {
         "medical_model_gateway_routes",
         "medical_system_routes",
+        "medical_literature_routes",
     }
 )
 
