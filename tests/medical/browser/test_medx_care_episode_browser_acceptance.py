@@ -41,8 +41,9 @@ def _record(
     )
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def acceptance_results() -> List[Dict[str, Any]]:
+    # Session scope: pytest-playwright collects [chromium] tests separately from the report writer.
     return []
 
 

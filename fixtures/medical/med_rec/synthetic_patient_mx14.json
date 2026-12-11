@@ -1,0 +1,50 @@
+{
+  "patient_id": "syn-patient-mx14",
+  "ehr_medications": [
+    {
+      "resourceType": "MedicationRequest",
+      "id": "mr-metformin-ehr",
+      "status": "active",
+      "medicationCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "code": "860975",
+            "display": "Metformin 500 MG Oral Tablet"
+          }
+        ]
+      },
+      "dosageInstruction": [{"text": "500 mg twice daily"}]
+    },
+    {
+      "resourceType": "MedicationRequest",
+      "id": "mr-aspirin-stopped",
+      "status": "stopped",
+      "medicationCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "code": "12345",
+            "display": "Synthetic aspirin concept"
+          }
+        ]
+      },
+      "dosageInstruction": [{"text": "81 mg daily"}]
+    }
+  ],
+  "pharmacy_dispenses": [
+    {
+      "dispense_id": "disp-metformin",
+      "rxcui": "860975",
+      "display_name": "Metformin 500 MG Oral Tablet",
+      "dose_text": "500 mg twice daily",
+      "status": "completed"
+    },
+    {
+      "dispense_id": "disp-vitd-only",
+      "display_name": "Vitamin D3 1000 IU",
+      "dose_text": "1 tablet daily",
+      "status": "completed"
+    }
+  ]
+}

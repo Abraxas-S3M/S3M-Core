@@ -1,0 +1,9 @@
+# Hard-stop rules: route interaction tokens blocked when patient carries a listed condition tag.
+version: "1"
+rules:
+  - route_tokens: ["metformin"]
+    patient_conditions: ["severe_renal_impairment", "egfr_below_30"]
+    message: "metformin contraindicated: severe renal impairment"
+  - route_tokens: ["*_statin", "rosuvastatin", "simvastatin", "atorvastatin"]
+    patient_conditions: ["active_liver_disease", "pregnancy"]
+    message: "statin therapy contraindicated for this patient context"

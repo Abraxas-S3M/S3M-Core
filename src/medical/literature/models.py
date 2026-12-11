@@ -30,6 +30,11 @@ class RetrievedRecord(BaseModel):
     publication_types: List[str] = Field(default_factory=list)
     mesh_terms: List[str] = Field(default_factory=list)
     section: str = ""
+    url: str = ""
+    licence: str = ""
+    retrieved_at: str = ""
+    source_version: str = ""
+    content_sha256: str = ""
 
 
 class EvidenceSummary(BaseModel):

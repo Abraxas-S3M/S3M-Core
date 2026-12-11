@@ -1,0 +1,13 @@
+# Tenant-specific dimension weights for MEDX Precision Treatment Score (governance-controlled).
+default_tenant: default
+tenants:
+  default:
+    version: "2025-12-01.v1"
+    approver: "synthetic-clinical-governance-board"
+    effective_date: "2025-12-01"
+    weights:
+      evidence: 0.30
+      safety: 0.25
+      fit: 0.20
+      benefit: 0.15
+      feasibility: 0.10

@@ -1,6 +1,7 @@
 {
   "visit.room.title": "Clinician virtual visit room",
   "visit.patient.title": "Join your virtual visit",
+  "synthetic_visit_label": "Visit {visit_id} — SYNTHETIC",
   "visit.device_check": "Check camera and microphone before joining",
   "visit.join": "Join visit",
   "visit.evidence_panel": "Evidence Twin",

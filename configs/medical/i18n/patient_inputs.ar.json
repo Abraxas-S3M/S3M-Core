@@ -1,9 +1,25 @@
 {
   "nutrition.title": "سجل الوجبات",
-  "nutrition.cultural_banner": "أطعمة إقليمية (الخليج، المتوسط، جنوب آسيا) — بيانات وهمية",
+  "nutrition.cultural_banner": "أطعمة إقليمية (الخليج، المتوسط، جنوب آسيا) — بيانات اصطناعية",
+  "nutrition.what_eat": "ماذا أكلت؟",
+  "nutrition.barcode": "الباركود (اختياري)",
+  "nutrition.cultural": "طعام ثقافي (تجريبي)",
+  "nutrition.when": "متى",
+  "nutrition.save": "حفظ الوجبة",
   "supplements.title": "المكملات",
+  "supplements.dsl_id": "معرّف منتج DSLD",
+  "supplements.botanical": "نص نباتي حر",
+  "supplements.when": "متى",
+  "supplements.save": "حفظ",
+  "supplements.name": "اسم المكمل",
+  "supplements.dose": "الجرعة",
   "lifestyle.title": "نمط الحياة",
+  "lifestyle.activity": "النشاط",
+  "lifestyle.save": "حفظ إدخال نمط الحياة",
   "pro.title": "الأعراض والاستبيانات",
-  "draft_notice": "مسودة — تتطلب مراجعة الطبيب",
-  "pro.risk_routed": "أُرسلت إجاباتك إلى فريق الرعاية للمراجعة — وليست نصيحة تلقائية"
+  "pro.symptom": "العرض",
+  "pro.submit": "إرسال الاستبيان",
+  "draft_notice": "مسودة — يلزم مراجعة الطبيب",
+  "pro.risk_routed": "أُرسلت إجاباتك لفريق الرعاية للمراجعة — وليست نصيحة آلية",
+  "home_link": "→ الصفحة الرئيسية للرفيق"
 }

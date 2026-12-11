@@ -1,0 +1,36 @@
+name: MEDX Precision (MX-21)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/precision/**"
+      - "src/api/medical_precision_routes.py"
+      - "tests/medical/precision/**"
+      - "configs/medical/precision_weights.yaml"
+      - "configs/medical/precision_contraindications.yaml"
+      - "fixtures/medical/interactions/**"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  precision:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-api.txt
+          pip install pytest ruff httpx pyyaml
+      - name: Ruff
+        run: ruff check src/medical/precision tests/medical/precision src/api/medical_precision_routes.py
+      - name: Pytest
+        run: python -m pytest tests/medical/precision -q
