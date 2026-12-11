@@ -31,6 +31,8 @@ from src.api.medical_site_policy_routes import site_policy_router
 from src.api.medical_reminders_routes import reminders_router
 from src.api.medical_deid_routes import router as deid_router
 from src.api.medical_scheduling_routes import scheduling_router
+from src.api.medical_care_plans_routes import care_plans_router
+from src.api.medical_reports_routes import reports_router
 
 LOGGER = logging.getLogger(__name__)
 
@@ -43,6 +45,8 @@ medical_router.include_router(site_policy_router)
 medical_router.include_router(reminders_router)
 medical_router.include_router(deid_router)
 medical_router.include_router(scheduling_router)
+medical_router.include_router(care_plans_router)
+medical_router.include_router(reports_router)
 
 
 def _ensure_api_enabled() -> None:

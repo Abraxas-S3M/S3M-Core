@@ -1,0 +1,26 @@
+template_key: hypertension
+version: 1
+approver_id: clinician-synthetic-cardiology
+approved_at: "2026-01-15T00:00:00+00:00"
+condition_label: Hypertension management (synthetic)
+goals:
+  - id: bp-target
+    description: Maintain home blood pressure within individualized care-team target
+    measure_code: "85354-9"
+    target_value: "<130/80 mmHg per team plan"
+    lifecycle_status: active
+tasks:
+  - id: daily-bp
+    title: Record home blood pressure reading
+    schedule:
+      reminder_kind: reading
+      template_key: rpm_reading
+      rrule: "FREQ=DAILY;BYHOUR=8"
+      channels: [in_app]
+  - id: med-review
+    title: Medication adherence check
+    schedule:
+      reminder_kind: medication
+      template_key: medication_dose
+      rrule: "FREQ=DAILY;BYHOUR=21"
+      channels: [in_app]
