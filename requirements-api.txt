@@ -8,9 +8,4 @@ requests>=2.31.0
 llama-cpp-python>=0.2.0
 opa-python-client
 boto3>=1.34.0
-<<<<<<< HEAD
 python-dateutil>=2.8.2
-=======
-python-dateutil>=2.8.2
-jsonschema>=4.21.0
->>>>>>> 7388acce (fix(medx): declare jsonschema for model gateway tests (MX-08))
