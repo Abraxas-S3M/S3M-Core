@@ -9,16 +9,15 @@ from typing import Any, Dict, List, Optional
 from src.medical.evidence_twin import get_pet_service
 from src.medical.platform_hooks import append_audit, has_consent, schedule_notification
 from src.medical.telehealth.after_visit import AfterVisitService
+from src.medical.telehealth.errors import RecordingConsentError  # noqa: F401 — re-exported for API/tests
 from src.medical.telehealth.compliance_rules import evaluate_compliance
 from src.medical.telehealth.media import get_media_provider, scoped_room_name
 from src.medical.telehealth.models import VisitStatus, VisitType
 from src.medical.telehealth.previsit import PrevisitService
 from src.medical.telehealth.store import TelehealthStore, resolve_telehealth_db_path
+from src.medical.telehealth.note_draft import VisitNoteDraftService
+from src.medical.telehealth.transcription import TranscriptionService
 from src.medical.telehealth.visits import VisitLifecycleError, VisitManager
-
-
-class RecordingConsentError(PermissionError):
-    pass
 
 
 class TelehealthService:
@@ -32,6 +31,8 @@ class TelehealthService:
         self._previsit = PrevisitService(self._store)
         self._after = AfterVisitService(self._store)
         self._media = get_media_provider()
+        self._transcription = TranscriptionService(self._store)
+        self._visit_notes = VisitNoteDraftService(self._store)
 
     def launch_from_evidence_twin(
         self,
@@ -131,6 +132,35 @@ class TelehealthService:
         self._store.update_visit(visit)
         append_audit("telehealth", "recording_started", {"visit_id": visit_id})
         return {"visit_id": visit_id, "recording_enabled": True}
+
+    def ambient_transcribe_and_draft(
+        self,
+        visit_id: str,
+        audio_bytes: bytes,
+        *,
+        tenant_id: str,
+        patient_id: str,
+        speaker_labels: bool = False,
+        retention_seconds: int = 0,
+    ) -> Dict[str, Any]:
+        """Visit audio → local transcript → cited SOAP draft (recording consent required)."""
+        result = self._transcription.transcribe_visit_audio(
+            visit_id,
+            audio_bytes,
+            tenant_id=tenant_id,
+            patient_id=patient_id,
+            retention_seconds=retention_seconds,
+            speaker_labels=speaker_labels,
+        )
+        visit = self._store.get_visit(visit_id)
+        if visit is None:
+            raise VisitLifecycleError("visit_not_found")
+        note = self._visit_notes.draft_visit_note(visit, result.transcript)
+        return {
+            "transcript": result.transcript.model_dump(),
+            "visit_note": note.model_dump(),
+            "audio_path_deleted": result.audio_path_deleted,
+        }
 
     def complete_visit(self, visit_id: str, *, locales: Optional[List[str]] = None) -> Dict[str, Any]:
         visit = self._visits.transition(visit_id, VisitStatus.COMPLETED)

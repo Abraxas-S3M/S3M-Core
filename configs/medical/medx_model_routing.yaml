@@ -144,6 +144,21 @@ tasks:
           max_latency_ms: 5000
           required_data_class_support: [SYNTHETIC, DE_IDENTIFIED, PHI]
           min_eval_score: 0.88
+  draft_visit_note:
+    strategy: primary_with_fallback
+    candidates:
+      - provider_id: s3m.medgemma_2_e4b
+        constraints:
+          max_cost_usd_per_call: 0.12
+          max_latency_ms: 8000
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED]
+          min_eval_score: 0.85
+      - provider_id: s3m.det.summarize_amended_report_fallback
+        constraints:
+          max_cost_usd_per_call: 0.0
+          max_latency_ms: 5000
+          required_data_class_support: [SYNTHETIC, DE_IDENTIFIED, PHI]
+          min_eval_score: 0.80
   review_germline_laboratory_report:
     strategy: primary_with_fallback
     candidates:
