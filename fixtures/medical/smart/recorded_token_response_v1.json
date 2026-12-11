@@ -4,5 +4,5 @@
   "expires_in": 3600,
   "scope": "launch patient/*.rs user/*.rs openid fhirUser",
   "patient": "Patient/synthetic-smart-01",
-  "id_token": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJzeW50aGV0aWMtY2xpbmljaWFuIn0."
+  "id_token": "SYNTHETIC_OPENID_ID_TOKEN_V1_NOT_A_REAL_JWT"
 }
