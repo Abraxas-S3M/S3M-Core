@@ -1,0 +1,14 @@
+{
+  "fhirVersion": "R4",
+  "note": "Safe Harbor-style redaction map for synthetic MEDX bundles; pair with expert determination for production.",
+  "processingRules": [
+    {"path": "Patient.name", "method": "redact"},
+    {"path": "Patient.telecom", "method": "redact"},
+    {"path": "Patient.address", "method": "redact"},
+    {"path": "Patient.birthDate", "method": "redact"},
+    {"path": "Patient.identifier", "method": "redact"},
+    {"path": "Practitioner.name", "method": "redact"},
+    {"path": "Encounter.participant", "method": "redact"},
+    {"path": "Observation.performer", "method": "redact"}
+  ]
+}

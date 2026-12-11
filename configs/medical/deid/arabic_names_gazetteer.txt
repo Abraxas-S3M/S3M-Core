@@ -1,0 +1,4 @@
+# Synthetic Arabic-script names for MEDX regression fixtures only (not real patients).
+فاطمة الزهراني
+محمد الحربي
+عبدالله القحطاني
