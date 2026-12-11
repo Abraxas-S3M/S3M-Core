@@ -8,6 +8,9 @@ on:
       - ".github/workflows/medx-crypto-liboqs.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   PYTHONPATH: ${{ github.workspace }}
 
