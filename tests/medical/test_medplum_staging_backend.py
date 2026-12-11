@@ -1,4 +1,4 @@
-"""Medplum staging FHIR adapter — recorded HTTP only (no live network in default tests)."""
+"""Medplum staging FHIR adapter tests — recorded HTTP only (no live network in default tests)."""
 
 from __future__ import annotations
 
