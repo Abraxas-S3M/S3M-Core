@@ -30,7 +30,7 @@ jobs:
       - name: Compliance registry and controls tests
         env:
           PYTHONPATH: ${{ github.workspace }}
-        run: python -m pytest tests/medical/compliance -q
+        run: python -m pytest tests/medical/compliance -q --noconftest
       - name: Render compliance evidence report
         env:
           PYTHONPATH: ${{ github.workspace }}
