@@ -1,15 +1,12 @@
 module: telehealth
-intended_use: |
-  MEDX telehealth supports synthetic rehearsal of video, audio-only, and asynchronous virtual visits
-  launched from the Patient Evidence Twin. Visits produce DRAFT clinician artifacts only; recording
-  requires explicit patient consent recorded through platform hooks.
-
-boundaries:
-  - Self-hosted LiveKit runs inside the customer compliance boundary; LiveKit Cloud BAA does not cover
-    customer-operated media servers.
-  - Compliance rules in configs/medical/telehealth_rules.yaml are placeholders for legal review — not legal advice.
-  - No PHI in the public repository; production secrets via environment variables only.
-
-operators:
-  - Set LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET for media tokens, or MEDX_TELEHEALTH_FAKE_MEDIA=1 in tests.
-  - AI visit briefs route through MedxModelGateway.invoke with inference disabled by default.
+purpose: Synthetic rehearsal of video, audio, and async virtual visits with DRAFT clinician artifacts only.
+users: [clinician, patient, telehealth_operator]
+population: Synthetic Patient Evidence Twin fixtures; no PHI in the public repository.
+outputs:
+  - Visit records, media token stubs, and pre-visit briefs (DRAFT — clinician review required)
+prohibited_actions:
+  - Recording without explicit patient consent via platform hooks
+  - Treating telehealth_rules.yaml placeholders as legal advice
+device_rationale: Virtual care scaffold; humans approve briefs and recording; inference off by default.
+jurisdictions: [engineering_lab, synthetic_hospital_rehearsal]
+status: synthetic_engineering

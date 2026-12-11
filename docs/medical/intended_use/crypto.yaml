@@ -1,15 +1,12 @@
 module: medx_crypto_agility
-version: "0.1.0"
-intended_use: >
-  Protect synthetic lifelong health and genomic payloads at rest with versioned,
-  algorithm-labeled envelopes and controlled re-encryption migration. Does not
-  place clinical orders or deliver patient-facing advice.
-not_intended_for:
-  - production PHI without sovereign HSM/KMS wiring
-  - bypassing human approval workflows
-operators:
-  - platform security engineering
-  - MEDX integration (MX-29 sync bundles)
-clinical_safety:
-  ai_output_label: "DRAFT — clinician review required"
-  inference_enabled: false
+purpose: Versioned crypto envelopes and migration for synthetic health payloads at rest.
+users: [platform_security_engineer, medx_integration_operator]
+population: Synthetic fixtures only; production PHI requires sovereign HSM/KMS wiring.
+outputs:
+  - Suite catalog and liboqs availability probes (DRAFT — clinician review required)
+prohibited_actions:
+  - Bypassing human approval workflows
+  - Claiming production PHI protection without approved KMS posture
+device_rationale: Security engineering scaffold; operators verify algorithms before migration.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
