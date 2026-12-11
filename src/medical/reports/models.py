@@ -5,7 +5,9 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from src.medical.research_lab.firewall import CareSurface, assert_care_safe_payload
 
 DRAFT_NOTICE = "DRAFT — clinician review required"
 
@@ -30,6 +32,13 @@ class ReportFact(BaseModel):
     category: str
     is_new_clinical_finding: bool = False
     source_ref: str = ""
+
+    @field_validator("source_ref")
+    @classmethod
+    def _block_research_lab_citations(cls, source_ref: str) -> str:
+        if source_ref:
+            assert_care_safe_payload({"source_ref": source_ref}, surface=CareSurface.REPORT)
+        return source_ref
 
 
 class ReportFactsBundle(BaseModel):

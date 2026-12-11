@@ -1,0 +1,25 @@
+# Molecular hypothesis lab — isolated runner defaults (synthetic cohorts only).
+module_version: medx.research_lab.v1
+runner:
+  isolation_profile: gvisor-operator
+  network_policy: egress_deny_all
+  synthetic_data_only: true
+  allow_host_paths: false
+models:
+  cellgemma_e4b:
+    job_kind: cellgemma_perturbation
+    manifest: configs/model_manifests/cellgemma_e4b.yaml
+  scgpt:
+    job_kind: scgpt_embedding
+    integration_contract: true
+  boltz:
+    job_kind: boltz_structure
+    integration_contract: true
+firewall:
+  care_surfaces:
+    - precision_route_input
+    - cds_card
+    - patient_view
+    - report
+promotion:
+  requires_validated_study_record: true
