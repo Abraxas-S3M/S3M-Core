@@ -1,0 +1,194 @@
+# MEDX compliance controls with evidence pointers (MX-33).
+schema_version: medx.compliance_controls.v1
+controls:
+- id: HIPAA-164-312-a-1
+  framework: HIPAA Security Rule
+  title: "Access control \u2014 MEDX consent gate before PHI-category processing"
+  owner: medx_security
+  evidence:
+  - type: test
+    ref: tests/medical/test_medx_consent.py
+  - type: file
+    ref: src/medical/platform_hooks.py
+- id: HIPAA-164-312-b
+  framework: HIPAA Security Rule
+  title: "Audit controls \u2014 hash-chained append_audit on state changes"
+  owner: medx_security
+  evidence:
+  - type: test
+    ref: tests/medical/test_platform_hooks.py::test_append_audit_hash_chain
+  - type: file
+    ref: src/medical/audit.py
+- id: HIPAA-164-312-e-1
+  framework: HIPAA Security Rule
+  title: "Transmission security \u2014 model gateway policy and denylist"
+  owner: medx_security
+  evidence:
+  - type: test
+    ref: tests/medical/test_model_gateway_policy.py
+  - type: config
+    ref: configs/medical/medx_model_gateway.yaml
+- id: CFR42-PART2-CONSENT
+  framework: 42 CFR Part 2
+  title: "Substance-use disorder records \u2014 explicit consent categories"
+  owner: medx_privacy
+  evidence:
+  - type: test
+    ref: tests/medical/test_medx_consent.py::test_sud_part2_requires_explicit_grant
+  - type: doc
+    ref: docs/medical/intended_use/consent_engine.yaml
+- id: INFOBLOCK-PATIENT-ACCESS
+  framework: info blocking
+  title: Patient-facing summaries remain draft; export rehearsal with k-anonymity checks
+  owner: medx_clinical
+  evidence:
+  - type: test
+    ref: tests/medical/reports/test_patient_status_reports.py
+  - type: doc
+    ref: docs/medical/intended_use/reports.yaml
+- id: CMS0057-FHIR
+  framework: CMS-0057-F
+  title: FHIR scheduling and care-plan rehearsal mappings
+  owner: medx_interop
+  evidence:
+  - type: test
+    ref: tests/medical/scheduling/test_scheduling.py
+  - type: test
+    ref: tests/medical/care_plans/test_care_plan_templates.py
+- id: FDA-CDS-HUMAN
+  framework: FDA CDS criteria
+  title: "Human-in-the-loop \u2014 drafts not autonomous clinical decisions"
+  owner: medx_clinical
+  evidence:
+  - type: test
+    ref: tests/medical/test_clinical_safety.py
+  - type: config
+    ref: configs/medical/medx_engines.yaml
+  - type: file
+    ref: src/medical/flags.py
+- id: DEA-TELEHEALTH-RULES
+  framework: DEA telemedicine
+  title: Effective-dated telehealth compliance evaluation
+  owner: medx_telehealth
+  evidence:
+  - type: test
+    ref: tests/medical/telehealth/test_telehealth.py::test_compliance_rule_date_boundaries
+  - type: doc
+    ref: docs/medical/intended_use/telehealth.yaml
+- id: DOD-SRG-DATA-RES
+  framework: DoD SRG IL4/IL5
+  title: DDIL sync bundles for disconnected edge rehearse without cloud egress
+  owner: medx_edge
+  evidence:
+  - type: test
+    ref: tests/medical/ddil_sync/test_ddil_sync.py
+  - type: doc
+    ref: docs/medical/intended_use/ddil_sync.yaml
+- id: NIST-800-53-AU-2
+  framework: NIST 800-53/171
+  title: Audit events for MEDX platform hooks
+  owner: medx_security
+  evidence:
+  - type: test
+    ref: tests/medical/test_platform_hooks.py
+  - type: file
+    ref: src/medical/platform_hooks.py
+- id: NIST-800-171-SC-7
+  framework: NIST 800-53/171
+  title: Knowledge connector egress allowlist
+  owner: medx_security
+  evidence:
+  - type: test
+    ref: tests/medical/knowledge/test_egress.py
+  - type: config
+    ref: configs/medical/medx_knowledge_sources.yaml
+- id: CMMC-L2-AC
+  framework: CMMC L2
+  title: Medical crypto hybrid envelopes for sensitive payloads
+  owner: medx_crypto
+  evidence:
+  - type: test
+    ref: tests/medical/crypto/test_hybrid_envelope.py
+  - type: doc
+    ref: docs/medical/intended_use/crypto.yaml
+- id: KSA-PDPL-DEID
+  framework: KSA PDPL + transfer regulation
+  title: De-identification attestations before external model egress
+  owner: medx_privacy
+  evidence:
+  - type: test
+    ref: tests/medical/deid/test_gateway_deid_attestation.py
+  - type: doc
+    ref: docs/medical/intended_use/deid.yaml
+- id: SFDA-MDS-G010-TRACE
+  framework: SFDA MDS-G010/G027
+  title: Intended-use documentation per MEDX module
+  owner: medx_quality
+  evidence:
+  - type: test
+    ref: tests/medical/test_intended_use_files.py
+  - type: config
+    ref: configs/medical/intended_use_registry.yaml
+- id: NCA-ECC-CRYPTO
+  framework: NCA ECC/CCC
+  title: Post-quantum readiness rehearsal in medical crypto module
+  owner: medx_crypto
+  evidence:
+  - type: test
+    ref: tests/medical/crypto/test_migration.py
+  - type: test
+    ref: tests/medical/crypto/test_key_management.py
+- id: GDPR-ART25
+  framework: GDPR
+  title: "Privacy by design \u2014 de-identification and k-anonymity reports"
+  owner: medx_privacy
+  evidence:
+  - type: test
+    ref: tests/medical/deid/test_text_deid.py
+  - type: test
+    ref: tests/medical/reports/test_k_anonymity.py
+- id: EU-AI-ACT-LOGGING
+  framework: EU AI Act
+  title: Inference disabled by default with auditable model gateway
+  owner: medx_ai_governance
+  evidence:
+  - type: test
+    ref: tests/medical/test_model_gateway_security.py
+  - type: test
+    ref: tests/medical/model_gateway/test_provider_catalog_mx02.py
+- id: MDR-INTENDED-USE
+  framework: MDR
+  title: Software intended purpose captured in registry, not autonomous therapy
+  owner: medx_quality
+  evidence:
+  - type: test
+    ref: tests/medical/compliance/test_compliance_registry_mx33.py::test_every_medx_module_has_registry_entry
+  - type: config
+    ref: configs/medical/intended_use_registry.yaml
+- id: EHDS-INTEROP
+  framework: EHDS
+  title: FHIR intake and synthetic staging rehearsal
+  owner: medx_interop
+  evidence:
+  - type: test
+    ref: tests/medical/test_fhir_bundle_intake.py
+  - type: test
+    ref: tests/medical/test_medplum_staging_backend.py
+- id: NIS2-INCIDENT-AUDIT
+  framework: NIS2
+  title: Operational security reporting hooks and repo hygiene
+  owner: medx_security
+  evidence:
+  - type: test
+    ref: tests/medical/test_repo_hygiene.py
+  - type: test
+    ref: tests/medical/test_wiring_audit.py
+- id: MX33-EVIDENCE-INTEGRITY
+  framework: MEDX internal
+  title: Compliance control evidence pointers resolve in CI
+  owner: medx_quality
+  evidence:
+  - type: test
+    ref: tests/medical/compliance/test_compliance_registry_mx33.py::test_compliance_controls_evidence_resolves
+  - type: file
+    ref: scripts/medical/compliance_report.py

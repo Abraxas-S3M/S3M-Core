@@ -1,0 +1,961 @@
+# MEDX intended-use registry — one entry per src/medical domain package (MX-33).
+schema_version: medx.intended_use_registry.v1
+modules:
+  access_lifecycle:
+    purpose: Synthetic MEDX access lifecycle capabilities for hospital rehearsal; all algorithm output
+      remains draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  acquisition:
+    purpose: Synthetic MEDX acquisition capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  adapters:
+    purpose: Synthetic MEDX adapters capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  care_episode:
+    purpose: Manage synthetic care-episode referrals and handoffs between demo care teams.
+    users:
+    - referring_clinician
+    - receiving_clinician
+    - care_coordinator
+    population: Synthetic care episodes and referral fixtures.
+    outputs:
+    - Referral state snapshots (DRAFT — clinician review required)
+    prohibited_actions:
+    - Placing orders or changing treatment without human approval
+    - Closing episodes autonomously
+    device_rationale: Care coordination scaffold for rehearsal; humans authorize sends and acceptance.
+    jurisdictions:
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/care_episode.yaml
+  care_episode_acceptance:
+    purpose: Synthetic MEDX care episode acceptance capabilities for hospital rehearsal; all algorithm
+      output remains draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  care_plans:
+    purpose: Condition-specific care plans with FHIR CarePlan/Goal exports and reminder-backed tasks.
+    users:
+    - clinician
+    - care_coordinator
+    population: Synthetic fixtures only.
+    outputs:
+    - Clinician-authored YAML templates with version and approver stamp
+    - Patient care plan instances linked to MX-08 reminders
+    - FHIR CarePlan/Goal bundle fragments (DRAFT — clinician review required)
+    prohibited_actions:
+    - Automated treatment decisions
+    - Patient-facing clinical advice without human review
+    device_rationale: Coordinates monitoring tasks; does not interpret vitals clinically.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/care_plans.yaml
+  case:
+    purpose: Synthetic MEDX case capabilities for hospital rehearsal; all algorithm output remains draft
+      pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  cohort:
+    purpose: Synthetic MEDX cohort capabilities for hospital rehearsal; all algorithm output remains draft
+      pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  compliance:
+    purpose: Maintain intended-use registry and compliance control evidence pointers so security and regulatory
+      posture is demonstrable from the repository.
+    users:
+    - compliance_officer
+    - security_engineer
+    - platform_engineer
+    population: MEDX engineering artifacts and synthetic rehearsal environments.
+    outputs:
+    - Intended-use registry YAML
+    - Compliance controls catalog with resolvable evidence pointers
+    - Generated markdown/HTML evidence reports
+    prohibited_actions:
+    - Claiming regulatory certification based solely on this register
+    - Pointing evidence at missing tests or configs without CI failure
+    device_rationale: Quality-system documentation for non-device CDS rehearsal; not a conformity assessment.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/build_ledger/MX-33.md
+  crypto:
+    purpose: Versioned algorithm-labeled envelopes and controlled re-encryption for synthetic health and
+      genomic payloads at rest.
+    users:
+    - platform_security_engineering
+    - medx_integration
+    population: Synthetic lifelong health records and test fixtures; production PHI requires sovereign
+      HSM/KMS wiring.
+    outputs:
+    - Suite catalog and liboqs availability (DRAFT — clinician review required)
+    - Envelope metadata for migration rehearsals
+    prohibited_actions:
+    - Bypassing human approval workflows for key or suite changes
+    - Using repository defaults as production KMS or HSM policy
+    device_rationale: Security posture scaffold; operators approve suite rotation before any regulated
+      deployment.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/crypto.yaml
+  ddil_sync:
+    purpose: Offline-first DDIL sync for disconnected field nodes; signed encrypted bundles and reconciliation
+      tasks (synthetic only).
+    users:
+    - workflow_operator
+    - care_team_coordinator
+    population: Synthetic fixtures only; no PHI in repository artifacts.
+    outputs:
+    - Sealed sync bundles (DRAFT — clinician review required)
+    - Reconciliation tasks for concurrent clinical facts
+    - Resumable chunked transfer sessions
+    prohibited_actions:
+    - Automatic merge of conflicting clinical facts without human reconciliation
+    - Clinical decision automation
+    - Disabling encryption or signature verification on sync bundles
+    device_rationale: Forward-deployed MEDX must operate disconnected and synchronize when links return.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/ddil_sync.yaml
+  deid:
+    purpose: Produce de-identified synthetic clinical text and FHIR bundles with hash-chained attestations
+      for gateway egress policy.
+    users:
+    - privacy_officer
+    - platform_engineer
+    - clinical_informatics
+    population: Synthetic MEDX fixtures only; no live PHI in the public repository.
+    outputs:
+    - De-identified text or FHIR bundle (DRAFT — clinician review required)
+    - DeidAttestation record for MG-01 gateway verification
+    prohibited_actions:
+    - Treating automated output as HIPAA-safe without expert determination or human review
+    - Sending DEIDENTIFIED payloads to external providers without a matching attestation id
+    device_rationale: Privacy control for research rehearsal; fails closed on residual identifier detection.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/deid.yaml
+  evidence_twin:
+    purpose: Synthetic MEDX evidence twin capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  federated_research:
+    purpose: Coordinate synthetic federated research cohort contracts without moving PHI across sites.
+    users:
+    - research_admin
+    - privacy_officer
+    - data_steward
+    population: Synthetic cohort manifests and release policies.
+    outputs:
+    - Cohort eligibility summaries (DRAFT)
+    - Release policy digests for human approval
+    prohibited_actions:
+    - Exporting identifiable patient data from fixtures
+    - Auto-approving data releases
+    device_rationale: Governance rehearsal for federated study planning, not autonomous release.
+    jurisdictions:
+    - engineering_lab
+    - research_sandbox
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/federated_research.yaml
+  fhir:
+    purpose: Synthetic MEDX fhir capabilities for hospital rehearsal; all algorithm output remains draft
+      pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  follow_up:
+    purpose: Synthetic MEDX follow up capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  follow_up_export:
+    purpose: Synthetic MEDX follow up export capabilities for hospital rehearsal; all algorithm output
+      remains draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  forecast:
+    purpose: Synthetic MEDX forecast capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  genomic:
+    purpose: Synthetic MEDX genomic capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  genomics:
+    purpose: Present synthetic germline evidence panels for specialist review in offline demos.
+    users:
+    - genetic_counselor
+    - molecular_pathologist
+    - auditor
+    population: Synthetic genomic fixtures and verified mapping catalogs.
+    outputs:
+    - Evidence briefs labeled DRAFT — clinician review required
+    prohibited_actions:
+    - Issuing diagnostic conclusions without human approval
+    - Mixing live patient genomics into the public repository
+    device_rationale: Educational rehearsal surface; not a primary diagnostic device.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/genomics_review.yaml
+  handoff:
+    purpose: Synthetic MEDX handoff capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  hospital_acceptance:
+    purpose: Synthetic MEDX hospital acceptance capabilities for hospital rehearsal; all algorithm output
+      remains draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  imaging:
+    purpose: Study retrieval via DICOMweb, OHIF viewer hand-off tokens, and MONAI sandbox jobs on synthetic
+      imaging only.
+    users:
+    - radiologist
+    - workflow_operator
+    - imaging_researcher
+    population: Synthetic DICOMweb fixtures and operator-run Orthanc rehearsal containers.
+    outputs:
+    - FHIR-aligned ImagingStudy projections (DRAFT — clinician review required)
+    - Scoped OHIF launch URLs with short-lived tokens
+    - MONAI sandbox job records labeled research_validation or validation_rehearsal
+    prohibited_actions:
+    - Presenting MONAI sandbox output as a clinical finding outside validation_mode
+    - Bypassing model admission or imaging access checks
+    device_rationale: Interoperability rehearsal; clinicians remain accountable for interpretation.
+    jurisdictions:
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/imaging_interop.yaml
+  imaging_operational:
+    purpose: Synthetic MEDX imaging operational capabilities for hospital rehearsal; all algorithm output
+      remains draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  inference_providers:
+    purpose: Synthetic MEDX inference providers capabilities for hospital rehearsal; all algorithm output
+      remains draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  ingestion:
+    purpose: Synthetic MEDX ingestion capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  integrations:
+    purpose: Synthetic MEDX integrations capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  knowledge:
+    purpose: Governed retrieval of public biomedical reference data with versioned caching and rate limits.
+    users:
+    - clinician_researcher
+    - platform_engineer
+    - policy_admin
+    population: Synthetic patients and public-domain fixtures only; no PHI in the public repository.
+    outputs:
+    - Cached knowledge records with licence, URL, and source version metadata (DRAFT)
+    - Audit events for search and record retrieval
+    prohibited_actions:
+    - Placing orders or making coverage decisions from knowledge connector output
+    - Bypassing medx_knowledge_sources.yaml egress allowlist
+    - Storing PHI in knowledge cache or audit payloads
+    device_rationale: Decision support reference layer; humans review before any clinical action.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/knowledge.yaml
+  literature:
+    purpose: Patient-context literature retrieval with GRADE-style certainty and citation-bound draft
+      answers.
+    users:
+    - clinician
+    - researcher
+    population: Synthetic Personal Health Signatures and recorded literature fixtures only.
+    outputs:
+    - Graded evidence summaries (DRAFT — clinician review required)
+    - Citation-verified literature answer drafts
+    prohibited_actions:
+    - Autonomous clinical decisions from AI text
+    - Answers without in-set PMID/NCT/SetID citations
+    device_rationale: Clinician decision-support documentation; humans validate before care actions.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/literature.yaml
+  military:
+    purpose: 'Synthetic military medicine rehearsal for exposure-linked surveillance mapping, k-anonymous
+      unit readiness, and clinician-completed medical board packets.
+
+      '
+    users:
+    - unit_commander
+    - military_clinician
+    - readiness_staff
+    population: Synthetic service members and units only (no real PHI).
+    outputs:
+    - Exposure signature protocol recommendations (DRAFT — clinician review required)
+    - Unit readiness aggregates with small-cell suppression
+    - Evidence-cited medical board packets for clinicians
+    prohibited_actions:
+    - autonomous clinical decisions
+    - commander access to individual diagnoses
+    - insurance or deployment orders without human approval
+    device_rationale: 'Privacy-preserving readiness reporting separates commander aggregates from diagnosis-bearing
+      clinician workflows during contested-care rehearsals.
+
+      '
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/military.yaml
+  model_gateway:
+    purpose: Offline-gated routing to approved model providers for synthetic MEDX workflows.
+    users:
+    - platform_engineer
+    - policy_admin
+    - security_reviewer
+    population: Synthetic patients and fixtures only; no live PHI in the public repository.
+    outputs:
+    - Provider capability catalog (DRAFT)
+    - Block/allow decision records with hash-chained audit
+    prohibited_actions:
+    - Bypassing ModelExecutionGate or medx_inference_enabled guards
+    - Storing regulated prompt bodies in audit for non-synthetic classifications
+    device_rationale: Decision support scaffold; human policy admin approves provider posture before any
+      inference rehearsal.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/model_gateway.yaml
+  model_governance:
+    purpose: Synthetic MEDX model governance capabilities for hospital rehearsal; all algorithm output
+      remains draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  patient_companion:
+    purpose: Bilingual synthetic patient companion UI for care messages and contribution capture.
+    users:
+    - patient_proxy_demo
+    - clinician_reviewer
+    - workflow_operator
+    population: Synthetic patient sessions bound to fixture principals.
+    outputs:
+    - Patient-visible messages marked DRAFT — clinician review required
+    - Contribution drafts awaiting clinician review
+    prohibited_actions:
+    - Delivering unsupervised clinical advice to patients
+    - Enabling AI execution without gateway gates
+    device_rationale: Patient engagement rehearsal; clinicians approve outbound content.
+    jurisdictions:
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/patient_companion.yaml
+  patient_inputs:
+    purpose: Capture patient-reported nutrition, supplements, lifestyle, and PRO instruments with provenance
+      into the Patient Evidence Twin timeline.
+    users:
+    - patient_companion
+    - care_team_clinician
+    population: Synthetic fixtures only; no PHI in repository.
+    outputs:
+    - Meal, supplement, lifestyle, and PRO entries labeled DRAFT — clinician review required
+    - Positive PRO screen items routed as care-team tasks (no automated clinical advice)
+    prohibited_actions:
+    - Persisting Open Food Facts ODbL payload bodies in MEDX databases
+    - Automated treatment or dosing recommendations from PRO scores
+    device_rationale: Self-reported evidence requires provenance and human verification before clinical
+      use.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/patient_inputs.yaml
+  persistence:
+    purpose: Synthetic MEDX persistence capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  pet:
+    purpose: Synthetic MEDX pet capabilities for hospital rehearsal; all algorithm output remains draft
+      pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  pilot:
+    purpose: Synthetic MEDX pilot capabilities for hospital rehearsal; all algorithm output remains draft
+      pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  precision:
+    purpose: 'Mechanism-based screening for drug–drug, herb, supplement, food, gene interactions and therapeutic
+      duplication; draft findings for clinician review only.
+
+      '
+    users:
+    - clinical_pharmacist
+    - prescribing_clinician
+    - care_coordinator
+    population: Synthetic medication and supplement lists in demo workflows.
+    outputs:
+    - Ranked interaction findings with provenance (source, version, evidence pointer)
+    prohibited_actions:
+    - Automated order placement or dose changes
+    - Patient-facing clinical advice without human approval
+    device_rationale: Supports medication reconciliation rehearsal; humans interpret all findings.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/interactions.yaml
+  reminders:
+    purpose: Synthetic scheduling and delivery of patient reminders for demonstration and automated testing
+      only.
+    users:
+    - patient
+    - care_coordinator
+    - integration_engineer
+    population: Synthetic patients and reminder fixtures; not for autonomous treatment changes.
+    outputs:
+    - Reminder schedules and delivery attempt logs (DRAFT)
+    prohibited_actions:
+    - Autonomous clinical decisions or patient-specific treatment changes
+    - Sending to external channels without explicit per-channel patient consent
+    device_rationale: Notification scaffold; humans review templates and channels before rehearsal beyond
+      fixtures.
+    jurisdictions:
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/reminders.yaml
+  reports:
+    purpose: Plain-language patient status, clinician panel, and commander aggregate health reports.
+    users:
+    - patient
+    - clinician
+    - commander
+    population: Synthetic fixtures only.
+    outputs:
+    - Bilingual patient status HTML with approval gate for new findings
+    - Clinician panel briefs (overdue results, RPM exceptions)
+    - Executive aggregates with k-anonymity cell suppression (k>=11)
+    prohibited_actions:
+    - Releasing patient reports with new findings before clinician approval
+    - Publishing commander cells below k threshold
+    device_rationale: Summarizes existing synthetic artifacts; does not diagnose.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/reports.yaml
+  research:
+    purpose: Synthetic MEDX research capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  rpm:
+    purpose: Synthetic remote patient monitoring rehearsal with drift detection and DRAFT alerts to the
+      follow-up inbox.
+    users:
+    - clinician
+    - care_coordinator
+    - rpm_technician
+    population: Synthetic wearable/device exports and demo patients; no real PHI or production wearables.
+    outputs:
+    - RPM drift alerts (DRAFT — clinician review required)
+    - Billing documentation counters only (no claim submission)
+    prohibited_actions:
+    - Autonomous clinical decisions or closing alerts without human review
+    - Insurance claim transmission from synthetic counters
+    device_rationale: Monitoring scaffold; clinicians review all RPM alerts before action.
+    jurisdictions:
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/rpm.yaml
+  scheduling:
+    purpose: Self-scheduling and care-team appointment booking with waitlists (synthetic MEDX).
+    users:
+    - patient
+    - clinician
+    - care_coordinator
+    population: Synthetic fixtures only — no PHI.
+    outputs:
+    - FHIR Schedule, Slot, and Appointment representations (DRAFT — clinician review required)
+    - Waitlist offers on cancellation (notification drafts only)
+    - Linked telehealth visits for virtual modalities (MX-11)
+    prohibited_actions:
+    - Autonomous clinical scheduling decisions without human approval
+    - Outbound Medplum writes unless staging connector is explicitly enabled
+    device_rationale: Operational scheduling support; all patient-facing text marked draft.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/scheduling.yaml
+  silent_pilot:
+    purpose: Synthetic MEDX silent pilot capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  site_policy:
+    purpose: Synthetic MEDX site policy capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  staging_release:
+    purpose: Synthetic MEDX staging release capabilities for hospital rehearsal; all algorithm output
+      remains draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  synthetic_case:
+    purpose: Synthetic MEDX synthetic case capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  task_router:
+    purpose: Synthetic MEDX task router capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+  telehealth:
+    purpose: Synthetic rehearsal of video, audio-only, and async virtual visits from the Patient Evidence
+      Twin.
+    users:
+    - clinician
+    - patient
+    - telehealth_coordinator
+    population: Synthetic visit fixtures; recording requires explicit patient consent via platform hooks.
+    outputs:
+    - Visit session metadata and DRAFT clinician artifacts only
+    prohibited_actions:
+    - Storing PHI in the public repository or committing production LiveKit secrets
+    - Treating telehealth_rules.yaml placeholders as legal advice
+    device_rationale: Telehealth scaffold; operators wire self-hosted media inside the compliance boundary.
+    jurisdictions:
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/telehealth.yaml
+  workflow:
+    purpose: Synthetic MEDX workflow capabilities for hospital rehearsal; all algorithm output remains
+      draft pending clinician review.
+    users:
+    - clinician
+    - clinical_informatics
+    - platform_engineer
+    population: Synthetic MEDX fixtures and demo patients only; no live PHI in the public repository.
+    outputs:
+    - DRAFT — clinician review required artifacts and hash-chained audit events
+    prohibited_actions:
+    - Autonomous orders, dosing changes, or coverage determinations without human approval
+    - Treating rehearsal output as production medical advice or device labeling
+    device_rationale: Non-device clinical decision support and workflow rehearsal; fails closed when consent,
+      policy, or inference gates deny execution.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
