@@ -1,0 +1,14 @@
+module: reports
+purpose: Plain-language patient status, clinician panel, and commander aggregate health reports.
+users: [patient, clinician, commander]
+population: Synthetic fixtures only.
+outputs:
+  - Bilingual patient status HTML with approval gate for new findings
+  - Clinician panel briefs (overdue results, RPM exceptions)
+  - Executive aggregates with k-anonymity cell suppression (k>=11)
+prohibited_actions:
+  - Releasing patient reports with new findings before clinician approval
+  - Publishing commander cells below k threshold
+device_rationale: Summarizes existing synthetic artifacts; does not diagnose.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

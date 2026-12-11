@@ -1,0 +1,27 @@
+template_key: post_deployment
+version: 1
+approver_id: clinician-synthetic-behavioral
+approved_at: "2026-01-15T00:00:00+00:00"
+condition_label: Post-deployment reintegration (synthetic)
+goals:
+  - id: sleep-routine
+    description: Establish sleep-wake routine with behavioral health support
+    lifecycle_status: active
+  - id: screening-complete
+    description: Complete due post-deployment screenings on schedule
+    lifecycle_status: planned
+tasks:
+  - id: mood-check
+    title: Weekly well-being check-in
+    schedule:
+      reminder_kind: screening
+      template_key: rpm_reading
+      rrule: "FREQ=WEEKLY;BYDAY=WE"
+      channels: [in_app]
+  - id: follow-up-visit
+    title: Prepare for behavioral health follow-up
+    schedule:
+      reminder_kind: follow_up
+      template_key: medication_dose
+      fire_at: "2026-06-15T14:00:00+00:00"
+      channels: [in_app]

@@ -1,0 +1,26 @@
+template_key: heart_failure
+version: 1
+approver_id: clinician-synthetic-cardiology
+approved_at: "2026-01-15T00:00:00+00:00"
+condition_label: Heart failure monitoring (synthetic)
+goals:
+  - id: fluid-balance
+    description: Stable weight and symptom trend per cardiology plan
+    measure_code: "29463-7"
+    target_value: "Daily weight within team-defined alert band"
+    lifecycle_status: active
+tasks:
+  - id: daily-weight
+    title: Record daily weight
+    schedule:
+      reminder_kind: reading
+      template_key: rpm_reading
+      rrule: "FREQ=DAILY;BYHOUR=6"
+      channels: [in_app]
+  - id: symptom-check
+    title: Report shortness-of-breath or swelling changes
+    schedule:
+      reminder_kind: follow_up
+      template_key: rpm_reading
+      fire_at: "2026-06-01T09:00:00+00:00"
+      channels: [in_app]

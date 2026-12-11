@@ -1,0 +1,14 @@
+module: care_plans
+purpose: Condition-specific care plans with FHIR CarePlan/Goal exports and reminder-backed tasks.
+users: [clinician, care_coordinator]
+population: Synthetic fixtures only.
+outputs:
+  - Clinician-authored YAML templates with version and approver stamp
+  - Patient care plan instances linked to MX-08 reminders
+  - FHIR CarePlan/Goal bundle fragments (DRAFT — clinician review required)
+prohibited_actions:
+  - Automated treatment decisions
+  - Patient-facing clinical advice without human review
+device_rationale: Coordinates monitoring tasks; does not interpret vitals clinically.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
