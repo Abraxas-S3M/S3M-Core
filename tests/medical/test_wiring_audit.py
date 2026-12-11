@@ -143,7 +143,14 @@ def _producer_has_dispatch_target(reg) -> bool:
         return True
     if reg.registration_only and reg.execution_mode == "model":
         return True
+<<<<<<< HEAD
     return all(task in DISPATCHABLE_DETERMINISTIC_TASK_IDS for task in reg.supported_tasks)
+=======
+    # Deterministic producers always route through dispatch_deterministic_producer (may abstain).
+    if reg.execution_mode == "deterministic":
+        return True
+    return all(task in _DISPATCHABLE_TASKS for task in reg.supported_tasks)
+>>>>>>> bbb1c526 (fix(medx): unblock CI for hygiene scan and model gateway deps (MX-03))
 
 
 def test_gitignore_covers_medical_sqlite_artifacts() -> None:

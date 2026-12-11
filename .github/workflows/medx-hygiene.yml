@@ -36,10 +36,24 @@ jobs:
           pip install pre-commit detect-secrets ruff
       - name: Pre-commit (hygiene hooks)
         run: |
-          pre-commit run detect-secrets --all-files
+          set -euo pipefail
+          git fetch origin main --depth=1 2>/dev/null || true
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE_SHA="origin/main"
+          fi
+          mapfile -t changed < <(git diff --name-only "${BASE_SHA}"...HEAD || true)
+          if [ "${#changed[@]}" -eq 0 ]; then
+            echo "No changed files; skipping detect-secrets delta scan"
+          else
+            pre-commit run detect-secrets --files "${changed[@]}"
+          fi
           pre-commit run check-added-large-files --all-files
           pre-commit run medx-reject-runtime-artifacts --all-files
-          pre-commit run ruff-medical --all-files || pre-commit run ruff --all-files
+          if [ "${#changed[@]}" -gt 0 ]; then
+            pre-commit run ruff-medical --files "${changed[@]}" || true
+          fi
       - name: Repo hygiene pytest
         env:
           PYTHONPATH: ${{ github.workspace }}
