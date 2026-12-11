@@ -6,13 +6,13 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, Mapping, Optional
+from typing import TYPE_CHECKING, Any, Dict, Mapping, Optional
 
 import yaml
 
-from src.medical.inference_providers.errors import MedxProviderConfigError
-from src.medical.inference_providers.models import ProviderCatalogDocument, ProviderEntry, ProviderPricing
-from src.medical.model_gateway.policy import ProviderConfig, _parse_provider
+if TYPE_CHECKING:
+    from src.medical.inference_providers.models import ProviderCatalogDocument, ProviderEntry
+    from src.medical.model_gateway.policy import ProviderConfig
 
 _REPO = Path(__file__).resolve().parents[3]
 _DEFAULT_GATEWAY_PATH = _REPO / "configs" / "medical" / "medx_model_gateway.yaml"
@@ -35,6 +35,8 @@ def _load_yaml(path: Path) -> Dict[str, Any]:
 
 def assert_no_duplicate_provider_ids_across_files(*, gateway_doc: Mapping[str, Any]) -> None:
     """Reject split catalogs — provider ids must exist only in medx_model_gateway.yaml."""
+    from src.medical.inference_providers.errors import MedxProviderConfigError
+
     gateway_providers = gateway_doc.get("providers") or {}
     if not isinstance(gateway_providers, dict):
         raise MedxProviderConfigError("gateway providers must be a mapping")
@@ -65,6 +67,8 @@ def assert_no_duplicate_provider_ids_across_files(*, gateway_doc: Mapping[str, A
 
 
 def load_gateway_raw_doc(*, path: Optional[Path] = None) -> Dict[str, Any]:
+    from src.medical.inference_providers.errors import MedxProviderConfigError
+
     cfg_path = path or gateway_catalog_path()
     doc = _load_yaml(cfg_path)
     if not doc:
@@ -74,6 +78,8 @@ def load_gateway_raw_doc(*, path: Optional[Path] = None) -> Dict[str, Any]:
 
 
 def load_gateway_provider_configs(*, path: Optional[Path] = None) -> Dict[str, ProviderConfig]:
+    from src.medical.model_gateway.policy import _parse_provider
+
     doc = load_gateway_raw_doc(path=path)
     providers: Dict[str, ProviderConfig] = {}
     for pid, pdata in (doc.get("providers") or {}).items():
@@ -110,6 +116,8 @@ def _legacy_connection(provider: ProviderConfig) -> Dict[str, Any]:
 
 def legacy_entry_from_provider(provider_id: str, provider: ProviderConfig) -> tuple[str, ProviderEntry]:
     """Project one gateway provider into inference-era catalog_id + ProviderEntry."""
+    from src.medical.inference_providers.models import ProviderEntry, ProviderPricing
+
     catalog_id = str(provider.catalog_id or provider_id).strip()
     pricing = ProviderPricing(
         input_per_mtok_usd=None,
@@ -140,6 +148,9 @@ _LEGACY_BENCH_KEYS = frozenset(
 
 
 def legacy_catalog_document(*, path: Optional[Path] = None) -> ProviderCatalogDocument:
+    from src.medical.inference_providers.errors import MedxProviderConfigError
+    from src.medical.inference_providers.models import ProviderCatalogDocument, ProviderEntry
+
     configs = load_gateway_provider_configs(path=path)
     legacy_providers: Dict[str, ProviderEntry] = {}
     for pid, cfg in sorted(configs.items()):
@@ -155,12 +166,12 @@ def legacy_catalog_document(*, path: Optional[Path] = None) -> ProviderCatalogDo
 @dataclass(frozen=True)
 class MedxGatewayProviderCatalog:
     source_path: Path
-    providers: Dict[str, ProviderConfig]
+    providers: Dict[str, Any]
 
     def provider_ids(self) -> tuple[str, ...]:
         return tuple(sorted(self.providers.keys()))
 
-    def get(self, provider_id: str) -> Optional[ProviderConfig]:
+    def get(self, provider_id: str) -> Optional[Any]:
         return self.providers.get(provider_id)
 
     def summary(self) -> Dict[str, Any]:
@@ -174,7 +185,9 @@ class MedxGatewayProviderCatalog:
                     "enabled": entry.enabled,
                     "denylisted": entry.denylisted,
                     "data_residency": sorted(entry.data_residency),
-                    "allowed_data_classes": [dc.value for dc in sorted(entry.allowed_data_classes, key=lambda c: c.value)],
+                    "allowed_data_classes": [
+                        dc.value for dc in sorted(entry.allowed_data_classes, key=lambda c: c.value)
+                    ],
                     "baa_executed": entry.baa_executed,
                     "zero_data_retention": entry.zero_data_retention,
                 }

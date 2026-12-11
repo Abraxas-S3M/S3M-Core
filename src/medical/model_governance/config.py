@@ -5,11 +5,10 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any, Dict, List
 
-from src.medical.model_gateway.catalog import load_mg05_admin_doc, reset_gateway_provider_catalog_cache
-
-
 @lru_cache(maxsize=1)
 def load_mg05_providers_doc() -> Dict[str, Any]:
+    from src.medical.model_gateway.catalog import load_mg05_admin_doc
+
     return load_mg05_admin_doc()
 
 
@@ -28,5 +27,7 @@ def mg05_producer_bindings() -> Dict[str, Dict[str, Any]]:
 
 
 def clear_mg05_cache() -> None:
+    from src.medical.model_gateway.catalog import reset_gateway_provider_catalog_cache
+
     load_mg05_providers_doc.cache_clear()
     reset_gateway_provider_catalog_cache()

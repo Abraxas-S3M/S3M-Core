@@ -12,12 +12,6 @@ from src.medical.inference_providers.errors import MedxProviderConfigError
 from src.medical.inference_providers.models import ProviderCatalogDocument, ProviderEntry
 from dataclasses import dataclass
 
-from src.medical.model_gateway.catalog import (
-    gateway_catalog_path,
-    legacy_catalog_document,
-    load_gateway_provider_catalog,
-    reset_gateway_provider_catalog_cache,
-)
 
 _ENV_CATALOG_PATH = "MEDX_INFERENCE_PROVIDERS_PATH"
 _ENV_TENANT_OVERLAY = "MEDX_INFERENCE_TENANT_OVERLAY_PATH"
@@ -38,6 +32,8 @@ class MedxProviderCatalog:
         return tuple(sorted(self.document.providers.keys()))
 
     def summary(self) -> Dict[str, Any]:
+        from src.medical.model_gateway.catalog import load_gateway_provider_catalog
+
         return load_gateway_provider_catalog(path=self.source_path).summary()
 
 
@@ -111,6 +107,12 @@ def load_provider_catalog(
     tenant_overlay_path: Optional[Path] = None,
     environ: Optional[Mapping[str, str]] = None,
 ) -> MedxProviderCatalog:
+    from src.medical.model_gateway.catalog import (
+        gateway_catalog_path,
+        legacy_catalog_document,
+        load_gateway_provider_catalog,
+    )
+
     warnings.warn(
         "inference_providers.catalog.load_provider_catalog is deprecated; use model_gateway.catalog",
         DeprecationWarning,
@@ -133,6 +135,8 @@ def load_provider_catalog(
 
 
 def reset_provider_catalog_cache() -> None:
+    from src.medical.model_gateway.catalog import reset_gateway_provider_catalog_cache
+
     load_provider_catalog_cached.cache_clear()
     reset_gateway_provider_catalog_cache()
 
