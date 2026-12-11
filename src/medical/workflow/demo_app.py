@@ -12,12 +12,6 @@ from fastapi.staticfiles import StaticFiles
 
 from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_routes import medical_router
-<<<<<<< HEAD
-from src.api.medical_model_gateway_routes import model_gateway_router
-from src.api.medical_hospital_launch_routes import hospital_launch_router
-=======
->>>>>>> 37a663fe (fix(medx): satisfy wiring audit for gateway and follow-up producer (MX-08))
-from src.api.medical_model_gateway_routes import model_gateway_router
 from src.api.medical_hospital_launch_routes import hospital_launch_router
 from src.api.medical_workflow_demo_routes import demo_router
 from src.medical.workflow import dependencies as medx_workflow_dependencies
@@ -25,8 +19,6 @@ from src.medical.workflow import dependencies as medx_workflow_dependencies
 
 def create_medx_demo_app() -> FastAPI:
     """MEDX-only app: enables workflow flag by default and mounts the synthetic web surface."""
-    from src.api.medical_model_gateway_routes import model_gateway_router
-
     os.environ.setdefault("S3M_MEDX_API_ENABLED", "true")
     os.environ.setdefault("S3M_MEDX_WORKFLOW_ENABLED", "true")
     os.environ.setdefault("S3M_MEDX_INFERENCE_ENABLED", "false")
@@ -81,8 +73,8 @@ def create_medx_demo_app() -> FastAPI:
             name="medx-operator-demo",
         )
 
-    @app.get("/", include_in_schema=False)
-    async def _root() -> RedirectResponse:
+    @app.get("/")
+    async def _root_redirect() -> RedirectResponse:
         return RedirectResponse(url="/medx-demo/")
 
     return app
