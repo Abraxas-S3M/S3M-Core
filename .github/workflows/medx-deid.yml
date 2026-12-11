@@ -25,7 +25,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-api.txt
-          pip install pytest pyyaml
+          pip install pytest pyyaml httpx
           python -m spacy download en_core_web_sm
       - name: Run de-identification tests
         run: python -m pytest tests/medical/deid -q
