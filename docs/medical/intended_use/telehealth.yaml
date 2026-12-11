@@ -13,3 +13,5 @@ boundaries:
 operators:
   - Set LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET for media tokens, or MEDX_TELEHEALTH_FAKE_MEDIA=1 in tests.
   - AI visit briefs route through MedxModelGateway.invoke with inference disabled by default.
+  - Ambient visit documentation uses faster-whisper on-host (MEDX_WHISPER_ENABLED=1) or MEDX_AMBIENT_FAKE_TRANSCRIBER=1
+    in tests; default audio retention is zero bytes after transcript (retention_seconds=0).

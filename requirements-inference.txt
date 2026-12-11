@@ -1,6 +1,9 @@
 # S3M Phase 3 - Inference Dependencies
 # Install with: pip install -r requirements-inference.txt
 
+# MEDX ambient documentation (MX-30): on-host ASR — install on capture hosts, not required for CI.
+# faster-whisper>=1.0.0
+
 # Core inference runtime
 # For Jetson: build llama-cpp-python from source with CUDA
 # CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python

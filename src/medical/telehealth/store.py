@@ -13,8 +13,10 @@ from src.medical.telehealth.models import (
     Participant,
     PrevisitQuestionnaire,
     VisitBriefDraft,
+    VisitNoteDraft,
     VisitRecord,
     VisitStatus,
+    VisitTranscript,
     VisitType,
 )
 
@@ -78,6 +80,20 @@ class TelehealthStore:
                     locale TEXT NOT NULL,
                     avs_json TEXT NOT NULL,
                     PRIMARY KEY (visit_id, locale)
+                );
+                CREATE TABLE IF NOT EXISTS telehealth_transcript (
+                    visit_id TEXT PRIMARY KEY,
+                    transcript_json TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS telehealth_visit_note (
+                    visit_id TEXT PRIMARY KEY,
+                    note_json TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS telehealth_audio_asset (
+                    visit_id TEXT PRIMARY KEY,
+                    audio_path TEXT NOT NULL,
+                    retention_seconds INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL
                 );
                 """
             )
@@ -223,3 +239,68 @@ class TelehealthStore:
         if row is None:
             return None
         return AfterVisitSummaryDraft.model_validate_json(row["avs_json"])
+
+    def save_transcript(self, transcript: VisitTranscript) -> None:
+        with self._lock:
+            self.conn.execute(
+                "INSERT OR REPLACE INTO telehealth_transcript (visit_id, transcript_json) VALUES (?, ?)",
+                (transcript.visit_id, transcript.model_dump_json()),
+            )
+            self.conn.commit()
+
+    def get_transcript(self, visit_id: str) -> Optional[VisitTranscript]:
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT transcript_json FROM telehealth_transcript WHERE visit_id = ?",
+                (visit_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return VisitTranscript.model_validate_json(row["transcript_json"])
+
+    def save_visit_note(self, note: VisitNoteDraft) -> None:
+        with self._lock:
+            self.conn.execute(
+                "INSERT OR REPLACE INTO telehealth_visit_note (visit_id, note_json) VALUES (?, ?)",
+                (note.visit_id, note.model_dump_json()),
+            )
+            self.conn.commit()
+
+    def get_visit_note(self, visit_id: str) -> Optional[VisitNoteDraft]:
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT note_json FROM telehealth_visit_note WHERE visit_id = ?",
+                (visit_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return VisitNoteDraft.model_validate_json(row["note_json"])
+
+    def save_audio_path(self, visit_id: str, audio_path: str, *, retention_seconds: int) -> None:
+        from src.medical.telehealth.models import utc_now_iso
+
+        with self._lock:
+            self.conn.execute(
+                """
+                INSERT OR REPLACE INTO telehealth_audio_asset
+                (visit_id, audio_path, retention_seconds, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (visit_id, audio_path, retention_seconds, utc_now_iso()),
+            )
+            self.conn.commit()
+
+    def get_audio_path(self, visit_id: str) -> Optional[str]:
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT audio_path FROM telehealth_audio_asset WHERE visit_id = ?",
+                (visit_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return str(row["audio_path"])
+
+    def clear_audio_path(self, visit_id: str) -> None:
+        with self._lock:
+            self.conn.execute("DELETE FROM telehealth_audio_asset WHERE visit_id = ?", (visit_id,))
+            self.conn.commit()
