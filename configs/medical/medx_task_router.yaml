@@ -133,5 +133,7 @@ producers:
         - fhir_diagnostic_report_text
       min_source_revision_keys: 0
     output_contract_version: s3m.medical.followup_extraction.v1
-    execution_mode: deterministic
+    execution_mode: model
+    model_id: s3m.internal.medgemma
+    registration_only: true
     timeout_ms: 3000
