@@ -101,6 +101,7 @@ def test_patient_locale_response_recorded(
     page: Page, medx_demo_server: str, acceptance_results: List[Dict[str, Any]]
 ) -> None:
     page.goto(f"{medx_demo_server}/medx-patient-demo/")
+    expect(page.locator("#request-wording")).to_contain_text("cough", timeout=15_000)
     page.select_option("#language-select", "ar")
     page.get_by_role("button", name="Apply").click()
     expect(page.locator("#request-wording")).to_contain_text("يُرجى", timeout=15_000)

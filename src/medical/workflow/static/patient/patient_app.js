@@ -228,6 +228,12 @@ async function refreshList() {
 
 document.getElementById("entry-type").addEventListener("change", toggleFields);
 
+document.getElementById("language-select")?.addEventListener("change", () => {
+  if (activeInfoRequest) {
+    applyLocaleWording({ request: activeInfoRequest });
+  }
+});
+
 document.getElementById("btn-apply-language").addEventListener("click", async () => {
   const language = document.getElementById("language-select").value;
   // Update follow-up request copy synchronously (browser acceptance tests apply locale before fetch settles).
