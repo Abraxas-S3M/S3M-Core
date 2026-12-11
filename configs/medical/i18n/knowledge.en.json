@@ -1,0 +1,9 @@
+{
+  "banner": "Public biomedical reference data — DRAFT for clinician review before clinical use.",
+  "search_label": "Search knowledge source",
+  "source_label": "Source",
+  "licence_label": "Licence",
+  "url_label": "Reference URL",
+  "no_results": "No records returned for this synthetic query.",
+  "synthetic_label": "DRAFT — clinician review required for any clinical use."
+}

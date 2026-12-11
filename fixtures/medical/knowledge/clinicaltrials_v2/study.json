@@ -1,0 +1,9 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT00000001",
+      "briefTitle": "Synthetic clinical trial fixture"
+    }
+  },
+  "version": "2024-12-01"
+}

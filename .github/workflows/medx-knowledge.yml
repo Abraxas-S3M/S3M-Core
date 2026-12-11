@@ -1,0 +1,36 @@
+name: MEDX Knowledge (MX-05)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/knowledge/**"
+      - "src/api/medical_knowledge_routes.py"
+      - "configs/medical/medx_knowledge_sources.yaml"
+      - "tests/medical/knowledge/**"
+      - "fixtures/medical/knowledge/**"
+      - ".github/workflows/medx-knowledge.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/medical/knowledge/**"
+      - "src/api/medical_knowledge_routes.py"
+      - "configs/medical/medx_knowledge_sources.yaml"
+      - "tests/medical/knowledge/**"
+
+permissions:
+  contents: read
+
+jobs:
+  knowledge-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install API dependencies
+        run: pip install -r requirements-api.txt pytest httpx pyyaml
+      - name: Knowledge unit tests
+        run: python -m pytest tests/medical/knowledge -q
+      - name: Ruff (knowledge paths)
+        run: pip install ruff && ruff check src/medical/knowledge tests/medical/knowledge src/api/medical_knowledge_routes.py
