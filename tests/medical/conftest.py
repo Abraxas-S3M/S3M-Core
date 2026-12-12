@@ -10,13 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from src.medical.knowledge.cache import KnowledgeCache
-from src.medical.knowledge.config import load_knowledge_config
-from src.medical.knowledge.egress import KnowledgeEgressClient
-from src.medical.knowledge.registry import build_connectors
-from src.medical.knowledge.service import KnowledgeService
 from src.medical.task_router.execution import get_model_execution_gate
-from tests.medical.knowledge.fixture_transport import FixtureKnowledgeTransport
 
 _original_socket_connect: Callable[..., None] = socket.socket.connect  # type: ignore[assignment]
 _original_create_connection: Callable[..., socket.socket] = socket.create_connection
@@ -80,7 +74,15 @@ def _medx_block_outbound_network(request: pytest.FixtureRequest) -> None:
 
 
 @pytest.fixture()
-def knowledge_service(tmp_path: Path) -> KnowledgeService:
+def knowledge_service(tmp_path: Path):
+    """Recorded knowledge connector (lazy import — lightweight CI jobs skip httpx at import)."""
+    from src.medical.knowledge.cache import KnowledgeCache
+    from src.medical.knowledge.config import load_knowledge_config
+    from src.medical.knowledge.egress import KnowledgeEgressClient
+    from src.medical.knowledge.registry import build_connectors
+    from src.medical.knowledge.service import KnowledgeService
+    from tests.medical.knowledge.fixture_transport import FixtureKnowledgeTransport
+
     platform = load_knowledge_config()
     transport = FixtureKnowledgeTransport()
     egress = KnowledgeEgressClient(platform.all_allowed_hosts, transport=transport)

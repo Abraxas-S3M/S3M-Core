@@ -6,6 +6,7 @@ on:
       - "src/medical/regulatory/**"
       - "configs/medical/regulatory_boundary.yaml"
       - "docs/medical/intended_use/**"
+      - ".github/workflows/medx-regulatory.yml"
       - "docs/medical/regulatory/**"
       - "scripts/medical/regulatory_boundary_report.py"
       - "tests/medical/regulatory/**"
