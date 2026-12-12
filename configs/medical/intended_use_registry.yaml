@@ -979,6 +979,25 @@ modules:
     - engineering_lab
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/reports.yaml
+  regulatory:
+    purpose: Enforce device vs non-device CDS boundaries in code and publish the engineering boundary register.
+    users:
+    - compliance_officer
+    - platform_engineer
+    - clinical_informatics
+    population: Synthetic MEDX intended-use documents and boundary configuration only.
+    outputs:
+    - DEVICE_BOUNDARY.md register
+    - Runtime denials for uncleared device-candidate execution in clinical mode
+    - CDS basis blocks on recommendation API responses
+    prohibited_actions:
+    - Claiming FDA or SFDA clearance from engineering classifications alone
+    - Releasing patient-audience CDS without clinician approval reference
+    device_rationale: Quality-system enforcement scaffold; not a conformity assessment.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/regulatory.yaml
   research:
     purpose: Synthetic MEDX research capabilities for hospital rehearsal; all algorithm output remains
       draft pending clinician review.

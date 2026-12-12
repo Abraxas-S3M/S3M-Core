@@ -1,19 +1,44 @@
 module: precision
-purpose: >
-  Evidence-summary treatment route scoring (R3) with safety gates first, governance-controlled
-  dimension weights, and N-of-1 outcome learning (R6) for personal fit — draft outputs only.
-users: [prescribing_clinician, clinical_pharmacist, integrative_medicine_clinician]
+purpose: 'Evidence-summary treatment route scoring (R3) with safety gates first, governance-controlled
+  dimension weights, and N-of-1 outcome learning (R6) for personal fit — draft outputs
+  only.
+
+  '
+users:
+- prescribing_clinician
+- clinical_pharmacist
+- integrative_medicine_clinician
 population: Synthetic multi-domain treatment option lists in demo workflows.
 outputs:
-  - Ranked route scores with ceilings, confidence intervals, and clinician-review explanations
-  - Recorded weights version and inputs hash for audit
+- Ranked route scores with ceilings, confidence intervals, and clinician-review explanations
+- Recorded weights version and inputs hash for audit
 prohibited_actions:
-  - Automated order placement or dose changes
-  - Patient-facing treatment decisions without human approval
-  - Applying federated research aggregates directly to bedside scores
-device_rationale: >
-  Non-device clinical decision support design — presents basis for independent clinician review
-  until regulatory classification (MX-33) is decided.
+- Automated order placement or dose changes
+- Patient-facing treatment decisions without human approval
+- Applying federated research aggregates directly to bedside scores
+device_rationale: 'Non-device clinical decision support design — presents basis for
+  independent clinician review until regulatory classification (MX-33) is decided.
+
+  '
 intended_use: evidence summary (non-device CDS design)
-jurisdictions: [engineering_lab]
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: non_device_cds
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.
+fda_cds_criteria:
+  c1:
+    met: true
+    evidence: tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  c2:
+    met: true
+    evidence: docs/medical/intended_use/_schema.yaml
+  c3:
+    met: true
+    evidence: docs/medical/intended_use/precision.yaml
+  c4:
+    met: true
+    evidence: src/medical/regulatory/basis.py

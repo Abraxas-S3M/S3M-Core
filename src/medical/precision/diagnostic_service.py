@@ -17,6 +17,7 @@ from src.medical.precision.dx_lr_loader import (
     table_other_mass,
     table_to_candidates,
 )
+from src.medical.regulatory.basis import basis_for_differential
 from src.medical.precision.models import (
     DECISION_SUPPORT_LABEL,
     DifferentialDxRow,
@@ -217,6 +218,11 @@ class PersonalizedDiagnosticService:
             finding_provenance=prov,
             narrative_draft=narrative,
             inference_used=inference_used,
+            basis=basis_for_differential(
+                table_id=table_id,
+                table_version=numeric.table_version,
+                digest=numeric.digest,
+            ),
         )
         append_audit(
             "precision",

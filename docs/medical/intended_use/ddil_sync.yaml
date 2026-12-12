@@ -1,15 +1,25 @@
 module: ddil_sync
-purpose: Offline-first DDIL sync for disconnected field nodes; signed encrypted bundles and reconciliation tasks (synthetic only).
-users: [workflow_operator, care_team_coordinator]
+purpose: Offline-first DDIL sync for disconnected field nodes; signed encrypted bundles
+  and reconciliation tasks (synthetic only).
+users:
+- workflow_operator
+- care_team_coordinator
 population: Synthetic fixtures only; no PHI in repository artifacts.
 outputs:
-  - Sealed sync bundles (DRAFT — clinician review required)
-  - Reconciliation tasks for concurrent clinical facts
-  - Resumable chunked transfer sessions
+- Sealed sync bundles (DRAFT — clinician review required)
+- Reconciliation tasks for concurrent clinical facts
+- Resumable chunked transfer sessions
 prohibited_actions:
-  - Automatic merge of conflicting clinical facts without human reconciliation
-  - Clinical decision automation
-  - Disabling encryption or signature verification on sync bundles
-device_rationale: Forward-deployed MEDX must operate disconnected and synchronize when links return.
-jurisdictions: [engineering_lab]
+- Automatic merge of conflicting clinical facts without human reconciliation
+- Clinical decision automation
+- Disabling encryption or signature verification on sync bundles
+device_rationale: Forward-deployed MEDX must operate disconnected and synchronize
+  when links return.
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

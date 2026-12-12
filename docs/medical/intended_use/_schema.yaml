@@ -9,7 +9,29 @@ required_fields:
   - device_rationale
   - jurisdictions
   - status
+  - regulatory_class
+  - audience
+  - patient_release_requires_clinician_approval
+  - review_note
 allowed_status:
   - synthetic_engineering
   - clinical_evaluation
   - production_restricted
+allowed_regulatory_class:
+  - non_device_cds
+  - general_wellness
+  - administrative
+  - device_candidate
+  - research_only
+allowed_audience:
+  - hcp
+  - patient
+  - both
+  - operator
+non_device_cds_fields:
+  - fda_cds_criteria
+fda_cds_criteria_keys:
+  - c1
+  - c2
+  - c3
+  - c4

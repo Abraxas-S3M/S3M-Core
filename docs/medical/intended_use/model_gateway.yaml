@@ -1,13 +1,24 @@
 module: model_gateway
 purpose: Offline-gated routing to approved model providers for synthetic MEDX workflows.
-users: [platform_engineer, policy_admin, security_reviewer]
+users:
+- platform_engineer
+- policy_admin
+- security_reviewer
 population: Synthetic patients and fixtures only; no live PHI in the public repository.
 outputs:
-  - Provider capability catalog (DRAFT)
-  - Block/allow decision records with hash-chained audit
+- Provider capability catalog (DRAFT)
+- Block/allow decision records with hash-chained audit
 prohibited_actions:
-  - Bypassing ModelExecutionGate or medx_inference_enabled guards
-  - Storing regulated prompt bodies in audit for non-synthetic classifications
-device_rationale: Decision support scaffold; human policy admin approves provider posture before any inference rehearsal.
-jurisdictions: [engineering_lab, synthetic_hospital_rehearsal]
+- Bypassing ModelExecutionGate or medx_inference_enabled guards
+- Storing regulated prompt bodies in audit for non-synthetic classifications
+device_rationale: Decision support scaffold; human policy admin approves provider
+  posture before any inference rehearsal.
+jurisdictions:
+- engineering_lab
+- synthetic_hospital_rehearsal
 status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

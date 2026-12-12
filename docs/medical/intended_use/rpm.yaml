@@ -1,13 +1,25 @@
 module: medx_rpm
-purpose: Synthetic remote patient monitoring rehearsal with drift detection and DRAFT alerts to the follow-up inbox.
-users: [clinician, care_coordinator, rpm_technician]
-population: Synthetic wearable/device exports and demo patients; no real PHI or production wearables.
+purpose: Synthetic remote patient monitoring rehearsal with drift detection and DRAFT
+  alerts to the follow-up inbox.
+users:
+- clinician
+- care_coordinator
+- rpm_technician
+population: Synthetic wearable/device exports and demo patients; no real PHI or production
+  wearables.
 outputs:
-  - RPM drift alerts (DRAFT — clinician review required)
-  - Billing documentation counters only (no claim submission)
+- RPM drift alerts (DRAFT — clinician review required)
+- Billing documentation counters only (no claim submission)
 prohibited_actions:
-  - Autonomous clinical decisions or closing alerts without human review
-  - Insurance claim transmission from synthetic counters
+- Autonomous clinical decisions or closing alerts without human review
+- Insurance claim transmission from synthetic counters
 device_rationale: Monitoring scaffold; clinicians review all RPM alerts before action.
-jurisdictions: [synthetic_hospital_rehearsal]
+jurisdictions:
+- synthetic_hospital_rehearsal
 status: synthetic_engineering
+regulatory_class: device_candidate
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Personal-baseline drift analyzes device signal time-series patterns (R5)
+  — device-candidate. Engineering classification for regulatory review — not a legal
+  or regulatory conclusion.

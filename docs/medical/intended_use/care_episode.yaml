@@ -1,12 +1,22 @@
 module: care_episode
 purpose: Manage synthetic care-episode referrals and handoffs between demo care teams.
-users: [referring_clinician, receiving_clinician, care_coordinator]
+users:
+- referring_clinician
+- receiving_clinician
+- care_coordinator
 population: Synthetic care episodes and referral fixtures.
 outputs:
-  - Referral state snapshots (DRAFT — clinician review required)
+- Referral state snapshots (DRAFT — clinician review required)
 prohibited_actions:
-  - Placing orders or changing treatment without human approval
-  - Closing episodes autonomously
-device_rationale: Care coordination scaffold for rehearsal; humans authorize sends and acceptance.
-jurisdictions: [synthetic_hospital_rehearsal]
+- Placing orders or changing treatment without human approval
+- Closing episodes autonomously
+device_rationale: Care coordination scaffold for rehearsal; humans authorize sends
+  and acceptance.
+jurisdictions:
+- synthetic_hospital_rehearsal
 status: synthetic_engineering
+regulatory_class: administrative
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

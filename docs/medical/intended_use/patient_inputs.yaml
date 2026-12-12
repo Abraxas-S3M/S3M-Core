@@ -1,13 +1,23 @@
 module: patient_inputs
-purpose: Capture patient-reported nutrition, supplements, lifestyle, and PRO instruments with provenance into the Patient Evidence Twin timeline.
-users: [patient_companion, care_team_clinician]
+purpose: Capture patient-reported nutrition, supplements, lifestyle, and PRO instruments
+  with provenance into the Patient Evidence Twin timeline.
+users:
+- patient_companion
+- care_team_clinician
 population: Synthetic fixtures only; no PHI in repository.
 outputs:
-  - Meal, supplement, lifestyle, and PRO entries labeled DRAFT — clinician review required
-  - Positive PRO screen items routed as care-team tasks (no automated clinical advice)
+- Meal, supplement, lifestyle, and PRO entries labeled DRAFT — clinician review required
+- Positive PRO screen items routed as care-team tasks (no automated clinical advice)
 prohibited_actions:
-  - Persisting Open Food Facts ODbL payload bodies in MEDX databases
-  - Automated treatment or dosing recommendations from PRO scores
-device_rationale: Self-reported evidence requires provenance and human verification before clinical use.
-jurisdictions: [engineering_lab]
+- Persisting Open Food Facts ODbL payload bodies in MEDX databases
+- Automated treatment or dosing recommendations from PRO scores
+device_rationale: Self-reported evidence requires provenance and human verification
+  before clinical use.
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: administrative
+audience: patient
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

@@ -1,13 +1,25 @@
 module: federated_research
-purpose: Coordinate synthetic federated research cohort contracts without moving PHI across sites.
-users: [research_admin, privacy_officer, data_steward]
+purpose: Coordinate synthetic federated research cohort contracts without moving PHI
+  across sites.
+users:
+- research_admin
+- privacy_officer
+- data_steward
 population: Synthetic cohort manifests and release policies.
 outputs:
-  - Cohort eligibility summaries (DRAFT)
-  - Release policy digests for human approval
+- Cohort eligibility summaries (DRAFT)
+- Release policy digests for human approval
 prohibited_actions:
-  - Exporting identifiable patient data from fixtures
-  - Auto-approving data releases
-device_rationale: Governance rehearsal for federated study planning, not autonomous release.
-jurisdictions: [engineering_lab, research_sandbox]
+- Exporting identifiable patient data from fixtures
+- Auto-approving data releases
+device_rationale: Governance rehearsal for federated study planning, not autonomous
+  release.
+jurisdictions:
+- engineering_lab
+- research_sandbox
 status: synthetic_engineering
+regulatory_class: research_only
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

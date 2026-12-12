@@ -1,12 +1,35 @@
 module: genomics_review
-purpose: Present synthetic germline evidence panels for specialist review in offline demos.
-users: [genetic_counselor, molecular_pathologist, auditor]
+purpose: Present synthetic germline evidence panels for specialist review in offline
+  demos.
+users:
+- genetic_counselor
+- molecular_pathologist
+- auditor
 population: Synthetic genomic fixtures and verified mapping catalogs.
 outputs:
-  - Evidence briefs labeled DRAFT — clinician review required
+- Evidence briefs labeled DRAFT — clinician review required
 prohibited_actions:
-  - Issuing diagnostic conclusions without human approval
-  - Mixing live patient genomics into the public repository
+- Issuing diagnostic conclusions without human approval
+- Mixing live patient genomics into the public repository
 device_rationale: Educational rehearsal surface; not a primary diagnostic device.
-jurisdictions: [engineering_lab]
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: non_device_cds
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.
+fda_cds_criteria:
+  c1:
+    met: true
+    evidence: tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  c2:
+    met: true
+    evidence: docs/medical/intended_use/_schema.yaml
+  c3:
+    met: true
+    evidence: docs/medical/intended_use/genomics_review.yaml
+  c4:
+    met: true
+    evidence: src/medical/regulatory/basis.py

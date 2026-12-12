@@ -1,14 +1,36 @@
 module: care_plans
-purpose: Condition-specific care plans with FHIR CarePlan/Goal exports and reminder-backed tasks.
-users: [clinician, care_coordinator]
+purpose: Condition-specific care plans with FHIR CarePlan/Goal exports and reminder-backed
+  tasks.
+users:
+- clinician
+- care_coordinator
 population: Synthetic fixtures only.
 outputs:
-  - Clinician-authored YAML templates with version and approver stamp
-  - Patient care plan instances linked to MX-08 reminders
-  - FHIR CarePlan/Goal bundle fragments (DRAFT — clinician review required)
+- Clinician-authored YAML templates with version and approver stamp
+- Patient care plan instances linked to MX-08 reminders
+- FHIR CarePlan/Goal bundle fragments (DRAFT — clinician review required)
 prohibited_actions:
-  - Automated treatment decisions
-  - Patient-facing clinical advice without human review
+- Automated treatment decisions
+- Patient-facing clinical advice without human review
 device_rationale: Coordinates monitoring tasks; does not interpret vitals clinically.
-jurisdictions: [engineering_lab]
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: non_device_cds
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.
+fda_cds_criteria:
+  c1:
+    met: true
+    evidence: tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  c2:
+    met: true
+    evidence: docs/medical/intended_use/_schema.yaml
+  c3:
+    met: true
+    evidence: docs/medical/intended_use/care_plans.yaml
+  c4:
+    met: true
+    evidence: src/medical/regulatory/basis.py

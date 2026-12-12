@@ -1,13 +1,25 @@
 module: consent_engine
-purpose: Patient consent and purpose-of-use enforcement for synthetic MEDX demos (deny-by-default behind require_consent).
-users: [patient, privacy_officer, integration_engineer]
+purpose: Patient consent and purpose-of-use enforcement for synthetic MEDX demos (deny-by-default
+  behind require_consent).
+users:
+- patient
+- privacy_officer
+- integration_engineer
 population: Synthetic patients and demo fixtures only; no live PHI in the public repository.
 outputs:
-  - Consent grant and revocation records with audit trail
-  - Purpose-of-use decision (allow/deny) for FHIR and workflow calls
+- Consent grant and revocation records with audit trail
+- Purpose-of-use decision (allow/deny) for FHIR and workflow calls
 prohibited_actions:
-  - Clinical decision making or automated care delivery without human approval
-  - Bypassing require_consent or platform consent hooks
-device_rationale: Governance scaffold; humans configure policies and patients authorize sharing windows.
-jurisdictions: [engineering_lab, synthetic_hospital_rehearsal]
+- Clinical decision making or automated care delivery without human approval
+- Bypassing require_consent or platform consent hooks
+device_rationale: Governance scaffold; humans configure policies and patients authorize
+  sharing windows.
+jurisdictions:
+- engineering_lab
+- synthetic_hospital_rehearsal
 status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

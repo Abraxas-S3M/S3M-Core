@@ -1,13 +1,26 @@
 module: deid
-purpose: Produce de-identified synthetic clinical text and FHIR bundles with hash-chained attestations for gateway egress policy.
-users: [privacy_officer, platform_engineer, clinical_informatics]
+purpose: Produce de-identified synthetic clinical text and FHIR bundles with hash-chained
+  attestations for gateway egress policy.
+users:
+- privacy_officer
+- platform_engineer
+- clinical_informatics
 population: Synthetic MEDX fixtures only; no live PHI in the public repository.
 outputs:
-  - De-identified text or FHIR bundle (DRAFT — clinician review required)
-  - DeidAttestation record for MG-01 gateway verification
+- De-identified text or FHIR bundle (DRAFT — clinician review required)
+- DeidAttestation record for MG-01 gateway verification
 prohibited_actions:
-  - Treating automated output as HIPAA-safe without expert determination or human review
-  - Sending DEIDENTIFIED payloads to external providers without a matching attestation id
-device_rationale: Privacy control for research rehearsal; fails closed on residual identifier detection.
-jurisdictions: [engineering_lab, synthetic_hospital_rehearsal]
+- Treating automated output as HIPAA-safe without expert determination or human review
+- Sending DEIDENTIFIED payloads to external providers without a matching attestation
+  id
+device_rationale: Privacy control for research rehearsal; fails closed on residual
+  identifier detection.
+jurisdictions:
+- engineering_lab
+- synthetic_hospital_rehearsal
 status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

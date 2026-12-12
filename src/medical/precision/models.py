@@ -6,6 +6,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from src.medical.regulatory.basis import CdsBasis
+
 DRAFT_NOTICE = "DRAFT — clinician review required"
 DECISION_SUPPORT_LABEL = "Decision support, not a diagnosis"
 
@@ -72,6 +74,7 @@ class PersonalizedDiagnosticProfile(BaseModel):
     finding_provenance: List[FindingProvenance] = Field(default_factory=list)
     narrative_draft: Optional[str] = None
     inference_used: bool = False
+    basis: CdsBasis = Field(default_factory=CdsBasis)
 
 
 class DifferentialRequest(BaseModel):
@@ -130,6 +133,7 @@ class ScoreRoutesResponse(BaseModel):
     patient_id: str
     ranked: List[RouteScoreSummary]
     draft_notice: str = DRAFT_NOTICE
+    basis: CdsBasis = Field(default_factory=CdsBasis)
 
 
 class RouteExplanationResponse(BaseModel):
@@ -150,6 +154,7 @@ class RouteExplanationResponse(BaseModel):
     weights_effective_date: str
     inputs_hash: str
     draft_notice: str = DRAFT_NOTICE
+    basis: CdsBasis = Field(default_factory=CdsBasis)
 
 
 class OutcomeUpdateRequest(BaseModel):

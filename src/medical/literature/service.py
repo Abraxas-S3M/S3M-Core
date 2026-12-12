@@ -17,6 +17,7 @@ from src.medical.literature.models import (
 from src.medical.literature.retrieve import retrieve_literature
 from src.medical.literature.store import LiteratureStore, get_literature_store
 from src.medical.platform_hooks import append_audit, require_consent, t
+from src.medical.regulatory.basis import basis_for_literature_query
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 
@@ -58,6 +59,11 @@ class LiteratureService:
             summaries=summaries,
             answer_text=answer_text,
             answer_citations=answer_cites,
+            basis=basis_for_literature_query(
+                retrieval_refs=[r.ref_id for r in records],
+                answer_citations=answer_cites,
+                extraction_method=summaries[0].extraction_method if summaries else "rules",
+            ),
         )
         self._store.save_query(response, records)
         append_audit(
@@ -77,7 +83,15 @@ class LiteratureService:
         if bundle is None:
             raise KeyError(evidence_id)
         summary, records = bundle
-        return LiteratureEvidenceResponse(summary=summary, records=records)
+        return LiteratureEvidenceResponse(
+            summary=summary,
+            records=records,
+            basis=basis_for_literature_query(
+                retrieval_refs=[r.ref_id for r in records],
+                answer_citations=summary.pmids,
+                extraction_method=summary.extraction_method,
+            ),
+        )
 
 
 _SERVICE: Optional[LiteratureService] = None

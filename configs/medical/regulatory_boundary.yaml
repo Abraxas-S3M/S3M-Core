@@ -1,0 +1,6 @@
+# MEDX regulatory device boundary posture (MX-37).
+# synthetic_engineering: demos and CI may exercise device-candidate modules without clearance.
+# clinical: device_candidate modules require clearance_ref on intended-use YAML.
+schema_version: medx.regulatory_boundary.v1
+mode: synthetic_engineering
+modules: {}
