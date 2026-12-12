@@ -11,5 +11,5 @@ cache_ttl_seconds: 86400
 record_id_kind: CUI
 enabled: false
 licence_cleared: false
-api_key_env: UMLS_API_KEY
+api_key_env: UMLS_API_KEY  # pragma: allowlist secret
 requires_snomed_licence: false

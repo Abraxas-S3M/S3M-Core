@@ -13,4 +13,4 @@ record_id_kind: LOINC_NUM
 enabled: false
 licence_cleared: false
 username_env: LOINC_USERNAME
-password_env: LOINC_PASSWORD
+password_env: LOINC_PASSWORD  # pragma: allowlist secret

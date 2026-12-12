@@ -12,4 +12,4 @@ cache_ttl_seconds: 43200
 record_id_kind: ICD11Entity
 enabled: true
 client_id_env: ICD_API_CLIENT_ID
-client_secret_env: ICD_API_CLIENT_SECRET
+client_secret_env: ICD_API_CLIENT_SECRET  # pragma: allowlist secret
