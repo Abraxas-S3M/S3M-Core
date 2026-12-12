@@ -1,0 +1,97 @@
+# Integrative / botanical knowledge sources (MX-50).
+# HTTP egress for these hosts remains blocked until MX-47 registers fragments in
+# configs/medical/knowledge_sources.d/ and merges hosts into the platform allowlist.
+# Runtime loads synthetic fixture slices and operator bulk ingests (data/medical/knowledge_bulk/).
+product: Abraxas S3M MEDX integrative knowledge
+draft_notice: "DRAFT — clinician review required"
+
+sources:
+  duke_phytochemical:
+    display_name: "Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA ARS)"
+    tier_chemistry: T4
+    tier_ethnobotany: T5
+    licence: "CC0 1.0 Universal (Public Domain Dedication)"
+    commercial_use: allowed
+    attribution: "U.S. Department of Agriculture, Agricultural Research Service"
+    bulk_only: true
+    enabled: true
+  coconut:
+    display_name: COCONUT 2.0 natural products
+    tier: T4
+    licence: "CC0 1.0"
+    commercial_use: allowed
+    attribution: "COCONUT 2.0 — natural products database"
+    allowed_hosts:
+      - coconut.naturalproducts.net
+    enabled: true
+  lotus_wikidata:
+    display_name: LOTUS natural-product occurrences (Wikidata SPARQL)
+    tier: T4
+    licence: "CC0 1.0"
+    commercial_use: allowed
+    attribution: "LOTUS initiative; Wikidata contributors"
+    allowed_hosts:
+      - query.wikidata.org
+    enabled: true
+  nih_ods_factsheets:
+    display_name: NIH Office of Dietary Supplements fact sheets API
+    tier: T2
+    licence: "Public domain (US Government)"
+    commercial_use: allowed
+    attribution: "NIH Office of Dietary Supplements"
+    allowed_hosts:
+      - ods.od.nih.gov
+    enabled: true
+  nccih_herbs_at_a_glance:
+    display_name: NCCIH Herbs at a Glance
+    tier: T2
+    licence: "Public domain (US Government)"
+    commercial_use: allowed
+    attribution: "National Center for Complementary and Integrative Health (NCCIH)"
+    bulk_only: true
+    enabled: true
+  ema_hmpc:
+    display_name: EMA HMPC European Union herbal monographs
+    tier: T1
+    licence: >-
+      EMA website reuse: reproduction authorised provided the source is acknowledged
+      (© European Medicines Agency)
+    commercial_use: allowed
+    attribution: "European Medicines Agency (EMA)"
+    bulk_only: true
+    enabled: true
+  europe_pmc:
+    display_name: Europe PMC REST API
+    tier: T3
+    licence: "Europe PMC terms of use — article-level licences apply"
+    commercial_use: unknown
+    attribution: "Europe PMC / PMC / PubMed"
+    allowed_hosts:
+      - www.ebi.ac.uk
+    enabled: true
+  imppat:
+    display_name: IMPPAT 2.0 (Indian medicinal plants)
+    tier: T4
+    tier_traditional: T5
+    licence: "No clear commercial licence published — contact authors"
+    commercial_use: requires_licence
+    attribution: "IMPPAT consortium"
+    enabled: false
+    licence_cleared: false
+  dhara:
+    display_name: DHARA Ayurveda research index
+    tier: T3
+    licence: "Educational / non-commercial use — link-out only"
+    commercial_use: non_commercial
+    attribution: "DHARA Ayurveda research index"
+    link_out_only: true
+    enabled: true
+  natural_medicines:
+    display_name: Natural Medicines (Therapeutic Research Center)
+    tier: T2
+    licence: "Subscription / commercial licence required"
+    commercial_use: requires_licence
+    attribution: "Natural Medicines Database"
+    enabled: false
+    licence_cleared: false
+    api_key_env: NATURAL_MEDICINES_API_KEY

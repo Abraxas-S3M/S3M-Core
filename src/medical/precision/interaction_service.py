@@ -5,6 +5,7 @@ from typing import Any, Dict, Iterable, Mapping, Sequence
 
 from src.medical.platform_hooks import append_audit
 from src.medical.precision.interaction_graph import Finding, InteractionReport, screen
+from src.medical.integrative.phytochemical_enrichment import PhytochemicalMechanismEnrichment
 from src.medical.precision.interaction_sources import (
     DailyMedLabelEnrichment,
     InteractionEnrichmentSource,
@@ -35,6 +36,7 @@ def _default_enrichments() -> list[InteractionEnrichmentSource]:
         DailyMedLabelEnrichment(available=False),
         NihOdsDslEnrichment(),
         LiverToxLinkEnrichment(),
+        PhytochemicalMechanismEnrichment(),
     ]
 
 

@@ -7,6 +7,9 @@ on:
       - "src/api/medical_integrative_routes.py"
       - "tests/medical/integrative/**"
       - "fixtures/medical/integrative/**"
+      - "fixtures/medical/integrative_knowledge/**"
+      - "configs/medical/integrative_knowledge_sources.yaml"
+      - "src/medical/integrative/knowledge/**"
 
 permissions:
   contents: read
@@ -29,6 +32,8 @@ jobs:
           pip install -r requirements-api.txt
           pip install pytest ruff httpx
       - name: Ruff
-        run: ruff check src/medical/integrative tests/medical/integrative src/api/medical_integrative_routes.py
+        run: >-
+          ruff check src/medical/integrative tests/medical/integrative
+          src/api/medical_integrative_routes.py src/medical/precision/interaction_service.py
       - name: Pytest
         run: python -m pytest tests/medical/integrative -q

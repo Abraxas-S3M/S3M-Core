@@ -34,6 +34,11 @@ class IntegrativeSourceBundle:
     liver_tox_refs: List[str] = field(default_factory=list)
     ema_herbal_monograph_links: List[SourceLink] = field(default_factory=list)
     licensed_integrative_refs: List[str] = field(default_factory=list)
+    integrative_knowledge_refs: Dict[str, List[str]] = field(default_factory=dict)
+    knowledge_tiers: List[str] = field(default_factory=list)
+    dhara_link_out: Optional[SourceLink] = None
+    ema_regulatory_status: Optional[str] = None
+    ema_regulatory_summary: str = ""
     raw_hits: Dict[str, Any] = field(default_factory=dict)
 
     def all_source_ids(self) -> List[str]:
@@ -45,6 +50,10 @@ class IntegrativeSourceBundle:
         out.extend(self.liver_tox_refs)
         out.extend(self.licensed_integrative_refs)
         out.extend(link.record_id for link in self.ema_herbal_monograph_links)
+        for refs in self.integrative_knowledge_refs.values():
+            out.extend(refs)
+        if self.dhara_link_out:
+            out.append(self.dhara_link_out.record_id)
         return out
 
 
@@ -72,14 +81,23 @@ _NCCIH_STUB: Dict[str, str] = {
 
 
 class IntegrativeSourceAggregator:
-    """Pull PubMed, NIH ODS/DSLD, and stubbed NCCIH/LiverTox/EMA/licensed DB interfaces."""
+    """Pull platform knowledge connectors plus tiered integrative knowledge store (MX-50)."""
 
-    def __init__(self, knowledge: Optional[KnowledgeSearchPort] = None) -> None:
+    def __init__(
+        self,
+        knowledge: Optional[KnowledgeSearchPort] = None,
+        integrative_knowledge: Any = None,
+    ) -> None:
         if knowledge is None:
             from src.medical.knowledge import get_knowledge_service
 
             knowledge = get_knowledge_service()
         self._knowledge = knowledge
+        if integrative_knowledge is None:
+            from src.medical.integrative.knowledge import get_integrative_knowledge_service
+
+            integrative_knowledge = get_integrative_knowledge_service()
+        self._integrative = integrative_knowledge
 
     def gather(self, *, name: str, ingredients: List[str]) -> IntegrativeSourceBundle:
         bundle = IntegrativeSourceBundle()
@@ -102,18 +120,73 @@ class IntegrativeSourceAggregator:
             bundle.ods_fact_sheet_refs = [_ref_id(r) for r in mpl["results"][:2]]
         bundle.raw_hits["medlineplus_connect"] = mpl
 
+        europe = self._safe_search("pubmed", f"{query} Ayurveda integrative")
+        bundle.raw_hits["europe_pmc_placeholder"] = europe
+
+        ik_refs: Dict[str, List[str]] = {}
+        tier_set: set[str] = set()
+        for term in query_terms:
+            if not term:
+                continue
+            partial = self._integrative.source_summary(term)
+            for sid, ids in partial.items():
+                bucket = ik_refs.setdefault(sid, [])
+                for rid in ids:
+                    if rid not in bucket:
+                        bucket.append(rid)
+            tier_set.update(self._integrative.tiers_present(term))
+        bundle.integrative_knowledge_refs = ik_refs
+        bundle.knowledge_tiers = sorted(tier_set)
+
+        ods_local = ik_refs.get("nih_ods_factsheets") or []
+        bundle.ods_fact_sheet_refs.extend(ods_local)
+        nccih_local = ik_refs.get("nccih_herbs_at_a_glance") or []
+        bundle.nccih_summary_refs.extend(nccih_local)
+
+        ema = self._integrative.ema_status_for(name)
+        if ema:
+            bundle.ema_regulatory_status = ema.status
+            bundle.ema_regulatory_summary = ema.summary
+            bundle.ema_herbal_monograph_links.append(
+                SourceLink(
+                    source_id="ema_hmpc",
+                    display_name="EMA HMPC herbal monograph",
+                    record_id=ema.monograph_id,
+                    url=ema.url,
+                    licence_note=ema.provenance.licence,
+                    link_out_only=False,
+                )
+            )
+
+        from src.medical.integrative.knowledge.linkouts import dhara_link_for_botanical
+
+        dhara = dhara_link_for_botanical(name, self._integrative.config)
+        if dhara:
+            bundle.dhara_link_out = SourceLink(
+                source_id=dhara.source_id,
+                display_name="DHARA Ayurveda research index (link-out)",
+                record_id=dhara.record_id,
+                url=dhara.url,
+                licence_note=dhara.licence,
+                link_out_only=True,
+            )
+
         lowered = name.lower()
         for key, ref in _NCCIH_STUB.items():
             if key in lowered or any(key in ing.lower() for ing in ingredients):
-                bundle.nccih_summary_refs.append(ref)
+                if ref not in bundle.nccih_summary_refs:
+                    bundle.nccih_summary_refs.append(ref)
         for key, ref in _LIVER_TOX_STUB.items():
             if key in lowered or any(key in ing.lower() for ing in ingredients):
                 bundle.liver_tox_refs.append(ref)
         for key, link in _EMA_HERBAL_LINKS.items():
-            if key in lowered:
+            if key in lowered and not bundle.ema_herbal_monograph_links:
                 bundle.ema_herbal_monograph_links.append(link)
 
-        bundle.licensed_integrative_refs.append("licensed_integrative:vendor_tbd_stub")
+        if ik_refs.get("natural_medicines"):
+            bundle.licensed_integrative_refs.extend(ik_refs["natural_medicines"])
+        elif not bundle.licensed_integrative_refs:
+            bundle.licensed_integrative_refs.append("licensed_integrative:vendor_tbd_stub")
         return bundle
 
     def _safe_search(self, source: str, query: str) -> Dict[str, Any]:
