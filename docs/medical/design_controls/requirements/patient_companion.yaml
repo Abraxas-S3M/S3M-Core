@@ -1,0 +1,91 @@
+module: patient_companion
+status: draft
+requirements:
+- id: REQ-PATIENT_COMPANION-001
+  statement: Bilingual synthetic patient companion UI for care messages and contribution
+    capture.
+  source: intended_use
+  safety_class_link: SC-PATIENT_COMPANION
+  hazard_ids: []
+  verification:
+  - tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion
+  - tests/medical/test_patient_companion.py::test_correction_preserves_history
+  - tests/medical/test_patient_companion.py::test_home_measurement_unit_mismatch_validation
+  status: draft
+- id: REQ-PATIENT_COMPANION-002
+  statement: 'SHALL NOT: Delivering unsupervised clinical advice to patients'
+  source: intended_use
+  safety_class_link: SC-PATIENT_COMPANION
+  hazard_ids: []
+  verification:
+  - tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion
+  status: draft
+- id: REQ-PATIENT_COMPANION-003
+  statement: 'SHALL NOT: Enabling AI execution without gateway gates'
+  source: intended_use
+  safety_class_link: SC-PATIENT_COMPANION
+  hazard_ids: []
+  verification:
+  - tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion
+  status: draft
+- id: REQ-PATIENT_COMPANION-004
+  statement: 'Output control: Patient-visible messages marked DRAFT — clinician review
+    required'
+  source: intended_use
+  safety_class_link: SC-PATIENT_COMPANION
+  hazard_ids: []
+  verification:
+  - tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion
+  status: draft
+- id: REQ-PATIENT_COMPANION-005
+  statement: 'Output control: Contribution drafts awaiting clinician review'
+  source: intended_use
+  safety_class_link: SC-PATIENT_COMPANION
+  hazard_ids: []
+  verification:
+  - tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion
+  status: draft
+- id: REQ-PATIENT_COMPANION-006
+  statement: 'Device rationale recorded: Patient engagement rehearsal; clinicians
+    approve outbound content.'
+  source: intended_use
+  safety_class_link: SC-PATIENT_COMPANION
+  hazard_ids: []
+  verification:
+  - tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion
+  status: draft
+- id: REQ-PATIENT_COMPANION-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-PATIENT_COMPANION
+  hazard_ids: []
+  verification:
+  - tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion
+  - tests/medical/test_patient_companion.py::test_correction_preserves_history
+  - tests/medical/test_patient_companion.py::test_home_measurement_unit_mismatch_validation
+  - tests/medical/test_patient_companion.py::test_idempotent_client_request_replay
+  - tests/medical/test_patient_companion.py::test_late_entry_and_patient_clinic_discrepancy
+  - tests/medical/test_patient_companion.py::test_patient_cannot_access_other_binding_patient
+  - tests/medical/test_patient_companion.py::test_session_uses_verified_binding_not_browser_patient_id
+  - tests/medical/test_patient_companion.py::test_source_grant_revocation_hides_pet_from_clinician
+  - tests/medical/test_patient_companion.py::test_timeline_shows_same_evidence_for_clinician
+  - tests/medical/test_patient_companion_bilingual.py::test_arabic_response_visible_on_clinician_workbench
+  - tests/medical/test_patient_companion_bilingual.py::test_correction_after_review_reopens_workflow
+  - tests/medical/test_patient_companion_bilingual.py::test_fallback_when_translation_missing
+  - tests/medical/test_patient_companion_bilingual.py::test_language_preference_and_approved_delivery
+  - tests/medical/test_patient_companion_bilingual.py::test_language_switch_does_not_rewrite_delivery_receipt
+  - tests/medical/test_patient_companion_bilingual.py::test_revoked_sharing_blocks_device_diary_not_text
+  - tests/medical/test_patient_companion_bilingual.py::test_rtl_and_mixed_direction_tokens
+  - tests/medical/test_patient_companion_bilingual.py::test_stale_outbound_after_clinical_source_change
+  - tests/medical/test_patient_companion_follow_up.py::test_correction_reopens_obligation
+  - tests/medical/test_patient_companion_follow_up.py::test_demo_http_patient_companion
+  - tests/medical/test_patient_companion_follow_up.py::test_duplicate_response_blocked
+  - tests/medical/test_patient_companion_follow_up.py::test_expired_request
+  - tests/medical/test_patient_companion_follow_up.py::test_full_exchange_closure_and_states
+  - tests/medical/test_patient_companion_follow_up.py::test_idempotent_response_replay
+  - tests/medical/test_patient_companion_follow_up.py::test_process_restart_same_db_path
+  - tests/medical/test_patient_companion_follow_up.py::test_sharing_consent_device_diary
+  - tests/medical/test_patient_companion_follow_up.py::test_withdraw_blocks_response
+  - tests/medical/test_patient_companion_follow_up.py::test_wrong_recipient_patient
+  status: draft

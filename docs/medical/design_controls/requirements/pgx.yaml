@@ -1,0 +1,89 @@
+module: pgx
+status: draft
+requirements:
+- id: REQ-PGX-001
+  statement: Synthetic pharmacogenomics pipeline — PharmCAT phenotype calling, lab
+    FHIR observation ingestion, CPIC/ClinPGx guideline lookup, and genomics-reporting
+    FHIR export for prescribing workflow drafts.
+  source: intended_use
+  safety_class_link: SC-PGX
+  hazard_ids: []
+  verification:
+  - tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation
+  - tests/medical/pgx/test_pgx_merge_precedence.py::test_lab_precedence_creates_review_when_pharmcat_disagrees
+  - tests/medical/pgx/test_pgx_pharmcat_docker.py::test_docker_run_uses_network_none
+  status: draft
+- id: REQ-PGX-002
+  statement: 'SHALL NOT: Automated dose changes or order placement without human approval'
+  source: intended_use
+  safety_class_link: SC-PGX
+  hazard_ids: []
+  verification:
+  - tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation
+  status: draft
+- id: REQ-PGX-003
+  statement: 'SHALL NOT: Clinical advice direct to patients without clinician review'
+  source: intended_use
+  safety_class_link: SC-PGX
+  hazard_ids: []
+  verification:
+  - tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation
+  status: draft
+- id: REQ-PGX-004
+  statement: 'Output control: Resolved PGx phenotypes (DRAFT — clinician review required)'
+  source: intended_use
+  safety_class_link: SC-PGX
+  hazard_ids: []
+  verification:
+  - tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation
+  status: draft
+- id: REQ-PGX-005
+  statement: 'Output control: CPIC-style recommendation text with guideline version
+    and citation'
+  source: intended_use
+  safety_class_link: SC-PGX
+  hazard_ids: []
+  verification:
+  - tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation
+  status: draft
+- id: REQ-PGX-006
+  statement: 'Output control: Review tasks when lab and PharmCAT disagree'
+  source: intended_use
+  safety_class_link: SC-PGX
+  hazard_ids: []
+  verification:
+  - tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation
+  status: draft
+- id: REQ-PGX-007
+  statement: 'Output control: FHIR Genomics Reporting IG-style Bundle export'
+  source: intended_use
+  safety_class_link: SC-PGX
+  hazard_ids: []
+  verification:
+  - tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation
+  status: draft
+- id: REQ-PGX-008
+  statement: 'Device rationale recorded: Composable PGx layer for MEDX precision prescribing;
+    feeds MX-16 interaction screening and MX-21 personal-fit when integrated.'
+  source: intended_use
+  safety_class_link: SC-PGX
+  hazard_ids: []
+  verification:
+  - tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation
+  status: draft
+- id: REQ-PGX-009
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-PGX
+  hazard_ids: []
+  verification:
+  - tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation
+  - tests/medical/pgx/test_pgx_merge_precedence.py::test_lab_precedence_creates_review_when_pharmcat_disagrees
+  - tests/medical/pgx/test_pgx_pharmcat_docker.py::test_docker_run_uses_network_none
+  - tests/medical/pgx/test_pgx_pharmcat_parser.py::test_parse_pharmcat_report_rejects_bad_shape
+  - tests/medical/pgx/test_pgx_pharmcat_parser.py::test_parse_recorded_pharmcat_output_matches_expected_genes
+  - tests/medical/pgx/test_pgx_routes.py::test_pgx_vcf_and_lab_routes
+  - tests/medical/pgx/test_pgx_service_flow.py::test_vcf_then_lab_feeds_interaction_screen_and_fhir
+  - tests/medical/pgx/test_pgx_smoke.py::test_pgx_health_smoke
+  status: draft

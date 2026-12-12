@@ -1,0 +1,46 @@
+module: disclosure_accounting
+status: draft
+requirements:
+- id: REQ-DISCLOSURE_ACCOUNTING-001
+  statement: HIPAA 164.528 accounting of disclosures ledger.
+  source: intended_use
+  safety_class_link: SC-DISCLOSURE_ACCOUNTING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-DISCLOSURE_ACCOUNTING-002
+  statement: 'SHALL NOT: Autonomous patient notification'
+  source: intended_use
+  safety_class_link: SC-DISCLOSURE_ACCOUNTING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-DISCLOSURE_ACCOUNTING-003
+  statement: 'Output control: Six-year disclosure reports (DRAFT — clinician review
+    required)'
+  source: intended_use
+  safety_class_link: SC-DISCLOSURE_ACCOUNTING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-DISCLOSURE_ACCOUNTING-004
+  statement: 'Device rationale recorded: Supports patient right to an accounting of
+    disclosures.'
+  source: intended_use
+  safety_class_link: SC-DISCLOSURE_ACCOUNTING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-DISCLOSURE_ACCOUNTING-005
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-DISCLOSURE_ACCOUNTING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

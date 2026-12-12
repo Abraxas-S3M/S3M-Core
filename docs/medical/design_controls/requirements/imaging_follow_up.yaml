@@ -1,0 +1,63 @@
+module: imaging_follow_up
+status: draft
+requirements:
+- id: REQ-IMAGING_FOLLOW_UP-001
+  statement: Track synthetic imaging follow-up obligations and inbox workflows for
+    clinician review.
+  source: intended_use
+  safety_class_link: SC-IMAGING_FOLLOW_UP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-IMAGING_FOLLOW_UP-002
+  statement: 'SHALL NOT: Closing follow-up without documented human sign-off'
+  source: intended_use
+  safety_class_link: SC-IMAGING_FOLLOW_UP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-IMAGING_FOLLOW_UP-003
+  statement: 'SHALL NOT: Sending clinical advice directly to patients'
+  source: intended_use
+  safety_class_link: SC-IMAGING_FOLLOW_UP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-IMAGING_FOLLOW_UP-004
+  statement: 'Output control: Follow-up obligation lists (DRAFT — clinician review
+    required)'
+  source: intended_use
+  safety_class_link: SC-IMAGING_FOLLOW_UP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-IMAGING_FOLLOW_UP-005
+  statement: 'Output control: Summary export packages pending human approval'
+  source: intended_use
+  safety_class_link: SC-IMAGING_FOLLOW_UP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-IMAGING_FOLLOW_UP-006
+  statement: 'Device rationale recorded: Workflow assist only; operators remain accountable
+    for closure decisions.'
+  source: intended_use
+  safety_class_link: SC-IMAGING_FOLLOW_UP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-IMAGING_FOLLOW_UP-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-IMAGING_FOLLOW_UP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

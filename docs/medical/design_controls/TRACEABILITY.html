@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>MEDX traceability</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.45; }
+    pre { white-space: pre-wrap; background: #f6f8fa; padding: 1rem; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <pre># MEDX design-control traceability (IEC 62304)
+
+DRAFT — clinical and quality review required.
+
+## Requirements → verification
+
+### ai_change_control
+
+- **REQ-AI_CHANGE_CONTROL-001** — PCCP-aligned change requests for models, prompt templates, and monitoring thresholds.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-AI_CHANGE_CONTROL-002** — SHALL NOT: Applying model changes without evaluation and approval records
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-AI_CHANGE_CONTROL-003** — SHALL NOT: Bypassing locked registry versions
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-AI_CHANGE_CONTROL-004** — Output control: Change-request audit trail (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-AI_CHANGE_CONTROL-005** — Output control: Synthetic evaluation scorecards
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-AI_CHANGE_CONTROL-006** — Device rationale recorded: Predetermined change control rehearsal for regulated AI updates.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-AI_CHANGE_CONTROL-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### care_episode
+
+- **REQ-CARE_EPISODE-001** — Manage synthetic care-episode referrals and handoffs between demo care teams.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_change_brief_after_acceptance_preserves_handoff`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_concurrent_accept_decisions`
+- **REQ-CARE_EPISODE-002** — SHALL NOT: Placing orders or changing treatment without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts`
+- **REQ-CARE_EPISODE-003** — SHALL NOT: Closing episodes autonomously
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts`
+- **REQ-CARE_EPISODE-004** — Output control: Referral state snapshots (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts`
+- **REQ-CARE_EPISODE-005** — Device rationale recorded: Care coordination scaffold for rehearsal; humans authorize sends and acceptance.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts`
+- **REQ-CARE_EPISODE-006** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_change_brief_after_acceptance_preserves_handoff`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_concurrent_accept_decisions`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_declined_referral`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_e2e_export_approval_through_receiving_acceptance`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_failed_delivery_retry`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_out_of_order_transport_receipt_after_acceptance`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_repeat_submission_after_repository_restart`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_scoped_previews_for_receiving_team`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_stale_summary_blocks_send_until_refresh`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_transport_ack_does_not_transfer_before_accept`
+  - verifies: `tests/medical/test_care_episode_referral.py::test_withdrawal_before_accept`
+
+### care_plans
+
+- **REQ-CARE_PLANS-001** — Condition-specific care plans with FHIR CarePlan/Goal exports and reminder-backed tasks.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CARE_PLANS-002** — SHALL NOT: Automated treatment decisions
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CARE_PLANS-003** — SHALL NOT: Patient-facing clinical advice without human review
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CARE_PLANS-004** — Output control: Clinician-authored YAML templates with version and approver stamp
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CARE_PLANS-005** — Output control: Patient care plan instances linked to MX-08 reminders
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CARE_PLANS-006** — Output control: FHIR CarePlan/Goal bundle fragments (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CARE_PLANS-007** — Device rationale recorded: Coordinates monitoring tasks; does not interpret vitals clinically.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CARE_PLANS-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### consent_engine
+
+- **REQ-CONSENT_ENGINE-001** — Patient consent and purpose-of-use enforcement for synthetic MEDX demos (deny-by-default behind require_consent).
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CONSENT_ENGINE-002** — SHALL NOT: Clinical decision making or automated care delivery without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CONSENT_ENGINE-003** — SHALL NOT: Bypassing require_consent or platform consent hooks
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CONSENT_ENGINE-004** — Output control: Consent grant and revocation records with audit trail
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CONSENT_ENGINE-005** — Output control: Purpose-of-use decision (allow/deny) for FHIR and workflow calls
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CONSENT_ENGINE-006** — Device rationale recorded: Governance scaffold; humans configure policies and patients authorize sharing windows.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-CONSENT_ENGINE-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### crypto
+
+- **REQ-CRYPTO-001** — Versioned algorithm-labeled envelopes and controlled re-encryption for synthetic health and genomic payloads at rest.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip`
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_downgrade_seal_rejected`
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_tampered_envelope_rejected`
+- **REQ-CRYPTO-002** — SHALL NOT: Bypassing human approval workflows for key or suite changes
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip`
+- **REQ-CRYPTO-003** — SHALL NOT: Using repository defaults as production KMS or HSM policy
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip`
+- **REQ-CRYPTO-004** — Output control: Suite catalog and liboqs availability (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip`
+- **REQ-CRYPTO-005** — Output control: Envelope metadata for migration rehearsals
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip`
+- **REQ-CRYPTO-006** — Device rationale recorded: Security posture scaffold; operators approve suite rotation before any regulated deployment.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip`
+- **REQ-CRYPTO-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip`
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_downgrade_seal_rejected`
+  - verifies: `tests/medical/crypto/test_classical_envelope.py::test_tampered_envelope_rejected`
+  - verifies: `tests/medical/crypto/test_hybrid_envelope.py::test_hybrid_round_trip`
+  - verifies: `tests/medical/crypto/test_key_management.py::test_hsm_stub_fails_closed`
+  - verifies: `tests/medical/crypto/test_key_management.py::test_local_dev_keystore_round_trip`
+  - verifies: `tests/medical/crypto/test_migration.py::test_migration_classical_stays_idempotent`
+  - verifies: `tests/medical/crypto/test_migration.py::test_migration_to_hybrid_and_back`
+  - verifies: `tests/medical/crypto/test_xiid_stub.py::test_xiid_stub_send_receive`
+
+### ddil_sync
+
+- **REQ-DDIL_SYNC-001** — Offline-first DDIL sync for disconnected field nodes; signed encrypted bundles and reconciliation tasks (synthetic only).
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke`
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_chunked_transfer_round_trip`
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_conflict_creates_reconciliation_task`
+- **REQ-DDIL_SYNC-002** — SHALL NOT: Automatic merge of conflicting clinical facts without human reconciliation
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke`
+- **REQ-DDIL_SYNC-003** — SHALL NOT: Clinical decision automation
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke`
+- **REQ-DDIL_SYNC-004** — SHALL NOT: Disabling encryption or signature verification on sync bundles
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke`
+- **REQ-DDIL_SYNC-005** — Output control: Sealed sync bundles (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke`
+- **REQ-DDIL_SYNC-006** — Output control: Reconciliation tasks for concurrent clinical facts
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke`
+- **REQ-DDIL_SYNC-007** — Output control: Resumable chunked transfer sessions
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke`
+- **REQ-DDIL_SYNC-008** — Device rationale recorded: Forward-deployed MEDX must operate disconnected and synchronize when links return.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke`
+- **REQ-DDIL_SYNC-009** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke`
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_chunked_transfer_round_trip`
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_conflict_creates_reconciliation_task`
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_outbox_priority_ordering`
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_partition_merge_bidirectional`
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_replay_idempotent`
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync.py::test_tampered_bundle_rejected`
+  - verifies: `tests/medical/ddil_sync/test_ddil_sync_smoke.py::test_ddil_sync_health_smoke`
+
+### deid
+
+- **REQ-DEID-001** — Produce de-identified synthetic clinical text and FHIR bundles with hash-chained attestations for gateway egress policy.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain`
+  - verifies: `tests/medical/deid/test_fhir_deid.py::test_fhir_bundle_redacts_patient_identifiers`
+  - verifies: `tests/medical/deid/test_text_deid.py::test_arabic_note_removes_gazetteer_name`
+- **REQ-DEID-002** — SHALL NOT: Treating automated output as HIPAA-safe without expert determination or human review
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain`
+- **REQ-DEID-003** — SHALL NOT: Sending DEIDENTIFIED payloads to external providers without a matching attestation id
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain`
+- **REQ-DEID-004** — Output control: De-identified text or FHIR bundle (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain`
+- **REQ-DEID-005** — Output control: DeidAttestation record for MG-01 gateway verification
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain`
+- **REQ-DEID-006** — Device rationale recorded: Privacy control for research rehearsal; fails closed on residual identifier detection.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain`
+- **REQ-DEID-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain`
+  - verifies: `tests/medical/deid/test_fhir_deid.py::test_fhir_bundle_redacts_patient_identifiers`
+  - verifies: `tests/medical/deid/test_text_deid.py::test_arabic_note_removes_gazetteer_name`
+  - verifies: `tests/medical/deid/test_text_deid.py::test_date_shift_is_stable_per_patient`
+  - verifies: `tests/medical/deid/test_text_deid.py::test_english_note_removes_planted_identifiers`
+
+### design_controls
+
+- **REQ-DESIGN_CONTROLS-001** — Generate and validate MEDX design-control evidence offline — IEC 62304 requirement traceability, ISO 14971 hazard register, SOUP listings, and safety classification maps for quality and regulatory review.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/design_controls/test_traceability_script_mx38.py::test_traceability_script_exits_nonzero_on_broken_fixture`
+- **REQ-DESIGN_CONTROLS-002** — SHALL NOT: Treating draft requirements or hazard scores as approved device labeling
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/design_controls/test_traceability_mx38.py::test_traceability_passes_mini_registry`
+- **REQ-DESIGN_CONTROLS-003** — SHALL NOT: Skipping traceability gate failures in CI
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/design_controls/test_traceability_mx38.py::test_traceability_fails_when_hazard_control_unknown`
+- **REQ-DESIGN_CONTROLS-004** — SHALL NOT: Claiming regulatory clearance based solely on generated reports
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/design_controls/test_draft_requirements_mx38.py::test_draft_requirements_includes_prohibited_actions`
+- **REQ-DESIGN_CONTROLS-005** — Output control: Requirements registry drafts (status draft — human approval required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/design_controls/test_draft_requirements_mx38.py::test_validate_requirements_rejects_empty_verification`
+- **REQ-DESIGN_CONTROLS-006** — Output control: Hazard register and traceability reports (DRAFT)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/design_controls/test_traceability_mx38.py::test_traceability_fails_when_requirement_has_no_verification`
+- **REQ-DESIGN_CONTROLS-007** — Output control: SOUP markdown derived from offline SBOM inputs
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/design_controls/test_soup_report_mx38.py::test_soup_report_writes_markdown`
+- **REQ-DESIGN_CONTROLS-008** — Device rationale recorded: Quality-system scaffolding; does not execute clinical inference or place orders.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-DESIGN_CONTROLS-009** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/design_controls/test_traceability_script_mx38.py::test_traceability_script_exits_nonzero_on_broken_fixture`
+  - verifies: `tests/medical/design_controls/test_soup_report_mx38.py::test_soup_report_writes_markdown`
+
+### disclosure_accounting
+
+- **REQ-DISCLOSURE_ACCOUNTING-001** — HIPAA 164.528 accounting of disclosures ledger.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-DISCLOSURE_ACCOUNTING-002** — SHALL NOT: Autonomous patient notification
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-DISCLOSURE_ACCOUNTING-003** — Output control: Six-year disclosure reports (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-DISCLOSURE_ACCOUNTING-004** — Device rationale recorded: Supports patient right to an accounting of disclosures.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-DISCLOSURE_ACCOUNTING-005** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### federated_research
+
+- **REQ-FEDERATED_RESEARCH-001** — Coordinate synthetic federated research cohort contracts without moving PHI across sites.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_federated_research.py::test_api_federated_routes`
+  - verifies: `tests/medical/test_federated_research.py::test_coordinator_envelope_has_no_row_level_keys`
+  - verifies: `tests/medical/test_federated_research.py::test_idempotent_dispatch`
+- **REQ-FEDERATED_RESEARCH-002** — SHALL NOT: Exporting identifiable patient data from fixtures
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_federated_research.py::test_api_federated_routes`
+- **REQ-FEDERATED_RESEARCH-003** — SHALL NOT: Auto-approving data releases
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_federated_research.py::test_api_federated_routes`
+- **REQ-FEDERATED_RESEARCH-004** — Output control: Cohort eligibility summaries (DRAFT)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_federated_research.py::test_api_federated_routes`
+- **REQ-FEDERATED_RESEARCH-005** — Output control: Release policy digests for human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_federated_research.py::test_api_federated_routes`
+- **REQ-FEDERATED_RESEARCH-006** — Device rationale recorded: Governance rehearsal for federated study planning, not autonomous release.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_federated_research.py::test_api_federated_routes`
+- **REQ-FEDERATED_RESEARCH-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_federated_research.py::test_api_federated_routes`
+  - verifies: `tests/medical/test_federated_research.py::test_coordinator_envelope_has_no_row_level_keys`
+  - verifies: `tests/medical/test_federated_research.py::test_idempotent_dispatch`
+  - verifies: `tests/medical/test_federated_research.py::test_primary_two_site_combined`
+  - verifies: `tests/medical/test_federated_research.py::test_suppressed_small_site`
+
+### genomics_review
+
+- **REQ-GENOMICS_REVIEW-001** — Present synthetic germline evidence panels for specialist review in offline demos.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-GENOMICS_REVIEW-002** — SHALL NOT: Issuing diagnostic conclusions without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-GENOMICS_REVIEW-003** — SHALL NOT: Mixing live patient genomics into the public repository
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-GENOMICS_REVIEW-004** — Output control: Evidence briefs labeled DRAFT — clinician review required
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-GENOMICS_REVIEW-005** — Device rationale recorded: Educational rehearsal surface; not a primary diagnostic device.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-GENOMICS_REVIEW-006** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### imaging_follow_up
+
+- **REQ-IMAGING_FOLLOW_UP-001** — Track synthetic imaging follow-up obligations and inbox workflows for clinician review.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-IMAGING_FOLLOW_UP-002** — SHALL NOT: Closing follow-up without documented human sign-off
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-IMAGING_FOLLOW_UP-003** — SHALL NOT: Sending clinical advice directly to patients
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-IMAGING_FOLLOW_UP-004** — Output control: Follow-up obligation lists (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-IMAGING_FOLLOW_UP-005** — Output control: Summary export packages pending human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-IMAGING_FOLLOW_UP-006** — Device rationale recorded: Workflow assist only; operators remain accountable for closure decisions.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-IMAGING_FOLLOW_UP-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### imaging_interop
+
+- **REQ-IMAGING_INTEROP-001** — Study retrieval via DICOMweb, OHIF viewer hand-off tokens, and MONAI sandbox jobs on synthetic imaging only.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture`
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_monai_route_returns_403_when_not_admitted`
+- **REQ-IMAGING_INTEROP-002** — SHALL NOT: Presenting MONAI sandbox output as a clinical finding outside validation_mode
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture`
+- **REQ-IMAGING_INTEROP-003** — SHALL NOT: Bypassing model admission or imaging access checks
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture`
+- **REQ-IMAGING_INTEROP-004** — Output control: FHIR-aligned ImagingStudy projections (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture`
+- **REQ-IMAGING_INTEROP-005** — Output control: Scoped OHIF launch URLs with short-lived tokens
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture`
+- **REQ-IMAGING_INTEROP-006** — Output control: MONAI sandbox job records labeled research_validation or validation_rehearsal
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture`
+- **REQ-IMAGING_INTEROP-007** — Device rationale recorded: Interoperability rehearsal; clinicians remain accountable for interpretation.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture`
+- **REQ-IMAGING_INTEROP-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture`
+  - verifies: `tests/medical/imaging/test_imaging_interop_routes.py::test_monai_route_returns_403_when_not_admitted`
+
+### incidents
+
+- **REQ-INCIDENTS-001** — Security incident workflow with regulator reporting clocks.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-INCIDENTS-002** — SHALL NOT: Automated regulator filing
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-INCIDENTS-003** — Output control: Incident packets with clocks and tasks (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-INCIDENTS-004** — Device rationale recorded: Coordinates counsel-confirmed reporting timers during incidents.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-INCIDENTS-005** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### integrative
+
+- **REQ-INTEGRATIVE-001** — Unified evidence scale for pharmaceutical, nutritional, botanical, nutraceutical, Ayurvedic, functional and mind-body interventions with product-quality screening.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview`
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_every_seed_intervention_has_grade_safety_and_sources`
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_sources_use_knowledge_port_without_network`
+- **REQ-INTEGRATIVE-002** — SHALL NOT: Placing orders or recommending doses without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview`
+- **REQ-INTEGRATIVE-003** — SHALL NOT: Treating traditional-use narrative as elevated evidence certainty
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview`
+- **REQ-INTEGRATIVE-004** — SHALL NOT: Bypassing HOLD on unverified manufactured integrative products
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview`
+- **REQ-INTEGRATIVE-005** — Output control: IntegrativeAssessment with R1 evidence grade, quality screen, safety screen, sources
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview`
+- **REQ-INTEGRATIVE-006** — Output control: RouteInputs preview for MX-21 route ranking (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview`
+- **REQ-INTEGRATIVE-007** — Device rationale recorded: Clinicians need one comparable evidence disposition across modalities before precision routing; quality HOLD prevents silent use of unverified botanical/Ayurvedic products.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview`
+- **REQ-INTEGRATIVE-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview`
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_every_seed_intervention_has_grade_safety_and_sources`
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_sources_use_knowledge_port_without_network`
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_traditional_use_never_raises_r1_certainty`
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_unverified_manufactured_product_holds`
+  - verifies: `tests/medical/integrative/test_integrative_mx19.py::test_verified_product_passes_quality_gate`
+  - verifies: `tests/medical/integrative/test_integrative_smoke.py::test_integrative_health_smoke`
+
+### interactions
+
+- **REQ-INTERACTIONS-001** — Mechanism-based screening for drug–drug, herb, supplement, food, gene interactions and therapeutic duplication; draft findings for clinician review only.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_normalize_knowledge_converts_list_fields_to_sets`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_open_enrichments_emit_provenance_for_eligible_items`
+- **REQ-INTERACTIONS-002** — SHALL NOT: Automated order placement or dose changes
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance`
+- **REQ-INTERACTIONS-003** — SHALL NOT: Patient-facing clinical advice without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance`
+- **REQ-INTERACTIONS-004** — Output control: Ranked interaction findings with provenance (source, version, evidence pointer)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance`
+- **REQ-INTERACTIONS-005** — Device rationale recorded: Supports medication reconciliation rehearsal; humans interpret all findings.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance`
+- **REQ-INTERACTIONS-006** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_normalize_knowledge_converts_list_fields_to_sets`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_open_enrichments_emit_provenance_for_eligible_items`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_recorded_fixture_path_exists`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_recorded_licensed_source_satisfies_protocol`
+
+### knowledge
+
+- **REQ-KNOWLEDGE-001** — Governed retrieval of public biomedical reference data with versioned caching and rate limits.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_still_unavailable_on_live_port`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_still_stub`
+- **REQ-KNOWLEDGE-002** — SHALL NOT: Placing orders or making coverage decisions from knowledge connector output
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
+- **REQ-KNOWLEDGE-003** — SHALL NOT: Bypassing medx_knowledge_sources.yaml egress allowlist
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
+- **REQ-KNOWLEDGE-004** — SHALL NOT: Storing PHI in knowledge cache or audit payloads
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
+- **REQ-KNOWLEDGE-005** — Output control: Cached knowledge records with licence, URL, and source version metadata (DRAFT)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
+- **REQ-KNOWLEDGE-006** — Output control: Audit events for search and record retrieval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
+- **REQ-KNOWLEDGE-007** — Device rationale recorded: Decision support reference layer; humans review before any clinical action.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
+- **REQ-KNOWLEDGE-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_still_unavailable_on_live_port`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_still_stub`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_live_get_port_when_configured`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_get_knowledge_refresh_port_returns_stub_without_mx05`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_stub_knowledge_refresh_fails_closed`
+  - verifies: `tests/medical/knowledge/test_cache.py::test_cache_appends_versions_without_overwrite`
+  - verifies: `tests/medical/knowledge/test_cache.py::test_cache_ttl_expires_rows`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[clinicaltrials_v2-synthetic-NCT00000001]`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[clinpgx-CYP2C19-CYP2C19]`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[dailymed-synthetic`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[dsld-vitamin-9001]`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[medlineplus_connect-E11.9-topic-synthetic-1]`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[openfda-Synthetic-label-synthetic-1]`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[pmc_oa-PMC1234567-PMC1234567]`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[pubmed-diabetes`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[pubtator3-38123456-38123456]`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[rxnorm-aspirin-12345]`
+  - verifies: `tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[usda_fdc-apple-170379]`
+  - verifies: `tests/medical/knowledge/test_egress.py::test_egress_denies_unlisted_host`
+  - verifies: `tests/medical/knowledge/test_ratelimit.py::test_registry_configures_per_source`
+  - verifies: `tests/medical/knowledge/test_ratelimit.py::test_token_bucket_waits_when_depleted`
+  - verifies: `tests/medical/literature/test_knowledge_port_mx35.py::test_live_backend_without_egress_falls_back`
+  - verifies: `tests/medical/literature/test_knowledge_port_mx35.py::test_live_connector_recorded_pubmed_has_provenance`
+  - verifies: `tests/medical/literature/test_knowledge_port_mx35.py::test_live_retrieval_shape_compatible_with_fixture_bundle`
+  - verifies: `tests/medical/literature/test_knowledge_port_mx35.py::test_resolve_defaults_to_fixture_connector`
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture`
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_recorded_usda_matches_fixture_shape`
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_without_egress_ack_falls_back_to_fixture`
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_open_food_facts_never_written_to_knowledge_cache`
+  - verifies: `tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_build_from_service_includes_provenance`
+  - verifies: `tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_live_resolve_merges_without_dropping_fixture`
+  - verifies: `tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_live_without_egress_keeps_fixture`
+  - verifies: `tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_resolve_defaults_to_checked_in_fixture`
+
+### lifecycle
+
+- **REQ-LIFECYCLE-001** — Data inventory, retention, legal hold, erasure workflow, encrypted backup drills, tenant isolation checks, and FHIR export sensitivity labels for synthetic MEDX pilots.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes`
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_matches_discovered_stores`
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_scan_script_check_mode`
+- **REQ-LIFECYCLE-002** — SHALL NOT: Autonomous deletion of clinical records without retention review and human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes`
+- **REQ-LIFECYCLE-003** — SHALL NOT: Purging data under active legal hold
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes`
+- **REQ-LIFECYCLE-004** — SHALL NOT: Exporting labelled FHIR resources without consent engine permit
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes`
+- **REQ-LIFECYCLE-005** — Output control: data_inventory.yaml coverage reports and retention dry-run certificates
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes`
+- **REQ-LIFECYCLE-006** — Output control: Legal hold and erasure disposition records on the hash-chained audit trail
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes`
+- **REQ-LIFECYCLE-007** — Output control: Encrypted backup manifests and restore-drill timing (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes`
+- **REQ-LIFECYCLE-008** — Device rationale recorded: Compliance and data-governance controls for hospital rehearsal; retention durations marked confirm_with_counsel must be signed by counsel before production use.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes`
+- **REQ-LIFECYCLE-009** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes`
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_matches_discovered_stores`
+  - verifies: `tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_scan_script_check_mode`
+  - verifies: `tests/medical/lifecycle/test_encrypted_backup_restore.py::test_encrypted_round_trip_and_drill`
+  - verifies: `tests/medical/lifecycle/test_erasure_workflow.py::test_erasure_blocked_by_legal_hold`
+  - verifies: `tests/medical/lifecycle/test_erasure_workflow.py::test_erasure_restricts_when_retention_applies`
+  - verifies: `tests/medical/lifecycle/test_export_security_labels.py::test_part2_label_and_notice`
+  - verifies: `tests/medical/lifecycle/test_export_security_labels.py::test_restricted_confidentiality_code`
+  - verifies: `tests/medical/lifecycle/test_legal_hold_lifecycle.py::test_hold_blocks_purge_for_patient`
+  - verifies: `tests/medical/lifecycle/test_lifecycle_routes.py::test_legal_hold_and_retention_dry_run`
+  - verifies: `tests/medical/lifecycle/test_lifecycle_routes.py::test_lifecycle_inventory_status`
+  - verifies: `tests/medical/lifecycle/test_retention_dry_run.py::test_dry_run_skips_legal_hold`
+  - verifies: `tests/medical/lifecycle/test_retention_dry_run.py::test_open_food_facts_never_persist_rule`
+  - verifies: `tests/medical/lifecycle/test_retention_dry_run.py::test_retention_rules_mark_counsel_review`
+  - verifies: `tests/medical/lifecycle/test_tenant_isolation_runtime.py::test_shared_db_two_tenants_isolated`
+  - verifies: `tests/medical/lifecycle/test_tenant_sql_audit.py::test_auditor_allows_tenant_scoped_select`
+  - verifies: `tests/medical/lifecycle/test_tenant_sql_audit.py::test_auditor_flags_missing_tenant_filter`
+  - verifies: `tests/medical/lifecycle/test_tenant_sql_audit.py::test_lifecycle_store_modules_audit_baseline`
+  - verifies: `tests/medical/test_medx_access_lifecycle.py::test_admin_api_and_limited_aggregate_view`
+  - verifies: `tests/medical/test_medx_access_lifecycle.py::test_authorized_historical_replay_revalidates`
+  - verifies: `tests/medical/test_medx_access_lifecycle.py::test_documented_check_surface_inventory`
+  - verifies: `tests/medical/test_medx_access_lifecycle.py::test_grant_expiration_denies_read`
+  - verifies: `tests/medical/test_medx_access_lifecycle.py::test_interrupted_worker_resume_checks_grant_revision`
+  - verifies: `tests/medical/test_medx_access_lifecycle.py::test_narrowed_genomic_source_revoked`
+  - verifies: `tests/medical/test_medx_access_lifecycle.py::test_patient_sharing_withdrawal_preserves_audit_history`
+  - verifies: `tests/medical/test_medx_access_lifecycle.py::test_pending_export_requires_active_grant`
+
+### literature
+
+- **REQ-LITERATURE-001** — Patient-context literature retrieval with GRADE-style certainty and citation-bound draft answers.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid`
+  - verifies: `tests/medical/literature/test_citations.py::test_uncited_sentences_dropped`
+  - verifies: `tests/medical/literature/test_knowledge_port_mx35.py::test_live_backend_without_egress_falls_back`
+- **REQ-LITERATURE-002** — SHALL NOT: Autonomous clinical decisions from AI text
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid`
+- **REQ-LITERATURE-003** — SHALL NOT: Answers without in-set PMID/NCT/SetID citations
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid`
+- **REQ-LITERATURE-004** — Output control: Graded evidence summaries (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid`
+- **REQ-LITERATURE-005** — Output control: Citation-verified literature answer drafts
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid`
+- **REQ-LITERATURE-006** — Device rationale recorded: Clinician decision-support documentation; humans validate before care actions.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid`
+- **REQ-LITERATURE-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid`
+  - verifies: `tests/medical/literature/test_citations.py::test_uncited_sentences_dropped`
+  - verifies: `tests/medical/literature/test_knowledge_port_mx35.py::test_live_backend_without_egress_falls_back`
+  - verifies: `tests/medical/literature/test_knowledge_port_mx35.py::test_live_connector_recorded_pubmed_has_provenance`
+  - verifies: `tests/medical/literature/test_knowledge_port_mx35.py::test_live_retrieval_shape_compatible_with_fixture_bundle`
+  - verifies: `tests/medical/literature/test_knowledge_port_mx35.py::test_resolve_defaults_to_fixture_connector`
+  - verifies: `tests/medical/literature/test_literature_offline.py::test_berberine_glycaemia_fixture_query`
+  - verifies: `tests/medical/literature/test_literature_offline.py::test_literature_api_routes`
+  - verifies: `tests/medical/literature/test_literature_offline.py::test_statin_slco1b1_fixture_query`
+
+### med_rec
+
+- **REQ-MED_REC-001** — Reconcile medications and supplements across EHR, pharmacy, and patient-reported sources (synthetic only).
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected`
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discrepancy_list_for_synthetic_patient`
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_duplicate_across_sources_merged`
+- **REQ-MED_REC-002** — SHALL NOT: Automatic updates to the active medication list without clinician reconcile action
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected`
+- **REQ-MED_REC-003** — SHALL NOT: Placing orders or changing doses
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected`
+- **REQ-MED_REC-004** — Output control: Proposed merged medication list with discrepancy findings
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected`
+- **REQ-MED_REC-005** — Output control: Clinician-approved canonical list (audit logged)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected`
+- **REQ-MED_REC-006** — Output control: Interaction screening item feed (MX-16) and treatment route score stub (MX-21)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected`
+- **REQ-MED_REC-007** — Device rationale recorded: Supports admission and transition medication reconciliation rehearsal; humans approve every list change.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected`
+- **REQ-MED_REC-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected`
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_discrepancy_list_for_synthetic_patient`
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_duplicate_across_sources_merged`
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_no_automatic_canonical_without_clinician_action`
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_reconcile_route_smoke`
+  - verifies: `tests/medical/med_rec/test_med_rec_mx14.py::test_supplement_mapped_to_ingredients`
+  - verifies: `tests/medical/med_rec/test_med_rec_smoke.py::test_med_rec_health_smoke`
+
+### military
+
+- **REQ-MILITARY-001** — Synthetic military medicine rehearsal for exposure-linked surveillance mapping, k-anonymous unit readiness, and clinician-completed medical board packets.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/military/test_military_health.py::test_clinician_packet_has_citations`
+  - verifies: `tests/medical/military/test_military_health.py::test_commander_cannot_fetch_clinician_board_packet`
+  - verifies: `tests/medical/military/test_military_health.py::test_commander_denied_exposure_signature_route`
+- **REQ-MILITARY-002** — SHALL NOT: autonomous clinical decisions
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/military/test_military_health.py::test_clinician_packet_has_citations`
+- **REQ-MILITARY-003** — SHALL NOT: commander access to individual diagnoses
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/military/test_military_health.py::test_clinician_packet_has_citations`
+- **REQ-MILITARY-004** — SHALL NOT: insurance or deployment orders without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/military/test_military_health.py::test_clinician_packet_has_citations`
+- **REQ-MILITARY-005** — Output control: Exposure signature protocol recommendations (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/military/test_military_health.py::test_clinician_packet_has_citations`
+- **REQ-MILITARY-006** — Output control: Unit readiness aggregates with small-cell suppression
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/military/test_military_health.py::test_clinician_packet_has_citations`
+- **REQ-MILITARY-007** — Output control: Evidence-cited medical board packets for clinicians
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/military/test_military_health.py::test_clinician_packet_has_citations`
+- **REQ-MILITARY-008** — Device rationale recorded: Privacy-preserving readiness reporting separates commander aggregates from diagnosis-bearing clinician workflows during contested-care rehearsals.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/military/test_military_health.py::test_clinician_packet_has_citations`
+- **REQ-MILITARY-009** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/military/test_military_health.py::test_clinician_packet_has_citations`
+  - verifies: `tests/medical/military/test_military_health.py::test_commander_cannot_fetch_clinician_board_packet`
+  - verifies: `tests/medical/military/test_military_health.py::test_commander_denied_exposure_signature_route`
+  - verifies: `tests/medical/military/test_military_health.py::test_commander_summary_excludes_diagnoses`
+  - verifies: `tests/medical/military/test_military_health.py::test_exposure_maps_to_curated_protocols`
+  - verifies: `tests/medical/military/test_military_health.py::test_readiness_buckets_suppress_small_counts`
+  - verifies: `tests/medical/military/test_military_health.py::test_small_cell_suppression_unit_headcount`
+  - verifies: `tests/medical/military/test_military_health.py::test_suppress_small_cell_helper`
+  - verifies: `tests/medical/military/test_military_smoke.py::test_military_health_smoke`
+
+### model_gateway
+
+- **REQ-MODEL_GATEWAY-001** — Offline-gated routing to approved model providers for synthetic MEDX workflows.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-MODEL_GATEWAY-002** — SHALL NOT: Bypassing ModelExecutionGate or medx_inference_enabled guards
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-MODEL_GATEWAY-003** — SHALL NOT: Storing regulated prompt bodies in audit for non-synthetic classifications
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-MODEL_GATEWAY-004** — Output control: Provider capability catalog (DRAFT)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-MODEL_GATEWAY-005** — Output control: Block/allow decision records with hash-chained audit
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-MODEL_GATEWAY-006** — Device rationale recorded: Decision support scaffold; human policy admin approves provider posture before any inference rehearsal.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-MODEL_GATEWAY-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### model_monitoring
+
+- **REQ-MODEL_MONITORING-001** — Locked-model performance, drift monitoring, and fail-safe suspension before inference is enabled.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke`
+  - verifies: `tests/medical/model_monitoring/test_mx45_change_control.py::test_change_workflow_applies_new_lock`
+  - verifies: `tests/medical/model_monitoring/test_mx45_lock_enforcement.py::test_catalog_model_with_lock_invokes_ok`
+- **REQ-MODEL_MONITORING-002** — SHALL NOT: Auto re-enabling suspended routes without recorded human reason
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke`
+- **REQ-MODEL_MONITORING-003** — SHALL NOT: Inventing evaluation metrics in model cards
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke`
+- **REQ-MODEL_MONITORING-004** — Output control: Monitoring dashboard metrics (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke`
+- **REQ-MODEL_MONITORING-005** — Output control: Route suspension / human re-enable audit events
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke`
+- **REQ-MODEL_MONITORING-006** — Output control: AI oversight log entries per patient and model
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke`
+- **REQ-MODEL_MONITORING-007** — Device rationale recorded: EU AI Act logging and human-oversight scaffold; FDA PCCP change-control rehearsal.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke`
+- **REQ-MODEL_MONITORING-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke`
+  - verifies: `tests/medical/model_monitoring/test_mx45_change_control.py::test_change_workflow_applies_new_lock`
+  - verifies: `tests/medical/model_monitoring/test_mx45_lock_enforcement.py::test_catalog_model_with_lock_invokes_ok`
+  - verifies: `tests/medical/model_monitoring/test_mx45_lock_enforcement.py::test_catalog_model_without_lock_is_blocked`
+  - verifies: `tests/medical/model_monitoring/test_mx45_model_cards.py::test_model_cards_contain_placeholders_not_scores`
+  - verifies: `tests/medical/model_monitoring/test_mx45_monitoring_suspend.py::test_auto_suspend_and_human_reenable`
+
+### patient_companion
+
+- **REQ-PATIENT_COMPANION-001** — Bilingual synthetic patient companion UI for care messages and contribution capture.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion`
+  - verifies: `tests/medical/test_patient_companion.py::test_correction_preserves_history`
+  - verifies: `tests/medical/test_patient_companion.py::test_home_measurement_unit_mismatch_validation`
+- **REQ-PATIENT_COMPANION-002** — SHALL NOT: Delivering unsupervised clinical advice to patients
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion`
+- **REQ-PATIENT_COMPANION-003** — SHALL NOT: Enabling AI execution without gateway gates
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion`
+- **REQ-PATIENT_COMPANION-004** — Output control: Patient-visible messages marked DRAFT — clinician review required
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion`
+- **REQ-PATIENT_COMPANION-005** — Output control: Contribution drafts awaiting clinician review
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion`
+- **REQ-PATIENT_COMPANION-006** — Device rationale recorded: Patient engagement rehearsal; clinicians approve outbound content.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion`
+- **REQ-PATIENT_COMPANION-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_patient_companion.py::test_clinician_review_and_unverified_baseline_exclusion`
+  - verifies: `tests/medical/test_patient_companion.py::test_correction_preserves_history`
+  - verifies: `tests/medical/test_patient_companion.py::test_home_measurement_unit_mismatch_validation`
+  - verifies: `tests/medical/test_patient_companion.py::test_idempotent_client_request_replay`
+  - verifies: `tests/medical/test_patient_companion.py::test_late_entry_and_patient_clinic_discrepancy`
+  - verifies: `tests/medical/test_patient_companion.py::test_patient_cannot_access_other_binding_patient`
+  - verifies: `tests/medical/test_patient_companion.py::test_session_uses_verified_binding_not_browser_patient_id`
+  - verifies: `tests/medical/test_patient_companion.py::test_source_grant_revocation_hides_pet_from_clinician`
+  - verifies: `tests/medical/test_patient_companion.py::test_timeline_shows_same_evidence_for_clinician`
+  - verifies: `tests/medical/test_patient_companion_bilingual.py::test_arabic_response_visible_on_clinician_workbench`
+  - verifies: `tests/medical/test_patient_companion_bilingual.py::test_correction_after_review_reopens_workflow`
+  - verifies: `tests/medical/test_patient_companion_bilingual.py::test_fallback_when_translation_missing`
+  - verifies: `tests/medical/test_patient_companion_bilingual.py::test_language_preference_and_approved_delivery`
+  - verifies: `tests/medical/test_patient_companion_bilingual.py::test_language_switch_does_not_rewrite_delivery_receipt`
+  - verifies: `tests/medical/test_patient_companion_bilingual.py::test_revoked_sharing_blocks_device_diary_not_text`
+  - verifies: `tests/medical/test_patient_companion_bilingual.py::test_rtl_and_mixed_direction_tokens`
+  - verifies: `tests/medical/test_patient_companion_bilingual.py::test_stale_outbound_after_clinical_source_change`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_correction_reopens_obligation`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_demo_http_patient_companion`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_duplicate_response_blocked`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_expired_request`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_full_exchange_closure_and_states`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_idempotent_response_replay`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_process_restart_same_db_path`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_sharing_consent_device_diary`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_withdraw_blocks_response`
+  - verifies: `tests/medical/test_patient_companion_follow_up.py::test_wrong_recipient_patient`
+
+### patient_inputs
+
+- **REQ-PATIENT_INPUTS-001** — Capture patient-reported nutrition, supplements, lifestyle, and PRO instruments with provenance into the Patient Evidence Twin timeline.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture`
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_recorded_usda_matches_fixture_shape`
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_without_egress_ack_falls_back_to_fixture`
+- **REQ-PATIENT_INPUTS-002** — SHALL NOT: Persisting Open Food Facts ODbL payload bodies in MEDX databases
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture`
+- **REQ-PATIENT_INPUTS-003** — SHALL NOT: Automated treatment or dosing recommendations from PRO scores
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture`
+- **REQ-PATIENT_INPUTS-004** — Output control: Meal, supplement, lifestyle, and PRO entries labeled DRAFT — clinician review required
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture`
+- **REQ-PATIENT_INPUTS-005** — Output control: Positive PRO screen items routed as care-team tasks (no automated clinical advice)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture`
+- **REQ-PATIENT_INPUTS-006** — Device rationale recorded: Self-reported evidence requires provenance and human verification before clinical use.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture`
+- **REQ-PATIENT_INPUTS-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture`
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_recorded_usda_matches_fixture_shape`
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_without_egress_ack_falls_back_to_fixture`
+  - verifies: `tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_open_food_facts_never_written_to_knowledge_cache`
+  - verifies: `tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_api_smoke`
+  - verifies: `tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_clinician_bundle_groups_patient_reported`
+  - verifies: `tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_evidence_twin_timeline_includes_patient_source_labels`
+  - verifies: `tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_off_lookup_not_persisted`
+  - verifies: `tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_positive_pro_routes_care_team_task`
+  - verifies: `tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_provenance_on_every_entry`
+  - verifies: `tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_usda_barcode_persisted_description`
+
+### payer
+
+- **REQ-PAYER-001** — Evidence-linked prior-authorization documentation via Da Vinci CRD/DTR/PAS and NPHIES message stubs.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+  - verifies: `tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_claim_message_structure`
+  - verifies: `tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_eligibility_message_structure`
+- **REQ-PAYER-002** — SHALL NOT: Autonomous or recommended adverse coverage determinations
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+- **REQ-PAYER-003** — SHALL NOT: Binding payer approvals or denials without human adjudication
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+- **REQ-PAYER-004** — SHALL NOT: Placing orders or changing care based on payer stub responses
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+- **REQ-PAYER-005** — Output control: CDS Hooks CRD documentation cards (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+- **REQ-PAYER-006** — Output control: DTR QuestionnaireResponse drafts with PET citation refs
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+- **REQ-PAYER-007** — Output control: PAS Claim/ClaimResponse bundles for exchange (no adjudication)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+- **REQ-PAYER-008** — Output control: NPHIES eligibility, prior authorization, and claim message bundles (sandbox)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+- **REQ-PAYER-009** — Device rationale recorded: Documentation and interoperability rehearsal; humans validate before exchange with live payers.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+- **REQ-PAYER-010** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs`
+  - verifies: `tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_claim_message_structure`
+  - verifies: `tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_eligibility_message_structure`
+  - verifies: `tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_prior_auth_message_structure`
+  - verifies: `tests/medical/payer/test_pas_validate_mx26.py::test_builder_pas_bundle_validates`
+  - verifies: `tests/medical/payer/test_pas_validate_mx26.py::test_fixture_pas_bundle_validates`
+  - verifies: `tests/medical/payer/test_payer_crd_mx26.py::test_cds_hooks_discovery_lists_order_select`
+  - verifies: `tests/medical/payer/test_payer_crd_mx26.py::test_order_select_returns_documentation_cards_only`
+  - verifies: `tests/medical/payer/test_payer_routes_mx26.py::test_payer_cds_hooks_discovery_route`
+  - verifies: `tests/medical/payer/test_payer_safeguard_mx26.py::test_pas_stub_rejects_denial_note`
+  - verifies: `tests/medical/payer/test_payer_safeguard_mx26.py::test_reject_adverse_coverage_text`
+  - verifies: `tests/medical/payer/test_payer_safeguard_mx26.py::test_stub_response_uses_queued_outcome_only`
+  - verifies: `tests/medical/payer/test_payer_smoke.py::test_payer_domain_router_mounted`
+
+### pgx
+
+- **REQ-PGX-001** — Synthetic pharmacogenomics pipeline — PharmCAT phenotype calling, lab FHIR observation ingestion, CPIC/ClinPGx guideline lookup, and genomics-reporting FHIR export for prescribing workflow drafts.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation`
+  - verifies: `tests/medical/pgx/test_pgx_merge_precedence.py::test_lab_precedence_creates_review_when_pharmcat_disagrees`
+  - verifies: `tests/medical/pgx/test_pgx_pharmcat_docker.py::test_docker_run_uses_network_none`
+- **REQ-PGX-002** — SHALL NOT: Automated dose changes or order placement without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation`
+- **REQ-PGX-003** — SHALL NOT: Clinical advice direct to patients without clinician review
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation`
+- **REQ-PGX-004** — Output control: Resolved PGx phenotypes (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation`
+- **REQ-PGX-005** — Output control: CPIC-style recommendation text with guideline version and citation
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation`
+- **REQ-PGX-006** — Output control: Review tasks when lab and PharmCAT disagree
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation`
+- **REQ-PGX-007** — Output control: FHIR Genomics Reporting IG-style Bundle export
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation`
+- **REQ-PGX-008** — Device rationale recorded: Composable PGx layer for MEDX precision prescribing; feeds MX-16 interaction screening and MX-21 personal-fit when integrated.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation`
+- **REQ-PGX-009** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/pgx/test_pgx_guidelines.py::test_clopidogrel_guideline_includes_version_and_citation`
+  - verifies: `tests/medical/pgx/test_pgx_merge_precedence.py::test_lab_precedence_creates_review_when_pharmcat_disagrees`
+  - verifies: `tests/medical/pgx/test_pgx_pharmcat_docker.py::test_docker_run_uses_network_none`
+  - verifies: `tests/medical/pgx/test_pgx_pharmcat_parser.py::test_parse_pharmcat_report_rejects_bad_shape`
+  - verifies: `tests/medical/pgx/test_pgx_pharmcat_parser.py::test_parse_recorded_pharmcat_output_matches_expected_genes`
+  - verifies: `tests/medical/pgx/test_pgx_routes.py::test_pgx_vcf_and_lab_routes`
+  - verifies: `tests/medical/pgx/test_pgx_service_flow.py::test_vcf_then_lab_feeds_interaction_screen_and_fhir`
+  - verifies: `tests/medical/pgx/test_pgx_smoke.py::test_pgx_health_smoke`
+
+### precision
+
+- **REQ-PRECISION-001** — Evidence-summary treatment route scoring (R3) with safety gates first, governance-controlled dimension weights, and N-of-1 outcome learning (R6) for personal fit — draft outputs only.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder`
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_next_best_test_prefers_discriminating_test`
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_positive_high_lr_finding_raises_probability`
+- **REQ-PRECISION-002** — SHALL NOT: Automated order placement or dose changes
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder`
+- **REQ-PRECISION-003** — SHALL NOT: Patient-facing treatment decisions without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder`
+- **REQ-PRECISION-004** — SHALL NOT: Applying federated research aggregates directly to bedside scores
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder`
+- **REQ-PRECISION-005** — Output control: Ranked route scores with ceilings, confidence intervals, and clinician-review explanations
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder`
+- **REQ-PRECISION-006** — Output control: Recorded weights version and inputs hash for audit
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder`
+- **REQ-PRECISION-007** — Device rationale recorded: Non-device clinical decision support design — presents basis for independent clinician review until regulatory classification (MX-33) is decided.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder`
+- **REQ-PRECISION-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder`
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_next_best_test_prefers_discriminating_test`
+  - verifies: `tests/medical/precision/test_diagnostic_confidence.py::test_positive_high_lr_finding_raises_probability`
+  - verifies: `tests/medical/precision/test_evidence_certainty.py::test_large_rct_body_is_high`
+  - verifies: `tests/medical/precision/test_evidence_certainty.py::test_observational_upgrade_requires_no_downgrade`
+  - verifies: `tests/medical/precision/test_evidence_certainty.py::test_small_heterogeneous_rcts_downgrade_twice`
+  - verifies: `tests/medical/precision/test_evidence_certainty.py::test_traditional_use_never_raises_certainty`
+  - verifies: `tests/medical/precision/test_evidence_certainty.py::test_unknown_design_rejected`
+  - verifies: `tests/medical/precision/test_interaction_graph.py::test_pd_bleeding_and_food_consistency`
+  - verifies: `tests/medical/precision/test_interaction_graph.py::test_pgx_reduced_activation_clopidogrel`
+  - verifies: `tests/medical/precision/test_interaction_graph.py::test_slco1b1_affects_simvastatin_more_than_rosuvastatin`
+  - verifies: `tests/medical/precision/test_interaction_graph.py::test_statin_duplication_with_red_yeast_rice`
+  - verifies: `tests/medical/precision/test_interaction_graph.py::test_strong_inducer_on_sensitive_substrate_is_contraindicated`
+  - verifies: `tests/medical/precision/test_interaction_graph.py::test_unknown_item_requires_manual_review`
+  - verifies: `tests/medical/precision/test_interaction_routes.py::test_interaction_screen_route_returns_findings_with_provenance`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_normalize_knowledge_converts_list_fields_to_sets`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_open_enrichments_emit_provenance_for_eligible_items`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_recorded_fixture_path_exists`
+  - verifies: `tests/medical/precision/test_interaction_sources.py::test_recorded_licensed_source_satisfies_protocol`
+  - verifies: `tests/medical/precision/test_n_of_1.py::test_n_of_1_no_effect_stays_uncertain`
+  - verifies: `tests/medical/precision/test_n_of_1.py::test_n_of_1_posterior_moves_toward_personal_data`
+  - verifies: `tests/medical/precision/test_precision_mx20_diagnostic.py::test_every_finding_traces_to_source_fact`
+  - verifies: `tests/medical/precision/test_precision_mx20_diagnostic.py::test_narrative_cannot_change_numeric_results`
+  - verifies: `tests/medical/precision/test_precision_mx20_diagnostic.py::test_remainder_meets_configured_minimum`
+  - verifies: `tests/medical/precision/test_precision_mx20_routes.py::test_signature_and_differential_routes`
+  - verifies: `tests/medical/precision/test_precision_routes_mx21.py::test_precision_score_and_explain_routes`
+  - verifies: `tests/medical/precision/test_precision_treatment_service.py::test_genotype_guided_score_beats_simvastatin_after_scoring`
+  - verifies: `tests/medical/precision/test_precision_treatment_service.py::test_outcome_update_changes_personal_fit_deterministically`
+  - verifies: `tests/medical/precision/test_precision_treatment_service.py::test_weights_version_recorded_on_scores`
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling`
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_mx21_scoring_modules_present`
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_patient_view_blocked_until_release`
+  - verifies: `tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_build_from_service_includes_provenance`
+  - verifies: `tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_live_resolve_merges_without_dropping_fixture`
+  - verifies: `tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_live_without_egress_keeps_fixture`
+  - verifies: `tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_resolve_defaults_to_checked_in_fixture`
+  - verifies: `tests/medical/precision/test_treatment_route_score.py::test_ci_widens_with_missing_data_and_stays_within_ceiling`
+  - verifies: `tests/medical/precision/test_treatment_route_score.py::test_evidence_ceiling_caps_low_certainty_routes`
+  - verifies: `tests/medical/precision/test_treatment_route_score.py::test_gates_override_scores`
+  - verifies: `tests/medical/precision/test_treatment_route_score.py::test_genotype_guided_statin_outranks_simvastatin`
+  - verifies: `tests/medical/precision/test_treatment_route_score.py::test_geometric_mean_penalises_one_weak_dimension`
+  - verifies: `tests/medical/precision/test_treatment_route_score.py::test_ranking_order_scored_then_hold_then_do_not_use`
+  - verifies: `tests/medical/precision/test_treatment_route_score.py::test_research_only_never_scored`
+  - verifies: `tests/medical/precision/test_treatment_route_score.py::test_weights_must_sum_to_one_and_roles_validated`
+
+### precision_diagnostics
+
+- **REQ-PRECISION_DIAGNOSTICS-001** — Personal health signature assembly from Evidence Twin and domain feeds, plus ranked Bayesian differential with explicit remainder and next-best-test (R4). Narratives are draft decision support only.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-PRECISION_DIAGNOSTICS-002** — SHALL NOT: Automated diagnosis or treatment orders
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-PRECISION_DIAGNOSTICS-003** — SHALL NOT: Patient-facing clinical advice without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-PRECISION_DIAGNOSTICS-004** — SHALL NOT: Use of demo LR tables for live care without clinical curation
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-PRECISION_DIAGNOSTICS-005** — Output control: PersonalHealthSignature with per-section source fact refs
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-PRECISION_DIAGNOSTICS-006** — Output control: PersonalizedDiagnosticProfile with R4 probabilities, LR contributions, missing findings, next-best test
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-PRECISION_DIAGNOSTICS-007** — Output control: Optional MedGemma narrative that cannot alter numeric snapshot
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-PRECISION_DIAGNOSTICS-008** — Device rationale recorded: Rehearses precision diagnostics workflow; humans interpret all draft outputs.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-PRECISION_DIAGNOSTICS-009** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### precision_ui
+
+- **REQ-PRECISION_UI-001** — Clinician precision route table and bilingual patient explanations (synthetic fixtures); patient release requires clinician approval.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling`
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_mx21_scoring_modules_present`
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_patient_view_blocked_until_release`
+- **REQ-PRECISION_UI-002** — SHALL NOT: Autonomous treatment selection or dosing
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling`
+- **REQ-PRECISION_UI-003** — SHALL NOT: Patient-visible summaries without recorded clinician release
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling`
+- **REQ-PRECISION_UI-004** — Output control: DRAFT route scores, differential summaries, and patient plain-language options
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling`
+- **REQ-PRECISION_UI-005** — Output control: Gate labels HOLD / DO NOT USE (not score bars)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling`
+- **REQ-PRECISION_UI-006** — Device rationale recorded: Precision scoring outputs require human review before patient communication.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling`
+- **REQ-PRECISION_UI-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling`
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_mx21_scoring_modules_present`
+  - verifies: `tests/medical/precision/test_precision_ui_routes_mx22.py::test_patient_view_blocked_until_release`
+
+### regulatory
+
+- **REQ-REGULATORY-001** — Code-enforced boundary between non-device CDS and device-candidate MEDX modules, including CDS basis contracts and patient-release approval checks.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode`
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_every_intended_use_has_valid_regulatory_class`
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_every_medical_route_maps_to_intended_use_module`
+- **REQ-REGULATORY-002** — SHALL NOT: Treating engineering classifications as legal conclusions or clearance claims
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode`
+- **REQ-REGULATORY-003** — SHALL NOT: Bypassing assert_release_allowed for patient-facing CDS output
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode`
+- **REQ-REGULATORY-004** — Output control: Intended-use regulatory_class and FDA CDS criteria annotations
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode`
+- **REQ-REGULATORY-005** — Output control: Runtime boundary denials when clinical mode lacks device clearance
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode`
+- **REQ-REGULATORY-006** — Output control: DEVICE_BOUNDARY.md engineering register
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode`
+- **REQ-REGULATORY-007** — Device rationale recorded: Governance layer isolating device-candidate algorithms without altering clinical logic.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode`
+- **REQ-REGULATORY-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode`
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_every_intended_use_has_valid_regulatory_class`
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_every_medical_route_maps_to_intended_use_module`
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present`
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_non_device_recommendation_openapi_models_include_basis`
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_patient_release_without_approval_raises`
+  - verifies: `tests/medical/regulatory/test_device_boundary.py::test_regulatory_decorators_registered_on_recommendation_routes`
+
+### reminders
+
+- **REQ-REMINDERS-001** — Synthetic scheduling and delivery of patient reminders for demonstration and automated testing only.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-REMINDERS-002** — SHALL NOT: Autonomous clinical decisions or patient-specific treatment changes
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-REMINDERS-003** — SHALL NOT: Sending to external channels without explicit per-channel patient consent
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-REMINDERS-004** — Output control: Reminder schedules and delivery attempt logs (DRAFT)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-REMINDERS-005** — Device rationale recorded: Notification scaffold; humans review templates and channels before rehearsal beyond fixtures.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-REMINDERS-006** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### reports
+
+- **REQ-REPORTS-001** — Plain-language patient status, clinician panel, and commander aggregate health reports.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k`
+  - verifies: `tests/medical/reports/test_patient_status_reports.py::test_bilingual_reports_share_fact_values`
+  - verifies: `tests/medical/reports/test_patient_status_reports.py::test_new_clinical_finding_requires_approval_before_release`
+- **REQ-REPORTS-002** — SHALL NOT: Releasing patient reports with new findings before clinician approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k`
+- **REQ-REPORTS-003** — SHALL NOT: Publishing commander cells below k threshold
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k`
+- **REQ-REPORTS-004** — Output control: Bilingual patient status HTML with approval gate for new findings
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k`
+- **REQ-REPORTS-005** — Output control: Clinician panel briefs (overdue results, RPM exceptions)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k`
+- **REQ-REPORTS-006** — Output control: Executive aggregates with k-anonymity cell suppression (k&gt;=11)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k`
+- **REQ-REPORTS-007** — Device rationale recorded: Summarizes existing synthetic artifacts; does not diagnose.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k`
+- **REQ-REPORTS-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k`
+  - verifies: `tests/medical/reports/test_patient_status_reports.py::test_bilingual_reports_share_fact_values`
+  - verifies: `tests/medical/reports/test_patient_status_reports.py::test_new_clinical_finding_requires_approval_before_release`
+  - verifies: `tests/medical/reports/test_reports_routes_smoke.py::test_reports_k_anonymity_preview_route`
+
+### research_lab
+
+- **REQ-RESEARCH_LAB-001** — Isolated molecular hypothesis experiments (CellGemma perturbation ranking, scGPT embeddings, Boltz structure rehearsal) on synthetic cohorts — outputs cannot bind to care automation.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence`
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_patient_companion_home_strips_injected_research_fields`
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_patient_view_strips_research_keys`
+- **REQ-RESEARCH_LAB-002** — SHALL NOT: Referencing research_lab outputs from treatment route scoring (RouteInput), CDS cards, patient views, or reports
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence`
+- **REQ-RESEARCH_LAB-003** — SHALL NOT: Automatic promotion into care without a validated study record
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence`
+- **REQ-RESEARCH_LAB-004** — SHALL NOT: Patient-specific treatment orders or dosing changes
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence`
+- **REQ-RESEARCH_LAB-005** — Output control: Ranked gene perturbation lists (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence`
+- **REQ-RESEARCH_LAB-006** — Output control: Embedding summaries and synthetic structure artifact references (research classification)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence`
+- **REQ-RESEARCH_LAB-007** — Output control: Reproducibility manifests with runner contract pins
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence`
+- **REQ-RESEARCH_LAB-008** — Device rationale recorded: Research plane separation prevents preclinical model hypotheses from leaking into MEDX care workflows.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence`
+- **REQ-RESEARCH_LAB-009** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence`
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_patient_companion_home_strips_injected_research_fields`
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_patient_view_strips_research_keys`
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_precision_route_input_rejects_leakage`
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_report_care_input_wrapper`
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_report_fact_blocks_research_source_ref`
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_scan_blocks_research_keys`
+  - verifies: `tests/medical/research_lab/test_research_lab_firewall.py::test_typed_output_ref_rejected`
+  - verifies: `tests/medical/research_lab/test_research_lab_jobs.py::test_cellgemma_blocked_when_not_admitted`
+  - verifies: `tests/medical/research_lab/test_research_lab_jobs.py::test_cellgemma_job_queued_with_runner_contract`
+  - verifies: `tests/medical/research_lab/test_research_lab_jobs.py::test_scgpt_and_boltz_contract_jobs`
+  - verifies: `tests/medical/research_lab/test_research_lab_manifest.py::test_run_manifest_is_complete`
+  - verifies: `tests/medical/research_lab/test_research_lab_smoke.py::test_research_lab_health_smoke`
+
+### rpm
+
+- **REQ-RPM-001** — Synthetic remote patient monitoring rehearsal with drift detection and DRAFT alerts to the follow-up inbox.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_absolute_threshold_independent_of_baseline`
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_stable_series_no_alerts_and_insufficient_baseline_flag`
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_sustained_rise_detected_against_personal_baseline`
+- **REQ-RPM-002** — SHALL NOT: Autonomous clinical decisions or closing alerts without human review
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_absolute_threshold_independent_of_baseline`
+- **REQ-RPM-003** — SHALL NOT: Insurance claim transmission from synthetic counters
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_absolute_threshold_independent_of_baseline`
+- **REQ-RPM-004** — Output control: RPM drift alerts (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_absolute_threshold_independent_of_baseline`
+- **REQ-RPM-005** — Output control: Billing documentation counters only (no claim submission)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_absolute_threshold_independent_of_baseline`
+- **REQ-RPM-006** — Device rationale recorded: Monitoring scaffold; clinicians review all RPM alerts before action.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_absolute_threshold_independent_of_baseline`
+- **REQ-RPM-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_absolute_threshold_independent_of_baseline`
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_stable_series_no_alerts_and_insufficient_baseline_flag`
+  - verifies: `tests/medical/rpm/test_personal_baseline_drift.py::test_sustained_rise_detected_against_personal_baseline`
+  - verifies: `tests/medical/rpm/test_rpm_billing.py::test_billing_integrates_with_ingested_readings`
+  - verifies: `tests/medical/rpm/test_rpm_billing.py::test_billing_reading_days_across_month_boundary`
+  - verifies: `tests/medical/rpm/test_rpm_programs.py::test_dedupe_suppresses_repeated_alert_kind`
+  - verifies: `tests/medical/rpm/test_rpm_programs.py::test_snooze_blocks_new_alerts`
+  - verifies: `tests/medical/rpm/test_rpm_programs.py::test_thirty_day_series_produces_drift_alerts`
+
+### scheduling
+
+- **REQ-SCHEDULING-001** — Self-scheduling and care-team appointment booking with waitlists (synthetic MEDX).
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SCHEDULING-002** — SHALL NOT: Autonomous clinical scheduling decisions without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SCHEDULING-003** — SHALL NOT: Outbound Medplum writes unless staging connector is explicitly enabled
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SCHEDULING-004** — Output control: FHIR Schedule, Slot, and Appointment representations (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SCHEDULING-005** — Output control: Waitlist offers on cancellation (notification drafts only)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SCHEDULING-006** — Output control: Linked telehealth visits for virtual modalities (MX-11)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SCHEDULING-007** — Device rationale recorded: Operational scheduling support; all patient-facing text marked draft.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SCHEDULING-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### security_events
+
+- **REQ-SECURITY_EVENTS-001** — Hash-chained OCSF security events and SIEM sinks.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SECURITY_EVENTS-002** — SHALL NOT: Raw patient identifiers in SIEM payloads
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SECURITY_EVENTS-003** — Output control: PHI-free CEF, syslog, and HTTPS JSON exports
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SECURITY_EVENTS-004** — Device rationale recorded: Tamper-evident security monitoring for healthcare deployments.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SECURITY_EVENTS-005** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### security_telemetry
+
+- **REQ-SECURITY_TELEMETRY-001** — Export hash-chained security events to customer SIEMs, track incident reporting clocks, and HIPAA accounting of disclosures.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper`
+  - verifies: `tests/medical/security_telemetry/test_disclosure_report.py::test_six_year_disclosure_report`
+  - verifies: `tests/medical/security_telemetry/test_incident_clocks.py::test_gdpr_72h_clock_for_high_severity`
+- **REQ-SECURITY_TELEMETRY-002** — SHALL NOT: Automated breach determination
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper`
+- **REQ-SECURITY_TELEMETRY-003** — SHALL NOT: Patient notification without human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper`
+- **REQ-SECURITY_TELEMETRY-004** — SHALL NOT: Sending PHI to external SIEM endpoints
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper`
+- **REQ-SECURITY_TELEMETRY-005** — Output control: OCSF-aligned security events (syslog, CEF, HTTPS JSON)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper`
+- **REQ-SECURITY_TELEMETRY-006** — Output control: Incident workflow with configurable regulator clocks (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper`
+- **REQ-SECURITY_TELEMETRY-007** — Output control: HIPAA 164.528 disclosure accounting reports (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper`
+- **REQ-SECURITY_TELEMETRY-008** — Device rationale recorded: Supports RMF, HIPAA, FedRAMP, and sovereign healthcare security reviews with PHI-free logging.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper`
+- **REQ-SECURITY_TELEMETRY-009** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper`
+  - verifies: `tests/medical/security_telemetry/test_disclosure_report.py::test_six_year_disclosure_report`
+  - verifies: `tests/medical/security_telemetry/test_incident_clocks.py::test_gdpr_72h_clock_for_high_severity`
+  - verifies: `tests/medical/security_telemetry/test_incident_clocks.py::test_incident_service_uses_fake_clock`
+  - verifies: `tests/medical/security_telemetry/test_phi_log_filter.py::test_scrub_fixture_clinician_name`
+  - verifies: `tests/medical/security_telemetry/test_phi_log_filter.py::test_scrub_synthetic_patient_and_mrn`
+  - verifies: `tests/medical/security_telemetry/test_security_telemetry_routes.py::test_security_telemetry_health_and_auth_event`
+  - verifies: `tests/medical/security_telemetry/test_siem_formats.py::test_fake_siem_receives_cef_syslog_and_https`
+
+### smart_interop
+
+- **REQ-SMART_INTEROP-001** — SMART on FHIR launch (EHR and standalone) with PKCE and CDS Hooks cards surfacing draft interaction, PGx, follow-up obligation, and RPM exception context in clinician workflow.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SMART_INTEROP-002** — SHALL NOT: Automated order placement, signing, or dose changes
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SMART_INTEROP-003** — SHALL NOT: Patient-facing clinical advice without recorded human approval
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SMART_INTEROP-004** — Output control: SMART session metadata without exposing access tokens to browser URLs
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SMART_INTEROP-005** — Output control: CDS Hook cards labeled DRAFT with suggestions that are never auto-accepted
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SMART_INTEROP-006** — Device rationale recorded: EHR interoperability and CDS guidance support; clinicians remain accountable for all decisions.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-SMART_INTEROP-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### telehealth
+
+- **REQ-TELEHEALTH-001** — Synthetic rehearsal of video, audio-only, and async virtual visits from the Patient Evidence Twin.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-TELEHEALTH-002** — SHALL NOT: Storing PHI in the public repository or committing production LiveKit secrets
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-TELEHEALTH-003** — SHALL NOT: Treating telehealth_rules.yaml placeholders as legal advice
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-TELEHEALTH-004** — Output control: Visit session metadata and DRAFT clinician artifacts only
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-TELEHEALTH-005** — Device rationale recorded: Telehealth scaffold; operators wire self-hosted media inside the compliance boundary.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+- **REQ-TELEHEALTH-006** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+## Hazards → controls
+
+- **HAZ-001** — Wrong-patient data presented in workflow UI (S4/P2)
+  - controls: REQ-PATIENT_COMPANION-001, REQ-SMART_INTEROP-002
+- **HAZ-002** — Stale or retracted knowledge source used for recommendation text (S4/P2)
+  - controls: REQ-KNOWLEDGE-001, REQ-LITERATURE-002
+- **HAZ-003** — Missed drug–drug or drug–gene interaction (S5/P2)
+  - controls: REQ-INTERACTIONS-001, REQ-PGX-003
+- **HAZ-004** — AI hallucination or uncited clinical claim (S5/P2)
+  - controls: REQ-MODEL_GATEWAY-002, REQ-MODEL_GATEWAY-006
+- **HAZ-005** — Unit or dose conversion error (S5/P2)
+  - controls: REQ-MED_REC-001, REQ-PGX-004
+- **HAZ-006** — Alert fatigue leading to ignored critical warning (S4/P3)
+  - controls: REQ-RPM-002, REQ-INTERACTIONS-003
+- **HAZ-007** — Consent bypass for restricted processing (S4/P2)
+  - controls: REQ-CONSENT_ENGINE-002, REQ-CONSENT_ENGINE-004
+- **HAZ-008** — De-identification failure releases identifiable residue (S4/P2)
+  - controls: REQ-DEID-001, REQ-FEDERATED_RESEARCH-003
+- **HAZ-009** — Cross-border data transfer without jurisdiction policy (S3/P2)
+  - controls: REQ-DDIL_SYNC-002, REQ-CRYPTO-003
+- **HAZ-010** — Patient sees unapproved clinician-only draft (S5/P2)
+  - controls: REQ-PATIENT_COMPANION-003, REQ-PATIENT_COMPANION-006
+- **HAZ-011** — Follow-up obligation lost in handoff queue (S4/P2)
+  - controls: REQ-IMAGING_FOLLOW_UP-002, REQ-REMINDERS-001
+- **HAZ-012** — Offline sync conflict overwrites newer clinical note (S4/P2)
+  - controls: REQ-DDIL_SYNC-004, REQ-CARE_EPISODE-003
+- **HAZ-013** — Wrong human genome reference build (GRCh37 vs GRCh38) (S5/P2)
+  - controls: REQ-GENOMICS_REVIEW-002, REQ-PGX-005
+- **HAZ-014** — Mis-ranked treatment route in precision UI (S4/P2)
+  - controls: REQ-PRECISION_UI-002, REQ-INTEGRATIVE-003
+- **HAZ-015** — Unauthorized payer coverage inference presented as decision (S3/P3)
+  - controls: REQ-PAYER-002, REQ-PAYER-004
+- **HAZ-016** — Telehealth session media logged without redaction (S4/P2)
+  - controls: REQ-TELEHEALTH-003, REQ-DEID-002
+- **HAZ-017** — SMART app launches with excessive OAuth scope (S4/P2)
+  - controls: REQ-SMART_INTEROP-003, REQ-CONSENT_ENGINE-005
+- **HAZ-018** — Scheduling double-books critical resource (S3/P3)
+  - controls: REQ-SCHEDULING-002, REQ-SCHEDULING-004
+- **HAZ-019** — Military rules of engagement conflated with civilian care protocol (S4/P2)
+  - controls: REQ-MILITARY-002, REQ-MILITARY-004
+- **HAZ-020** — Report PDF embeds hidden macro or script (supply chain) (S4/P1)
+  - controls: REQ-REPORTS-003, REQ-MODEL_GATEWAY-007
+- **HAZ-021** — Patient-entered OTC supplement omitted from interaction check (S4/P3)
+  - controls: REQ-PATIENT_INPUTS-002, REQ-INTERACTIONS-004
+- **HAZ-022** — Imaging DICOM hanging protocol mismatch hides critical series (S5/P2)
+  - controls: REQ-IMAGING_INTEROP-002, REQ-IMAGING_FOLLOW_UP-003
+- **HAZ-023** — Research lab export includes live API tokens in notebook (S4/P2)
+  - controls: REQ-RESEARCH_LAB-003, REQ-CRYPTO-002
+- **HAZ-024** — Care plan goal closed without achieving metric (S4/P3)
+  - controls: REQ-CARE_PLANS-002, REQ-REMINDERS-003
+- **HAZ-025** — Precision diagnostics model version skew across nodes (S4/P2)
+  - controls: REQ-PRECISION_DIAGNOSTICS-003, REQ-MODEL_GATEWAY-004
+- **HAZ-026** — Crypto module falls back to non-post-quantum suite silently (S4/P2)
+  - controls: REQ-CRYPTO-001, REQ-CRYPTO-004
+- **HAZ-027** — Integrative medicine module suggests contraindicated botanical (S5/P2)
+  - controls: REQ-INTEGRATIVE-002, REQ-PATIENT_INPUTS-003
+</pre>
+</body>
+</html>

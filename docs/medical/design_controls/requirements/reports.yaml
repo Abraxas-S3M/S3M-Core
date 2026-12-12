@@ -1,0 +1,78 @@
+module: reports
+status: draft
+requirements:
+- id: REQ-REPORTS-001
+  statement: Plain-language patient status, clinician panel, and commander aggregate
+    health reports.
+  source: intended_use
+  safety_class_link: SC-REPORTS
+  hazard_ids: []
+  verification:
+  - tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k
+  - tests/medical/reports/test_patient_status_reports.py::test_bilingual_reports_share_fact_values
+  - tests/medical/reports/test_patient_status_reports.py::test_new_clinical_finding_requires_approval_before_release
+  status: draft
+- id: REQ-REPORTS-002
+  statement: 'SHALL NOT: Releasing patient reports with new findings before clinician
+    approval'
+  source: intended_use
+  safety_class_link: SC-REPORTS
+  hazard_ids: []
+  verification:
+  - tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k
+  status: draft
+- id: REQ-REPORTS-003
+  statement: 'SHALL NOT: Publishing commander cells below k threshold'
+  source: intended_use
+  safety_class_link: SC-REPORTS
+  hazard_ids: []
+  verification:
+  - tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k
+  status: draft
+- id: REQ-REPORTS-004
+  statement: 'Output control: Bilingual patient status HTML with approval gate for
+    new findings'
+  source: intended_use
+  safety_class_link: SC-REPORTS
+  hazard_ids: []
+  verification:
+  - tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k
+  status: draft
+- id: REQ-REPORTS-005
+  statement: 'Output control: Clinician panel briefs (overdue results, RPM exceptions)'
+  source: intended_use
+  safety_class_link: SC-REPORTS
+  hazard_ids: []
+  verification:
+  - tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k
+  status: draft
+- id: REQ-REPORTS-006
+  statement: 'Output control: Executive aggregates with k-anonymity cell suppression
+    (k>=11)'
+  source: intended_use
+  safety_class_link: SC-REPORTS
+  hazard_ids: []
+  verification:
+  - tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k
+  status: draft
+- id: REQ-REPORTS-007
+  statement: 'Device rationale recorded: Summarizes existing synthetic artifacts;
+    does not diagnose.'
+  source: intended_use
+  safety_class_link: SC-REPORTS
+  hazard_ids: []
+  verification:
+  - tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k
+  status: draft
+- id: REQ-REPORTS-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-REPORTS
+  hazard_ids: []
+  verification:
+  - tests/medical/reports/test_k_anonymity.py::test_suppresses_cells_below_k
+  - tests/medical/reports/test_patient_status_reports.py::test_bilingual_reports_share_fact_values
+  - tests/medical/reports/test_patient_status_reports.py::test_new_clinical_finding_requires_approval_before_release
+  - tests/medical/reports/test_reports_routes_smoke.py::test_reports_k_anonymity_preview_route
+  status: draft

@@ -1,0 +1,10 @@
+module: pgx
+status: draft
+requirements:
+  - id: REQ-PGX-001
+    statement: Missing verification on purpose.
+    source: regulation
+    safety_class_link: SC-PGX
+    hazard_ids: []
+    verification: []
+    status: draft

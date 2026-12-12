@@ -1,0 +1,81 @@
+module: integrative
+status: draft
+requirements:
+- id: REQ-INTEGRATIVE-001
+  statement: Unified evidence scale for pharmaceutical, nutritional, botanical, nutraceutical,
+    Ayurvedic, functional and mind-body interventions with product-quality screening.
+  source: intended_use
+  safety_class_link: SC-INTEGRATIVE
+  hazard_ids: []
+  verification:
+  - tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview
+  - tests/medical/integrative/test_integrative_mx19.py::test_every_seed_intervention_has_grade_safety_and_sources
+  - tests/medical/integrative/test_integrative_mx19.py::test_sources_use_knowledge_port_without_network
+  status: draft
+- id: REQ-INTEGRATIVE-002
+  statement: 'SHALL NOT: Placing orders or recommending doses without human approval'
+  source: intended_use
+  safety_class_link: SC-INTEGRATIVE
+  hazard_ids: []
+  verification:
+  - tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview
+  status: draft
+- id: REQ-INTEGRATIVE-003
+  statement: 'SHALL NOT: Treating traditional-use narrative as elevated evidence certainty'
+  source: intended_use
+  safety_class_link: SC-INTEGRATIVE
+  hazard_ids: []
+  verification:
+  - tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview
+  status: draft
+- id: REQ-INTEGRATIVE-004
+  statement: 'SHALL NOT: Bypassing HOLD on unverified manufactured integrative products'
+  source: intended_use
+  safety_class_link: SC-INTEGRATIVE
+  hazard_ids: []
+  verification:
+  - tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview
+  status: draft
+- id: REQ-INTEGRATIVE-005
+  statement: 'Output control: IntegrativeAssessment with R1 evidence grade, quality
+    screen, safety screen, sources'
+  source: intended_use
+  safety_class_link: SC-INTEGRATIVE
+  hazard_ids: []
+  verification:
+  - tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview
+  status: draft
+- id: REQ-INTEGRATIVE-006
+  statement: 'Output control: RouteInputs preview for MX-21 route ranking (DRAFT —
+    clinician review required)'
+  source: intended_use
+  safety_class_link: SC-INTEGRATIVE
+  hazard_ids: []
+  verification:
+  - tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview
+  status: draft
+- id: REQ-INTEGRATIVE-007
+  statement: 'Device rationale recorded: Clinicians need one comparable evidence disposition
+    across modalities before precision routing; quality HOLD prevents silent use of
+    unverified botanical/Ayurvedic products.'
+  source: intended_use
+  safety_class_link: SC-INTEGRATIVE
+  hazard_ids: []
+  verification:
+  - tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview
+  status: draft
+- id: REQ-INTEGRATIVE-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-INTEGRATIVE
+  hazard_ids: []
+  verification:
+  - tests/medical/integrative/test_integrative_mx19.py::test_evaluate_api_returns_route_input_preview
+  - tests/medical/integrative/test_integrative_mx19.py::test_every_seed_intervention_has_grade_safety_and_sources
+  - tests/medical/integrative/test_integrative_mx19.py::test_sources_use_knowledge_port_without_network
+  - tests/medical/integrative/test_integrative_mx19.py::test_traditional_use_never_raises_r1_certainty
+  - tests/medical/integrative/test_integrative_mx19.py::test_unverified_manufactured_product_holds
+  - tests/medical/integrative/test_integrative_mx19.py::test_verified_product_passes_quality_gate
+  - tests/medical/integrative/test_integrative_smoke.py::test_integrative_health_smoke
+  status: draft

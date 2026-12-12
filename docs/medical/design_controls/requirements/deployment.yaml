@@ -1,0 +1,73 @@
+module: deployment
+status: draft
+requirements:
+- id: REQ-DEPLOYMENT-001
+  statement: Encode customer deployment posture (data residency, egress allowlists,
+    hardened containers) without changing clinical decision authority.
+  source: intended_use
+  safety_class_link: SC-DEPLOYMENT
+  hazard_ids: []
+  verification:
+  - tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest
+  - tests/medical/deployment/test_mx42_deployment_profiles.py::test_all_bundled_profiles_validate
+  - tests/medical/deployment/test_mx42_deployment_profiles.py::test_ksa_profile_rejects_us_model_provider
+  status: draft
+- id: REQ-DEPLOYMENT-002
+  statement: 'SHALL NOT: Enabling inference solely by switching deployment profile'
+  source: intended_use
+  safety_class_link: SC-DEPLOYMENT
+  hazard_ids: []
+  verification:
+  - tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest
+  status: draft
+- id: REQ-DEPLOYMENT-003
+  statement: 'SHALL NOT: Cross-border egress without a recorded transfer_basis reference'
+  source: intended_use
+  safety_class_link: SC-DEPLOYMENT
+  hazard_ids: []
+  verification:
+  - tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest
+  status: draft
+- id: REQ-DEPLOYMENT-004
+  statement: 'Output control: Deployment profile validation report (DRAFT — clinician
+    review required)'
+  source: intended_use
+  safety_class_link: SC-DEPLOYMENT
+  hazard_ids: []
+  verification:
+  - tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest
+  status: draft
+- id: REQ-DEPLOYMENT-005
+  statement: 'Output control: Hash-chained residency egress audit events'
+  source: intended_use
+  safety_class_link: SC-DEPLOYMENT
+  hazard_ids: []
+  verification:
+  - tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest
+  status: draft
+- id: REQ-DEPLOYMENT-006
+  statement: 'Device rationale recorded: Infrastructure governance control; fails
+    closed when profile or residency checks deny egress.'
+  source: intended_use
+  safety_class_link: SC-DEPLOYMENT
+  hazard_ids: []
+  verification:
+  - tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest
+  status: draft
+- id: REQ-DEPLOYMENT-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-DEPLOYMENT
+  hazard_ids: []
+  verification:
+  - tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest
+  - tests/medical/deployment/test_mx42_deployment_profiles.py::test_all_bundled_profiles_validate
+  - tests/medical/deployment/test_mx42_deployment_profiles.py::test_ksa_profile_rejects_us_model_provider
+  - tests/medical/deployment/test_mx42_deployment_profiles.py::test_synthetic_demo_allows_us_knowledge_host
+  - tests/medical/deployment/test_mx42_dockerfile_hardening.py::test_medx_dockerfile_non_root_and_no_remote_add
+  - tests/medical/deployment/test_mx42_helm_template.py::test_helm_template_renders_synthetic_demo
+  - tests/medical/deployment/test_mx42_residency_guard.py::test_cross_border_allowed_with_transfer_basis
+  - tests/medical/deployment/test_mx42_residency_guard.py::test_cross_border_blocked_without_basis
+  - tests/medical/deployment/test_mx42_residency_guard.py::test_knowledge_egress_enforces_airgap_profile
+  status: draft

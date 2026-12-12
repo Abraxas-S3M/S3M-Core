@@ -1,0 +1,46 @@
+module: incidents
+status: draft
+requirements:
+- id: REQ-INCIDENTS-001
+  statement: Security incident workflow with regulator reporting clocks.
+  source: intended_use
+  safety_class_link: SC-INCIDENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-INCIDENTS-002
+  statement: 'SHALL NOT: Automated regulator filing'
+  source: intended_use
+  safety_class_link: SC-INCIDENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-INCIDENTS-003
+  statement: 'Output control: Incident packets with clocks and tasks (DRAFT — clinician
+    review required)'
+  source: intended_use
+  safety_class_link: SC-INCIDENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-INCIDENTS-004
+  statement: 'Device rationale recorded: Coordinates counsel-confirmed reporting timers
+    during incidents.'
+  source: intended_use
+  safety_class_link: SC-INCIDENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-INCIDENTS-005
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-INCIDENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

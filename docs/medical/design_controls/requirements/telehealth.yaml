@@ -1,0 +1,56 @@
+module: telehealth
+status: draft
+requirements:
+- id: REQ-TELEHEALTH-001
+  statement: Synthetic rehearsal of video, audio-only, and async virtual visits from
+    the Patient Evidence Twin.
+  source: intended_use
+  safety_class_link: SC-TELEHEALTH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-TELEHEALTH-002
+  statement: 'SHALL NOT: Storing PHI in the public repository or committing production
+    LiveKit secrets'
+  source: intended_use
+  safety_class_link: SC-TELEHEALTH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-TELEHEALTH-003
+  statement: 'SHALL NOT: Treating telehealth_rules.yaml placeholders as legal advice'
+  source: intended_use
+  safety_class_link: SC-TELEHEALTH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-TELEHEALTH-004
+  statement: 'Output control: Visit session metadata and DRAFT clinician artifacts
+    only'
+  source: intended_use
+  safety_class_link: SC-TELEHEALTH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-TELEHEALTH-005
+  statement: 'Device rationale recorded: Telehealth scaffold; operators wire self-hosted
+    media inside the compliance boundary.'
+  source: intended_use
+  safety_class_link: SC-TELEHEALTH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-TELEHEALTH-006
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-TELEHEALTH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

@@ -1,0 +1,90 @@
+module: military
+status: draft
+requirements:
+- id: REQ-MILITARY-001
+  statement: Synthetic military medicine rehearsal for exposure-linked surveillance
+    mapping, k-anonymous unit readiness, and clinician-completed medical board packets.
+  source: intended_use
+  safety_class_link: SC-MILITARY
+  hazard_ids: []
+  verification:
+  - tests/medical/military/test_military_health.py::test_clinician_packet_has_citations
+  - tests/medical/military/test_military_health.py::test_commander_cannot_fetch_clinician_board_packet
+  - tests/medical/military/test_military_health.py::test_commander_denied_exposure_signature_route
+  status: draft
+- id: REQ-MILITARY-002
+  statement: 'SHALL NOT: autonomous clinical decisions'
+  source: intended_use
+  safety_class_link: SC-MILITARY
+  hazard_ids: []
+  verification:
+  - tests/medical/military/test_military_health.py::test_clinician_packet_has_citations
+  status: draft
+- id: REQ-MILITARY-003
+  statement: 'SHALL NOT: commander access to individual diagnoses'
+  source: intended_use
+  safety_class_link: SC-MILITARY
+  hazard_ids: []
+  verification:
+  - tests/medical/military/test_military_health.py::test_clinician_packet_has_citations
+  status: draft
+- id: REQ-MILITARY-004
+  statement: 'SHALL NOT: insurance or deployment orders without human approval'
+  source: intended_use
+  safety_class_link: SC-MILITARY
+  hazard_ids: []
+  verification:
+  - tests/medical/military/test_military_health.py::test_clinician_packet_has_citations
+  status: draft
+- id: REQ-MILITARY-005
+  statement: 'Output control: Exposure signature protocol recommendations (DRAFT —
+    clinician review required)'
+  source: intended_use
+  safety_class_link: SC-MILITARY
+  hazard_ids: []
+  verification:
+  - tests/medical/military/test_military_health.py::test_clinician_packet_has_citations
+  status: draft
+- id: REQ-MILITARY-006
+  statement: 'Output control: Unit readiness aggregates with small-cell suppression'
+  source: intended_use
+  safety_class_link: SC-MILITARY
+  hazard_ids: []
+  verification:
+  - tests/medical/military/test_military_health.py::test_clinician_packet_has_citations
+  status: draft
+- id: REQ-MILITARY-007
+  statement: 'Output control: Evidence-cited medical board packets for clinicians'
+  source: intended_use
+  safety_class_link: SC-MILITARY
+  hazard_ids: []
+  verification:
+  - tests/medical/military/test_military_health.py::test_clinician_packet_has_citations
+  status: draft
+- id: REQ-MILITARY-008
+  statement: 'Device rationale recorded: Privacy-preserving readiness reporting separates
+    commander aggregates from diagnosis-bearing clinician workflows during contested-care
+    rehearsals.'
+  source: intended_use
+  safety_class_link: SC-MILITARY
+  hazard_ids: []
+  verification:
+  - tests/medical/military/test_military_health.py::test_clinician_packet_has_citations
+  status: draft
+- id: REQ-MILITARY-009
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-MILITARY
+  hazard_ids: []
+  verification:
+  - tests/medical/military/test_military_health.py::test_clinician_packet_has_citations
+  - tests/medical/military/test_military_health.py::test_commander_cannot_fetch_clinician_board_packet
+  - tests/medical/military/test_military_health.py::test_commander_denied_exposure_signature_route
+  - tests/medical/military/test_military_health.py::test_commander_summary_excludes_diagnoses
+  - tests/medical/military/test_military_health.py::test_exposure_maps_to_curated_protocols
+  - tests/medical/military/test_military_health.py::test_readiness_buckets_suppress_small_counts
+  - tests/medical/military/test_military_health.py::test_small_cell_suppression_unit_headcount
+  - tests/medical/military/test_military_health.py::test_suppress_small_cell_helper
+  - tests/medical/military/test_military_smoke.py::test_military_health_smoke
+  status: draft

@@ -1,0 +1,96 @@
+module: research_lab
+status: draft
+requirements:
+- id: REQ-RESEARCH_LAB-001
+  statement: Isolated molecular hypothesis experiments (CellGemma perturbation ranking,
+    scGPT embeddings, Boltz structure rehearsal) on synthetic cohorts — outputs cannot
+    bind to care automation.
+  source: intended_use
+  safety_class_link: SC-RESEARCH_LAB
+  hazard_ids: []
+  verification:
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_patient_companion_home_strips_injected_research_fields
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_patient_view_strips_research_keys
+  status: draft
+- id: REQ-RESEARCH_LAB-002
+  statement: 'SHALL NOT: Referencing research_lab outputs from treatment route scoring
+    (RouteInput), CDS cards, patient views, or reports'
+  source: intended_use
+  safety_class_link: SC-RESEARCH_LAB
+  hazard_ids: []
+  verification:
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence
+  status: draft
+- id: REQ-RESEARCH_LAB-003
+  statement: 'SHALL NOT: Automatic promotion into care without a validated study record'
+  source: intended_use
+  safety_class_link: SC-RESEARCH_LAB
+  hazard_ids: []
+  verification:
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence
+  status: draft
+- id: REQ-RESEARCH_LAB-004
+  statement: 'SHALL NOT: Patient-specific treatment orders or dosing changes'
+  source: intended_use
+  safety_class_link: SC-RESEARCH_LAB
+  hazard_ids: []
+  verification:
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence
+  status: draft
+- id: REQ-RESEARCH_LAB-005
+  statement: 'Output control: Ranked gene perturbation lists (DRAFT — clinician review
+    required)'
+  source: intended_use
+  safety_class_link: SC-RESEARCH_LAB
+  hazard_ids: []
+  verification:
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence
+  status: draft
+- id: REQ-RESEARCH_LAB-006
+  statement: 'Output control: Embedding summaries and synthetic structure artifact
+    references (research classification)'
+  source: intended_use
+  safety_class_link: SC-RESEARCH_LAB
+  hazard_ids: []
+  verification:
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence
+  status: draft
+- id: REQ-RESEARCH_LAB-007
+  statement: 'Output control: Reproducibility manifests with runner contract pins'
+  source: intended_use
+  safety_class_link: SC-RESEARCH_LAB
+  hazard_ids: []
+  verification:
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence
+  status: draft
+- id: REQ-RESEARCH_LAB-008
+  statement: 'Device rationale recorded: Research plane separation prevents preclinical
+    model hypotheses from leaking into MEDX care workflows.'
+  source: intended_use
+  safety_class_link: SC-RESEARCH_LAB
+  hazard_ids: []
+  verification:
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence
+  status: draft
+- id: REQ-RESEARCH_LAB-009
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-RESEARCH_LAB
+  hazard_ids: []
+  verification:
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_cds_card_rejects_research_evidence
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_patient_companion_home_strips_injected_research_fields
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_patient_view_strips_research_keys
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_precision_route_input_rejects_leakage
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_report_care_input_wrapper
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_report_fact_blocks_research_source_ref
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_scan_blocks_research_keys
+  - tests/medical/research_lab/test_research_lab_firewall.py::test_typed_output_ref_rejected
+  - tests/medical/research_lab/test_research_lab_jobs.py::test_cellgemma_blocked_when_not_admitted
+  - tests/medical/research_lab/test_research_lab_jobs.py::test_cellgemma_job_queued_with_runner_contract
+  - tests/medical/research_lab/test_research_lab_jobs.py::test_scgpt_and_boltz_contract_jobs
+  - tests/medical/research_lab/test_research_lab_manifest.py::test_run_manifest_is_complete
+  - tests/medical/research_lab/test_research_lab_smoke.py::test_research_lab_health_smoke
+  status: draft

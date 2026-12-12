@@ -1,0 +1,54 @@
+module: genomics_review
+status: draft
+requirements:
+- id: REQ-GENOMICS_REVIEW-001
+  statement: Present synthetic germline evidence panels for specialist review in offline
+    demos.
+  source: intended_use
+  safety_class_link: SC-GENOMICS_REVIEW
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-GENOMICS_REVIEW-002
+  statement: 'SHALL NOT: Issuing diagnostic conclusions without human approval'
+  source: intended_use
+  safety_class_link: SC-GENOMICS_REVIEW
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-GENOMICS_REVIEW-003
+  statement: 'SHALL NOT: Mixing live patient genomics into the public repository'
+  source: intended_use
+  safety_class_link: SC-GENOMICS_REVIEW
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-GENOMICS_REVIEW-004
+  statement: 'Output control: Evidence briefs labeled DRAFT — clinician review required'
+  source: intended_use
+  safety_class_link: SC-GENOMICS_REVIEW
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-GENOMICS_REVIEW-005
+  statement: 'Device rationale recorded: Educational rehearsal surface; not a primary
+    diagnostic device.'
+  source: intended_use
+  safety_class_link: SC-GENOMICS_REVIEW
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-GENOMICS_REVIEW-006
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-GENOMICS_REVIEW
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

@@ -1,0 +1,102 @@
+module: payer
+status: draft
+requirements:
+- id: REQ-PAYER-001
+  statement: Evidence-linked prior-authorization documentation via Da Vinci CRD/DTR/PAS
+    and NPHIES message stubs.
+  source: intended_use
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  - tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_claim_message_structure
+  - tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_eligibility_message_structure
+  status: draft
+- id: REQ-PAYER-002
+  statement: 'SHALL NOT: Autonomous or recommended adverse coverage determinations'
+  source: intended_use
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  status: draft
+- id: REQ-PAYER-003
+  statement: 'SHALL NOT: Binding payer approvals or denials without human adjudication'
+  source: intended_use
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  status: draft
+- id: REQ-PAYER-004
+  statement: 'SHALL NOT: Placing orders or changing care based on payer stub responses'
+  source: intended_use
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  status: draft
+- id: REQ-PAYER-005
+  statement: 'Output control: CDS Hooks CRD documentation cards (DRAFT — clinician
+    review required)'
+  source: intended_use
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  status: draft
+- id: REQ-PAYER-006
+  statement: 'Output control: DTR QuestionnaireResponse drafts with PET citation refs'
+  source: intended_use
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  status: draft
+- id: REQ-PAYER-007
+  statement: 'Output control: PAS Claim/ClaimResponse bundles for exchange (no adjudication)'
+  source: intended_use
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  status: draft
+- id: REQ-PAYER-008
+  statement: 'Output control: NPHIES eligibility, prior authorization, and claim message
+    bundles (sandbox)'
+  source: intended_use
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  status: draft
+- id: REQ-PAYER-009
+  statement: 'Device rationale recorded: Documentation and interoperability rehearsal;
+    humans validate before exchange with live payers.'
+  source: intended_use
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  status: draft
+- id: REQ-PAYER-010
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-PAYER
+  hazard_ids: []
+  verification:
+  - tests/medical/payer/test_dtr_citations_mx26.py::test_dtr_answers_include_pet_citation_refs
+  - tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_claim_message_structure
+  - tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_eligibility_message_structure
+  - tests/medical/payer/test_nphies_structure_mx26.py::test_nphies_prior_auth_message_structure
+  - tests/medical/payer/test_pas_validate_mx26.py::test_builder_pas_bundle_validates
+  - tests/medical/payer/test_pas_validate_mx26.py::test_fixture_pas_bundle_validates
+  - tests/medical/payer/test_payer_crd_mx26.py::test_cds_hooks_discovery_lists_order_select
+  - tests/medical/payer/test_payer_crd_mx26.py::test_order_select_returns_documentation_cards_only
+  - tests/medical/payer/test_payer_routes_mx26.py::test_payer_cds_hooks_discovery_route
+  - tests/medical/payer/test_payer_safeguard_mx26.py::test_pas_stub_rejects_denial_note
+  - tests/medical/payer/test_payer_safeguard_mx26.py::test_reject_adverse_coverage_text
+  - tests/medical/payer/test_payer_safeguard_mx26.py::test_stub_response_uses_queued_outcome_only
+  - tests/medical/payer/test_payer_smoke.py::test_payer_domain_router_mounted
+  status: draft

@@ -1,0 +1,120 @@
+module: precision
+status: draft
+requirements:
+- id: REQ-PRECISION-001
+  statement: Evidence-summary treatment route scoring (R3) with safety gates first,
+    governance-controlled dimension weights, and N-of-1 outcome learning (R6) for
+    personal fit — draft outputs only.
+  source: intended_use
+  safety_class_link: SC-PRECISION
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder
+  - tests/medical/precision/test_diagnostic_confidence.py::test_next_best_test_prefers_discriminating_test
+  - tests/medical/precision/test_diagnostic_confidence.py::test_positive_high_lr_finding_raises_probability
+  status: draft
+- id: REQ-PRECISION-002
+  statement: 'SHALL NOT: Automated order placement or dose changes'
+  source: intended_use
+  safety_class_link: SC-PRECISION
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder
+  status: draft
+- id: REQ-PRECISION-003
+  statement: 'SHALL NOT: Patient-facing treatment decisions without human approval'
+  source: intended_use
+  safety_class_link: SC-PRECISION
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder
+  status: draft
+- id: REQ-PRECISION-004
+  statement: 'SHALL NOT: Applying federated research aggregates directly to bedside
+    scores'
+  source: intended_use
+  safety_class_link: SC-PRECISION
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder
+  status: draft
+- id: REQ-PRECISION-005
+  statement: 'Output control: Ranked route scores with ceilings, confidence intervals,
+    and clinician-review explanations'
+  source: intended_use
+  safety_class_link: SC-PRECISION
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder
+  status: draft
+- id: REQ-PRECISION-006
+  statement: 'Output control: Recorded weights version and inputs hash for audit'
+  source: intended_use
+  safety_class_link: SC-PRECISION
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder
+  status: draft
+- id: REQ-PRECISION-007
+  statement: 'Device rationale recorded: Non-device clinical decision support design
+    — presents basis for independent clinician review until regulatory classification
+    (MX-33) is decided.'
+  source: intended_use
+  safety_class_link: SC-PRECISION
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder
+  status: draft
+- id: REQ-PRECISION-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-PRECISION
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_diagnostic_confidence.py::test_differential_sums_to_one_with_explicit_remainder
+  - tests/medical/precision/test_diagnostic_confidence.py::test_next_best_test_prefers_discriminating_test
+  - tests/medical/precision/test_diagnostic_confidence.py::test_positive_high_lr_finding_raises_probability
+  - tests/medical/precision/test_evidence_certainty.py::test_large_rct_body_is_high
+  - tests/medical/precision/test_evidence_certainty.py::test_observational_upgrade_requires_no_downgrade
+  - tests/medical/precision/test_evidence_certainty.py::test_small_heterogeneous_rcts_downgrade_twice
+  - tests/medical/precision/test_evidence_certainty.py::test_traditional_use_never_raises_certainty
+  - tests/medical/precision/test_evidence_certainty.py::test_unknown_design_rejected
+  - tests/medical/precision/test_interaction_graph.py::test_pd_bleeding_and_food_consistency
+  - tests/medical/precision/test_interaction_graph.py::test_pgx_reduced_activation_clopidogrel
+  - tests/medical/precision/test_interaction_graph.py::test_slco1b1_affects_simvastatin_more_than_rosuvastatin
+  - tests/medical/precision/test_interaction_graph.py::test_statin_duplication_with_red_yeast_rice
+  - tests/medical/precision/test_interaction_graph.py::test_strong_inducer_on_sensitive_substrate_is_contraindicated
+  - tests/medical/precision/test_interaction_graph.py::test_unknown_item_requires_manual_review
+  - tests/medical/precision/test_interaction_routes.py::test_interaction_screen_route_returns_findings_with_provenance
+  - tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance
+  - tests/medical/precision/test_interaction_sources.py::test_normalize_knowledge_converts_list_fields_to_sets
+  - tests/medical/precision/test_interaction_sources.py::test_open_enrichments_emit_provenance_for_eligible_items
+  - tests/medical/precision/test_interaction_sources.py::test_recorded_fixture_path_exists
+  - tests/medical/precision/test_interaction_sources.py::test_recorded_licensed_source_satisfies_protocol
+  - tests/medical/precision/test_n_of_1.py::test_n_of_1_no_effect_stays_uncertain
+  - tests/medical/precision/test_n_of_1.py::test_n_of_1_posterior_moves_toward_personal_data
+  - tests/medical/precision/test_precision_mx20_diagnostic.py::test_every_finding_traces_to_source_fact
+  - tests/medical/precision/test_precision_mx20_diagnostic.py::test_narrative_cannot_change_numeric_results
+  - tests/medical/precision/test_precision_mx20_diagnostic.py::test_remainder_meets_configured_minimum
+  - tests/medical/precision/test_precision_mx20_routes.py::test_signature_and_differential_routes
+  - tests/medical/precision/test_precision_routes_mx21.py::test_precision_score_and_explain_routes
+  - tests/medical/precision/test_precision_treatment_service.py::test_genotype_guided_score_beats_simvastatin_after_scoring
+  - tests/medical/precision/test_precision_treatment_service.py::test_outcome_update_changes_personal_fit_deterministically
+  - tests/medical/precision/test_precision_treatment_service.py::test_weights_version_recorded_on_scores
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_mx21_scoring_modules_present
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_patient_view_blocked_until_release
+  - tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_build_from_service_includes_provenance
+  - tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_live_resolve_merges_without_dropping_fixture
+  - tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_live_without_egress_keeps_fixture
+  - tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_resolve_defaults_to_checked_in_fixture
+  - tests/medical/precision/test_treatment_route_score.py::test_ci_widens_with_missing_data_and_stays_within_ceiling
+  - tests/medical/precision/test_treatment_route_score.py::test_evidence_ceiling_caps_low_certainty_routes
+  - tests/medical/precision/test_treatment_route_score.py::test_gates_override_scores
+  - tests/medical/precision/test_treatment_route_score.py::test_genotype_guided_statin_outranks_simvastatin
+  - tests/medical/precision/test_treatment_route_score.py::test_geometric_mean_penalises_one_weak_dimension
+  - tests/medical/precision/test_treatment_route_score.py::test_ranking_order_scored_then_hold_then_do_not_use
+  - tests/medical/precision/test_treatment_route_score.py::test_research_only_never_scored
+  - tests/medical/precision/test_treatment_route_score.py::test_weights_must_sum_to_one_and_roles_validated
+  status: draft

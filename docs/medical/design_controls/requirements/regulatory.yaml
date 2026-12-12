@@ -1,0 +1,80 @@
+module: regulatory
+status: draft
+requirements:
+- id: REQ-REGULATORY-001
+  statement: Code-enforced boundary between non-device CDS and device-candidate MEDX
+    modules, including CDS basis contracts and patient-release approval checks.
+  source: intended_use
+  safety_class_link: SC-REGULATORY
+  hazard_ids: []
+  verification:
+  - tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode
+  - tests/medical/regulatory/test_device_boundary.py::test_every_intended_use_has_valid_regulatory_class
+  - tests/medical/regulatory/test_device_boundary.py::test_every_medical_route_maps_to_intended_use_module
+  status: draft
+- id: REQ-REGULATORY-002
+  statement: 'SHALL NOT: Treating engineering classifications as legal conclusions
+    or clearance claims'
+  source: intended_use
+  safety_class_link: SC-REGULATORY
+  hazard_ids: []
+  verification:
+  - tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode
+  status: draft
+- id: REQ-REGULATORY-003
+  statement: 'SHALL NOT: Bypassing assert_release_allowed for patient-facing CDS output'
+  source: intended_use
+  safety_class_link: SC-REGULATORY
+  hazard_ids: []
+  verification:
+  - tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode
+  status: draft
+- id: REQ-REGULATORY-004
+  statement: 'Output control: Intended-use regulatory_class and FDA CDS criteria annotations'
+  source: intended_use
+  safety_class_link: SC-REGULATORY
+  hazard_ids: []
+  verification:
+  - tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode
+  status: draft
+- id: REQ-REGULATORY-005
+  statement: 'Output control: Runtime boundary denials when clinical mode lacks device
+    clearance'
+  source: intended_use
+  safety_class_link: SC-REGULATORY
+  hazard_ids: []
+  verification:
+  - tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode
+  status: draft
+- id: REQ-REGULATORY-006
+  statement: 'Output control: DEVICE_BOUNDARY.md engineering register'
+  source: intended_use
+  safety_class_link: SC-REGULATORY
+  hazard_ids: []
+  verification:
+  - tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode
+  status: draft
+- id: REQ-REGULATORY-007
+  statement: 'Device rationale recorded: Governance layer isolating device-candidate
+    algorithms without altering clinical logic.'
+  source: intended_use
+  safety_class_link: SC-REGULATORY
+  hazard_ids: []
+  verification:
+  - tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode
+  status: draft
+- id: REQ-REGULATORY-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-REGULATORY
+  hazard_ids: []
+  verification:
+  - tests/medical/regulatory/test_device_boundary.py::test_device_candidate_blocked_in_clinical_mode
+  - tests/medical/regulatory/test_device_boundary.py::test_every_intended_use_has_valid_regulatory_class
+  - tests/medical/regulatory/test_device_boundary.py::test_every_medical_route_maps_to_intended_use_module
+  - tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  - tests/medical/regulatory/test_device_boundary.py::test_non_device_recommendation_openapi_models_include_basis
+  - tests/medical/regulatory/test_device_boundary.py::test_patient_release_without_approval_raises
+  - tests/medical/regulatory/test_device_boundary.py::test_regulatory_decorators_registered_on_recommendation_routes
+  status: draft

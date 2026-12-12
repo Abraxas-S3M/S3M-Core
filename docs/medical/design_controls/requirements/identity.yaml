@@ -1,0 +1,92 @@
+module: identity
+status: draft
+requirements:
+- id: REQ-IDENTITY-001
+  statement: Enterprise SSO, CAC/PIV, MFA enforcement, break-glass, and access recertification
+    for synthetic MEDX tenants.
+  source: intended_use
+  safety_class_link: SC-IDENTITY
+  hazard_ids: []
+  verification:
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_fixture_headers_allowed_on_demo_app
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_fixture_headers_rejected_on_production_app
+  status: draft
+- id: REQ-IDENTITY-002
+  statement: 'SHALL NOT: Accepting capability or patient grants from request bodies'
+  source: intended_use
+  safety_class_link: SC-IDENTITY
+  hazard_ids: []
+  verification:
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry
+  status: draft
+- id: REQ-IDENTITY-003
+  statement: 'SHALL NOT: Honoring fixture authentication headers on the production
+    API server'
+  source: intended_use
+  safety_class_link: SC-IDENTITY
+  hazard_ids: []
+  verification:
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry
+  status: draft
+- id: REQ-IDENTITY-004
+  statement: 'Output control: Server-side session cookies (no tokens in browser storage)'
+  source: intended_use
+  safety_class_link: SC-IDENTITY
+  hazard_ids: []
+  verification:
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry
+  status: draft
+- id: REQ-IDENTITY-005
+  statement: 'Output control: Hash-chained break-glass and MFA denial audit events'
+  source: intended_use
+  safety_class_link: SC-IDENTITY
+  hazard_ids: []
+  verification:
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry
+  status: draft
+- id: REQ-IDENTITY-006
+  statement: 'Output control: Access recertification and inactive-account reports
+    (DRAFT — clinician review required)'
+  source: intended_use
+  safety_class_link: SC-IDENTITY
+  hazard_ids: []
+  verification:
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry
+  status: draft
+- id: REQ-IDENTITY-007
+  statement: 'Device rationale recorded: Identity and access control boundary for
+    hospital and DHA deployments; fails closed on missing MFA or invalid certificates.'
+  source: intended_use
+  safety_class_link: SC-IDENTITY
+  hazard_ids: []
+  verification:
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry
+  status: draft
+- id: REQ-IDENTITY-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-IDENTITY
+  hazard_ids: []
+  verification:
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_fixture_headers_allowed_on_demo_app
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_fixture_headers_rejected_on_production_app
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_mfa_denied_without_evidence
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_oidc_login_maps_principal_and_sets_session
+  - tests/medical/identity/test_identity_mx41_smoke.py::test_x509_client_cert_mapping
+  - tests/medical/test_patient_identity_binding.py::test_access_revoked_for_wrong_patient_scope
+  - tests/medical/test_patient_identity_binding.py::test_confirm_binding_resolves_conflict
+  - tests/medical/test_patient_identity_binding.py::test_conflict_when_second_patient_claims_confirmed_source
+  - tests/medical/test_patient_identity_binding.py::test_correction_invalidates_prior_patient_chart_and_queues_reprocess
+  - tests/medical/test_patient_identity_binding.py::test_cross_site_same_mrn_isolated_bindings
+  - tests/medical/test_patient_identity_binding.py::test_dual_source_identities_one_patient
+  - tests/medical/test_patient_identity_binding.py::test_duplicate_delivery_idempotent_intake_resolve
+  - tests/medical/test_patient_identity_binding.py::test_insufficient_evidence_pending_restricted_queue
+  - tests/medical/test_patient_identity_binding.py::test_resolve_for_intake_pending_then_confirmed
+  - tests/medical/test_patient_identity_binding.py::test_retry_after_interrupted_reprocessing
+  - tests/medical/test_patient_identity_binding.py::test_reviewer_view_withholds_cross_patient_disclosure
+  - tests/medical/test_patient_identity_binding.py::test_simultaneous_confirm_one_wins
+  - tests/medical/test_patient_identity_binding.py::test_stale_expected_version_rejected
+  status: draft

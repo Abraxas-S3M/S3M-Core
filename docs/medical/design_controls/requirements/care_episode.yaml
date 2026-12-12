@@ -1,0 +1,67 @@
+module: care_episode
+status: draft
+requirements:
+- id: REQ-CARE_EPISODE-001
+  statement: Manage synthetic care-episode referrals and handoffs between demo care
+    teams.
+  source: intended_use
+  safety_class_link: SC-CARE_EPISODE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts
+  - tests/medical/test_care_episode_referral.py::test_change_brief_after_acceptance_preserves_handoff
+  - tests/medical/test_care_episode_referral.py::test_concurrent_accept_decisions
+  status: draft
+- id: REQ-CARE_EPISODE-002
+  statement: 'SHALL NOT: Placing orders or changing treatment without human approval'
+  source: intended_use
+  safety_class_link: SC-CARE_EPISODE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts
+  status: draft
+- id: REQ-CARE_EPISODE-003
+  statement: 'SHALL NOT: Closing episodes autonomously'
+  source: intended_use
+  safety_class_link: SC-CARE_EPISODE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts
+  status: draft
+- id: REQ-CARE_EPISODE-004
+  statement: 'Output control: Referral state snapshots (DRAFT — clinician review required)'
+  source: intended_use
+  safety_class_link: SC-CARE_EPISODE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts
+  status: draft
+- id: REQ-CARE_EPISODE-005
+  statement: 'Device rationale recorded: Care coordination scaffold for rehearsal;
+    humans authorize sends and acceptance.'
+  source: intended_use
+  safety_class_link: SC-CARE_EPISODE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts
+  status: draft
+- id: REQ-CARE_EPISODE-006
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-CARE_EPISODE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_care_episode_bootstrap.py::test_bootstrap_writes_role_scripts
+  - tests/medical/test_care_episode_referral.py::test_change_brief_after_acceptance_preserves_handoff
+  - tests/medical/test_care_episode_referral.py::test_concurrent_accept_decisions
+  - tests/medical/test_care_episode_referral.py::test_declined_referral
+  - tests/medical/test_care_episode_referral.py::test_e2e_export_approval_through_receiving_acceptance
+  - tests/medical/test_care_episode_referral.py::test_failed_delivery_retry
+  - tests/medical/test_care_episode_referral.py::test_out_of_order_transport_receipt_after_acceptance
+  - tests/medical/test_care_episode_referral.py::test_repeat_submission_after_repository_restart
+  - tests/medical/test_care_episode_referral.py::test_scoped_previews_for_receiving_team
+  - tests/medical/test_care_episode_referral.py::test_stale_summary_blocks_send_until_refresh
+  - tests/medical/test_care_episode_referral.py::test_transport_ack_does_not_transfer_before_accept
+  - tests/medical/test_care_episode_referral.py::test_withdrawal_before_accept
+  status: draft

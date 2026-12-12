@@ -252,6 +252,25 @@ modules:
     - air_gapped_field
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/deployment.yaml
+  design_controls:
+    purpose: Offline generation and CI validation of IEC 62304 traceability, ISO 14971 hazards, and SOUP evidence
+      for MEDX quality review.
+    users:
+    - quality_engineer
+    - regulatory_affairs
+    - platform_engineer
+    population: Synthetic MEDX artefacts only; no PHI in generated reports.
+    outputs:
+    - Requirements registry and traceability reports (DRAFT — human approval required)
+    - Hazard register drafts and SOUP listings from offline SBOM inputs
+    prohibited_actions:
+    - Treating draft hazard scores or requirements as approved device labeling
+    - Merging when traceability validation fails
+    device_rationale: Quality-system scaffolding; does not execute clinical inference.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/design_controls.yaml
   disclosure_accounting:
     purpose: HIPAA 164.528 accounting of disclosures for synthetic patients — recipient, purpose, and data
       class ledger.

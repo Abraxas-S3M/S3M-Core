@@ -1,0 +1,64 @@
+module: consent_engine
+status: draft
+requirements:
+- id: REQ-CONSENT_ENGINE-001
+  statement: Patient consent and purpose-of-use enforcement for synthetic MEDX demos
+    (deny-by-default behind require_consent).
+  source: intended_use
+  safety_class_link: SC-CONSENT_ENGINE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CONSENT_ENGINE-002
+  statement: 'SHALL NOT: Clinical decision making or automated care delivery without
+    human approval'
+  source: intended_use
+  safety_class_link: SC-CONSENT_ENGINE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CONSENT_ENGINE-003
+  statement: 'SHALL NOT: Bypassing require_consent or platform consent hooks'
+  source: intended_use
+  safety_class_link: SC-CONSENT_ENGINE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CONSENT_ENGINE-004
+  statement: 'Output control: Consent grant and revocation records with audit trail'
+  source: intended_use
+  safety_class_link: SC-CONSENT_ENGINE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CONSENT_ENGINE-005
+  statement: 'Output control: Purpose-of-use decision (allow/deny) for FHIR and workflow
+    calls'
+  source: intended_use
+  safety_class_link: SC-CONSENT_ENGINE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CONSENT_ENGINE-006
+  statement: 'Device rationale recorded: Governance scaffold; humans configure policies
+    and patients authorize sharing windows.'
+  source: intended_use
+  safety_class_link: SC-CONSENT_ENGINE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CONSENT_ENGINE-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-CONSENT_ENGINE
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

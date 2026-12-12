@@ -1,0 +1,55 @@
+name: medx-design-controls
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/**"
+      - "docs/medical/design_controls/**"
+      - "scripts/medical/draft_requirements.py"
+      - "scripts/medical/soup_report.py"
+      - "scripts/medical/traceability_report.py"
+      - "scripts/medical/upstream_sbom.py"
+      - "tests/medical/design_controls/**"
+      - "fixtures/medical/design_controls/**"
+      - ".github/workflows/medx-design-controls.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/medical/design_controls/**"
+      - "src/medical/design_controls/**"
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  design-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt -r requirements-api.txt
+          pip install pytest pyyaml
+      - name: MX-38 design-control unit tests
+        run: python -m pytest tests/medical/design_controls -q --tb=short
+      - name: Traceability gate
+        run: python scripts/medical/traceability_report.py --out-md /tmp/TRACEABILITY.md --out-html /tmp/TRACEABILITY.html
+      - name: SOUP report (upstream SBOM offline)
+        run: |
+          python scripts/medical/upstream_sbom.py -o /tmp/medx_upstream_sbom.json
+          python scripts/medical/soup_report.py --sbom /tmp/medx_upstream_sbom.json --out /tmp/SOUP.md
+      - name: Requirements coverage
+        run: |
+          python - <<'PY'
+          from src.medical.design_controls.intended_use import list_intended_use_modules
+          from src.medical.design_controls.requirements import modules_missing_requirements_files
+          missing = modules_missing_requirements_files()
+          if missing:
+              raise SystemExit(f"Missing requirements files: {missing}")
+          print(f"OK: {len(list_intended_use_modules())} intended-use modules documented")
+          PY
