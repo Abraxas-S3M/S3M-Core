@@ -1,0 +1,9 @@
+{
+  "version": "synthetic-slice-2026",
+  "terms": {
+    "HP:0001166": {
+      "label": "Arachnodactyly",
+      "definition": "Synthetic fixture term for MEDX tests."
+    }
+  }
+}

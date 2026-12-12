@@ -1,0 +1,12 @@
+table_id: draft_demo_blocked_clinical
+version: draft
+status: draft
+citation: "Synthetic draft table for clinical-mode refusal tests (MX-52)"
+other_mass: 0.1
+conditional_independence_assumption: true
+candidates:
+  - dx_id: demo_dx
+    pretest: 0.05
+    citations: ["PMID:00000000"]
+    lr:
+      fever: [2.0, 0.5]

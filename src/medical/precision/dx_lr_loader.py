@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Tuple
 import yaml
 
 from src.medical.precision.diagnostic_confidence import Candidate
+from src.medical.regulatory.boundary import load_regulatory_boundary_config
 
 _TABLE_ROOT = Path(__file__).resolve().parents[3] / "configs" / "medical" / "dx_lr_tables"
 
@@ -42,6 +43,17 @@ def load_lr_table(table_id: str, *, root: Path | None = None) -> Dict[str, Any]:
         raise LrTableError(f"lr_table_invalid:{table_id}")
     if str(raw.get("table_id") or "") != table_id:
         raise LrTableError(f"lr_table_id_mismatch:{table_id}")
+    status = str(raw.get("status") or "approved").strip().lower()
+    mode = str((load_regulatory_boundary_config() or {}).get("mode") or "synthetic_engineering")
+    if status == "draft" and mode == "clinical":
+        raise LrTableError(f"lr_table_draft_blocked_in_clinical_mode:{table_id}")
+    if status == "draft":
+        for row in raw.get("candidates") or []:
+            if not isinstance(row, dict):
+                continue
+            cites = row.get("citations") or raw.get("citations")
+            if not cites:
+                raise LrTableError(f"lr_table_draft_missing_citations:{table_id}")
     return raw
 
 

@@ -1,0 +1,36 @@
+module: disease_knowledge
+purpose: |
+  Local HPO/Mondo/Orphanet disease slices, phenotype similarity ranking for rare-disease
+  considerations, and LR-table drafting helpers. Outputs are draft decision support only.
+users:
+  - attending_clinician
+  - genetics_counselor
+population: Synthetic patients and curated ontology slices only.
+outputs:
+  - RareDiseaseConsideration lists with matched HPO phenotypes as basis
+  - Draft likelihood-ratio YAML tables with per-row citations
+prohibited_actions:
+  - Automated diagnosis or treatment orders
+  - Using draft LR tables in clinical mode without approval
+  - Bypassing knowledge egress allowlists for ontology fetches
+device_rationale: Grounds R4 differentials in rare-disease knowledge without replacing clinician judgment.
+jurisdictions:
+  - engineering_lab
+status: synthetic_engineering
+regulatory_class: non_device_cds
+audience: hcp
+patient_release_requires_clinician_approval: true
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.
+fda_cds_criteria:
+  c1:
+    met: true
+    evidence: tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  c2:
+    met: true
+    evidence: docs/medical/intended_use/_schema.yaml
+  c3:
+    met: true
+    evidence: docs/medical/intended_use/disease_knowledge.yaml
+  c4:
+    met: true
+    evidence: src/medical/regulatory/basis.py
