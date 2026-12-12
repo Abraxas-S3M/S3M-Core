@@ -47,6 +47,12 @@ class GatewayRequest(BaseModel):
     deidentified_payload_sha256: Optional[str] = Field(default=None, min_length=64, max_length=64)
     preferred_engine_id: Optional[str] = Field(default=None, max_length=128)
     execution_gate_preapproved: bool = False
+    patient_ref: str = Field(default="synthetic", max_length=128)
+    prompt_template_id: str = Field(default="", max_length=128)
+    inputs_ref: str = Field(default="", max_length=256)
+    age_band: str = Field(default="unspecified", max_length=32)
+    sex: str = Field(default="unspecified", max_length=32)
+    language: str = Field(default="en", max_length=16)
 
     @field_validator("evidence_refs")
     @classmethod

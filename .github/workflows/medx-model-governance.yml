@@ -1,0 +1,43 @@
+name: medx-model-governance
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/model_monitoring/**"
+      - "src/medical/model_version_lock.py"
+      - "src/medical/ai_change_control/**"
+      - "src/medical/ai_oversight/**"
+      - "src/medical/registry.py"
+      - "src/medical/admission.py"
+      - "src/medical/model_gateway/gateway.py"
+      - "src/api/medical_model_monitoring_routes.py"
+      - "configs/medical/model_monitoring.yaml"
+      - "configs/medical/model_version_locks.yaml"
+      - "scripts/medical/model_cards.py"
+      - "tests/medical/model_monitoring/**"
+  push:
+    branches: [main]
+    paths:
+      - "src/medical/model_monitoring/**"
+      - "src/medical/model_version_lock.py"
+      - "src/medical/ai_change_control/**"
+      - "src/medical/ai_oversight/**"
+
+jobs:
+  model-governance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pyyaml pydantic fastapi httpx jsonschema
+      - name: MX-45 model governance tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          S3M_MEDX_API_ENABLED: "1"
+          S3M_MEDX_WORKFLOW_ENABLED: "1"
+        run: python -m pytest tests/medical/model_monitoring -q --noconftest

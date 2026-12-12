@@ -696,6 +696,23 @@ modules:
     - engineering_lab
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/military.yaml
+  ai_change_control:
+    purpose: PCCP-aligned change requests for models, prompt templates, and monitoring thresholds.
+    users:
+    - policy_admin
+    - platform_engineer
+    population: Synthetic engineering fixtures only.
+    outputs:
+    - Change-request audit trail (DRAFT — clinician review required)
+    - Synthetic evaluation scorecards
+    prohibited_actions:
+    - Applying model changes without evaluation and approval records
+    - Bypassing locked registry versions
+    device_rationale: Predetermined change control rehearsal for regulated AI updates.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/ai_change_control.yaml
   model_gateway:
     purpose: Offline-gated routing to approved model providers for synthetic MEDX workflows.
     users:
@@ -735,6 +752,26 @@ modules:
     - engineering_lab
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
+  model_monitoring:
+    purpose: Locked-model performance, drift monitoring, and fail-safe suspension before inference is enabled.
+    users:
+    - policy_admin
+    - platform_engineer
+    - security_reviewer
+    population: Synthetic patients and gateway fixtures only.
+    outputs:
+    - Monitoring dashboard metrics (DRAFT — clinician review required)
+    - Route suspension and human re-enable audit events
+    - AI oversight log entries per patient and model
+    prohibited_actions:
+    - Auto re-enabling suspended routes without recorded human reason
+    - Inventing evaluation metrics in generated model cards
+    device_rationale: EU AI Act logging and human-oversight scaffold; FDA PCCP change-control rehearsal.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/model_monitoring.yaml
   patient_companion:
     purpose: Bilingual synthetic patient companion UI for care messages and contribution capture.
     users:

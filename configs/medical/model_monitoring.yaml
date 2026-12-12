@@ -1,0 +1,35 @@
+# MEDX model monitoring thresholds — breach suspends routing (fail-safe to rules / no AI).
+draft_notice: "DRAFT — clinician review required"
+metrics:
+  abstention_rate_max: 0.35
+  citation_failure_rate_max: 0.15
+  clinician_reject_rate_max: 0.40
+  latency_p95_ms_max: 120000
+  min_samples_before_enforce: 5
+drift:
+  population_stability_index_max: 0.25
+  min_reference_samples: 20
+  min_window_samples: 10
+subgroups:
+  - age_band
+  - sex
+  - language
+alerting:
+  auto_suspend_on_breach: true
+  require_human_reenable: true
+synthetic_reference_profile:
+  # Engineering-only baseline for PSI on synthetic gateway traffic.
+  feature_bins:
+    input_token_bucket: [0, 256, 512, 1024, 2048, 4096]
+  cohort_counts:
+    age_band:
+      "18-39": 0.30
+      "40-64": 0.45
+      "65+": 0.25
+    sex:
+      female: 0.52
+      male: 0.46
+      other: 0.02
+    language:
+      en: 0.70
+      ar: 0.30

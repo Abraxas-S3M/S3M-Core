@@ -51,6 +51,11 @@ def evaluate_model_admission(
         reasons.append("security_scan_not_passed")
     if not medx_inference_enabled():
         reasons.append("S3M_MEDX_INFERENCE_ENABLED_false")
+    lock_deny = reg.gateway_lock_deny(model_id)
+    if lock_deny:
+        reasons.append(lock_deny)
+    elif entry.manifest_path and reg.get_locked_version(model_id) is None:
+        reasons.append("model_version_not_locked")
 
     inference_blockers = list(reasons)
     if not entry.inference_enabled:
