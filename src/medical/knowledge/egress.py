@@ -6,6 +6,8 @@ import logging
 from typing import Any, Dict, Optional
 from urllib.parse import urlparse
 
+import os
+
 import httpx
 
 logger = logging.getLogger("s3m.medical.knowledge.egress")
@@ -30,6 +32,11 @@ class KnowledgeEgressClient:
         self._timeout = httpx.Timeout(timeout)
 
     def _assert_host_allowed(self, url: str) -> str:
+        if self._transport is None and os.environ.get("S3M_MEDX_KNOWLEDGE_LIVE") != "1":
+            # Real network only when live egress is switched on; injected test transports are unaffected.
+            raise KnowledgeEgressDeniedError(
+                "live knowledge egress is disabled (set S3M_MEDX_KNOWLEDGE_LIVE=1 to allow real calls)"
+            )
         host = urlparse(url).hostname
         if not host:
             raise KnowledgeEgressDeniedError(f"invalid knowledge URL: {url!r}")

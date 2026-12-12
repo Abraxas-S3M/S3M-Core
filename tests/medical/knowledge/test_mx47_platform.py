@@ -17,9 +17,32 @@ from src.medical.precision.interaction_service import InteractionScreeningServic
 def test_all_configured_sources_have_plugins() -> None:
     cfg = load_knowledge_config()
     registered = registered_connector_ids()
-    for sid in cfg.sources:
+    for sid, scfg in cfg.sources.items():
+        if scfg.managed_by and scfg.managed_by != "knowledge":
+            continue  # built by its owning subsystem (terminology, integrative)
         assert sid in registered
         get_connector_class(sid)
+
+
+def test_managed_sources_are_listed_but_not_built() -> None:
+    from src.medical.knowledge.registry import build_connectors
+
+    cfg = load_knowledge_config()
+    managed = {sid for sid, scfg in cfg.sources.items() if scfg.managed_by}
+    assert {"mesh", "icd11", "hpo_terms", "duke_phytochemical", "ema_hmpc"} <= managed
+    built = build_connectors(platform=cfg)
+    assert not managed & set(built)
+
+
+def test_real_egress_refused_when_live_disabled(monkeypatch) -> None:
+    import pytest
+
+    from src.medical.knowledge.egress import KnowledgeEgressClient, KnowledgeEgressDeniedError
+
+    monkeypatch.delenv("S3M_MEDX_KNOWLEDGE_LIVE", raising=False)
+    client = KnowledgeEgressClient(frozenset({"civicdb.org"}))
+    with pytest.raises(KnowledgeEgressDeniedError):
+        client.get_json("https://civicdb.org/api/graphql")
 
 
 def test_fragment_duplicate_source_id_raises(tmp_path: Path) -> None:
