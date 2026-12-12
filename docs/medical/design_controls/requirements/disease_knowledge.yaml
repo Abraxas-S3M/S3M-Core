@@ -1,0 +1,36 @@
+module: disease_knowledge
+status: draft
+requirements:
+- id: REQ-DISEASE-KNOWLEDGE-001
+  statement: Local HPO/Mondo/Orphanet slices and rare-disease consideration ranking with
+    licence-gated knowledge source fragments.
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/disease_knowledge/test_store_build_mx52.py::test_build_store_from_fixture_slice
+  - tests/medical/disease_knowledge/test_similarity_mx52.py::test_marfan_ranks_first_on_arachnodactyly
+  - tests/medical/disease_knowledge/test_licence_gate_mx52.py::test_licence_fragments_have_text_and_monarch_disabled
+  status: draft
+- id: REQ-DISEASE-KNOWLEDGE-002
+  statement: 'SHALL NOT: Automated diagnosis or treatment orders from draft LR tables'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/disease_knowledge/test_dx_lr_loader_clinical_mx52.py::test_loader_refuses_draft_in_clinical_mode
+  status: draft
+- id: REQ-DISEASE-KNOWLEDGE-008
+  statement: IEC 62304 software unit verification shall include automated tests for this module.
+  source: regulation
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/disease_knowledge/test_store_build_mx52.py::test_build_store_from_fixture_slice
+  - tests/medical/disease_knowledge/test_similarity_mx52.py::test_marfan_ranks_first_on_arachnodactyly
+  - tests/medical/disease_knowledge/test_licence_gate_mx52.py::test_licence_fragments_have_text_and_monarch_disabled
+  - tests/medical/disease_knowledge/test_dx_lr_draft_mx52.py::test_assemble_table_requires_citations_per_row
+  - tests/medical/disease_knowledge/test_dx_lr_loader_clinical_mx52.py::test_loader_refuses_draft_in_clinical_mode
+  - tests/medical/disease_knowledge/test_r4_append_mx52.py::test_rare_candidates_append_with_basis
+  - tests/medical/knowledge_live/test_hpo_contract_mx52.py::test_hpo_connector_provenance_fields
+  status: draft

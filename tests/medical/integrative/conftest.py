@@ -6,8 +6,6 @@ from collections.abc import Iterator
 
 import pytest
 
-pytest_plugins = ["tests.medical._knowledge_fixture"]
-
 from src.medical.access_lifecycle.consent_service import MedxConsentService, reset_medx_consent_service
 from src.medical.access_lifecycle.db import reset_access_lifecycle_cache
 from src.medical.integrative.service import IntegrativeService, reset_integrative_service_for_tests

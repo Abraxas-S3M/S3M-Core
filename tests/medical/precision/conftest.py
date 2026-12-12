@@ -6,8 +6,6 @@ from pathlib import Path
 
 import pytest
 
-pytest_plugins = ["tests.medical._knowledge_fixture"]
-
 from src.medical import platform_hooks
 import src.medical.precision.treatment_route_service as trs_module
 from tests.medical._mx13_consent import seed_clinician_care_coordination

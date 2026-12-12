@@ -371,6 +371,29 @@ DRAFT — clinical and quality review required.
   - hazards: —
   - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
 
+### disease_knowledge
+
+- **REQ-DISEASE-KNOWLEDGE-001** — Local HPO/Mondo/Orphanet slices and rare-disease consideration ranking with licence-gated knowledge source fragments.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/disease_knowledge/test_store_build_mx52.py::test_build_store_from_fixture_slice`
+  - verifies: `tests/medical/disease_knowledge/test_similarity_mx52.py::test_marfan_ranks_first_on_arachnodactyly`
+  - verifies: `tests/medical/disease_knowledge/test_licence_gate_mx52.py::test_licence_fragments_have_text_and_monarch_disabled`
+- **REQ-DISEASE-KNOWLEDGE-002** — SHALL NOT: Automated diagnosis or treatment orders from draft LR tables
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/disease_knowledge/test_dx_lr_loader_clinical_mx52.py::test_loader_refuses_draft_in_clinical_mode`
+- **REQ-DISEASE-KNOWLEDGE-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/disease_knowledge/test_store_build_mx52.py::test_build_store_from_fixture_slice`
+  - verifies: `tests/medical/disease_knowledge/test_similarity_mx52.py::test_marfan_ranks_first_on_arachnodactyly`
+  - verifies: `tests/medical/disease_knowledge/test_licence_gate_mx52.py::test_licence_fragments_have_text_and_monarch_disabled`
+  - verifies: `tests/medical/disease_knowledge/test_dx_lr_draft_mx52.py::test_assemble_table_requires_citations_per_row`
+  - verifies: `tests/medical/disease_knowledge/test_dx_lr_loader_clinical_mx52.py::test_loader_refuses_draft_in_clinical_mode`
+  - verifies: `tests/medical/disease_knowledge/test_r4_append_mx52.py::test_rare_candidates_append_with_basis`
+  - verifies: `tests/medical/knowledge_live/test_hpo_contract_mx52.py::test_hpo_connector_provenance_fields`
+
 ### federated_research
 
 - **REQ-FEDERATED_RESEARCH-001** — Coordinate synthetic federated research cohort contracts without moving PHI across sites.
@@ -434,6 +457,35 @@ DRAFT — clinical and quality review required.
   - source: regulation
   - hazards: —
   - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### grounding
+
+- **REQ-GROUNDING-001** — Shared evidence retrieval and citation-bound answers for MEDX engines with abstention when packs are weak.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/grounding/test_grounding_retriever_mx51.py::test_retriever_returns_ranked_pack`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_extractive_emits_cited_claims`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_abstain_on_empty_pack`
+- **REQ-GROUNDING-002** — SHALL NOT: Autonomous clinical decisions from AI text without in-set citations
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_filter_removes_uncited_claim`
+- **REQ-GROUNDING-003** — Output control: GroundedAnswerResult with basis and draft notice for clinicians
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/grounding/test_grounding_api_mx51.py::test_grounding_ask_returns_pack_and_answer`
+  - verifies: `tests/medical/precision/test_precision_grounding_mx51.py::test_precision_explanation_includes_grounded_answer`
+  - verifies: `tests/medical/integrative/test_integrative_grounding_mx51.py::test_integrative_evaluate_attaches_grounded_answer`
+- **REQ-GROUNDING-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/grounding/test_grounding_retriever_mx51.py::test_retriever_returns_ranked_pack`
+  - verifies: `tests/medical/grounding/test_grounding_retriever_mx51.py::test_pubmed_fixture_ref_shape`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_filter_removes_uncited_claim`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_abstain_on_empty_pack`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_extractive_emits_cited_claims`
+  - verifies: `tests/medical/grounding/test_grounding_api_mx51.py::test_grounding_ask_returns_pack_and_answer`
+  - verifies: `tests/medical/grounding/test_grounding_eval_mx51.py::test_grounding_eval_harness_passes`
 
 ### identity
 

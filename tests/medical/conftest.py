@@ -91,6 +91,37 @@ def knowledge_service(tmp_path: Path):
     return KnowledgeService(platform=platform, cache=cache, connectors=connectors)
 
 
+def _wants_recorded_knowledge_fixture(node_path: str) -> bool:
+    """Limit autouse knowledge patching to grounding suites (pytest 9 forbids nested plugins)."""
+    rel = node_path.replace("\\", "/")
+    return (
+        "/tests/medical/grounding/" in rel
+        or "test_precision_grounding_mx51" in rel
+        or "test_integrative_grounding_mx51" in rel
+    )
+
+
+@pytest.fixture(autouse=True)
+def _medx_recorded_knowledge_for_grounding_domains(
+    request: pytest.FixtureRequest,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    node_path = str(getattr(request.node, "fspath", "") or "")
+    if not _wants_recorded_knowledge_fixture(node_path):
+        yield
+        return
+    from tests.medical._knowledge_fixture import install_fixture_knowledge_service
+
+    install_fixture_knowledge_service(tmp_path, monkeypatch)
+    yield
+    from src.medical.grounding.service import reset_grounding_service_for_tests
+    from src.medical.knowledge.service import reset_knowledge_service_for_tests
+
+    reset_knowledge_service_for_tests()
+    reset_grounding_service_for_tests()
+
+
 @pytest.fixture(autouse=True)
 def _reset_model_execution_gate() -> None:
     gate = get_model_execution_gate()

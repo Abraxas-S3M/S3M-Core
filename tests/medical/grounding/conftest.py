@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-pytest_plugins = ["tests.medical._knowledge_fixture"]
-
 from collections.abc import Iterator
 
 import pytest
