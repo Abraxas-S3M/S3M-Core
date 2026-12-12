@@ -1,0 +1,47 @@
+# MEDX open-source licence policy for linked runtime dependencies (MX-39).
+# Data-only upstream licences (knowledge fixtures, Open Food Facts, ClinPGx) are
+# tracked separately — they must not gate Python wheel adoption.
+
+product: medx_runtime_dependencies
+version: 1
+
+allow:
+  - MIT
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - Apache-2.0
+  - ISC
+  - PSF-2.0
+  - Python-2.0
+  # Weak copyleft acceptable when confined to named files (see file_level_copyleft_ok)
+  - MPL-2.0
+
+file_level_copyleft_ok:
+  - MPL-2.0
+
+review_required:
+  - LGPL-2.1-only
+  - LGPL-2.1-or-later
+  - LGPL-3.0-only
+  - LGPL-3.0-or-later
+  - CC-BY-SA-4.0
+  - ODbL-1.0
+  - EPL-1.0
+  - EPL-2.0
+
+deny_linked_runtime:
+  - GPL-2.0-only
+  - GPL-2.0-or-later
+  - GPL-3.0-only
+  - GPL-3.0-or-later
+  - AGPL-3.0-only
+  - AGPL-3.0-or-later
+  - SSPL-1.0
+  - UNKNOWN
+
+# SPDX ids recorded on knowledge / dataset ingest only — never evaluated as runtime wheels.
+data_licences:
+  - id: ODbL-1.0
+    note: "Open Food Facts patient barcode lookups (MX-09) — ephemeral, not persisted."
+  - id: CC-BY-SA-4.0
+    note: "ClinPGx guideline fixtures (MX-05) — reference data, not linked Python code."

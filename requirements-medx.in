@@ -1,0 +1,13 @@
+# MEDX runtime dependency inputs — hash-pin with:
+#   pip-compile --generate-hashes requirements-medx.in -o requirements-medx.lock
+# See docs/medical/supply_chain/README.md
+
+-r requirements-api.txt
+
+# Shared platform packages used by MEDX services (torch excluded — quantised edge path)
+PyYAML>=6.0
+python-dotenv>=1.0.0
+boto3>=1.34.0
+
+# Governed HTTP egress (knowledge connectors, model gateway) — no vendor SDKs
+httpx>=0.27.0

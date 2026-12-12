@@ -1,0 +1,12 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "components": [
+    {
+      "type": "library",
+      "name": "copyleft-runtime",
+      "version": "1.0.0",
+      "licenses": [{ "license": { "id": "GPL-3.0-only" } }]
+    }
+  ]
+}
