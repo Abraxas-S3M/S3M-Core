@@ -13,6 +13,7 @@ from src.medical.rpm.devices import AdapterKind
 from src.medical.rpm.service import get_rpm_service
 from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
+from src.medical.regulatory.boundary import RegulatoryBoundaryError, require_device_candidate_allowed
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 rpm_router = APIRouter(prefix="/rpm", tags=["MEDX Remote Patient Monitoring"])
@@ -99,6 +100,10 @@ async def rpm_ingest(
 ) -> Dict[str, Any]:
     _require_read(principal)
     _require_patient_grant(principal, body.patient_id)
+    try:
+        require_device_candidate_allowed("rpm")
+    except RegulatoryBoundaryError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     try:
         kind = AdapterKind(body.adapter_kind)
     except ValueError as exc:

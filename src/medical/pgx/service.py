@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from src.medical.platform_hooks import append_audit, require_consent, schedule_notification, t
+from src.medical.regulatory.basis import basis_for_pgx_recommendation
 from src.medical.pgx.fhir_export import build_genomics_bundle
 from src.medical.pgx.guidelines import lookup_recommendation
 from src.medical.pgx.lab_observation import parse_genomics_observation
@@ -128,7 +129,7 @@ class PgxService:
                 "guideline_version": rec.guideline_version,
             },
         )
-        return rec
+        return rec.model_copy(update={"basis": basis_for_pgx_recommendation(rec)})
 
     def interaction_phenotypes(self, patient_ref: str) -> Dict[str, str]:
         profile = self.get_profile(patient_ref)

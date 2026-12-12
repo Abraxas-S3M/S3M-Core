@@ -8,6 +8,7 @@ from typing import Dict, List, Sequence
 from uuid import uuid4
 
 from src.medical.platform_hooks import append_audit, require_consent, t
+from src.medical.regulatory.basis import basis_for_precision_routes
 from src.medical.precision.integrative_port import IntegrativeRouteSource, StubIntegrativeRouteSource
 from src.medical.precision.models import (
     OutcomeUpdateRequest,
@@ -155,7 +156,11 @@ class TreatmentRouteScoreService:
                 "inputs_hash": inputs_hash,
             },
         )
-        return ScoreRoutesResponse(patient_id=patient_id, ranked=summaries)
+        basis = basis_for_precision_routes(
+            weights_version=weights_rec.version,
+            inputs_hash=inputs_hash,
+        )
+        return ScoreRoutesResponse(patient_id=patient_id, ranked=summaries, basis=basis)
 
     def _to_explanation(
         self,
@@ -185,6 +190,10 @@ class TreatmentRouteScoreService:
             weights_approver=weights_rec.approver,
             weights_effective_date=weights_rec.effective_date,
             inputs_hash=inputs_hash,
+            basis=basis_for_precision_routes(
+                weights_version=weights_rec.version,
+                inputs_hash=inputs_hash,
+            ),
         )
 
     def get_explanation(self, patient_id: str, score_id: str) -> RouteExplanationResponse:

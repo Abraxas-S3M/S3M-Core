@@ -1,18 +1,27 @@
 module: research_lab
-purpose: >-
-  Isolated molecular hypothesis experiments (CellGemma perturbation ranking, scGPT embeddings,
-  Boltz structure rehearsal) on synthetic cohorts — outputs cannot bind to care automation.
-users: [researcher, auditor]
+purpose: Isolated molecular hypothesis experiments (CellGemma perturbation ranking,
+  scGPT embeddings, Boltz structure rehearsal) on synthetic cohorts — outputs cannot
+  bind to care automation.
+users:
+- researcher
+- auditor
 population: Synthetic single-cell and structure fixtures only; no PHI.
 outputs:
-  - Ranked gene perturbation lists (DRAFT — clinician review required)
-  - Embedding summaries and synthetic structure artifact references (research classification)
-  - Reproducibility manifests with runner contract pins
+- Ranked gene perturbation lists (DRAFT — clinician review required)
+- Embedding summaries and synthetic structure artifact references (research classification)
+- Reproducibility manifests with runner contract pins
 prohibited_actions:
-  - Referencing research_lab outputs from treatment route scoring (RouteInput), CDS cards, patient views, or reports
-  - Automatic promotion into care without a validated study record
-  - Patient-specific treatment orders or dosing changes
-device_rationale: >-
-  Research plane separation prevents preclinical model hypotheses from leaking into MEDX care workflows.
-jurisdictions: [engineering_lab]
+- Referencing research_lab outputs from treatment route scoring (RouteInput), CDS
+  cards, patient views, or reports
+- Automatic promotion into care without a validated study record
+- Patient-specific treatment orders or dosing changes
+device_rationale: Research plane separation prevents preclinical model hypotheses
+  from leaking into MEDX care workflows.
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: research_only
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

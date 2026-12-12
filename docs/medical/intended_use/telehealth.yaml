@@ -1,12 +1,24 @@
 module: telehealth
-purpose: Synthetic rehearsal of video, audio-only, and async virtual visits from the Patient Evidence Twin.
-users: [clinician, patient, telehealth_coordinator]
-population: Synthetic visit fixtures; recording requires explicit patient consent via platform hooks.
+purpose: Synthetic rehearsal of video, audio-only, and async virtual visits from the
+  Patient Evidence Twin.
+users:
+- clinician
+- patient
+- telehealth_coordinator
+population: Synthetic visit fixtures; recording requires explicit patient consent
+  via platform hooks.
 outputs:
-  - Visit session metadata and DRAFT clinician artifacts only
+- Visit session metadata and DRAFT clinician artifacts only
 prohibited_actions:
-  - Storing PHI in the public repository or committing production LiveKit secrets
-  - Treating telehealth_rules.yaml placeholders as legal advice
-device_rationale: Telehealth scaffold; operators wire self-hosted media inside the compliance boundary.
-jurisdictions: [synthetic_hospital_rehearsal]
+- Storing PHI in the public repository or committing production LiveKit secrets
+- Treating telehealth_rules.yaml placeholders as legal advice
+device_rationale: Telehealth scaffold; operators wire self-hosted media inside the
+  compliance boundary.
+jurisdictions:
+- synthetic_hospital_rehearsal
 status: synthetic_engineering
+regulatory_class: administrative
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

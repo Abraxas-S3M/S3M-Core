@@ -12,6 +12,8 @@ from src.medical.precision.interaction_graph import Finding, InteractionReport
 from src.medical.precision.interaction_service import get_interaction_screening_service
 from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
+from src.medical.regulatory.basis import CdsBasis, basis_for_interaction_screen
+from src.medical.regulatory.boundary import regulatory_function
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 router = APIRouter(prefix="/api/medical/interactions", tags=["MEDX Interactions"])
@@ -49,6 +51,7 @@ class InteractionScreenResponse(BaseModel):
     findings: List[FindingResponse]
     max_severity: str
     draft_notice: str = _DRAFT_NOTICE
+    basis: CdsBasis = Field(default_factory=CdsBasis)
 
 
 def _serialize_finding(f: Finding) -> FindingResponse:
@@ -64,13 +67,16 @@ def _serialize_finding(f: Finding) -> FindingResponse:
 
 
 def _serialize_report(rep: InteractionReport) -> InteractionScreenResponse:
+    srcs = [f"{f.source_id}:{f.source_version}" for f in rep.findings]
     return InteractionScreenResponse(
         findings=[_serialize_finding(f) for f in rep.findings],
         max_severity=rep.max_severity,
+        basis=basis_for_interaction_screen(srcs),
     )
 
 
 @router.post("/screen", response_model=InteractionScreenResponse)
+@regulatory_function(module="interactions", audience="hcp")
 async def screen_interactions(
     body: InteractionScreenRequest,
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),

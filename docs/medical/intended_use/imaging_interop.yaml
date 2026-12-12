@@ -1,14 +1,25 @@
 module: imaging_interop
-purpose: Study retrieval via DICOMweb, OHIF viewer hand-off tokens, and MONAI sandbox jobs on synthetic imaging only.
-users: [radiologist, workflow_operator, imaging_researcher]
+purpose: Study retrieval via DICOMweb, OHIF viewer hand-off tokens, and MONAI sandbox
+  jobs on synthetic imaging only.
+users:
+- radiologist
+- workflow_operator
+- imaging_researcher
 population: Synthetic DICOMweb fixtures and operator-run Orthanc rehearsal containers.
 outputs:
-  - FHIR-aligned ImagingStudy projections (DRAFT — clinician review required)
-  - Scoped OHIF launch URLs with short-lived tokens
-  - MONAI sandbox job records labeled research_validation or validation_rehearsal
+- FHIR-aligned ImagingStudy projections (DRAFT — clinician review required)
+- Scoped OHIF launch URLs with short-lived tokens
+- MONAI sandbox job records labeled research_validation or validation_rehearsal
 prohibited_actions:
-  - Presenting MONAI sandbox output as a clinical finding outside validation_mode
-  - Bypassing model admission or imaging access checks
+- Presenting MONAI sandbox output as a clinical finding outside validation_mode
+- Bypassing model admission or imaging access checks
 device_rationale: Interoperability rehearsal; clinicians remain accountable for interpretation.
-jurisdictions: [synthetic_hospital_rehearsal]
+jurisdictions:
+- synthetic_hospital_rehearsal
 status: synthetic_engineering
+regulatory_class: device_candidate
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: MONAI sandbox performs automated image analysis — treat as device-candidate
+  pending clearance. Engineering classification for regulatory review — not a legal
+  or regulatory conclusion.

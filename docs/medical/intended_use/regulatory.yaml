@@ -1,0 +1,21 @@
+module: regulatory
+purpose: >
+  Code-enforced boundary between non-device CDS and device-candidate MEDX modules,
+  including CDS basis contracts and patient-release approval checks.
+users: [compliance_officer, platform_engineer, clinical_informatics]
+population: Synthetic MEDX modules and intended-use YAML in the public repository.
+outputs:
+  - Intended-use regulatory_class and FDA CDS criteria annotations
+  - Runtime boundary denials when clinical mode lacks device clearance
+  - DEVICE_BOUNDARY.md engineering register
+prohibited_actions:
+  - Treating engineering classifications as legal conclusions or clearance claims
+  - Bypassing assert_release_allowed for patient-facing CDS output
+device_rationale: >
+  Governance layer isolating device-candidate algorithms without altering clinical logic.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.

@@ -12,6 +12,7 @@ from src.medical.imaging.interop_service import ImagingInteropService
 from src.medical.imaging.monai_sandbox import MonaiSandboxAdmissionError, MonaiSandboxJobRequest
 from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
+from src.medical.regulatory.boundary import RegulatoryBoundaryError, require_device_candidate_allowed
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 imaging_interop_router = APIRouter(prefix="/imaging/interop", tags=["MEDX Imaging Interop"])
@@ -85,6 +86,10 @@ async def monai_sandbox_enqueue(
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
 ) -> Dict[str, Any]:
     _require_imaging_reader(principal)
+    try:
+        require_device_candidate_allowed("imaging_interop")
+    except RegulatoryBoundaryError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     try:
         job = _SERVICE.enqueue_monai_job(
             principal=principal,

@@ -18,6 +18,7 @@ from src.medical.integrative.sources import IntegrativeSourceAggregator
 from src.medical.integrative.store import IntegrativeStore, get_integrative_store
 from src.medical.integrative.traditional import TraditionalUseRepository
 from src.medical.platform_hooks import append_audit, require_consent, t
+from src.medical.regulatory.basis import basis_for_integrative_assessment
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 
@@ -93,9 +94,17 @@ class IntegrativeService:
                 "evidence_grade": assessment.evidence_grade,
             },
         )
+        source_labels: list[str] = []
+        if sources is not None:
+            source_labels = list(sources.pubmed_refs) + list(sources.dsld_refs)
         return EvaluateInterventionResponse(
             assessment=assessment,
             route_input_preview=route_inputs,
+            basis=basis_for_integrative_assessment(
+                intervention_id=intervention.id,
+                evidence_grade=str(assessment.evidence_grade),
+                sources=source_labels,
+            ),
         )
 
     def assessments_for_patient(self, patient_ref: str) -> IntegrativeAssessmentsResponse:

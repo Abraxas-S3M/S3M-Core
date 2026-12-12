@@ -31,6 +31,11 @@ from src.medical.precision.ui_models import (
 )
 from src.medical.precision.ui_service import get_precision_ui_service
 from src.medical.precision.ui_store import get_precision_ui_store
+from src.medical.regulatory.boundary import (
+    RegulatoryBoundaryError,
+    assert_release_allowed,
+    regulatory_function,
+)
 from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
 from src.medical.workflow.principal import MedxWorkflowPrincipal
@@ -78,6 +83,7 @@ async def get_personal_health_signature(
 
 
 @router.post("/{patient_id}/differential", response_model=PersonalizedDiagnosticProfile)
+@regulatory_function(module="precision_diagnostics", audience="hcp")
 async def post_personalized_differential(
     patient_id: str,
     body: DifferentialBody,
@@ -105,6 +111,7 @@ async def post_personalized_differential(
 
 
 @router.post("/{patient_id}/routes/score", response_model=ScoreRoutesResponse)
+@regulatory_function(module="precision", audience="hcp")
 async def score_treatment_routes(
     patient_id: str,
     body: ScoreRoutesRequest,
@@ -198,8 +205,15 @@ async def patient_precision_view(
     _ensure_api_enabled()
     _require_read(principal)
     store = get_precision_ui_store()
-    if not store.is_patient_released(case_id):
-        raise HTTPException(status_code=403, detail="clinician_approval_required")
+    released = store.is_patient_released(case_id)
+    try:
+        assert_release_allowed(
+            "precision_ui",
+            "patient",
+            f"release:{case_id}" if released else None,
+        )
+    except RegulatoryBoundaryError:
+        raise HTTPException(status_code=403, detail="clinician_approval_required") from None
     try:
         return engine_port.patient_view(case_id, locale, released=True)
     except KeyError as exc:

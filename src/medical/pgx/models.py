@@ -7,6 +7,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from src.medical.regulatory.basis import CdsBasis
+
 _DRAFT = "DRAFT — clinician review required"
 
 
@@ -56,6 +58,7 @@ class PgxRecommendation(BaseModel):
     licence_attribution: str = ""
     knowledge_source_version: str = ""
     draft_notice: str = Field(default=_DRAFT)
+    basis: CdsBasis = Field(default_factory=CdsBasis)
 
 
 class PgxPatientProfile(BaseModel):

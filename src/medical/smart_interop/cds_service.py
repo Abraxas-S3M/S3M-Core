@@ -16,6 +16,8 @@ from src.medical.smart_interop.cds_cards import (
 )
 from src.medical.smart_interop.config import load_smart_interop_config
 from src.medical.smart_interop.pgx_port import get_pgx_phenotype_provider
+from src.medical.regulatory.basis import basis_for_cds_hook
+from src.medical.smart_interop.cds_models import CdsHookCardsResponse
 from src.medical.smart_interop.store import SmartInteropStore
 
 
@@ -81,7 +83,11 @@ class CdsHooksService:
             "cds_patient_view",
             {"patient_ref": bare, "obligation_count": len(open_items), "rpm_alert_count": len(alerts)},
         )
-        return {"cards": [card]}
+        payload = CdsHookCardsResponse(
+            cards=[card],
+            basis=basis_for_cds_hook(hook="patient-view", card_count=1),
+        )
+        return payload.model_dump()
 
     def medication_hook(self, body: Mapping[str, Any], *, hook: str) -> Dict[str, Any]:
         context = body.get("context") or {}
@@ -115,7 +121,11 @@ class CdsHooksService:
                 "max_severity": report.max_severity,
             },
         )
-        return {"cards": cards}
+        payload = CdsHookCardsResponse(
+            cards=cards,
+            basis=basis_for_cds_hook(hook=hook, card_count=len(cards)),
+        )
+        return payload.model_dump()
 
     def record_feedback(self, body: Mapping[str, Any]) -> Dict[str, Any]:
         hook = str(body.get("hook") or "unknown")

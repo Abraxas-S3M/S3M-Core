@@ -8,6 +8,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 
 from src.medical.flags import medx_api_enabled
 from src.medical.smart_interop.cds_jwt import validate_cds_jwt
+from src.medical.regulatory.boundary import regulatory_function
+from src.medical.smart_interop.cds_models import CdsHookCardsResponse
 from src.medical.smart_interop.cds_service import CdsHooksService, get_cds_hooks_service
 
 router = APIRouter(prefix="/cds-services", tags=["MEDX CDS Hooks"])
@@ -31,7 +33,8 @@ async def cds_discovery(svc: CdsHooksService = Depends(get_cds_hooks_service)) -
     return svc.discovery_document()
 
 
-@router.post("/patient-view")
+@router.post("/patient-view", response_model=CdsHookCardsResponse)
+@regulatory_function(module="smart_interop", audience="hcp")
 async def cds_patient_view(
     body: Dict[str, Any],
     _: Mapping[str, Any] = Depends(require_cds_jwt),
@@ -41,7 +44,8 @@ async def cds_patient_view(
     return svc.patient_view(body)
 
 
-@router.post("/order-select")
+@router.post("/order-select", response_model=CdsHookCardsResponse)
+@regulatory_function(module="smart_interop", audience="hcp")
 async def cds_order_select(
     body: Dict[str, Any],
     _: Mapping[str, Any] = Depends(require_cds_jwt),
@@ -51,7 +55,8 @@ async def cds_order_select(
     return svc.medication_hook(body, hook="order-select")
 
 
-@router.post("/order-sign")
+@router.post("/order-sign", response_model=CdsHookCardsResponse)
+@regulatory_function(module="smart_interop", audience="hcp")
 async def cds_order_sign(
     body: Dict[str, Any],
     _: Mapping[str, Any] = Depends(require_cds_jwt),

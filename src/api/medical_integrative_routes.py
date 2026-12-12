@@ -15,6 +15,7 @@ from src.medical.integrative.models import (
 )
 from src.medical.integrative.service import get_integrative_service
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
+from src.medical.regulatory.boundary import regulatory_function
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 integrative_router = APIRouter(prefix="/api/medical/integrative", tags=["MEDX Integrative"])
@@ -45,6 +46,7 @@ async def list_interventions(
 
 
 @router.post("/evaluate", response_model=EvaluateInterventionResponse)
+@regulatory_function(module="integrative", audience="hcp")
 async def evaluate_intervention(
     req: EvaluateInterventionRequest,
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),

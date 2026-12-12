@@ -6,6 +6,8 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from src.medical.regulatory.basis import CdsBasis
+
 DRAFT_NOTICE = "DRAFT — clinician review required"
 
 
@@ -61,9 +63,11 @@ class LiteratureQueryResponse(BaseModel):
     summaries: List[EvidenceSummary] = Field(default_factory=list)
     answer_text: str = ""
     answer_citations: List[str] = Field(default_factory=list)
+    basis: CdsBasis = Field(default_factory=CdsBasis)
 
 
 class LiteratureEvidenceResponse(BaseModel):
     summary: EvidenceSummary
     records: List[RetrievedRecord] = Field(default_factory=list)
     draft_notice: str = DRAFT_NOTICE
+    basis: CdsBasis = Field(default_factory=CdsBasis)

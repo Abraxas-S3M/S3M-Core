@@ -1,17 +1,43 @@
 module: precision_diagnostics
-purpose: >
-  Personal health signature assembly from Evidence Twin and domain feeds, plus ranked Bayesian
-  differential with explicit remainder and next-best-test (R4). Narratives are draft decision support only.
-users: [attending_clinician, genetics_counselor, clinical_pharmacist]
+purpose: 'Personal health signature assembly from Evidence Twin and domain feeds,
+  plus ranked Bayesian differential with explicit remainder and next-best-test (R4).
+  Narratives are draft decision support only.
+
+  '
+users:
+- attending_clinician
+- genetics_counselor
+- clinical_pharmacist
 population: Synthetic patients and curated demo likelihood-ratio tables only.
 outputs:
-  - PersonalHealthSignature with per-section source fact refs
-  - PersonalizedDiagnosticProfile with R4 probabilities, LR contributions, missing findings, next-best test
-  - Optional MedGemma narrative that cannot alter numeric snapshot
+- PersonalHealthSignature with per-section source fact refs
+- PersonalizedDiagnosticProfile with R4 probabilities, LR contributions, missing findings,
+  next-best test
+- Optional MedGemma narrative that cannot alter numeric snapshot
 prohibited_actions:
-  - Automated diagnosis or treatment orders
-  - Patient-facing clinical advice without human approval
-  - Use of demo LR tables for live care without clinical curation
-device_rationale: Rehearses precision diagnostics workflow; humans interpret all draft outputs.
-jurisdictions: [engineering_lab]
+- Automated diagnosis or treatment orders
+- Patient-facing clinical advice without human approval
+- Use of demo LR tables for live care without clinical curation
+device_rationale: Rehearses precision diagnostics workflow; humans interpret all draft
+  outputs.
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: non_device_cds
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.
+fda_cds_criteria:
+  c1:
+    met: true
+    evidence: tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  c2:
+    met: true
+    evidence: docs/medical/intended_use/_schema.yaml
+  c3:
+    met: true
+    evidence: docs/medical/intended_use/precision_diagnostics.yaml
+  c4:
+    met: true
+    evidence: src/medical/regulatory/basis.py

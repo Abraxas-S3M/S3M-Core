@@ -1,16 +1,43 @@
 module: smart_interop
-purpose: >
-  SMART on FHIR launch (EHR and standalone) with PKCE and CDS Hooks cards surfacing
-  draft interaction, PGx, follow-up obligation, and RPM exception context in clinician workflow.
-users: [prescribing_clinician, clinical_pharmacist, care_coordinator]
-population: Synthetic EHR launches and medication orders in engineering rehearsals only.
+purpose: 'SMART on FHIR launch (EHR and standalone) with PKCE and CDS Hooks cards
+  surfacing draft interaction, PGx, follow-up obligation, and RPM exception context
+  in clinician workflow.
+
+  '
+users:
+- prescribing_clinician
+- clinical_pharmacist
+- care_coordinator
+population: Synthetic EHR launches and medication orders in engineering rehearsals
+  only.
 outputs:
-  - SMART session metadata without exposing access tokens to browser URLs
-  - CDS Hook cards labeled DRAFT with suggestions that are never auto-accepted
+- SMART session metadata without exposing access tokens to browser URLs
+- CDS Hook cards labeled DRAFT with suggestions that are never auto-accepted
 prohibited_actions:
-  - Automated order placement, signing, or dose changes
-  - Patient-facing clinical advice without recorded human approval
-device_rationale: >
-  EHR interoperability and CDS guidance support; clinicians remain accountable for all decisions.
-jurisdictions: [engineering_lab]
+- Automated order placement, signing, or dose changes
+- Patient-facing clinical advice without recorded human approval
+device_rationale: 'EHR interoperability and CDS guidance support; clinicians remain
+  accountable for all decisions.
+
+  '
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: non_device_cds
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.
+fda_cds_criteria:
+  c1:
+    met: true
+    evidence: tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  c2:
+    met: true
+    evidence: docs/medical/intended_use/_schema.yaml
+  c3:
+    met: true
+    evidence: docs/medical/intended_use/smart_interop.yaml
+  c4:
+    met: true
+    evidence: src/medical/regulatory/basis.py

@@ -1,14 +1,27 @@
 module: knowledge
-purpose: Governed retrieval of public biomedical reference data with versioned caching and rate limits.
-users: [clinician_researcher, platform_engineer, policy_admin]
-population: Synthetic patients and public-domain fixtures only; no PHI in the public repository.
+purpose: Governed retrieval of public biomedical reference data with versioned caching
+  and rate limits.
+users:
+- clinician_researcher
+- platform_engineer
+- policy_admin
+population: Synthetic patients and public-domain fixtures only; no PHI in the public
+  repository.
 outputs:
-  - Cached knowledge records with licence, URL, and source version metadata (DRAFT)
-  - Audit events for search and record retrieval
+- Cached knowledge records with licence, URL, and source version metadata (DRAFT)
+- Audit events for search and record retrieval
 prohibited_actions:
-  - Placing orders or making coverage decisions from knowledge connector output
-  - Bypassing medx_knowledge_sources.yaml egress allowlist
-  - Storing PHI in knowledge cache or audit payloads
-device_rationale: Decision support reference layer; humans review before any clinical action.
-jurisdictions: [engineering_lab, synthetic_hospital_rehearsal]
+- Placing orders or making coverage decisions from knowledge connector output
+- Bypassing medx_knowledge_sources.yaml egress allowlist
+- Storing PHI in knowledge cache or audit payloads
+device_rationale: Decision support reference layer; humans review before any clinical
+  action.
+jurisdictions:
+- engineering_lab
+- synthetic_hospital_rehearsal
 status: synthetic_engineering
+regulatory_class: administrative
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

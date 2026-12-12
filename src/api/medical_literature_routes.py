@@ -13,6 +13,7 @@ from src.medical.literature.models import (
 )
 from src.medical.literature.service import get_literature_service
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
+from src.medical.regulatory.boundary import regulatory_function
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 literature_router = APIRouter(prefix="/api/medical/literature", tags=["MEDX Literature"])
@@ -25,6 +26,7 @@ def _ensure_api_enabled() -> None:
 
 
 @router.post("/query", response_model=LiteratureQueryResponse)
+@regulatory_function(module="literature", audience="hcp")
 async def literature_query(
     req: LiteratureQueryRequest,
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),

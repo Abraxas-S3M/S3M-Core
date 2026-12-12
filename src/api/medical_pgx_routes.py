@@ -20,6 +20,7 @@ from src.medical.pgx.models import (
 from src.medical.pgx.service import PgxService, get_pgx_service
 from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
+from src.medical.regulatory.boundary import regulatory_function
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 pgx_router = APIRouter(prefix="/api/medical/pgx", tags=["MEDX Pgx"])
@@ -130,6 +131,7 @@ async def pgx_interaction_phenotypes(
 
 
 @router.post("/recommend", response_model=PgxRecommendation)
+@regulatory_function(module="pgx", audience="hcp")
 async def pgx_recommend(
     body: PgxRecommendationRequest,
     principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),

@@ -1,18 +1,42 @@
 module: integrative
-purpose: >
-  Unified evidence scale for pharmaceutical, nutritional, botanical, nutraceutical,
+purpose: 'Unified evidence scale for pharmaceutical, nutritional, botanical, nutraceutical,
   Ayurvedic, functional and mind-body interventions with product-quality screening.
-users: [clinician, pharmacist]
+
+  '
+users:
+- clinician
+- pharmacist
 population: Synthetic fixtures only.
 outputs:
-  - IntegrativeAssessment with R1 evidence grade, quality screen, safety screen, sources
-  - RouteInputs preview for MX-21 route ranking (DRAFT — clinician review required)
+- IntegrativeAssessment with R1 evidence grade, quality screen, safety screen, sources
+- RouteInputs preview for MX-21 route ranking (DRAFT — clinician review required)
 prohibited_actions:
-  - Placing orders or recommending doses without human approval
-  - Treating traditional-use narrative as elevated evidence certainty
-  - Bypassing HOLD on unverified manufactured integrative products
-device_rationale: >
-  Clinicians need one comparable evidence disposition across modalities before
-  precision routing; quality HOLD prevents silent use of unverified botanical/Ayurvedic products.
-jurisdictions: [engineering_lab]
+- Placing orders or recommending doses without human approval
+- Treating traditional-use narrative as elevated evidence certainty
+- Bypassing HOLD on unverified manufactured integrative products
+device_rationale: 'Clinicians need one comparable evidence disposition across modalities
+  before precision routing; quality HOLD prevents silent use of unverified botanical/Ayurvedic
+  products.
+
+  '
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: non_device_cds
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.
+fda_cds_criteria:
+  c1:
+    met: true
+    evidence: tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  c2:
+    met: true
+    evidence: docs/medical/intended_use/_schema.yaml
+  c3:
+    met: true
+    evidence: docs/medical/intended_use/integrative.yaml
+  c4:
+    met: true
+    evidence: src/medical/regulatory/basis.py

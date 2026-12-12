@@ -1,14 +1,38 @@
 module: interactions
-purpose: >
-  Mechanism-based screening for drug–drug, herb, supplement, food, gene interactions
+purpose: 'Mechanism-based screening for drug–drug, herb, supplement, food, gene interactions
   and therapeutic duplication; draft findings for clinician review only.
-users: [clinical_pharmacist, prescribing_clinician, care_coordinator]
+
+  '
+users:
+- clinical_pharmacist
+- prescribing_clinician
+- care_coordinator
 population: Synthetic medication and supplement lists in demo workflows.
 outputs:
-  - Ranked interaction findings with provenance (source, version, evidence pointer)
+- Ranked interaction findings with provenance (source, version, evidence pointer)
 prohibited_actions:
-  - Automated order placement or dose changes
-  - Patient-facing clinical advice without human approval
-device_rationale: Supports medication reconciliation rehearsal; humans interpret all findings.
-jurisdictions: [engineering_lab]
+- Automated order placement or dose changes
+- Patient-facing clinical advice without human approval
+device_rationale: Supports medication reconciliation rehearsal; humans interpret all
+  findings.
+jurisdictions:
+- engineering_lab
 status: synthetic_engineering
+regulatory_class: non_device_cds
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.
+fda_cds_criteria:
+  c1:
+    met: true
+    evidence: tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  c2:
+    met: true
+    evidence: docs/medical/intended_use/_schema.yaml
+  c3:
+    met: true
+    evidence: docs/medical/intended_use/interactions.yaml
+  c4:
+    met: true
+    evidence: src/medical/regulatory/basis.py
