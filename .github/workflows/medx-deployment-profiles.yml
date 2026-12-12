@@ -20,6 +20,9 @@ on:
       - "scripts/medical/build_airgap_bundle.py"
       - "tests/medical/deployment/**"
 
+permissions:
+  contents: read
+
 jobs:
   deployment-profiles:
     runs-on: ubuntu-latest
