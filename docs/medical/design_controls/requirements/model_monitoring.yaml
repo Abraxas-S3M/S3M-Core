@@ -1,0 +1,79 @@
+module: model_monitoring
+status: draft
+requirements:
+- id: REQ-MODEL_MONITORING-001
+  statement: Locked-model performance, drift monitoring, and fail-safe suspension
+    before inference is enabled.
+  source: intended_use
+  safety_class_link: SC-MODEL_MONITORING
+  hazard_ids: []
+  verification:
+  - tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke
+  - tests/medical/model_monitoring/test_mx45_change_control.py::test_change_workflow_applies_new_lock
+  - tests/medical/model_monitoring/test_mx45_lock_enforcement.py::test_catalog_model_with_lock_invokes_ok
+  status: draft
+- id: REQ-MODEL_MONITORING-002
+  statement: 'SHALL NOT: Auto re-enabling suspended routes without recorded human
+    reason'
+  source: intended_use
+  safety_class_link: SC-MODEL_MONITORING
+  hazard_ids: []
+  verification:
+  - tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke
+  status: draft
+- id: REQ-MODEL_MONITORING-003
+  statement: 'SHALL NOT: Inventing evaluation metrics in model cards'
+  source: intended_use
+  safety_class_link: SC-MODEL_MONITORING
+  hazard_ids: []
+  verification:
+  - tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke
+  status: draft
+- id: REQ-MODEL_MONITORING-004
+  statement: 'Output control: Monitoring dashboard metrics (DRAFT — clinician review
+    required)'
+  source: intended_use
+  safety_class_link: SC-MODEL_MONITORING
+  hazard_ids: []
+  verification:
+  - tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke
+  status: draft
+- id: REQ-MODEL_MONITORING-005
+  statement: 'Output control: Route suspension / human re-enable audit events'
+  source: intended_use
+  safety_class_link: SC-MODEL_MONITORING
+  hazard_ids: []
+  verification:
+  - tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke
+  status: draft
+- id: REQ-MODEL_MONITORING-006
+  statement: 'Output control: AI oversight log entries per patient and model'
+  source: intended_use
+  safety_class_link: SC-MODEL_MONITORING
+  hazard_ids: []
+  verification:
+  - tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke
+  status: draft
+- id: REQ-MODEL_MONITORING-007
+  statement: 'Device rationale recorded: EU AI Act logging and human-oversight scaffold;
+    FDA PCCP change-control rehearsal.'
+  source: intended_use
+  safety_class_link: SC-MODEL_MONITORING
+  hazard_ids: []
+  verification:
+  - tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke
+  status: draft
+- id: REQ-MODEL_MONITORING-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-MODEL_MONITORING
+  hazard_ids: []
+  verification:
+  - tests/medical/model_monitoring/test_model_monitoring_smoke.py::test_model_monitoring_health_smoke
+  - tests/medical/model_monitoring/test_mx45_change_control.py::test_change_workflow_applies_new_lock
+  - tests/medical/model_monitoring/test_mx45_lock_enforcement.py::test_catalog_model_with_lock_invokes_ok
+  - tests/medical/model_monitoring/test_mx45_lock_enforcement.py::test_catalog_model_without_lock_is_blocked
+  - tests/medical/model_monitoring/test_mx45_model_cards.py::test_model_cards_contain_placeholders_not_scores
+  - tests/medical/model_monitoring/test_mx45_monitoring_suspend.py::test_auto_suspend_and_human_reenable
+  status: draft

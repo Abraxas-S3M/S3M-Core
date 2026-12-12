@@ -1,0 +1,63 @@
+module: ai_change_control
+status: draft
+requirements:
+- id: REQ-AI_CHANGE_CONTROL-001
+  statement: PCCP-aligned change requests for models, prompt templates, and monitoring
+    thresholds.
+  source: intended_use
+  safety_class_link: SC-AI_CHANGE_CONTROL
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-AI_CHANGE_CONTROL-002
+  statement: 'SHALL NOT: Applying model changes without evaluation and approval records'
+  source: intended_use
+  safety_class_link: SC-AI_CHANGE_CONTROL
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-AI_CHANGE_CONTROL-003
+  statement: 'SHALL NOT: Bypassing locked registry versions'
+  source: intended_use
+  safety_class_link: SC-AI_CHANGE_CONTROL
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-AI_CHANGE_CONTROL-004
+  statement: 'Output control: Change-request audit trail (DRAFT — clinician review
+    required)'
+  source: intended_use
+  safety_class_link: SC-AI_CHANGE_CONTROL
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-AI_CHANGE_CONTROL-005
+  statement: 'Output control: Synthetic evaluation scorecards'
+  source: intended_use
+  safety_class_link: SC-AI_CHANGE_CONTROL
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-AI_CHANGE_CONTROL-006
+  statement: 'Device rationale recorded: Predetermined change control rehearsal for
+    regulated AI updates.'
+  source: intended_use
+  safety_class_link: SC-AI_CHANGE_CONTROL
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-AI_CHANGE_CONTROL-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-AI_CHANGE_CONTROL
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

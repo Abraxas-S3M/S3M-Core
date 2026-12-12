@@ -1,0 +1,89 @@
+module: security_telemetry
+status: draft
+requirements:
+- id: REQ-SECURITY_TELEMETRY-001
+  statement: Export hash-chained security events to customer SIEMs, track incident
+    reporting clocks, and HIPAA accounting of disclosures.
+  source: intended_use
+  safety_class_link: SC-SECURITY_TELEMETRY
+  hazard_ids: []
+  verification:
+  - tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper
+  - tests/medical/security_telemetry/test_disclosure_report.py::test_six_year_disclosure_report
+  - tests/medical/security_telemetry/test_incident_clocks.py::test_gdpr_72h_clock_for_high_severity
+  status: draft
+- id: REQ-SECURITY_TELEMETRY-002
+  statement: 'SHALL NOT: Automated breach determination'
+  source: intended_use
+  safety_class_link: SC-SECURITY_TELEMETRY
+  hazard_ids: []
+  verification:
+  - tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper
+  status: draft
+- id: REQ-SECURITY_TELEMETRY-003
+  statement: 'SHALL NOT: Patient notification without human approval'
+  source: intended_use
+  safety_class_link: SC-SECURITY_TELEMETRY
+  hazard_ids: []
+  verification:
+  - tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper
+  status: draft
+- id: REQ-SECURITY_TELEMETRY-004
+  statement: 'SHALL NOT: Sending PHI to external SIEM endpoints'
+  source: intended_use
+  safety_class_link: SC-SECURITY_TELEMETRY
+  hazard_ids: []
+  verification:
+  - tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper
+  status: draft
+- id: REQ-SECURITY_TELEMETRY-005
+  statement: 'Output control: OCSF-aligned security events (syslog, CEF, HTTPS JSON)'
+  source: intended_use
+  safety_class_link: SC-SECURITY_TELEMETRY
+  hazard_ids: []
+  verification:
+  - tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper
+  status: draft
+- id: REQ-SECURITY_TELEMETRY-006
+  statement: 'Output control: Incident workflow with configurable regulator clocks
+    (DRAFT — clinician review required)'
+  source: intended_use
+  safety_class_link: SC-SECURITY_TELEMETRY
+  hazard_ids: []
+  verification:
+  - tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper
+  status: draft
+- id: REQ-SECURITY_TELEMETRY-007
+  statement: 'Output control: HIPAA 164.528 disclosure accounting reports (DRAFT —
+    clinician review required)'
+  source: intended_use
+  safety_class_link: SC-SECURITY_TELEMETRY
+  hazard_ids: []
+  verification:
+  - tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper
+  status: draft
+- id: REQ-SECURITY_TELEMETRY-008
+  statement: 'Device rationale recorded: Supports RMF, HIPAA, FedRAMP, and sovereign
+    healthcare security reviews with PHI-free logging.'
+  source: intended_use
+  safety_class_link: SC-SECURITY_TELEMETRY
+  hazard_ids: []
+  verification:
+  - tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper
+  status: draft
+- id: REQ-SECURITY_TELEMETRY-009
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-SECURITY_TELEMETRY
+  hazard_ids: []
+  verification:
+  - tests/medical/security_telemetry/test_chain_gap.py::test_hash_chain_detects_tamper
+  - tests/medical/security_telemetry/test_disclosure_report.py::test_six_year_disclosure_report
+  - tests/medical/security_telemetry/test_incident_clocks.py::test_gdpr_72h_clock_for_high_severity
+  - tests/medical/security_telemetry/test_incident_clocks.py::test_incident_service_uses_fake_clock
+  - tests/medical/security_telemetry/test_phi_log_filter.py::test_scrub_fixture_clinician_name
+  - tests/medical/security_telemetry/test_phi_log_filter.py::test_scrub_synthetic_patient_and_mrn
+  - tests/medical/security_telemetry/test_security_telemetry_routes.py::test_security_telemetry_health_and_auth_event
+  - tests/medical/security_telemetry/test_siem_formats.py::test_fake_siem_receives_cef_syslog_and_https
+  status: draft

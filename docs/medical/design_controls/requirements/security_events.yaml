@@ -1,0 +1,45 @@
+module: security_events
+status: draft
+requirements:
+- id: REQ-SECURITY_EVENTS-001
+  statement: Hash-chained OCSF security events and SIEM sinks.
+  source: intended_use
+  safety_class_link: SC-SECURITY_EVENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SECURITY_EVENTS-002
+  statement: 'SHALL NOT: Raw patient identifiers in SIEM payloads'
+  source: intended_use
+  safety_class_link: SC-SECURITY_EVENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SECURITY_EVENTS-003
+  statement: 'Output control: PHI-free CEF, syslog, and HTTPS JSON exports'
+  source: intended_use
+  safety_class_link: SC-SECURITY_EVENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SECURITY_EVENTS-004
+  statement: 'Device rationale recorded: Tamper-evident security monitoring for healthcare
+    deployments.'
+  source: intended_use
+  safety_class_link: SC-SECURITY_EVENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SECURITY_EVENTS-005
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-SECURITY_EVENTS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

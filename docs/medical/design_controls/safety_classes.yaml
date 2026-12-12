@@ -1,5 +1,12 @@
 status: draft
 classes:
+- id: SC-AI_CHANGE_CONTROL
+  module: ai_change_control
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
 - id: SC-CARE_EPISODE
   module: care_episode
   iec_62304_class: A
@@ -28,12 +35,6 @@ classes:
   rationale: Synthetic engineering scaffold; offline fixtures only until human classification
     review.
   status: draft
-- id: SC-DESIGN_CONTROLS
-  module: design_controls
-  iec_62304_class: A
-  device_candidate: false
-  rationale: Quality-system documentation and validation only; no direct patient-care outputs.
-  status: draft
 - id: SC-DDIL_SYNC
   module: ddil_sync
   iec_62304_class: A
@@ -43,6 +44,20 @@ classes:
   status: draft
 - id: SC-DEID
   module: deid
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-DESIGN_CONTROLS
+  module: design_controls
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Quality-system documentation and validation only; no direct patient-care
+    outputs.
+  status: draft
+- id: SC-DISCLOSURE_ACCOUNTING
+  module: disclosure_accounting
   iec_62304_class: A
   device_candidate: false
   rationale: Synthetic engineering scaffold; offline fixtures only until human classification
@@ -76,6 +91,13 @@ classes:
   rationale: Synthetic engineering scaffold; offline fixtures only until human classification
     review.
   status: draft
+- id: SC-INCIDENTS
+  module: incidents
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
 - id: SC-INTEGRATIVE
   module: integrative
   iec_62304_class: B
@@ -96,6 +118,13 @@ classes:
   device_candidate: true
   rationale: May contribute to clinical decision-support drafts; fail-closed gates
     and human review required.
+  status: draft
+- id: SC-LIFECYCLE
+  module: lifecycle
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
   status: draft
 - id: SC-LITERATURE
   module: literature
@@ -124,6 +153,13 @@ classes:
   device_candidate: true
   rationale: May contribute to clinical decision-support drafts; fail-closed gates
     and human review required.
+  status: draft
+- id: SC-MODEL_MONITORING
+  module: model_monitoring
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
   status: draft
 - id: SC-PATIENT_COMPANION
   module: patient_companion
@@ -174,6 +210,13 @@ classes:
   rationale: May contribute to clinical decision-support drafts; fail-closed gates
     and human review required.
   status: draft
+- id: SC-REGULATORY
+  module: regulatory
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
 - id: SC-REMINDERS
   module: reminders
   iec_62304_class: A
@@ -204,6 +247,20 @@ classes:
   status: draft
 - id: SC-SCHEDULING
   module: scheduling
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-SECURITY_EVENTS
+  module: security_events
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-SECURITY_TELEMETRY
+  module: security_telemetry
   iec_62304_class: A
   device_candidate: false
   rationale: Synthetic engineering scaffold; offline fixtures only until human classification

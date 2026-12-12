@@ -1,0 +1,112 @@
+module: lifecycle
+status: draft
+requirements:
+- id: REQ-LIFECYCLE-001
+  statement: Data inventory, retention, legal hold, erasure workflow, encrypted backup
+    drills, tenant isolation checks, and FHIR export sensitivity labels for synthetic
+    MEDX pilots.
+  source: intended_use
+  safety_class_link: SC-LIFECYCLE
+  hazard_ids: []
+  verification:
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_matches_discovered_stores
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_scan_script_check_mode
+  status: draft
+- id: REQ-LIFECYCLE-002
+  statement: 'SHALL NOT: Autonomous deletion of clinical records without retention
+    review and human approval'
+  source: intended_use
+  safety_class_link: SC-LIFECYCLE
+  hazard_ids: []
+  verification:
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes
+  status: draft
+- id: REQ-LIFECYCLE-003
+  statement: 'SHALL NOT: Purging data under active legal hold'
+  source: intended_use
+  safety_class_link: SC-LIFECYCLE
+  hazard_ids: []
+  verification:
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes
+  status: draft
+- id: REQ-LIFECYCLE-004
+  statement: 'SHALL NOT: Exporting labelled FHIR resources without consent engine
+    permit'
+  source: intended_use
+  safety_class_link: SC-LIFECYCLE
+  hazard_ids: []
+  verification:
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes
+  status: draft
+- id: REQ-LIFECYCLE-005
+  statement: 'Output control: data_inventory.yaml coverage reports and retention dry-run
+    certificates'
+  source: intended_use
+  safety_class_link: SC-LIFECYCLE
+  hazard_ids: []
+  verification:
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes
+  status: draft
+- id: REQ-LIFECYCLE-006
+  statement: 'Output control: Legal hold and erasure disposition records on the hash-chained
+    audit trail'
+  source: intended_use
+  safety_class_link: SC-LIFECYCLE
+  hazard_ids: []
+  verification:
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes
+  status: draft
+- id: REQ-LIFECYCLE-007
+  statement: 'Output control: Encrypted backup manifests and restore-drill timing
+    (DRAFT — clinician review required)'
+  source: intended_use
+  safety_class_link: SC-LIFECYCLE
+  hazard_ids: []
+  verification:
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes
+  status: draft
+- id: REQ-LIFECYCLE-008
+  statement: 'Device rationale recorded: Compliance and data-governance controls for
+    hospital rehearsal; retention durations marked confirm_with_counsel must be signed
+    by counsel before production use.'
+  source: intended_use
+  safety_class_link: SC-LIFECYCLE
+  hazard_ids: []
+  verification:
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes
+  status: draft
+- id: REQ-LIFECYCLE-009
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-LIFECYCLE
+  hazard_ids: []
+  verification:
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_entries_have_retention_and_classes
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_matches_discovered_stores
+  - tests/medical/lifecycle/test_data_inventory_enforcement.py::test_inventory_scan_script_check_mode
+  - tests/medical/lifecycle/test_encrypted_backup_restore.py::test_encrypted_round_trip_and_drill
+  - tests/medical/lifecycle/test_erasure_workflow.py::test_erasure_blocked_by_legal_hold
+  - tests/medical/lifecycle/test_erasure_workflow.py::test_erasure_restricts_when_retention_applies
+  - tests/medical/lifecycle/test_export_security_labels.py::test_part2_label_and_notice
+  - tests/medical/lifecycle/test_export_security_labels.py::test_restricted_confidentiality_code
+  - tests/medical/lifecycle/test_legal_hold_lifecycle.py::test_hold_blocks_purge_for_patient
+  - tests/medical/lifecycle/test_lifecycle_routes.py::test_legal_hold_and_retention_dry_run
+  - tests/medical/lifecycle/test_lifecycle_routes.py::test_lifecycle_inventory_status
+  - tests/medical/lifecycle/test_retention_dry_run.py::test_dry_run_skips_legal_hold
+  - tests/medical/lifecycle/test_retention_dry_run.py::test_open_food_facts_never_persist_rule
+  - tests/medical/lifecycle/test_retention_dry_run.py::test_retention_rules_mark_counsel_review
+  - tests/medical/lifecycle/test_tenant_isolation_runtime.py::test_shared_db_two_tenants_isolated
+  - tests/medical/lifecycle/test_tenant_sql_audit.py::test_auditor_allows_tenant_scoped_select
+  - tests/medical/lifecycle/test_tenant_sql_audit.py::test_auditor_flags_missing_tenant_filter
+  - tests/medical/lifecycle/test_tenant_sql_audit.py::test_lifecycle_store_modules_audit_baseline
+  - tests/medical/test_medx_access_lifecycle.py::test_admin_api_and_limited_aggregate_view
+  - tests/medical/test_medx_access_lifecycle.py::test_authorized_historical_replay_revalidates
+  - tests/medical/test_medx_access_lifecycle.py::test_documented_check_surface_inventory
+  - tests/medical/test_medx_access_lifecycle.py::test_grant_expiration_denies_read
+  - tests/medical/test_medx_access_lifecycle.py::test_interrupted_worker_resume_checks_grant_revision
+  - tests/medical/test_medx_access_lifecycle.py::test_narrowed_genomic_source_revoked
+  - tests/medical/test_medx_access_lifecycle.py::test_patient_sharing_withdrawal_preserves_audit_history
+  - tests/medical/test_medx_access_lifecycle.py::test_pending_export_requires_active_grant
+  status: draft
