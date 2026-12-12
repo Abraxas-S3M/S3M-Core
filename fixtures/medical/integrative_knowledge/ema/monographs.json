@@ -1,0 +1,17 @@
+[
+  {
+    "fact_id": "ema:hmpc:1",
+    "record_id": "EMA/HMPC/curcuma-longa",
+    "botanical_name": "Curcuma longa",
+    "name": "Curcuma longa",
+    "botanical_names": ["Curcuma longa", "turmeric"],
+    "ingredient": "turmeric rhizome",
+    "title": "EMA HMPC — Curcuma longa radix",
+    "summary": "Traditional herbal medicinal product for mild digestive disorders; traditional use registration path.",
+    "body": "Traditional herbal medicinal product for mild digestive disorders; traditional use registration path.",
+    "status": "traditional_use",
+    "url": "https://www.ema.europa.eu/en/medicines/herbal/curcuma-longa-rhizoma",
+    "tags": ["regulatory"],
+    "payload": {"status": "traditional_use"}
+  }
+]

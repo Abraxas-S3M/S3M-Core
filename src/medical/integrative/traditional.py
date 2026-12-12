@@ -46,3 +46,31 @@ class TraditionalUseRepository:
 
         for rec in seed_data.default_traditional_use():
             self.put(rec)
+        self._load_knowledge_traditional_use()
+
+    def _load_knowledge_traditional_use(self) -> None:
+        """Hydrate T5 ethnobotanical rows from integrative knowledge (Dr. Duke, IMPPAT when cleared)."""
+        try:
+            from src.medical.integrative.knowledge import get_integrative_knowledge_service
+            from src.medical.integrative.knowledge.models import TRADITIONAL_USE_LABEL
+            from src.medical.integrative.registry import Domain
+
+            svc = get_integrative_knowledge_service()
+        except (OSError, ValueError, KeyError):
+            return
+        for fact in svc.search_facts("turmeric", limit=50) + svc.search_facts("ashwagandha", limit=50):
+            if not fact.is_traditional_use:
+                continue
+            domain = Domain.AYURVEDIC if "ayur" in fact.body.lower() else Domain.BOTANICAL
+            intervention_key = fact.ingredient or fact.botanical_names[0]
+            iid = intervention_key.lower().replace(" ", "-")
+            self.put(
+                TraditionalUseRecord(
+                    record_id=fact.fact_id,
+                    intervention_id=f"int-{iid}",
+                    domain=domain,
+                    label="traditional use",
+                    narrative=f"{TRADITIONAL_USE_LABEL}: {fact.body}",
+                    source_citation=f"{fact.provenance.source_id}:{fact.provenance.record_id} ({fact.provenance.url})",
+                )
+            )

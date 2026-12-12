@@ -1,0 +1,13 @@
+[
+  {
+    "fact_id": "coconut:cmp:1",
+    "record_id": "Coconut-0001",
+    "name": "curcumin",
+    "botanical_names": ["Curcuma longa", "turmeric"],
+    "ingredient": "curcumin",
+    "title": "COCONUT natural product — curcumin",
+    "body": "Curcuminoid natural product occurrence linked to turmeric.",
+    "url": "https://coconut.naturalproducts.net/compound/Coconut-0001",
+    "tags": []
+  }
+]

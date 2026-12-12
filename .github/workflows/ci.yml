@@ -31,7 +31,7 @@ jobs:
       - name: Install minimal test dependencies
         run: |
           pip install --upgrade pip
-          pip install pytest pyyaml fastapi
+          pip install pytest pyyaml fastapi httpx
       - name: MEDX specialist routing offline eval
         run: |
           PYTHONPATH=. pytest tests/medical/test_specialist_routing_eval.py -q --tb=short
