@@ -11,11 +11,15 @@ on:
       - "scripts/medical/data_inventory_scan.py"
       - "tests/medical/lifecycle/**"
       - "docs/medical/data/LIFECYCLE.md"
+      - ".github/workflows/medx-lifecycle.yml"
   push:
     branches: [main]
     paths:
       - "src/medical/lifecycle/**"
       - "configs/medical/data_inventory.yaml"
+
+permissions:
+  contents: read
 
 jobs:
   lifecycle:
@@ -28,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml cryptography pydantic fastapi httpx numpy PyJWT jsonschema
+          pip install pytest pyyaml cryptography pydantic fastapi httpx numpy python-multipart python-dateutil PyJWT jsonschema
       - name: Inventory completeness
         env:
           PYTHONPATH: ${{ github.workspace }}

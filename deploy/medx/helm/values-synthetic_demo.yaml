@@ -1,0 +1,7 @@
+deploymentProfile: synthetic_demo
+networkPolicy:
+  egressHosts:
+    - eutils.ncbi.nlm.nih.gov
+    - www.ncbi.nlm.nih.gov
+    - rxnav.nlm.nih.gov
+    - api.x.ai

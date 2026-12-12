@@ -1,0 +1,34 @@
+# Kingdom of Saudi Arabia in-country sovereign — no US-hosted egress.
+profile_id: ksa_sovereign
+display_name: KSA sovereign in-country
+data_region: KSA
+fips_required: false
+minimum_crypto_suite: medx-hybrid-pq-v1
+key_backend: onprem_hsm
+allowed_identity_methods:
+  - smart_launch
+  - saml_sso
+  - national_id_federation
+inference_allowed: false
+approved_transfer_mechanisms:
+  - PDPL_STANDARD_CONTRACTUAL_CLAUSES
+  - PDPL_TRANSFER_RISK_ASSESSMENT
+log_sinks:
+  - local_rotating_file
+  - national_siem_relay
+backup_targets:
+  - in_country_object_store
+outbound:
+  knowledge:
+    allowed_hosts: []
+    host_regions: {}
+  model_providers:
+    allowed_hosts:
+      - medx-models.ksa.internal
+    host_regions:
+      medx-models.ksa.internal: KSA
+  notifications:
+    allowed_hosts:
+      - notify.ksa.internal
+    host_regions:
+      notify.ksa.internal: KSA

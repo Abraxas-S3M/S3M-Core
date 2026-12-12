@@ -1,0 +1,19 @@
+module: deployment
+purpose: >
+  Encode customer deployment posture (data residency, egress allowlists, hardened containers)
+  without changing clinical decision authority.
+users: [platform_engineer, security_assessor, clinical_informatics]
+population: Synthetic MEDX fixtures and operator rehearsal environments only.
+outputs:
+  - Deployment profile validation report (DRAFT — clinician review required)
+  - Hash-chained residency egress audit events
+prohibited_actions:
+  - Enabling inference solely by switching deployment profile
+  - Cross-border egress without a recorded transfer_basis reference
+device_rationale: Infrastructure governance control; fails closed when profile or residency checks deny egress.
+jurisdictions: [engineering_lab, sovereign_cloud_rehearsal, air_gapped_field]
+status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.

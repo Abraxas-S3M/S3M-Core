@@ -1,0 +1,29 @@
+# Disconnected site — no outbound categories; DDIL bundles supply knowledge refresh.
+profile_id: onprem_airgapped
+display_name: On-premises air-gapped
+data_region: LOCAL
+fips_required: false
+minimum_crypto_suite: medx-hybrid-pq-v1
+key_backend: onprem_hsm
+allowed_identity_methods:
+  - piv_ccg
+  - smart_launch
+  - saml_sso
+inference_allowed: false
+approved_transfer_mechanisms: []
+log_sinks:
+  - local_rotating_file
+  - siem_syslog_forwarder
+backup_targets:
+  - local_encrypted_volume
+  - offline_tape_vault
+outbound:
+  knowledge:
+    allowed_hosts: []
+    host_regions: {}
+  model_providers:
+    allowed_hosts: []
+    host_regions: {}
+  notifications:
+    allowed_hosts: []
+    host_regions: {}

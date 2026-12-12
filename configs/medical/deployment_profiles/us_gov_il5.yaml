@@ -1,0 +1,31 @@
+# US government cloud IL5 — stricter IL4 posture; no public SaaS model endpoints.
+profile_id: us_gov_il5
+display_name: US Government IL5
+data_region: US_GOV
+fips_required: true
+minimum_crypto_suite: medx-hybrid-pq-v1
+key_backend: aws_cloudhsm_fips_partition
+allowed_identity_methods:
+  - piv_ccg
+  - oidc_gov_high
+inference_allowed: false
+approved_transfer_mechanisms:
+  - US_GOV_DPA_STANDARD
+  - US_GOV_CROSS_DOMAIN_GUARD
+log_sinks:
+  - siem_syslog_forwarder
+backup_targets:
+  - gov_object_store_encrypted
+  - offline_recovery_site
+outbound:
+  knowledge:
+    allowed_hosts: []
+    host_regions: {}
+  model_providers:
+    allowed_hosts:
+      - medgemma-26b.abraxas.svc
+    host_regions:
+      medgemma-26b.abraxas.svc: US_GOV
+  notifications:
+    allowed_hosts: []
+    host_regions: {}

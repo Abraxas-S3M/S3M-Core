@@ -1,0 +1,5 @@
+deploymentProfile: us_gov_il4
+networkPolicy:
+  egressHosts:
+    - eutils.ncbi.nlm.nih.gov
+    - medgemma-e4b.abraxas.svc

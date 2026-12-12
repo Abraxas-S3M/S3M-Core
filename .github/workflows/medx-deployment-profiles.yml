@@ -1,0 +1,43 @@
+name: medx-deployment-profiles
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/deployment/**"
+      - "configs/medical/deployment_profiles/**"
+      - "docker/medx/**"
+      - "deploy/medx/**"
+      - "scripts/medical/build_airgap_bundle.py"
+      - "tests/medical/deployment/**"
+      - ".github/workflows/medx-deployment-profiles.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/medical/deployment/**"
+      - "configs/medical/deployment_profiles/**"
+      - "docker/medx/**"
+      - "deploy/medx/**"
+      - "scripts/medical/build_airgap_bundle.py"
+      - "tests/medical/deployment/**"
+
+permissions:
+  contents: read
+
+jobs:
+  deployment-profiles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          grep -v '^torch' requirements.txt | grep -v '^transformers' | grep -v '^datasets' | grep -v '^accelerate' > /tmp/requirements-no-torch.txt || cp requirements.txt /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt || pip install pytest pyyaml httpx fastapi pydantic uvicorn
+          pip install pytest pytest-mock ruff
+      - name: MX-42 deployment tests
+        run: pytest tests/medical/deployment -q --tb=short
+      - name: Ruff (deployment module)
+        run: ruff check src/medical/deployment tests/medical/deployment scripts/medical/build_airgap_bundle.py

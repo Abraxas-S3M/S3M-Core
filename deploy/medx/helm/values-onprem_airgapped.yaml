@@ -1,0 +1,3 @@
+deploymentProfile: onprem_airgapped
+networkPolicy:
+  egressHosts: []

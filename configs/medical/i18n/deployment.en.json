@@ -1,0 +1,6 @@
+{
+  "deployment.profile.active": "Active deployment profile",
+  "deployment.residency.blocked": "Outbound call blocked by data residency policy",
+  "deployment.residency.transfer_required": "Cross-border transfer requires an approved legal basis",
+  "deployment.draft_label": "DRAFT — clinician review required"
+}

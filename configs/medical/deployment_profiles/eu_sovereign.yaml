@@ -1,0 +1,34 @@
+# EU data residency — GDPR SCC mechanism for any non-EU knowledge mirror (none by default).
+profile_id: eu_sovereign
+display_name: EU sovereign region
+data_region: EU
+fips_required: false
+minimum_crypto_suite: medx-hybrid-pq-v1
+key_backend: azure_managed_hsm
+allowed_identity_methods:
+  - smart_launch
+  - oidc_eudi
+  - saml_sso
+inference_allowed: false
+approved_transfer_mechanisms:
+  - GDPR_SCC_2021_MODULE_TWO
+  - GDPR_TRANSFER_IMPACT_ASSESSMENT
+log_sinks:
+  - local_rotating_file
+  - eu_siem_relay
+backup_targets:
+  - eu_region_object_store
+outbound:
+  knowledge:
+    allowed_hosts: []
+    host_regions: {}
+  model_providers:
+    allowed_hosts:
+      - medx-models.eu.internal
+    host_regions:
+      medx-models.eu.internal: EU
+  notifications:
+    allowed_hosts:
+      - notify.eu.internal
+    host_regions:
+      notify.eu.internal: EU

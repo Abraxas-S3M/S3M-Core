@@ -1,0 +1,50 @@
+# MEDX engineering demo — synthetic data only; outbound mirrors public knowledge allowlist.
+profile_id: synthetic_demo
+display_name: Synthetic demo (engineering)
+data_region: US
+fips_required: false
+minimum_crypto_suite: medx-classical-v1
+key_backend: software_vault
+allowed_identity_methods:
+  - local_password
+  - smart_launch
+inference_allowed: false
+approved_transfer_mechanisms: []
+log_sinks:
+  - local_rotating_file
+backup_targets:
+  - local_encrypted_volume
+outbound:
+  knowledge:
+    allowed_hosts:
+      - eutils.ncbi.nlm.nih.gov
+      - www.ncbi.nlm.nih.gov
+      - ftp.ncbi.nlm.nih.gov
+      - clinicaltrials.gov
+      - dailymed.nlm.nih.gov
+      - rxnav.nlm.nih.gov
+      - connect.medlineplus.gov
+      - dsld.od.nih.gov
+      - api.nal.usda.gov
+      - api.fda.gov
+      - api.clinpgx.org
+    host_regions:
+      eutils.ncbi.nlm.nih.gov: US
+      www.ncbi.nlm.nih.gov: US
+      ftp.ncbi.nlm.nih.gov: US
+      clinicaltrials.gov: US
+      dailymed.nlm.nih.gov: US
+      rxnav.nlm.nih.gov: US
+      connect.medlineplus.gov: US
+      dsld.od.nih.gov: US
+      api.nal.usda.gov: US
+      api.fda.gov: US
+      api.clinpgx.org: US
+  model_providers:
+    allowed_hosts:
+      - api.x.ai
+    host_regions:
+      api.x.ai: US
+  notifications:
+    allowed_hosts: []
+    host_regions: {}

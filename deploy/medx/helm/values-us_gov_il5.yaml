@@ -1,0 +1,4 @@
+deploymentProfile: us_gov_il5
+networkPolicy:
+  egressHosts:
+    - medgemma-26b.abraxas.svc
