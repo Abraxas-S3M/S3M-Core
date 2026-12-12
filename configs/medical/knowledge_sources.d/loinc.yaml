@@ -1,0 +1,16 @@
+source_id: loinc
+tier: tier_c_licensed
+display_name: LOINC FHIR terminology service
+allowed_hosts:
+  - fhir.loinc.org
+  - loinc.org
+base_url: https://fhir.loinc.org/
+licence: Regenstrief Institute LOINC Terms of Use
+commercial_use: requires_licence
+attribution: LOINC (R) Regenstrief Institute
+cache_ttl_seconds: 86400
+record_id_kind: LOINC_NUM
+enabled: false
+licence_cleared: false
+username_env: LOINC_USERNAME
+password_env: LOINC_PASSWORD

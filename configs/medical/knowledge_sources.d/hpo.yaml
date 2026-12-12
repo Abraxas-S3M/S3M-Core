@@ -1,0 +1,12 @@
+source_id: hpo
+tier: tier_a_public
+display_name: Human Phenotype Ontology (NLM Clinical Tables + offline pack)
+allowed_hosts:
+  - clinicaltables.nlm.nih.gov
+base_url: https://clinicaltables.nlm.nih.gov/api/hpo/v3/search
+licence: HPO license (see https://hpo.jax.org/app/license)
+commercial_use: allowed
+attribution: Human Phenotype Ontology, Jackson Laboratory
+cache_ttl_seconds: 86400
+record_id_kind: HP_ID
+enabled: true

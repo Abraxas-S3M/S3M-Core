@@ -28,6 +28,13 @@ outbound:
       - api.nal.usda.gov
       - api.fda.gov
       - api.clinpgx.org
+      - id.nlm.nih.gov
+      - id.who.int
+      - icd.who.int
+      - fhir.loinc.org
+      - loinc.org
+      - uts-ws.nlm.nih.gov
+      - clinicaltables.nlm.nih.gov
     host_regions:
       eutils.ncbi.nlm.nih.gov: US
       www.ncbi.nlm.nih.gov: US
@@ -40,6 +47,13 @@ outbound:
       api.nal.usda.gov: US
       api.fda.gov: US
       api.clinpgx.org: US
+      id.nlm.nih.gov: US
+      id.who.int: US
+      icd.who.int: US
+      fhir.loinc.org: US
+      loinc.org: US
+      uts-ws.nlm.nih.gov: US
+      clinicaltables.nlm.nih.gov: US
   model_providers:
     allowed_hosts:
       - api.x.ai

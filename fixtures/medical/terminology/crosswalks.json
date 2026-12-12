@@ -1,0 +1,26 @@
+{
+  "mappings": {
+    "http://hl7.org/fhir/sid/icd-10-cm|http://id.who.int/icd/entity": {
+      "E11.9": {
+        "code": "45537004",
+        "display": "Type 2 diabetes mellitus without complications"
+      },
+      "I10": {
+        "code": "149742000",
+        "display": "Essential hypertension"
+      }
+    },
+    "http://id.who.int/icd/entity|http://hl7.org/fhir/sid/icd-10-cm": {
+      "45537004": {
+        "code": "E11.9",
+        "display": "Type 2 diabetes mellitus without complications"
+      }
+    },
+    "http://purl.obolibrary.org/obo/hp|http://id.nlm.nih.gov/mesh": {
+      "HP:0000103": {
+        "code": "D014555",
+        "display": "Urination Disorders"
+      }
+    }
+  }
+}

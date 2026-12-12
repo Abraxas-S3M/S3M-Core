@@ -1,0 +1,10 @@
+{
+  "results": [
+    {
+      "cui": "C0011849",
+      "name": "Diabetes Mellitus",
+      "version": "umls-2024AA-synthetic",
+      "synonyms": ["Diabetes"]
+    }
+  ]
+}
