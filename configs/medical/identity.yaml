@@ -61,7 +61,7 @@ break_glass:
 
 scim:
   enabled: false
-  bearer_token_env: S3M_MEDX_SCIM_BEARER_TOKEN
+  bearer_token_env: S3M_MEDX_SCIM_BEARER_TOKEN  # pragma: allowlist secret
 
 inactive_account_days: 90
 
