@@ -1,0 +1,6 @@
+{
+  "deployment.profile.active": "ملف النشر النشط",
+  "deployment.residency.blocked": "تم حظر الاتصال الصادر بموجب سياسة إقامة البيانات",
+  "deployment.residency.transfer_required": "يتطلب النقل عبر الحدود أساسًا قانونيًا معتمدًا",
+  "deployment.draft_label": "مسودة — يتطلب مراجعة الطبيب"
+}

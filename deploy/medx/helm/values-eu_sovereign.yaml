@@ -1,0 +1,5 @@
+deploymentProfile: eu_sovereign
+networkPolicy:
+  egressHosts:
+    - medx-models.eu.internal
+    - notify.eu.internal

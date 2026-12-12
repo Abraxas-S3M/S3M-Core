@@ -38,6 +38,9 @@ class KnowledgeEgressClient:
             raise KnowledgeEgressDeniedError(
                 f"egress host {normalized!r} not in medx_knowledge_sources.yaml allowlist"
             )
+        from src.medical.deployment.residency import assert_host_residency_allowed
+
+        assert_host_residency_allowed(normalized, category="knowledge")
         return normalized
 
     def get_text(self, url: str, *, params: Optional[Dict[str, Any]] = None) -> str:

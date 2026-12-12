@@ -44,6 +44,9 @@ class EgressClient:
             raise EgressDeniedError(
                 f"egress host {normalized!r} not in medx_model_gateway.yaml allowlist"
             )
+        from src.medical.deployment.residency import assert_host_residency_allowed
+
+        assert_host_residency_allowed(normalized, category="model_providers")
         return normalized
 
     def post_json(

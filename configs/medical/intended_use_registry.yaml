@@ -231,6 +231,27 @@ modules:
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/deid.yaml
+  deployment:
+    purpose: Encode deployment posture — data residency, egress allowlists, and hardened containers — without
+      enabling autonomous clinical actions.
+    users:
+    - platform_engineer
+    - security_assessor
+    - clinical_informatics
+    population: Synthetic MEDX fixtures and operator rehearsal environments only.
+    outputs:
+    - Deployment profile validation (DRAFT — clinician review required)
+    - Hash-chained residency egress audit events
+    prohibited_actions:
+    - Enabling inference solely by switching deployment profile
+    - Cross-border egress without a recorded transfer_basis reference
+    device_rationale: Infrastructure governance control; fails closed when profile or residency checks deny egress.
+    jurisdictions:
+    - engineering_lab
+    - sovereign_cloud_rehearsal
+    - air_gapped_field
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/deployment.yaml
   disclosure_accounting:
     purpose: HIPAA 164.528 accounting of disclosures for synthetic patients — recipient, purpose, and data
       class ledger.

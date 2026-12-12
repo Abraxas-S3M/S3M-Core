@@ -1,0 +1,18 @@
+{{- if .Values.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "medx-api.fullname" . }}
+  labels:
+    {{- include "medx-api.labels" . | nindent 4 }}
+  annotations:
+    io.abraxas.medx/storage-requirement: "cluster must provision encrypted volumes for PHI-category SQLite stores"
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: {{ .Values.persistence.size }}
+  {{- if .Values.persistence.storageClass }}
+  storageClassName: {{ .Values.persistence.storageClass }}
+  {{- end }}
+{{- end }}

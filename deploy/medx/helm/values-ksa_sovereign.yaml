@@ -1,0 +1,5 @@
+deploymentProfile: ksa_sovereign
+networkPolicy:
+  egressHosts:
+    - medx-models.ksa.internal
+    - notify.ksa.internal

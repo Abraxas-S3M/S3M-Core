@@ -1,0 +1,35 @@
+# US government cloud IL4 — FIPS modules, gov partition key backend, private model transport only.
+profile_id: us_gov_il4
+display_name: US Government IL4
+data_region: US_GOV
+fips_required: true
+minimum_crypto_suite: medx-hybrid-pq-v1
+key_backend: aws_cloudhsm_fips
+allowed_identity_methods:
+  - piv_ccg
+  - oidc_gov
+  - smart_launch
+inference_allowed: false
+approved_transfer_mechanisms:
+  - US_GOV_DPA_STANDARD
+log_sinks:
+  - siem_syslog_forwarder
+  - local_rotating_file
+backup_targets:
+  - gov_object_store_encrypted
+outbound:
+  knowledge:
+    allowed_hosts:
+      - eutils.ncbi.nlm.nih.gov
+      - rxnav.nlm.nih.gov
+    host_regions:
+      eutils.ncbi.nlm.nih.gov: US
+      rxnav.nlm.nih.gov: US
+  model_providers:
+    allowed_hosts:
+      - medgemma-e4b.abraxas.svc
+    host_regions:
+      medgemma-e4b.abraxas.svc: US_GOV
+  notifications:
+    allowed_hosts: []
+    host_regions: {}

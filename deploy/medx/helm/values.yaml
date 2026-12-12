@@ -1,0 +1,46 @@
+# Default values — override with values-<profile>.yaml
+deploymentProfile: synthetic_demo
+
+image:
+  repository: medx-api
+  tag: hardened
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+podSecurity:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+
+service:
+  port: 8080
+
+# Cluster operator requirement: encrypt PVC backing SQLite stores.
+persistence:
+  enabled: true
+  storageClass: ""
+  size: 20Gi
+  mountPath: /app/data/medical
+
+externalSecret:
+  enabled: true
+  name: medx-api-secrets
+  storeRef: cluster-secret-store
+
+networkPolicy:
+  enabled: true
+  egressHosts: []
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi
