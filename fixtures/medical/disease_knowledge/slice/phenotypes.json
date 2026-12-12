@@ -1,0 +1,14 @@
+[
+  {"hpo_id": "HP:0001166", "label": "Arachnodactyly", "parent_id": "HP:0001155"},
+  {"hpo_id": "HP:0001155", "label": "Abnormality of the hand", "parent_id": "HP:0001277"},
+  {"hpo_id": "HP:0001277", "label": "Abnormality of the nervous system", "parent_id": null},
+  {"hpo_id": "HP:0001642", "label": "Pulmonic regurgitation", "parent_id": "HP:0001659"},
+  {"hpo_id": "HP:0001659", "label": "Aortic regurgitation", "parent_id": "HP:0001626"},
+  {"hpo_id": "HP:0001626", "label": "Abnormality of the cardiovascular system", "parent_id": null},
+  {"hpo_id": "HP:0000508", "label": "Ptosis", "parent_id": "HP:0000478"},
+  {"hpo_id": "HP:0000478", "label": "Abnormality of the eye", "parent_id": null},
+  {"hpo_id": "HP:0001382", "label": "Joint hypermobility", "parent_id": "HP:0003019"},
+  {"hpo_id": "HP:0003019", "label": "Abnormality of the musculoskeletal system", "parent_id": null},
+  {"hpo_id": "HP:0000494", "label": "Downslanted palpebral fissures", "parent_id": "HP:0000478"},
+  {"hpo_id": "HP:0001643", "label": "Patent ductus arteriosus", "parent_id": "HP:0001626"}
+]

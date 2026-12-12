@@ -1,0 +1,14 @@
+source_id: orphanet
+tier: rare_disease_catalogue
+enabled: true
+display_name: Orphanet / Orphadata rare disease products
+allowed_hosts:
+  - www.orphadata.com
+  - www.orpha.net
+base_url: https://www.orphadata.com/
+licence: "Orphanet/Orphadata — Creative Commons Attribution 4.0 International (CC BY 4.0); see https://www.orphadata.com/faq.html"
+commercial_use: allowed
+attribution: "Orphanet (INSERM US14)"
+cache_ttl_seconds: 604800
+rate_limit_per_second: 1
+record_id_kind: ORPHA

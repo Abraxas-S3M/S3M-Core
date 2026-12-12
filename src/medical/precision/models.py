@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from src.medical.disease_knowledge.models import RareDiseaseConsideration
 from src.medical.regulatory.basis import CdsBasis
 
 DRAFT_NOTICE = "DRAFT — clinician review required"
@@ -40,6 +41,7 @@ class DifferentialDxRow(BaseModel):
     dx_id: str
     probability: float
     contributions: List[str] = Field(default_factory=list)
+    source: Optional[str] = Field(default=None, max_length=64)
 
 
 class NextBestTestRow(BaseModel):
@@ -75,6 +77,7 @@ class PersonalizedDiagnosticProfile(BaseModel):
     narrative_draft: Optional[str] = None
     inference_used: bool = False
     basis: CdsBasis = Field(default_factory=CdsBasis)
+    rare_disease_considerations: List[RareDiseaseConsideration] = Field(default_factory=list)
 
 
 class DifferentialRequest(BaseModel):

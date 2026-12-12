@@ -271,6 +271,27 @@ modules:
     - engineering_lab
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/design_controls.yaml
+  disease_knowledge:
+    purpose: >
+      Local HPO/Mondo/Orphanet disease slices, phenotype similarity for rare-disease considerations,
+      and literature-backed likelihood-ratio drafting — all outputs require clinician review.
+    users:
+    - attending_clinician
+    - genetics_counselor
+    population: Synthetic ontology slices and curated fixtures only.
+    outputs:
+    - Rare-disease consideration lists with matched HPO phenotypes
+    - Draft likelihood-ratio tables with per-row citations
+    prohibited_actions:
+    - Automated diagnosis or treatment orders
+    - Using draft LR tables in clinical regulatory mode without approval
+    - Bypassing knowledge egress allowlists for ontology fetches
+    device_rationale: >
+      Grounds precision differential workflows in rare-disease knowledge without replacing clinician judgment.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/disease_knowledge.yaml
   disclosure_accounting:
     purpose: HIPAA 164.528 accounting of disclosures for synthetic patients — recipient, purpose, and data
       class ledger.

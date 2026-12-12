@@ -1,0 +1,14 @@
+source_id: monarch
+tier: phenotype_similarity_api
+enabled: false
+display_name: Monarch Initiative phenotype similarity API
+allowed_hosts:
+  - api.monarchinitiative.org
+base_url: https://api.monarchinitiative.org/
+licence: "Monarch Initiative API — US federal system; review monarchinitiative.org for current use notice"
+commercial_use: unknown
+attribution: "Monarch Initiative"
+licence_cleared: false
+cache_ttl_seconds: 86400
+rate_limit_per_second: 1
+record_id_kind: disease
