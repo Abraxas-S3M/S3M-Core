@@ -9,3 +9,7 @@ prohibited_actions:
 device_rationale: Tamper-evident security monitoring for healthcare deployments.
 jurisdictions: [engineering_lab]
 status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.
