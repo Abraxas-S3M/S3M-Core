@@ -115,7 +115,10 @@ def _semantic_digest(payload: Dict[str, Any]) -> str:
 
 
 def _payload_from_row(row: sqlite3.Row) -> Dict[str, Any]:
-    return json.loads(row["payload_json"] or "{}")
+    from src.medical.genomic.payload_encryption import maybe_decrypt_payload
+
+    raw = maybe_decrypt_payload(str(row["payload_json"] or "{}"))
+    return json.loads(raw or "{}")
 
 
 def _variant_from_storage(storage: Dict[str, Any]) -> ReportedVariantIdentity:
@@ -219,6 +222,14 @@ class GenomicEvidenceStore:
 
         revision_id = str(uuid.uuid4())
         recorded = _utc_iso()
+        from src.medical.genomic.payload_encryption import maybe_encrypt_payload, tenant_id_for_patient
+
+        tenant_id = tenant_id_for_patient(payload.patient_id)
+        payload_blob = maybe_encrypt_payload(
+            json.dumps(storage, ensure_ascii=True),
+            revision_id=revision_id,
+            tenant_id=tenant_id,
+        )
         self.conn.execute(
             """
             INSERT INTO genomic_lab_report_revision
@@ -237,7 +248,7 @@ class GenomicEvidenceStore:
                 predecessor_revision_id,
                 payload.learned_at,
                 recorded,
-                json.dumps(storage, ensure_ascii=True),
+                payload_blob,
                 match_digest,
                 "accepted",
                 digest,

@@ -1,0 +1,43 @@
+# MEDX field and envelope cryptography (MX-40). Synthetic dev defaults only.
+fips_required: false
+
+# Volume encryption with a FIPS-validated module is required in every deployment
+# profile (see docs/medical/security/CRYPTOGRAPHY.md and MX-42 profiles).
+
+default_tenant_id: synthetic-tenant-a
+
+tenant_key_mapping:
+  synthetic-tenant-a:
+    backend: fake_kms
+    key_id: alias/medx-synthetic-tenant-a-kek
+    kek_version: "1"
+  synthetic-tenant-gov:
+    backend: fake_kms
+    key_id: alias/medx-gov-tenant-kek
+    kek_version: "1"
+
+# Customer-managed backends (runtime credentials via environment — never commit secrets).
+kms_backends:
+  fake_kms:
+    kind: fake
+  aws_kms_example:
+    kind: aws
+    region: us-gov-west-1
+    endpoint_url: null
+  azure_kv_example:
+    kind: azure
+    vault_url: https://example.vault.azure.net/
+  vault_transit_example:
+    kind: vault_transit
+    mount: transit
+    address: https://127.0.0.1:8200
+  pkcs11_example:
+    kind: pkcs11
+    library_path: /usr/lib/libsofthsm2.so
+    slot_id: 0
+
+field_encryption:
+  genomic_lab_report_revision:
+  # Pilot: encrypt payload_json at rest when enabled for tenant.
+    enabled_for_tenants:
+      - synthetic-tenant-a
