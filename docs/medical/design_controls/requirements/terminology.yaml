@@ -1,0 +1,100 @@
+module: terminology
+status: draft
+requirements:
+- id: REQ-TERMINOLOGY-001
+  statement: Unified concept lookup and crosswalk across MeSH, ICD-11, ICD-10-CM,
+    LOINC, UMLS, HPO, and RxNorm with licence gates and offline packs.
+  source: intended_use
+  safety_class_link: SC-TERMINOLOGY
+  hazard_ids: []
+  verification:
+  - tests/medical/knowledge_live/test_terminology_contract_mx48.py::test_mesh_live_contract_smoke
+  - tests/medical/terminology/test_terminology_api_mx48.py::test_lookup_parameters_shape
+  - tests/medical/terminology/test_terminology_api_mx48.py::test_patient_denied
+  status: draft
+- id: REQ-TERMINOLOGY-002
+  statement: 'SHALL NOT: Placing orders or coverage decisions from terminology mappings
+    alone'
+  source: intended_use
+  safety_class_link: SC-TERMINOLOGY
+  hazard_ids: []
+  verification:
+  - tests/medical/knowledge_live/test_terminology_contract_mx48.py::test_mesh_live_contract_smoke
+  status: draft
+- id: REQ-TERMINOLOGY-003
+  statement: 'SHALL NOT: Bypassing knowledge egress allowlists for vocabulary HTTP'
+  source: intended_use
+  safety_class_link: SC-TERMINOLOGY
+  hazard_ids: []
+  verification:
+  - tests/medical/knowledge_live/test_terminology_contract_mx48.py::test_mesh_live_contract_smoke
+  status: draft
+- id: REQ-TERMINOLOGY-004
+  statement: 'SHALL NOT: Enabling UMLS/SNOMED without recorded licence clearance'
+  source: intended_use
+  safety_class_link: SC-TERMINOLOGY
+  hazard_ids: []
+  verification:
+  - tests/medical/knowledge_live/test_terminology_contract_mx48.py::test_mesh_live_contract_smoke
+  status: draft
+- id: REQ-TERMINOLOGY-005
+  statement: 'Output control: FHIR Parameters responses for $lookup, $translate, and
+    search (DRAFT)'
+  source: intended_use
+  safety_class_link: SC-TERMINOLOGY
+  hazard_ids: []
+  verification:
+  - tests/medical/knowledge_live/test_terminology_contract_mx48.py::test_mesh_live_contract_smoke
+  status: draft
+- id: REQ-TERMINOLOGY-006
+  statement: 'Output control: Staleness report when egress is disabled'
+  source: intended_use
+  safety_class_link: SC-TERMINOLOGY
+  hazard_ids: []
+  verification:
+  - tests/medical/knowledge_live/test_terminology_contract_mx48.py::test_mesh_live_contract_smoke
+  status: draft
+- id: REQ-TERMINOLOGY-007
+  statement: 'Device rationale recorded: Reference grounding layer for downstream
+    engines; humans approve clinical use.'
+  source: intended_use
+  safety_class_link: SC-TERMINOLOGY
+  hazard_ids: []
+  verification:
+  - tests/medical/knowledge_live/test_terminology_contract_mx48.py::test_mesh_live_contract_smoke
+  status: draft
+- id: REQ-TERMINOLOGY-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-TERMINOLOGY
+  hazard_ids: []
+  verification:
+  - tests/medical/knowledge_live/test_terminology_contract_mx48.py::test_mesh_live_contract_smoke
+  - tests/medical/terminology/test_terminology_api_mx48.py::test_lookup_parameters_shape
+  - tests/medical/terminology/test_terminology_api_mx48.py::test_patient_denied
+  - tests/medical/terminology/test_terminology_api_mx48.py::test_translate_parameters_shape
+  - tests/medical/terminology/test_terminology_service_mx48.py::test_offline_staleness_report
+  - tests/medical/terminology/test_terminology_service_mx48.py::test_search_and_lookup_per_system[http://id.nlm.nih.gov/mesh-diabetes-D003920-Diabetes]
+  - tests/medical/terminology/test_terminology_service_mx48.py::test_search_and_lookup_per_system[http://id.who.int/icd/entity-diabetes-45537004-diabetes]
+  - tests/medical/terminology/test_terminology_service_mx48.py::test_search_and_lookup_per_system[http://purl.obolibrary.org/obo/hp-polyuria-HP:0000103-Polyuria]
+  - tests/medical/terminology/test_terminology_service_mx48.py::test_search_and_lookup_per_system[http://www.nlm.nih.gov/research/umls/rxnorm-aspirin-12345-aspirin]
+  - tests/medical/terminology/test_terminology_service_mx48.py::test_translate_hpo_to_mesh
+  - tests/medical/terminology/test_terminology_service_mx48.py::test_translate_icd10cm_to_icd11
+  - tests/medical/terminology/test_terminology_service_mx48.py::test_umls_and_loinc_licence_gate
+  - tests/medical/test_site_terminology_mapping.py::test_ambiguous_rule_state
+  - tests/medical/test_site_terminology_mapping.py::test_approved_activation_reprocesses_scope
+  - tests/medical/test_site_terminology_mapping.py::test_conflicting_code_system_incompatible
+  - tests/medical/test_site_terminology_mapping.py::test_cross_site_comparability_changes_after_mapping_correction
+  - tests/medical/test_site_terminology_mapping.py::test_dry_run_reports_impacts
+  - tests/medical/test_site_terminology_mapping.py::test_incompatible_method
+  - tests/medical/test_site_terminology_mapping.py::test_incompatible_units
+  - tests/medical/test_site_terminology_mapping.py::test_late_mapping_update_reprocess
+  - tests/medical/test_site_terminology_mapping.py::test_missing_mapping_unmapped
+  - tests/medical/test_site_terminology_mapping.py::test_operator_view_distinguishes_source_correction_vs_rule_change
+  - tests/medical/test_site_terminology_mapping.py::test_registry_catalog_digest
+  - tests/medical/test_site_terminology_mapping.py::test_repeated_activation_idempotent_release
+  - tests/medical/test_site_terminology_mapping.py::test_rounding_boundary
+  - tests/medical/test_site_terminology_mapping.py::test_trend_changes_after_mapping_correction_and_exact_replay
+  - tests/medical/test_site_terminology_mapping.py::test_two_site_imaging_category_mapped
+  status: draft
