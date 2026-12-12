@@ -1,0 +1,43 @@
+name: MEDX Security Telemetry
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/security_events/**"
+      - "src/medical/incidents/**"
+      - "src/medical/disclosure_accounting/**"
+      - "src/medical/security_telemetry/**"
+      - "src/medical/access_lifecycle/consent_enforcement.py"
+      - "src/medical/model_gateway/gateway.py"
+      - "src/api/medical_security_telemetry_routes.py"
+      - "configs/medical/incident_regimes.yaml"
+      - "configs/medical/security_siem_export.yaml"
+      - "configs/medical/i18n/security_telemetry.*"
+      - "tests/medical/security_telemetry/**"
+      - "tests/medical/conftest.py"
+      - ".github/workflows/medx-security-telemetry.yml"
+  workflow_dispatch:
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  security-telemetry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-api.txt pytest ruff pyyaml httpx
+      - name: Security telemetry tests
+        run: pytest tests/medical/security_telemetry -q --tb=short -m "not slow and not browser"
+      - name: Ruff
+        run: |
+          ruff check src/medical/security_events src/medical/incidents src/medical/disclosure_accounting \
+            src/medical/security_telemetry tests/medical/security_telemetry src/api/medical_security_telemetry_routes.py \
+            src/medical/access_lifecycle/consent_enforcement.py src/medical/model_gateway/gateway.py

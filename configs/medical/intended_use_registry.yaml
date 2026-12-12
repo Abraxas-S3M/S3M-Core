@@ -231,6 +231,22 @@ modules:
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/deid.yaml
+  disclosure_accounting:
+    purpose: HIPAA 164.528 accounting of disclosures for synthetic patients — recipient, purpose, and data
+      class ledger.
+    users:
+    - privacy_officer
+    - compliance_operator
+    population: Synthetic fixtures only; no live PHI in exported reports.
+    outputs:
+    - Patient disclosure reports covering six years (DRAFT — clinician review required)
+    prohibited_actions:
+    - Autonomous breach notification or patient outreach
+    device_rationale: Compliance control for disclosure transparency; human counsel reviews production timers.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/disclosure_accounting.yaml
   e2e:
     purpose: Synthetic MEDX e2e capabilities for hospital rehearsal; all algorithm output remains draft
       pending clinician review.
@@ -477,6 +493,22 @@ modules:
     - engineering_lab
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
+  incidents:
+    purpose: Security incident workflow with regulator reporting clocks (counsel-confirmed timers) on synthetic
+      events.
+    users:
+    - security_officer
+    - compliance_operator
+    population: Synthetic security events only.
+    outputs:
+    - Incident record with reporting clocks and tasks (DRAFT — clinician review required)
+    prohibited_actions:
+    - Automated regulatory filing without human approval
+    device_rationale: Mission assurance control for breach and cyber-incident coordination.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/incidents.yaml
   inference_providers:
     purpose: Synthetic MEDX inference providers capabilities for hospital rehearsal; all algorithm output
       remains draft pending clinician review.
@@ -965,6 +997,36 @@ modules:
     - engineering_lab
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/scheduling.yaml
+  security_events:
+    purpose: OCSF-aligned hash-chained security event ledger and SIEM export (PHI-free payloads).
+    users:
+    - security_officer
+    - platform_engineer
+    population: Synthetic security telemetry only.
+    outputs:
+    - CEF, syslog, and HTTPS OCSF JSON exports with sequence and chain hash
+    prohibited_actions:
+    - Embedding raw patient identifiers in exported events
+    device_rationale: RMF and HIPAA security monitoring control for operator and customer SIEM teams.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/security_events.yaml
+  security_telemetry:
+    purpose: HTTP surface for security telemetry, incidents, and disclosure accounting (MX-43).
+    users:
+    - security_officer
+    - compliance_operator
+    population: Synthetic fixtures only.
+    outputs:
+    - Operator APIs for events, incidents, and disclosures (DRAFT — clinician review required)
+    prohibited_actions:
+    - Production breach determination without human review
+    device_rationale: Exposes compliance modules for integration testing and sovereign deployments.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/security_telemetry.yaml
   silent_pilot:
     purpose: Synthetic MEDX silent pilot capabilities for hospital rehearsal; all algorithm output remains
       draft pending clinician review.

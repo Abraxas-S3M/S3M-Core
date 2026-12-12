@@ -1,0 +1,11 @@
+module: security_events
+purpose: Hash-chained OCSF security events and SIEM sinks.
+users: [security_officer, platform_engineer]
+population: Synthetic fixtures only.
+outputs:
+  - PHI-free CEF, syslog, and HTTPS JSON exports
+prohibited_actions:
+  - Raw patient identifiers in SIEM payloads
+device_rationale: Tamper-evident security monitoring for healthcare deployments.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

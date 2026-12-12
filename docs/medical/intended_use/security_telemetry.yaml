@@ -1,0 +1,15 @@
+module: security_telemetry
+purpose: Export hash-chained security events to customer SIEMs, track incident reporting clocks, and HIPAA accounting of disclosures.
+users: [security_officer, compliance_operator]
+population: Synthetic fixtures only; no real PHI in exported telemetry.
+outputs:
+  - OCSF-aligned security events (syslog, CEF, HTTPS JSON)
+  - Incident workflow with configurable regulator clocks (DRAFT — clinician review required)
+  - HIPAA 164.528 disclosure accounting reports (DRAFT — clinician review required)
+prohibited_actions:
+  - Automated breach determination
+  - Patient notification without human approval
+  - Sending PHI to external SIEM endpoints
+device_rationale: Supports RMF, HIPAA, FedRAMP, and sovereign healthcare security reviews with PHI-free logging.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

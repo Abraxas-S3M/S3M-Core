@@ -92,6 +92,15 @@ class MedxModelGateway:
             decision="blocked",
             reason=reason,
         )
+        from src.medical.security_events.integration import on_model_gateway_blocked
+
+        on_model_gateway_blocked(
+            tenant_id=request.tenant_id,
+            reason=reason,
+            request_id=request.request_id,
+            provider_id=provider_id,
+            model_id=model_id,
+        )
         return GatewayResponse(request_id=request.request_id, status="blocked", block_reason=reason)
 
     def invoke(self, request: GatewayRequest) -> GatewayResponse:
