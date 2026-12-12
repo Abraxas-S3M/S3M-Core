@@ -122,9 +122,9 @@ def enrich_sbom_file(
     cache = load_license_cache(cache_path)
     fetcher = None if offline_only else fetch_pypi_licenses
     enriched = enrich_document_licenses(doc, cache=cache, fetcher=fetcher)
-    from src.medical.supply_chain.sbom import cyclonedx_document_from_components
-    import json
     from pathlib import Path
+
+    from src.medical.supply_chain.sbom import cyclonedx_document_from_components
 
     Path(output_path).write_text(
         json.dumps(cyclonedx_document_from_components(enriched.components), indent=2),

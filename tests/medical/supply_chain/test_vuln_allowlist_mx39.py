@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from datetime import date
 
-import pytest
-
 from src.medical.supply_chain.vuln_allowlist import (
     VulnAllowlist,
     VulnException,
