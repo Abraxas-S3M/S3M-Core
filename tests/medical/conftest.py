@@ -96,8 +96,8 @@ def _wants_recorded_knowledge_fixture(node_path: str) -> bool:
     rel = node_path.replace("\\", "/")
     return (
         "/tests/medical/grounding/" in rel
-        or "test_precision_grounding_mx51" in rel
-        or "test_integrative_grounding_mx51" in rel
+        or "/tests/medical/precision/" in rel
+        or "/tests/medical/integrative/" in rel
     )
 
 
