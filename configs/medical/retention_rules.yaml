@@ -1,0 +1,63 @@
+# MEDX retention rules — durations marked confirm_with_counsel require legal review before production.
+version: 1
+synthetic_label: SYNTHETIC_MEDX_RETENTION_RULES
+
+rules:
+  clinical_record_min:
+    description: Clinical and patient-facing operational records (synthetic pilots).
+    min_retention_days: 2190  # six years — confirm_with_counsel
+    confirm_with_counsel: true
+    purge_strategy: restrict_then_delete
+    data_classes:
+      - phi
+      - pii
+
+  audit_compliance_min:
+    description: Hash-chained audit, consent grants, and compliance documentation.
+    min_retention_days: 2190
+    confirm_with_counsel: true
+    purge_strategy: delete_after_hold_clear
+    data_classes:
+      - operational
+
+  genomic_clinical:
+    description: Pharmacogenomic and precision medicine artifacts tied to care.
+    min_retention_days: 2190
+    confirm_with_counsel: true
+    purge_strategy: restrict_then_delete
+    data_classes:
+      - genomic
+      - phi
+
+  research_dataset:
+    description: Cohort and synthetic research exports with separate consent posture.
+    min_retention_days: 1825  # five years — confirm_with_counsel
+    confirm_with_counsel: true
+    purge_strategy: restrict_then_delete
+    data_classes:
+      - research
+
+  cache_ttl:
+    description: Ephemeral knowledge and staging caches.
+    ttl_days: 30
+    confirm_with_counsel: false
+    purge_strategy: ttl_expire
+    data_classes:
+      - operational
+
+  sud_part2_overlay:
+    description: 42 CFR Part 2 substance-use categories follow stricter redisclosure controls.
+    min_retention_days: 2190
+    confirm_with_counsel: true
+    purge_strategy: restrict_then_delete
+    data_classes:
+      - sud_part2
+    legal_basis: 42_cfr_part_2
+
+  never_persist_open_food_facts:
+    description: Open Food Facts API results must never be written to MEDX stores.
+    store_policy: never
+    confirm_with_counsel: false
+    purge_strategy: reject_write
+    data_classes:
+      - operational

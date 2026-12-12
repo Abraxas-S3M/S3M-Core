@@ -1,0 +1,6 @@
+# Interim restore SLOs for MEDX lifecycle drills — merge into MX-42 deployment_profiles when available.
+version: 1
+synthetic_label: SYNTHETIC_MEDX_RESTORE_TARGETS
+rpo_target_seconds: 3600
+rto_target_seconds: 120
+notes: confirm_with_counsel — align with tenant BAA and jurisdictional backup law before production.

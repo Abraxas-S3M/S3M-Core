@@ -1,0 +1,263 @@
+version: 1
+synthetic_label: SYNTHETIC_MEDX_DATA_INVENTORY
+stores:
+- id: care_episode_referral
+  module: src.medical.care_episode.referral.service
+  path_pattern: data/medical/medx_care_episode_referral.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: care_plans
+  module: src.medical.care_plans
+  path_pattern: data/medical/care_plans/store.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: case
+  module: src.medical.case
+  path_pattern: data/medical/case/store.db
+  data_classes:
+  - phi
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: cohort
+  module: src.medical.cohort
+  path_pattern: data/medical/cohort/store.db
+  data_classes:
+  - research
+  - phi
+  tenant_column: tenant_id
+  retention_rule_id: research_dataset
+- id: ddil_sync
+  module: src.medical.ddil_sync
+  path_pattern: data/medical/ddil_sync/store.db
+  data_classes:
+  - phi
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: fhir
+  module: src.medical.fhir
+  path_pattern: data/medical/medx_fhir_intake.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: fhir_terminology
+  module: src.medical.fhir.terminology
+  path_pattern: data/medical/pilot/medx_fhir_intake.db
+  data_classes:
+  - operational
+  tenant_column: null
+  retention_rule_id: clinical_record_min
+- id: follow_up_export
+  module: src.medical.follow_up_export.service
+  path_pattern: data/medical/follow_up_summary_export.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: integrative
+  module: src.medical.integrative
+  path_pattern: data/medical/integrative/store.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: knowledge_cache
+  module: src.medical.knowledge.cache
+  path_pattern: data/medical/knowledge/cache.db
+  data_classes:
+  - operational
+  tenant_column: null
+  retention_rule_id: cache_ttl
+- id: literature
+  module: src.medical.literature
+  path_pattern: data/medical/literature/store.db
+  data_classes:
+  - operational
+  - research
+  tenant_column: tenant_id
+  retention_rule_id: cache_ttl
+- id: med_rec
+  module: src.medical.med_rec
+  path_pattern: data/medical/med_rec/store.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: military
+  module: src.medical.military
+  path_pattern: data/medical/military/store.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: open_food_facts
+  module: src.medical.knowledge.cache
+  path_pattern: data/medical/knowledge/open_food_facts_*
+  data_classes:
+  - operational
+  tenant_column: null
+  retention_rule_id: never_persist_open_food_facts
+  notes: Open Food Facts lookups must not be stored at rest.
+- id: patient_inputs
+  module: src.medical.patient_inputs
+  path_pattern: data/medical/patient_inputs/store.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: patient_profile
+  module: src.medical.pet.store
+  path_pattern: data/medx_patient_profile.db
+  data_classes:
+  - phi
+  - pii
+  - genomic
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+  env_override: S3M_MEDX_PROFILE_DB
+- id: payer
+  module: src.medical.payer
+  path_pattern: data/medical/payer/store.db
+  data_classes:
+  - pii
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: persistence
+  module: src.medical.persistence
+  path_pattern: data/medx_workflow.db
+  data_classes:
+  - phi
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: pet
+  module: src.medical.pet
+  path_pattern: data/medx_patient_profile.db
+  data_classes:
+  - operational
+  tenant_column: null
+  retention_rule_id: clinical_record_min
+- id: pgx
+  module: src.medical.pgx
+  path_pattern: data/medical/pgx/store.db
+  data_classes:
+  - genomic
+  - phi
+  tenant_column: tenant_id
+  retention_rule_id: genomic_clinical
+- id: platform_audit
+  module: src.medical.platform_hooks
+  path_pattern: data/medical/platform/audit_chain.db
+  data_classes:
+  - operational
+  tenant_column: null
+  retention_rule_id: audit_compliance_min
+- id: platform_consent
+  module: src.medical.platform_hooks
+  path_pattern: data/medical/platform/consent.db
+  data_classes:
+  - pii
+  - sud_part2
+  tenant_column: null
+  retention_rule_id: audit_compliance_min
+- id: precision
+  module: src.medical.precision
+  path_pattern: data/medical/precision/store.db
+  data_classes:
+  - genomic
+  - phi
+  tenant_column: tenant_id
+  retention_rule_id: genomic_clinical
+- id: reminders
+  module: src.medical.reminders
+  path_pattern: data/medical/reminders/store.db
+  data_classes:
+  - pii
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: reports
+  module: src.medical.reports
+  path_pattern: data/medical/reports/store.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: research_lab
+  module: src.medical.research_lab
+  path_pattern: data/medical/research_lab/store.db
+  data_classes:
+  - research
+  - genomic
+  tenant_column: tenant_id
+  retention_rule_id: research_dataset
+- id: rpm
+  module: src.medical.rpm
+  path_pattern: data/medical/rpm/rpm_store.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: scheduling
+  module: src.medical.scheduling
+  path_pattern: data/medical/scheduling/scheduling_store.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: site_policy_release
+  module: src.medical.site_policy.service
+  path_pattern: data/medical/site_policy_release.db
+  data_classes:
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: audit_compliance_min
+- id: smart_interop
+  module: src.medical.smart_interop
+  path_pattern: data/medical/smart_interop/store.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: telehealth
+  module: src.medical.telehealth
+  path_pattern: data/medical/telehealth/medx_telehealth.db
+  data_classes:
+  - phi
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: workflow
+  module: src.medical.workflow
+  path_pattern: data/medical/workflow/store.db
+  data_classes:
+  - phi
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: workflow_change_brief
+  module: src.medical.workflow.change_brief_service
+  path_pattern: data/medical/medx_change_brief.db
+  data_classes:
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
