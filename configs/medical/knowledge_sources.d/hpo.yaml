@@ -1,0 +1,15 @@
+# HPO ontology and phenotype annotations (MX-52) — merged by disease_knowledge loader until MX-47 auto-wires registry.
+source_id: hpo
+tier: reference_ontology
+enabled: true
+display_name: Human Phenotype Ontology (HPO)
+allowed_hosts:
+  - hpo.jax.org
+  - purl.obolibrary.org
+base_url: https://hpo.jax.org/
+licence: "Human Phenotype Ontology — Creative Commons Attribution 4.0 International (CC BY 4.0); see https://hpo.jax.org/"
+commercial_use: allowed
+attribution: "Human Phenotype Ontology Consortium"
+cache_ttl_seconds: 604800
+rate_limit_per_second: 2
+record_id_kind: HP

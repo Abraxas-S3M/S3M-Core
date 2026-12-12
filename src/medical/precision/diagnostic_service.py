@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import List, Mapping, Optional
+from typing import List, Mapping, Optional, Sequence
 from uuid import uuid4
 
 from src.medical.flags import medx_inference_enabled
@@ -164,6 +164,9 @@ class PersonalizedDiagnosticService:
         findings: Mapping[str, Optional[bool]],
         finding_provenance: Mapping[str, List[SourceFactRef]],
         request_narrative: bool = False,
+        patient_hpo_ids: Optional[Sequence[str]] = None,
+        symptom_texts: Optional[Sequence[str]] = None,
+        include_rare_disease_candidates: bool = False,
     ) -> PersonalizedDiagnosticProfile:
         if not principal.allows_patient(patient_id) and principal.patient_grants:
             raise PermissionError("patient_grant_required")
@@ -174,6 +177,28 @@ class PersonalizedDiagnosticService:
             raise ValueError(str(exc)) from exc
 
         candidates = table_to_candidates(table)
+        rare_rows = []
+        rare_sources: dict[str, str] = {}
+        if include_rare_disease_candidates and (patient_hpo_ids or symptom_texts):
+            from src.medical.disease_knowledge.hpo_mapping import map_findings_to_hpo
+            from src.medical.disease_knowledge.rare_candidates import (
+                append_r4_candidates,
+                rare_disease_considerations,
+            )
+            from src.medical.disease_knowledge.service import get_disease_knowledge_service
+
+            dk_svc = get_disease_knowledge_service()
+            store = dk_svc._ensure_store()
+            hpo_ids = map_findings_to_hpo(
+                explicit_hpo_ids=list(patient_hpo_ids or []),
+                symptom_texts=list(symptom_texts or []),
+                store=store,
+            )
+            rare_rows = rare_disease_considerations(store, hpo_ids)
+            candidates = append_r4_candidates(candidates, rare_rows)
+            for row in rare_rows:
+                rare_sources[f"rare:{row.disease_id}"] = row.source
+
         other_mass = table_other_mass(table)
         tests = table_available_tests(table)
         if not tests:
@@ -181,7 +206,12 @@ class PersonalizedDiagnosticService:
 
         dx_results = differential(candidates, findings, other_mass=other_mass)
         dx_rows = [
-            DifferentialDxRow(dx_id=r.dx_id, probability=r.probability, contributions=list(r.contributions))
+            DifferentialDxRow(
+                dx_id=r.dx_id,
+                probability=r.probability,
+                contributions=list(r.contributions),
+                source=rare_sources.get(r.dx_id),
+            )
             for r in dx_results
         ]
         nbt = next_best_test(candidates, findings, tests)
@@ -218,6 +248,7 @@ class PersonalizedDiagnosticService:
             finding_provenance=prov,
             narrative_draft=narrative,
             inference_used=inference_used,
+            rare_disease_considerations=rare_rows,
             basis=basis_for_differential(
                 table_id=table_id,
                 table_version=numeric.table_version,

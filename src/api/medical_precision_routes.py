@@ -63,6 +63,9 @@ class DifferentialBody(BaseModel):
     findings: Dict[str, Optional[bool]] = Field(default_factory=dict)
     finding_provenance: Dict[str, List[SourceFactRef]] = Field(default_factory=dict)
     request_narrative: bool = False
+    patient_hpo_ids: List[str] = Field(default_factory=list)
+    symptom_texts: List[str] = Field(default_factory=list)
+    include_rare_disease_candidates: bool = False
 
 
 # --- MX-20 signature and differential ---
@@ -100,6 +103,9 @@ async def post_personalized_differential(
             findings=body.findings,
             finding_provenance=body.finding_provenance,
             request_narrative=body.request_narrative,
+            patient_hpo_ids=body.patient_hpo_ids,
+            symptom_texts=body.symptom_texts,
+            include_rare_disease_candidates=body.include_rare_disease_candidates,
         )
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc

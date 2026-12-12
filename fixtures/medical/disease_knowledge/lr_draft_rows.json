@@ -1,0 +1,18 @@
+[
+  {
+    "dx_id": "pneumonia",
+    "finding": "fever",
+    "pretest": 0.12,
+    "sensitivity": 0.62,
+    "specificity": 0.55,
+    "citations": ["PMID:39999001"]
+  },
+  {
+    "dx_id": "pneumonia",
+    "finding": "crackles",
+    "pretest": 0.12,
+    "sensitivity": 0.48,
+    "specificity": 0.72,
+    "citations": ["PMID:39999002"]
+  }
+]

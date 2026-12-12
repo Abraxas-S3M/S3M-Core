@@ -135,6 +135,11 @@ _STORE_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "tenant_column": "tenant_id",
         "retention_rule_id": "genomic_clinical",
     },
+    "disease_knowledge": {
+        "data_classes": ["operational", "genomic"],
+        "tenant_column": None,
+        "retention_rule_id": "clinical_record_min",
+    },
     "reminders": {
         "data_classes": ["pii", "operational"],
         "tenant_column": "tenant_id",

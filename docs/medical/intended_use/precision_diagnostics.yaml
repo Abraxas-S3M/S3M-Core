@@ -13,6 +13,8 @@ outputs:
 - PersonalHealthSignature with per-section source fact refs
 - PersonalizedDiagnosticProfile with R4 probabilities, LR contributions, missing findings,
   next-best test
+- Optional rare-disease considerations (MX-52) with phenotype basis, appended as low-pretest
+  candidates when explicitly requested — never changes curated LR values
 - Optional MedGemma narrative that cannot alter numeric snapshot
 prohibited_actions:
 - Automated diagnosis or treatment orders
@@ -27,7 +29,8 @@ regulatory_class: non_device_cds
 audience: hcp
 patient_release_requires_clinician_approval: false
 review_note: Engineering classification for regulatory review — not a legal or regulatory
-  conclusion.
+  conclusion. MX-52 adds rare-disease phenotype ranking alongside R4; ICD-11 coding follows
+  MX-48 terminology service when merged.
 fda_cds_criteria:
   c1:
     met: true

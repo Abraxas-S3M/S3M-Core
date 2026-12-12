@@ -1,0 +1,10 @@
+[
+  {"disease_id": "MONDO:0007947", "hpo_id": "HP:0001166", "frequency": "Very frequent"},
+  {"disease_id": "MONDO:0007947", "hpo_id": "HP:0001642", "frequency": "Frequent"},
+  {"disease_id": "MONDO:0007947", "hpo_id": "HP:0000508", "frequency": "Occasional"},
+  {"disease_id": "MONDO:0018903", "hpo_id": "HP:0001382", "frequency": "Very frequent"},
+  {"disease_id": "MONDO:0018903", "hpo_id": "HP:0000508", "frequency": "Occasional"},
+  {"disease_id": "MONDO:0008670", "hpo_id": "HP:0000494", "frequency": "Very frequent"},
+  {"disease_id": "MONDO:0008670", "hpo_id": "HP:0001643", "frequency": "Frequent"},
+  {"disease_id": "MONDO:0008670", "hpo_id": "HP:0001382", "frequency": "Frequent"}
+]

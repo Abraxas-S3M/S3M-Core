@@ -1,0 +1,29 @@
+[
+  {
+    "disease_id": "MONDO:0007947",
+    "orpha_id": "ORPHA:324",
+    "label": "Marfan syndrome (synthetic slice)",
+    "pretest_rare": 2e-5,
+    "icd11": "LD27.1",
+    "icd10": "Q87.4",
+    "genes": ["FBN1"]
+  },
+  {
+    "disease_id": "MONDO:0018903",
+    "orpha_id": "ORPHA:558",
+    "label": "Ehlers-Danlos syndrome hypermobility type (synthetic slice)",
+    "pretest_rare": 1e-4,
+    "icd11": "LD27.0",
+    "icd10": "Q79.6",
+    "genes": ["TNXB"]
+  },
+  {
+    "disease_id": "MONDO:0008670",
+    "orpha_id": "ORPHA:773",
+    "label": "Williams syndrome (synthetic slice)",
+    "pretest_rare": 5e-5,
+    "icd11": "LD27.3",
+    "icd10": "Q93.82",
+    "genes": ["ELN"]
+  }
+]

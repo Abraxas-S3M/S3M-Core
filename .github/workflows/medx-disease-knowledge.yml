@@ -1,0 +1,54 @@
+name: MEDX Disease Knowledge (MX-52)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/disease_knowledge/**"
+      - "src/api/medical_disease_knowledge_routes.py"
+      - "src/medical/precision/diagnostic_service.py"
+      - "src/medical/precision/dx_lr_loader.py"
+      - "src/medical/precision/models.py"
+      - "configs/medical/knowledge_sources.d/**"
+      - "configs/medical/dx_lr_tables/**"
+      - "fixtures/medical/disease_knowledge/**"
+      - "fixtures/medical/knowledge/hpo/**"
+      - "fixtures/medical/knowledge/mondo/**"
+      - "fixtures/medical/knowledge/orphanet/**"
+      - "tests/medical/disease_knowledge/**"
+      - "tests/medical/knowledge_live/test_hpo_contract_mx52.py"
+      - ".github/workflows/medx-disease-knowledge.yml"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  disease-knowledge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-api.txt pytest ruff httpx pyyaml
+      - name: Ruff
+        run: |
+          ruff check \
+            src/medical/disease_knowledge \
+            tests/medical/disease_knowledge \
+            tests/medical/knowledge_live/test_hpo_contract_mx52.py \
+            src/api/medical_disease_knowledge_routes.py
+      - name: Pytest
+        run: |
+          python -m pytest \
+            tests/medical/disease_knowledge \
+            tests/medical/knowledge_live/test_hpo_contract_mx52.py \
+            tests/medical/precision/test_diagnostic_confidence.py \
+            tests/medical/precision/test_precision_mx20_diagnostic.py \
+            -q
