@@ -1,10 +1,11 @@
-"""Grounding tests pull sibling MEDX fixtures via pytest_plugins."""
+"""Grounding tests — consent + recorded knowledge fixtures under network block."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator
 
 import pytest
+
 
 @pytest.fixture(autouse=True)
 def _grounding_consent_grant(tmp_path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
@@ -27,3 +28,6 @@ def _grounding_consent_grant(tmp_path, monkeypatch: pytest.MonkeyPatch) -> Itera
         purposes=["evidence_grounding"],
     )
     yield
+
+
+pytest_plugins = ["tests.medical._knowledge_fixture"]
