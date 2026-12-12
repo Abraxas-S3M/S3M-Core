@@ -17,6 +17,9 @@ on:
       - "src/medical/lifecycle/**"
       - "configs/medical/data_inventory.yaml"
 
+permissions:
+  contents: read
+
 jobs:
   lifecycle:
     runs-on: ubuntu-latest
