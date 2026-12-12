@@ -9,8 +9,8 @@ requirements:
   hazard_ids: []
   verification:
   - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
-  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_still_unavailable_on_live_port
-  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_still_stub
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_available_with_fixture_service
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_serves_clingen_with_fixtures
   status: draft
 - id: REQ-KNOWLEDGE-002
   statement: 'SHALL NOT: Placing orders or making coverage decisions from knowledge
@@ -71,10 +71,10 @@ requirements:
   hazard_ids: []
   verification:
   - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
-  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_still_unavailable_on_live_port
-  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_still_stub
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_available_with_fixture_service
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_serves_clingen_with_fixtures
   - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_live_get_port_when_configured
-  - tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_get_knowledge_refresh_port_returns_stub_without_mx05
+  - tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_get_knowledge_refresh_port_returns_genomics_port
   - tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_stub_knowledge_refresh_fails_closed
   - tests/medical/knowledge/test_cache.py::test_cache_appends_versions_without_overwrite
   - tests/medical/knowledge/test_cache.py::test_cache_ttl_expires_rows

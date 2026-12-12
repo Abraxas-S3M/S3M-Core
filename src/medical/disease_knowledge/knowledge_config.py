@@ -48,6 +48,10 @@ def load_source_fragments(fragment_dir: Path | None = None) -> Dict[str, Disease
         doc = yaml.safe_load(path.read_text(encoding="utf-8"))
         if not isinstance(doc, dict):
             continue
+        if isinstance(doc.get("source"), dict):
+            merged = dict(doc["source"])
+            merged.setdefault("source_id", doc.get("source_id"))
+            doc = {**doc, **merged}
         sid = str(doc.get("source_id") or path.stem)
         commercial = _parse_commercial(doc.get("commercial_use"))
         licence_cleared = bool(doc.get("licence_cleared", False))
