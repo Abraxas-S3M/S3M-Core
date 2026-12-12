@@ -28,6 +28,14 @@ outbound:
       - api.nal.usda.gov
       - api.fda.gov
       - api.clinpgx.org
+      - api.clinicalgenome.org
+      - gnomad.broadinstitute.org
+      - civicdb.org
+      - rest.ensembl.org
+      - cpicpgx.org
+      - api.platform.opentargets.org
+      - www.ebi.ac.uk
+      - www.pgscatalog.org
     host_regions:
       eutils.ncbi.nlm.nih.gov: US
       www.ncbi.nlm.nih.gov: US
@@ -40,6 +48,14 @@ outbound:
       api.nal.usda.gov: US
       api.fda.gov: US
       api.clinpgx.org: US
+      api.clinicalgenome.org: US
+      gnomad.broadinstitute.org: US
+      civicdb.org: US
+      rest.ensembl.org: US
+      cpicpgx.org: US
+      api.platform.opentargets.org: US
+      www.ebi.ac.uk: US
+      www.pgscatalog.org: US
   model_providers:
     allowed_hosts:
       - api.x.ai

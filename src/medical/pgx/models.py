@@ -57,8 +57,35 @@ class PgxRecommendation(BaseModel):
     citation: str
     licence_attribution: str = ""
     knowledge_source_version: str = ""
+    cpic_guideline_version: str = ""
+    cpic_recommendation_excerpt: str = ""
     draft_notice: str = Field(default=_DRAFT)
     basis: CdsBasis = Field(default_factory=CdsBasis)
+
+
+class PgxGuidelineSourceView(BaseModel):
+    """One pharmacogenomics guideline source (CPIC or ClinPGx) with version provenance."""
+
+    source_id: str
+    recommendation_text: str
+    strength: str
+    guideline_version: str
+    citation: str
+    knowledge_source_version: str = ""
+    licence_attribution: str = ""
+    draft_notice: str = Field(default=_DRAFT)
+
+
+class PgxDualGuidelineView(BaseModel):
+    """Side-by-side CPIC and ClinPGx lookups for reviewer comparison — never auto-prescribes."""
+
+    gene: str
+    phenotype: str
+    drug: str
+    agreement: bool
+    clinpgx: Optional[PgxGuidelineSourceView] = None
+    cpic: Optional[PgxGuidelineSourceView] = None
+    draft_notice: str = Field(default=_DRAFT)
 
 
 class PgxPatientProfile(BaseModel):

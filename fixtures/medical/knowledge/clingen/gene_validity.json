@@ -1,0 +1,10 @@
+{
+  "results": [
+    {
+      "gene_symbol": "PAH",
+      "classification": "Definitive",
+      "disease": "Phenylketonuria",
+      "version": "2026.01"
+    }
+  ]
+}

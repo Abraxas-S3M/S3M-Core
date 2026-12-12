@@ -22,6 +22,10 @@ from src.medical.knowledge.connectors_impl import (
 from src.medical.knowledge.egress import KnowledgeEgressClient
 from src.medical.knowledge.ratelimit import RateLimiterRegistry
 
+# Plugin connectors (MX-47) — legacy rows in connectors_impl remain authoritative when both exist.
+import src.medical.knowledge.connectors  # noqa: F401
+from src.medical.knowledge.plugins import connector_class_for
+
 
 def build_connectors(
     *,
@@ -63,4 +67,15 @@ def build_connectors(
             mapping[sid] = OpenFdaConnector(cfg=scfg, egress=client)
         elif sid == "clinpgx":
             mapping[sid] = ClinPgxConnector(cfg=scfg, egress=client)
+
+    for sid, scfg in cfg.sources.items():
+        if sid in mapping:
+            continue
+        plugin_cls = connector_class_for(sid)
+        if plugin_cls is None:
+            continue
+        if sid in ("clinvar",):
+            mapping[sid] = plugin_cls(cfg=scfg, platform=cfg, egress=client)
+        else:
+            mapping[sid] = plugin_cls(cfg=scfg, egress=client)
     return mapping

@@ -1,0 +1,14 @@
+source_id: civic
+source:
+  display_name: CIViC molecular clinical evidence
+  tier: T2
+  commercial_use: allowed
+  licence: "CC0 1.0 Universal (CIViC wiki)"
+  attribution: "CIViC — Creative Commons CC0"
+  allowed_hosts:
+    - civicdb.org
+  base_url: https://civicdb.org/api/graphql
+  default_genome_build: GRCh38
+  cache_ttl_seconds: 3600
+  rate_limit_per_second: 2
+  record_id_kind: CIViC evidence id

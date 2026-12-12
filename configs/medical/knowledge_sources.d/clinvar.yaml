@@ -1,0 +1,15 @@
+source_id: clinvar
+source:
+  display_name: ClinVar (NCBI E-utilities)
+  tier: T2
+  commercial_use: allowed
+  licence: "NCBI entrez terms of use (https://www.ncbi.nlm.nih.gov/home/about/policies/)"
+  attribution: "NCBI ClinVar"
+  allowed_hosts:
+    - eutils.ncbi.nlm.nih.gov
+  base_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/
+  default_genome_build: GRCh38
+  cache_ttl_seconds: 43200
+  rate_limit_per_second: 3
+  rate_limit_per_second_with_api_key: 10
+  record_id_kind: ClinVar accession

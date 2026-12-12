@@ -1,0 +1,11 @@
+{
+  "_embedded": {
+    "studies": [
+      {
+        "accessionId": "GCST000001",
+        "diseaseTrait": "Synthetic melanoma risk context",
+        "pubmedId": "38123456"
+      }
+    ]
+  }
+}

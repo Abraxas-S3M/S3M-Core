@@ -1,0 +1,15 @@
+source_id: pgs_catalog
+source:
+  display_name: PGS Catalog (EBI)
+  tier: T4
+  commercial_use: requires_licence
+  licence: "PGS Catalog terms (https://www.pgscatalog.org/about/)"
+  attribution: "PGS Catalog — polygenic score metadata; research context only"
+  licence_cleared: true
+  licence_cleared_ref: "MEDX synthetic engineering acknowledgement MX-49"
+  allowed_hosts:
+    - www.pgscatalog.org
+  base_url: https://www.pgscatalog.org/rest/
+  cache_ttl_seconds: 86400
+  rate_limit_per_second: 3
+  record_id_kind: PGS id

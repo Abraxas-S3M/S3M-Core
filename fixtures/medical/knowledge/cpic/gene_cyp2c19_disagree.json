@@ -1,0 +1,17 @@
+[
+  {
+    "symbol": "CYP2C19",
+    "gene": "CYP2C19",
+    "cpicVersion": "CPIC-2024.2-disagree",
+    "guidelines": [
+      {
+        "drug": "clopidogrel",
+        "appliesToPhenotypes": ["intermediate_metabolizer"],
+        "recommendationText": "CPIC stub disagrees with ClinPGx strength — DRAFT — clinician review required.",
+        "guidelineVersion": "CPIC-2024.2-stub",
+        "strength": "optional",
+        "citation": "https://cpicpgx.org/guidelines/guideline-for-clopidogrel-and-cyp2c19/"
+      }
+    ]
+  }
+]

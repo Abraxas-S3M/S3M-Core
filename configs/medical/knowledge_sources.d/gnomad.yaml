@@ -1,0 +1,16 @@
+source_id: gnomad
+source:
+  display_name: gnomAD (GraphQL)
+  tier: T4
+  commercial_use: requires_licence
+  licence: "gnomAD Terms of Use (https://gnomad.broadinstitute.org/terms)"
+  attribution: "gnomAD — contact the Broad Institute for commercial/data-access terms"
+  licence_cleared: true
+  licence_cleared_ref: "MEDX synthetic engineering acknowledgement MX-49"
+  allowed_hosts:
+    - gnomad.broadinstitute.org
+  base_url: https://gnomad.broadinstitute.org/api/
+  default_genome_build: GRCh38
+  cache_ttl_seconds: 86400
+  rate_limit_per_second: 2
+  record_id_kind: variant_id
