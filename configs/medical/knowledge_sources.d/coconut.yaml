@@ -1,0 +1,13 @@
+# Listed by the knowledge platform; built and loaded by src/medical/integrative/knowledge (MX-50).
+# Keep in sync with configs/medical/integrative_knowledge_sources.yaml.
+source_id: coconut
+managed_by: integrative
+display_name: COCONUT 2.0 natural products
+tier: T4
+licence: CC0 1.0
+commercial_use: allowed
+attribution: "COCONUT 2.0 \u2014 natural products database"
+allowed_hosts:
+- coconut.naturalproducts.net
+enabled: true
+licence_cleared: false

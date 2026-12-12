@@ -1,0 +1,12 @@
+# Listed by the knowledge platform; built and loaded by src/medical/integrative/knowledge (MX-50).
+# Keep in sync with configs/medical/integrative_knowledge_sources.yaml.
+source_id: nccih_herbs_at_a_glance
+managed_by: integrative
+display_name: NCCIH Herbs at a Glance
+tier: T2
+licence: Public domain (US Government)
+commercial_use: allowed
+attribution: National Center for Complementary and Integrative Health (NCCIH)
+allowed_hosts: []
+enabled: true
+licence_cleared: false

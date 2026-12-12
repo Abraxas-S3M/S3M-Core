@@ -1,0 +1,13 @@
+# Listed by the knowledge platform; built and loaded by src/medical/integrative/knowledge (MX-50).
+# Keep in sync with configs/medical/integrative_knowledge_sources.yaml.
+source_id: nih_ods_factsheets
+managed_by: integrative
+display_name: NIH Office of Dietary Supplements fact sheets API
+tier: T2
+licence: Public domain (US Government)
+commercial_use: allowed
+attribution: NIH Office of Dietary Supplements
+allowed_hosts:
+- ods.od.nih.gov
+enabled: true
+licence_cleared: false

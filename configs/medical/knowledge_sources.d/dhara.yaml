@@ -1,0 +1,12 @@
+# Listed by the knowledge platform; built and loaded by src/medical/integrative/knowledge (MX-50).
+# Keep in sync with configs/medical/integrative_knowledge_sources.yaml.
+source_id: dhara
+managed_by: integrative
+display_name: DHARA Ayurveda research index
+tier: T3
+licence: "Educational / non-commercial use \u2014 link-out only"
+commercial_use: non_commercial
+attribution: DHARA Ayurveda research index
+allowed_hosts: []
+enabled: true
+licence_cleared: false

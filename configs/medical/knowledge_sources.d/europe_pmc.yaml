@@ -1,0 +1,13 @@
+# Listed by the knowledge platform; built and loaded by src/medical/integrative/knowledge (MX-50).
+# Keep in sync with configs/medical/integrative_knowledge_sources.yaml.
+source_id: europe_pmc
+managed_by: integrative
+display_name: Europe PMC REST API
+tier: T3
+licence: "Europe PMC terms of use \u2014 article-level licences apply"
+commercial_use: unknown
+attribution: Europe PMC / PMC / PubMed
+allowed_hosts:
+- www.ebi.ac.uk
+enabled: true
+licence_cleared: false

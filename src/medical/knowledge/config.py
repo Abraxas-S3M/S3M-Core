@@ -107,9 +107,8 @@ def _source_enabled(raw: Mapping[str, Any]) -> bool:
     cleared = bool(raw.get("licence_cleared"))
     if commercial == "allowed":
         return True
-    if commercial in ("requires_licence", "non_commercial"):
-        return cleared
-    return True
+    # requires_licence, non_commercial and unknown all stay off until an operator clears them (MX-47 rule).
+    return cleared
 
 
 def _merge_yaml_fragments(main: Mapping[str, Any], fragments: list[Mapping[str, Any]]) -> dict[str, Any]:

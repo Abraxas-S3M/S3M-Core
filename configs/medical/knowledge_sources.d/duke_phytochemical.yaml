@@ -1,0 +1,12 @@
+# Listed by the knowledge platform; built and loaded by src/medical/integrative/knowledge (MX-50).
+# Keep in sync with configs/medical/integrative_knowledge_sources.yaml.
+source_id: duke_phytochemical
+managed_by: integrative
+display_name: Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA ARS)
+tier: T4
+licence: CC0 1.0 Universal (Public Domain Dedication)
+commercial_use: allowed
+attribution: U.S. Department of Agriculture, Agricultural Research Service
+allowed_hosts: []
+enabled: true
+licence_cleared: false
