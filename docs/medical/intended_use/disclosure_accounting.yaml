@@ -1,0 +1,11 @@
+module: disclosure_accounting
+purpose: HIPAA 164.528 accounting of disclosures ledger.
+users: [privacy_officer, compliance_operator]
+population: Synthetic patients only.
+outputs:
+  - Six-year disclosure reports (DRAFT — clinician review required)
+prohibited_actions:
+  - Autonomous patient notification
+device_rationale: Supports patient right to an accounting of disclosures.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

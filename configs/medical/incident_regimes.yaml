@@ -1,0 +1,64 @@
+# Synthetic incident reporting clocks — counsel must confirm production timers (MX-43).
+version: 1
+regimes:
+  hipaa_breach_notification:
+    display_name: HIPAA breach notification (45 CFR 164.404)
+    status: confirm_with_counsel
+    discovery_starts_clock: true
+    clocks:
+      - clock_id: hipaa_individual_notice
+        label: Notify affected individuals without unreasonable delay
+        max_hours_after_discovery: 1440  # 60 days
+        severity_classes: [high, critical]
+      - clock_id: hipaa_hhs_secretary
+        label: Notify HHS Secretary when required
+        max_hours_after_discovery: 1440
+        severity_classes: [high, critical]
+
+  gdpr_supervisory_authority:
+    display_name: GDPR personal data breach notification (Art. 33)
+    status: confirm_with_counsel
+    discovery_starts_clock: true
+    clocks:
+      - clock_id: gdpr_dpa_72h
+        label: Notify supervisory authority
+        max_hours_after_discovery: 72
+        severity_classes: [medium, high, critical]
+
+  dfars_252_204_7012:
+    display_name: DFARS 252.204-7012 cyber incident reporting
+    status: confirm_with_counsel
+    discovery_starts_clock: true
+    clocks:
+      - clock_id: dfars_72h
+        label: Report cyber incident to DoD
+        max_hours_after_discovery: 72
+        severity_classes: [high, critical]
+
+  fedramp_consolidated_2026:
+    display_name: FedRAMP Consolidated Incident Reporting (2026 draft posture)
+    status: confirm_with_counsel
+    discovery_starts_clock: true
+    clocks:
+      - clock_id: fedramp_initial_15m
+        label: Initial report for most severe classes
+        max_hours_after_discovery: 0.25
+        severity_classes: [critical]
+      - clock_id: fedramp_initial_1h
+        label: Initial report — elevated severity
+        max_hours_after_discovery: 1
+        severity_classes: [high]
+
+  saudi_nca_pdpl:
+    display_name: Saudi NCA / PDPL placeholders
+    status: confirm_with_counsel
+    discovery_starts_clock: true
+    clocks:
+      - clock_id: nca_placeholder
+        label: NCA incident notification (configure with counsel)
+        max_hours_after_discovery: 24
+        severity_classes: [medium, high, critical]
+      - clock_id: pdpl_placeholder
+        label: PDPL breach notification (configure with counsel)
+        max_hours_after_discovery: 72
+        severity_classes: [high, critical]

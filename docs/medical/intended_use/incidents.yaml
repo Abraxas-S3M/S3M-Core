@@ -1,0 +1,11 @@
+module: incidents
+purpose: Security incident workflow with regulator reporting clocks.
+users: [security_officer, compliance_operator]
+population: Synthetic events only.
+outputs:
+  - Incident packets with clocks and tasks (DRAFT — clinician review required)
+prohibited_actions:
+  - Automated regulator filing
+device_rationale: Coordinates counsel-confirmed reporting timers during incidents.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

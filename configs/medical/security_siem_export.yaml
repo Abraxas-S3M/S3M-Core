@@ -1,0 +1,45 @@
+# SIEM export profiles until MX-42 deployment_profiles supplies per-site wiring (MX-43).
+version: 1
+default_profile: synthetic_lab
+
+profiles:
+  synthetic_lab:
+    description: In-memory / fake SIEM for engineering and pytest
+    sinks:
+      - type: fake
+        enabled: true
+
+  syslog_tls_prod:
+    description: RFC 5424 structured syslog over TLS (operator-supplied endpoint)
+    sinks:
+      - type: syslog_tls
+        enabled: false
+        host: siem.example.invalid
+        port: 6514
+        facility: 16
+        app_name: medx-security
+
+  splunk_hec:
+    description: Splunk HTTP Event Collector (OCSF JSON envelope)
+    sinks:
+      - type: https_ocsf
+        enabled: false
+        vendor: splunk_hec
+        url: https://splunk.example.invalid:8088/services/collector/event
+        index: medx_security
+
+  elastic_ecs:
+    description: Elastic / ECS-compatible OCSF JSON
+    sinks:
+      - type: https_ocsf
+        enabled: false
+        vendor: elastic_ecs
+        url: https://elastic.example.invalid:9200/medx-security/_doc
+
+  microsoft_sentinel:
+    description: Microsoft Sentinel custom log API shape
+    sinks:
+      - type: https_ocsf
+        enabled: false
+        vendor: sentinel
+        url: https://sentinel.example.invalid/dataCollectionRules/dcr/streams/Custom-MEDXSecurity?api-version=2023-01-01

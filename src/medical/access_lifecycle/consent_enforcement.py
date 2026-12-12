@@ -25,6 +25,31 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _deny(
+    reason: str,
+    *,
+    actor_id: str,
+    patient_ref: str,
+    norm_cat: str,
+    norm_purpose: str,
+) -> ConsentDecision:
+    from src.medical.security_events.integration import on_consent_denied
+
+    on_consent_denied(
+        actor_id=actor_id,
+        patient_ref=patient_ref,
+        reason=reason,
+        category=norm_cat,
+        purpose=norm_purpose,
+    )
+    return ConsentDecision(
+        ConsentOutcome.DENY,
+        reason,
+        normalized_category=norm_cat,
+        normalized_purpose=norm_purpose,
+    )
+
+
 def decide(
     principal: MedxWorkflowPrincipal,
     patient_ref: str,
@@ -43,20 +68,22 @@ def decide(
     actor = (principal.actor_id or "").strip()
 
     if not patient or not actor:
-        return ConsentDecision(
-            ConsentOutcome.DENY,
+        return _deny(
             "missing_patient_or_principal",
-            normalized_category=norm_cat,
-            normalized_purpose=norm_purpose,
+            actor_id=actor,
+            patient_ref=patient,
+            norm_cat=norm_cat,
+            norm_purpose=norm_purpose,
         )
 
     grants = store.list_active_grants_for_accessor(patient_ref=patient, accessor_actor_id=actor)
     if not grants:
-        return ConsentDecision(
-            ConsentOutcome.DENY,
+        return _deny(
             "no_consent_grant",
-            normalized_category=norm_cat,
-            normalized_purpose=norm_purpose,
+            actor_id=actor,
+            patient_ref=patient,
+            norm_cat=norm_cat,
+            norm_purpose=norm_purpose,
         )
 
     # 42 CFR Part 2 — SUD categories require explicit patient grant including sud_part2.
@@ -68,11 +95,12 @@ def decide(
             for g in grants
         )
         if not sud_ok:
-            return ConsentDecision(
-                ConsentOutcome.DENY,
+            return _deny(
                 "sud_part2_consent_required",
-                normalized_category=norm_cat,
-                normalized_purpose=norm_purpose,
+                actor_id=actor,
+                patient_ref=patient,
+                norm_cat=norm_cat,
+                norm_purpose=norm_purpose,
             )
 
     matched_id: Optional[str] = None
@@ -88,17 +116,19 @@ def decide(
 
     if matched_id is None:
         if norm_purpose == ConsentPurpose.RESEARCH.value:
-            return ConsentDecision(
-                ConsentOutcome.DENY,
+            return _deny(
                 "research_purpose_not_covered",
-                normalized_category=norm_cat,
-                normalized_purpose=norm_purpose,
+                actor_id=actor,
+                patient_ref=patient,
+                norm_cat=norm_cat,
+                norm_purpose=norm_purpose,
             )
-        return ConsentDecision(
-            ConsentOutcome.DENY,
+        return _deny(
             "category_or_purpose_not_granted",
-            normalized_category=norm_cat,
-            normalized_purpose=norm_purpose,
+            actor_id=actor,
+            patient_ref=patient,
+            norm_cat=norm_cat,
+            norm_purpose=norm_purpose,
         )
 
     if record_access_log:
