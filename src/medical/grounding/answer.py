@@ -11,7 +11,6 @@ from src.medical.grounding.config import GroundingConfig, load_grounding_config
 from src.medical.grounding.models import DRAFT_NOTICE, EvidencePack, GroundedAnswerResult, GroundedClaim
 from src.medical.grounding.refs import citation_refs_for_pack
 from src.medical.literature.citations import filter_sentences_by_citations
-from src.medical.model_gateway.models import DataClassification, GatewayMessage, GatewayRequest
 from src.medical.regulatory.basis import basis_for_grounded_answer
 
 
