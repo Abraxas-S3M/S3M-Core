@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 from src.medical.disease_knowledge.models import RareDiseaseConsideration
+from src.medical.grounding.models import GroundedAnswerResult
 from src.medical.regulatory.basis import CdsBasis
 
 DRAFT_NOTICE = "DRAFT — clinician review required"
@@ -158,6 +159,7 @@ class RouteExplanationResponse(BaseModel):
     inputs_hash: str
     draft_notice: str = DRAFT_NOTICE
     basis: CdsBasis = Field(default_factory=CdsBasis)
+    grounded_answer: GroundedAnswerResult | None = None
 
 
 class OutcomeUpdateRequest(BaseModel):

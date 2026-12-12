@@ -1,0 +1,46 @@
+module: grounding
+status: draft
+requirements:
+- id: REQ-GROUNDING-001
+  statement: Shared evidence retrieval and citation-bound answers for MEDX engines with
+    abstention when packs are weak.
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/grounding/test_grounding_retriever_mx51.py::test_retriever_returns_ranked_pack
+  - tests/medical/grounding/test_grounding_answer_mx51.py::test_extractive_emits_cited_claims
+  - tests/medical/grounding/test_grounding_answer_mx51.py::test_abstain_on_empty_pack
+  status: draft
+- id: REQ-GROUNDING-002
+  statement: 'SHALL NOT: Autonomous clinical decisions from AI text without in-set citations'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/grounding/test_grounding_answer_mx51.py::test_filter_removes_uncited_claim
+  status: draft
+- id: REQ-GROUNDING-003
+  statement: 'Output control: GroundedAnswerResult with basis and draft notice for clinicians'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/grounding/test_grounding_api_mx51.py::test_grounding_ask_returns_pack_and_answer
+  - tests/medical/precision/test_precision_grounding_mx51.py::test_precision_explanation_includes_grounded_answer
+  - tests/medical/integrative/test_integrative_grounding_mx51.py::test_integrative_evaluate_attaches_grounded_answer
+  status: draft
+- id: REQ-GROUNDING-008
+  statement: IEC 62304 software unit verification shall include automated tests for this module.
+  source: regulation
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/grounding/test_grounding_retriever_mx51.py::test_retriever_returns_ranked_pack
+  - tests/medical/grounding/test_grounding_retriever_mx51.py::test_pubmed_fixture_ref_shape
+  - tests/medical/grounding/test_grounding_answer_mx51.py::test_filter_removes_uncited_claim
+  - tests/medical/grounding/test_grounding_answer_mx51.py::test_abstain_on_empty_pack
+  - tests/medical/grounding/test_grounding_answer_mx51.py::test_extractive_emits_cited_claims
+  - tests/medical/grounding/test_grounding_api_mx51.py::test_grounding_ask_returns_pack_and_answer
+  - tests/medical/grounding/test_grounding_eval_mx51.py::test_grounding_eval_harness_passes
+  status: draft

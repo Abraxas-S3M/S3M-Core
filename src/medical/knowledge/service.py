@@ -117,3 +117,8 @@ def get_knowledge_service() -> KnowledgeService:
     if _SERVICE is None:
         _SERVICE = KnowledgeService()
     return _SERVICE
+
+
+def reset_knowledge_service_for_tests() -> None:
+    global _SERVICE
+    _SERVICE = None

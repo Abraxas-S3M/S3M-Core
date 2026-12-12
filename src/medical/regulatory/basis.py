@@ -106,6 +106,26 @@ def basis_for_literature_query(
     )
 
 
+def basis_for_grounded_answer(
+    *,
+    question: str,
+    evidence_refs: Sequence[str],
+    extraction_method: str,
+    claims: Sequence[object],
+) -> CdsBasis:
+    claim_count = len(claims)
+    return basis_minimal(
+        inputs_used=[f"question_chars={len(question.strip())}"],
+        sources=list(dict.fromkeys(evidence_refs)),
+        logic_version=f"medx.grounding.{extraction_method}",
+        limitations=[
+            "Grounded claims are drafts; verify against source records before clinical action.",
+            decision_support_label(),
+        ],
+        uncertainty=f"{claim_count} citation-checked claim(s); abstains when evidence pack is empty or weak.",
+    )
+
+
 def basis_for_integrative_assessment(*, intervention_id: str, evidence_grade: str, sources: Sequence[str]) -> CdsBasis:
     return basis_minimal(
         inputs_used=[f"intervention_id={intervention_id}"],

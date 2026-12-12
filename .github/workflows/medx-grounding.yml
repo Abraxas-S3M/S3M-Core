@@ -1,0 +1,42 @@
+name: MEDX Grounding (MX-51)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/grounding/**"
+      - "src/api/medical_grounding_routes.py"
+      - "src/medical/precision/treatment_route_service.py"
+      - "src/medical/integrative/service.py"
+      - "evals/medx_grounding/**"
+      - "configs/medical/medx_grounding*.yaml"
+      - "tests/medical/grounding/**"
+      - "scripts/medical/run_medx_grounding_eval.py"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  grounding:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-api.txt
+          pip install pytest ruff httpx
+      - name: Ruff
+        run: ruff check src/medical/grounding tests/medical/grounding src/api/medical_grounding_routes.py
+      - name: Pytest grounding
+        run: |
+          python -m pytest tests/medical/grounding -q
+          python -m pytest tests/medical/precision/test_precision_grounding_mx51.py tests/medical/integrative/test_integrative_grounding_mx51.py -q
+      - name: Grounding eval (fake provider)
+        run: python scripts/medical/run_medx_grounding_eval.py --report reports/medx_grounding_eval.json

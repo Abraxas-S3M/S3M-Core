@@ -1,0 +1,73 @@
+{
+  "pubmed": [
+    {
+      "record_id": "38123456",
+      "title": "Synthetic statin SLCO1B1 cohort abstract",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38123456/",
+      "retrieved_at": "2025-01-01T00:00:00+00:00",
+      "source_version": "2024",
+      "licence": "NCBI entrez terms of use",
+      "payload": {
+        "pmid": "38123456",
+        "title": "Synthetic statin SLCO1B1 cohort abstract",
+        "abstract": "Randomized controlled trial in participants with SLCO1B1 decreased function.",
+        "publication_types": ["Randomized Controlled Trial"]
+      }
+    }
+  ],
+  "clinicaltrials_v2": [
+    {
+      "record_id": "NCT00000001",
+      "title": "Synthetic glycemic outcomes trial",
+      "url": "https://clinicaltrials.gov/study/NCT00000001",
+      "retrieved_at": "2025-01-01T00:00:00+00:00",
+      "source_version": "2024",
+      "licence": "ClinicalTrials.gov terms",
+      "payload": {
+        "nct_id": "NCT00000001",
+        "brief_summary": "Berberine adjunct glycemic control study."
+      }
+    }
+  ],
+  "dailymed": [
+    {
+      "record_id": "abcd-0001",
+      "title": "Synthetic atorvastatin SPL",
+      "url": "https://dailymed.nlm.nih.gov/",
+      "retrieved_at": "2025-01-01T00:00:00+00:00",
+      "source_version": "2024",
+      "licence": "Public domain (US government)",
+      "payload": {
+        "setid": "abcd-0001",
+        "indications_and_usage": "Hyperlipidemia adjunct therapy."
+      }
+    }
+  ],
+  "dsld": [
+    {
+      "record_id": "DSLD-9001",
+      "title": "Synthetic berberine supplement label",
+      "url": "https://dsld.od.nih.gov/",
+      "retrieved_at": "2025-01-01T00:00:00+00:00",
+      "source_version": "2024",
+      "licence": "Public domain (US government)",
+      "payload": {
+        "description": "Berberine botanical extract capsule."
+      }
+    }
+  ],
+  "clinpgx": [
+    {
+      "record_id": "CYP2C19",
+      "title": "ClinPGx CYP2C19 gene summary (fixture)",
+      "url": "https://api.clinpgx.org/",
+      "retrieved_at": "2025-01-01T00:00:00+00:00",
+      "source_version": "2024",
+      "licence": "CC BY-SA 4.0",
+      "payload": {
+        "gene": "CYP2C19",
+        "summary": "Pharmacogene with clopidogrel metabolism guidance."
+      }
+    }
+  ]
+}

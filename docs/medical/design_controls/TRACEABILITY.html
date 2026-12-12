@@ -278,6 +278,47 @@ DRAFT — clinical and quality review required.
   - verifies: `tests/medical/deid/test_text_deid.py::test_date_shift_is_stable_per_patient`
   - verifies: `tests/medical/deid/test_text_deid.py::test_english_note_removes_planted_identifiers`
 
+### deployment
+
+- **REQ-DEPLOYMENT-001** — Encode customer deployment posture (data residency, egress allowlists, hardened containers) without changing clinical decision authority.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest`
+  - verifies: `tests/medical/deployment/test_mx42_deployment_profiles.py::test_all_bundled_profiles_validate`
+  - verifies: `tests/medical/deployment/test_mx42_deployment_profiles.py::test_ksa_profile_rejects_us_model_provider`
+- **REQ-DEPLOYMENT-002** — SHALL NOT: Enabling inference solely by switching deployment profile
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest`
+- **REQ-DEPLOYMENT-003** — SHALL NOT: Cross-border egress without a recorded transfer_basis reference
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest`
+- **REQ-DEPLOYMENT-004** — Output control: Deployment profile validation report (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest`
+- **REQ-DEPLOYMENT-005** — Output control: Hash-chained residency egress audit events
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest`
+- **REQ-DEPLOYMENT-006** — Device rationale recorded: Infrastructure governance control; fails closed when profile or residency checks deny egress.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest`
+- **REQ-DEPLOYMENT-007** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/deployment/test_mx42_airgap_bundle.py::test_build_and_verify_airgap_manifest`
+  - verifies: `tests/medical/deployment/test_mx42_deployment_profiles.py::test_all_bundled_profiles_validate`
+  - verifies: `tests/medical/deployment/test_mx42_deployment_profiles.py::test_ksa_profile_rejects_us_model_provider`
+  - verifies: `tests/medical/deployment/test_mx42_deployment_profiles.py::test_synthetic_demo_allows_us_knowledge_host`
+  - verifies: `tests/medical/deployment/test_mx42_dockerfile_hardening.py::test_medx_dockerfile_non_root_and_no_remote_add`
+  - verifies: `tests/medical/deployment/test_mx42_helm_template.py::test_helm_template_renders_synthetic_demo`
+  - verifies: `tests/medical/deployment/test_mx42_residency_guard.py::test_cross_border_allowed_with_transfer_basis`
+  - verifies: `tests/medical/deployment/test_mx42_residency_guard.py::test_cross_border_blocked_without_basis`
+  - verifies: `tests/medical/deployment/test_mx42_residency_guard.py::test_knowledge_egress_enforces_airgap_profile`
+
 ### design_controls
 
 - **REQ-DESIGN_CONTROLS-001** — Generate and validate MEDX design-control evidence offline — IEC 62304 requirement traceability, ISO 14971 hazard register, SOUP listings, and safety classification maps for quality and regulatory review.
@@ -340,6 +381,29 @@ DRAFT — clinical and quality review required.
   - source: regulation
   - hazards: —
   - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### disease_knowledge
+
+- **REQ-DISEASE-KNOWLEDGE-001** — Local HPO/Mondo/Orphanet slices and rare-disease consideration ranking with licence-gated knowledge source fragments.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/disease_knowledge/test_store_build_mx52.py::test_build_store_from_fixture_slice`
+  - verifies: `tests/medical/disease_knowledge/test_similarity_mx52.py::test_marfan_ranks_first_on_arachnodactyly`
+  - verifies: `tests/medical/disease_knowledge/test_licence_gate_mx52.py::test_licence_fragments_have_text_and_monarch_disabled`
+- **REQ-DISEASE-KNOWLEDGE-002** — SHALL NOT: Automated diagnosis or treatment orders from draft LR tables
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/disease_knowledge/test_dx_lr_loader_clinical_mx52.py::test_loader_refuses_draft_in_clinical_mode`
+- **REQ-DISEASE-KNOWLEDGE-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/disease_knowledge/test_store_build_mx52.py::test_build_store_from_fixture_slice`
+  - verifies: `tests/medical/disease_knowledge/test_similarity_mx52.py::test_marfan_ranks_first_on_arachnodactyly`
+  - verifies: `tests/medical/disease_knowledge/test_licence_gate_mx52.py::test_licence_fragments_have_text_and_monarch_disabled`
+  - verifies: `tests/medical/disease_knowledge/test_dx_lr_draft_mx52.py::test_assemble_table_requires_citations_per_row`
+  - verifies: `tests/medical/disease_knowledge/test_dx_lr_loader_clinical_mx52.py::test_loader_refuses_draft_in_clinical_mode`
+  - verifies: `tests/medical/disease_knowledge/test_r4_append_mx52.py::test_rare_candidates_append_with_basis`
+  - verifies: `tests/medical/knowledge_live/test_hpo_contract_mx52.py::test_hpo_connector_provenance_fields`
 
 ### federated_research
 
@@ -404,6 +468,90 @@ DRAFT — clinical and quality review required.
   - source: regulation
   - hazards: —
   - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### grounding
+
+- **REQ-GROUNDING-001** — Shared evidence retrieval and citation-bound answers for MEDX engines with abstention when packs are weak.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/grounding/test_grounding_retriever_mx51.py::test_retriever_returns_ranked_pack`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_extractive_emits_cited_claims`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_abstain_on_empty_pack`
+- **REQ-GROUNDING-002** — SHALL NOT: Autonomous clinical decisions from AI text without in-set citations
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_filter_removes_uncited_claim`
+- **REQ-GROUNDING-003** — Output control: GroundedAnswerResult with basis and draft notice for clinicians
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/grounding/test_grounding_api_mx51.py::test_grounding_ask_returns_pack_and_answer`
+  - verifies: `tests/medical/precision/test_precision_grounding_mx51.py::test_precision_explanation_includes_grounded_answer`
+  - verifies: `tests/medical/integrative/test_integrative_grounding_mx51.py::test_integrative_evaluate_attaches_grounded_answer`
+- **REQ-GROUNDING-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/grounding/test_grounding_retriever_mx51.py::test_retriever_returns_ranked_pack`
+  - verifies: `tests/medical/grounding/test_grounding_retriever_mx51.py::test_pubmed_fixture_ref_shape`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_filter_removes_uncited_claim`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_abstain_on_empty_pack`
+  - verifies: `tests/medical/grounding/test_grounding_answer_mx51.py::test_extractive_emits_cited_claims`
+  - verifies: `tests/medical/grounding/test_grounding_api_mx51.py::test_grounding_ask_returns_pack_and_answer`
+  - verifies: `tests/medical/grounding/test_grounding_eval_mx51.py::test_grounding_eval_harness_passes`
+
+### identity
+
+- **REQ-IDENTITY-001** — Enterprise SSO, CAC/PIV, MFA enforcement, break-glass, and access recertification for synthetic MEDX tenants.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry`
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_fixture_headers_allowed_on_demo_app`
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_fixture_headers_rejected_on_production_app`
+- **REQ-IDENTITY-002** — SHALL NOT: Accepting capability or patient grants from request bodies
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry`
+- **REQ-IDENTITY-003** — SHALL NOT: Honoring fixture authentication headers on the production API server
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry`
+- **REQ-IDENTITY-004** — Output control: Server-side session cookies (no tokens in browser storage)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry`
+- **REQ-IDENTITY-005** — Output control: Hash-chained break-glass and MFA denial audit events
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry`
+- **REQ-IDENTITY-006** — Output control: Access recertification and inactive-account reports (DRAFT — clinician review required)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry`
+- **REQ-IDENTITY-007** — Device rationale recorded: Identity and access control boundary for hospital and DHA deployments; fails closed on missing MFA or invalid certificates.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry`
+- **REQ-IDENTITY-008** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_break_glass_audit_and_expiry`
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_fixture_headers_allowed_on_demo_app`
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_fixture_headers_rejected_on_production_app`
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_mfa_denied_without_evidence`
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_oidc_login_maps_principal_and_sets_session`
+  - verifies: `tests/medical/identity/test_identity_mx41_smoke.py::test_x509_client_cert_mapping`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_access_revoked_for_wrong_patient_scope`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_confirm_binding_resolves_conflict`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_conflict_when_second_patient_claims_confirmed_source`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_correction_invalidates_prior_patient_chart_and_queues_reprocess`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_cross_site_same_mrn_isolated_bindings`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_dual_source_identities_one_patient`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_duplicate_delivery_idempotent_intake_resolve`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_insufficient_evidence_pending_restricted_queue`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_resolve_for_intake_pending_then_confirmed`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_retry_after_interrupted_reprocessing`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_reviewer_view_withholds_cross_patient_disclosure`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_simultaneous_confirm_one_wins`
+  - verifies: `tests/medical/test_patient_identity_binding.py::test_stale_expected_version_rejected`
 
 ### imaging_follow_up
 
@@ -578,8 +726,8 @@ DRAFT — clinical and quality review required.
   - source: intended_use
   - hazards: —
   - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
-  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_still_unavailable_on_live_port`
-  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_still_stub`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_available_with_fixture_service`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_serves_clingen_with_fixtures`
 - **REQ-KNOWLEDGE-002** — SHALL NOT: Placing orders or making coverage decisions from knowledge connector output
   - source: intended_use
   - hazards: —
@@ -608,10 +756,10 @@ DRAFT — clinical and quality review required.
   - source: regulation
   - hazards: —
   - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance`
-  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_still_unavailable_on_live_port`
-  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_still_stub`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_available_with_fixture_service`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_serves_clingen_with_fixtures`
   - verifies: `tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_live_get_port_when_configured`
-  - verifies: `tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_get_knowledge_refresh_port_returns_stub_without_mx05`
+  - verifies: `tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_get_knowledge_refresh_port_returns_genomics_port`
   - verifies: `tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_stub_knowledge_refresh_fails_closed`
   - verifies: `tests/medical/knowledge/test_cache.py::test_cache_appends_versions_without_overwrite`
   - verifies: `tests/medical/knowledge/test_cache.py::test_cache_ttl_expires_rows`
@@ -1615,6 +1763,57 @@ DRAFT — clinical and quality review required.
   - source: regulation
   - hazards: —
   - verifies: `tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema`
+
+### supply_chain
+
+- **REQ-SUPPLY_CHAIN-001** — Generate SBOM evidence, enforce open-source licence policy, and gate known vulnerabilities before MEDX merges.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes`
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_classify_allow_and_deny`
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_data_licence_not_runtime_gate`
+- **REQ-SUPPLY_CHAIN-002** — SHALL NOT: Bypassing licence deny rules for linked runtime dependencies
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes`
+- **REQ-SUPPLY_CHAIN-003** — SHALL NOT: Extending vulnerability allowlist without owner and expiry
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes`
+- **REQ-SUPPLY_CHAIN-004** — SHALL NOT: Storing secrets or PHI in SBOM or allowlist YAML
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes`
+- **REQ-SUPPLY_CHAIN-005** — Output control: CycloneDX JSON SBOM artifacts attached to CI runs (DRAFT)
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes`
+- **REQ-SUPPLY_CHAIN-006** — Output control: Licence deny/review findings for merge gates
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes`
+- **REQ-SUPPLY_CHAIN-007** — Output control: pip-audit reports with time-boxed allowlist exceptions
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes`
+- **REQ-SUPPLY_CHAIN-008** — Device rationale recorded: Cyber-device supply-chain traceability; humans approve exceptions and production releases.
+  - source: intended_use
+  - hazards: —
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes`
+- **REQ-SUPPLY_CHAIN-009** — IEC 62304 software unit verification shall include automated tests for this module.
+  - source: regulation
+  - hazards: —
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes`
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_classify_allow_and_deny`
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_data_licence_not_runtime_gate`
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_deny_fixture_fails`
+  - verifies: `tests/medical/supply_chain/test_licence_policy_mx39.py::test_missing_licence_requires_review`
+  - verifies: `tests/medical/supply_chain/test_sbom_parser_mx39.py::test_load_fixture_components`
+  - verifies: `tests/medical/supply_chain/test_sbom_parser_mx39.py::test_round_trip_builder`
+  - verifies: `tests/medical/supply_chain/test_vuln_allowlist_mx39.py::test_active_exception_filters_audit_ids`
+  - verifies: `tests/medical/supply_chain/test_vuln_allowlist_mx39.py::test_empty_allowlist_valid`
+  - verifies: `tests/medical/supply_chain/test_vuln_allowlist_mx39.py::test_expired_entry_fails_validation`
+  - verifies: `tests/medical/supply_chain/test_vuln_allowlist_mx39.py::test_expired_exception_blocks_filter_even_without_match`
 
 ### telehealth
 

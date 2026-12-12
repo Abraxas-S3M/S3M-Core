@@ -49,6 +49,10 @@ def load_source_fragments(fragment_dir: Path | None = None) -> Dict[str, Disease
         if not isinstance(doc, dict):
             continue
         sid = str(doc.get("source_id") or path.stem)
+        nested = doc.get("source")
+        if isinstance(nested, dict):
+            # Genomics connector fragments (MX-49) nest fields under `source:`.
+            doc = {**nested, "source_id": sid}
         commercial = _parse_commercial(doc.get("commercial_use"))
         licence_cleared = bool(doc.get("licence_cleared", False))
         enabled = bool(doc.get("enabled", True))

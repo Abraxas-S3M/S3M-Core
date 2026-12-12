@@ -6,6 +6,7 @@ on:
       - "src/medical/regulatory/**"
       - "configs/medical/regulatory_boundary.yaml"
       - "docs/medical/intended_use/**"
+      - ".github/workflows/medx-regulatory.yml"
       - "docs/medical/regulatory/**"
       - "scripts/medical/regulatory_boundary_report.py"
       - "tests/medical/regulatory/**"
@@ -28,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml pydantic fastapi httpx cryptography PyJWT
+          pip install pytest pyyaml pydantic fastapi httpx cryptography PyJWT jsonschema
       - name: Regulatory boundary tests
         env:
           PYTHONPATH: ${{ github.workspace }}

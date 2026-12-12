@@ -1,0 +1,32 @@
+module: grounding
+purpose: Shared evidence retrieval and citation-bound answers for MEDX engines.
+users:
+- clinician
+population: Synthetic questions and public knowledge connector fixtures only.
+outputs:
+- Ranked evidence packs with stable source_id:record_id refs
+- Citation-checked draft claims (DRAFT — clinician review required)
+prohibited_actions:
+- Autonomous clinical decisions from AI text
+- Claims without in-set evidence citations
+device_rationale: Clinician decision-support documentation with explicit abstention when evidence is weak.
+jurisdictions:
+- engineering_lab
+status: synthetic_engineering
+regulatory_class: non_device_cds
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.
+fda_cds_criteria:
+  c1:
+    met: true
+    evidence: tests/medical/regulatory/test_device_boundary.py::test_fda_cds_criteria_blocks_present
+  c2:
+    met: true
+    evidence: docs/medical/intended_use/_schema.yaml
+  c3:
+    met: true
+    evidence: docs/medical/intended_use/grounding.yaml
+  c4:
+    met: true
+    evidence: src/medical/regulatory/basis.py
