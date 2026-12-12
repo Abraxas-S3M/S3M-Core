@@ -1,0 +1,24 @@
+{
+  "search_by_normalized_query": {
+    "metformin 500 mg oral tablet": {
+      "rxcui": "860975",
+      "display_name": "Metformin 500 MG Oral Tablet",
+      "tty": "SCD"
+    },
+    "synthetic aspirin concept": {
+      "rxcui": "12345",
+      "display_name": "Synthetic aspirin concept",
+      "tty": "IN"
+    }
+  },
+  "rxcui_properties": {
+    "860975": {
+      "display_name": "Metformin 500 MG Oral Tablet",
+      "tty": "SCD"
+    },
+    "12345": {
+      "display_name": "Synthetic aspirin concept",
+      "tty": "IN"
+    }
+  }
+}

@@ -15,7 +15,7 @@ logger = logging.getLogger("s3m.medical.knowledge.module_backend")
 
 KnowledgeBackend = Literal["fixture", "live"]
 
-_MODULE_KEYS = frozenset({"patient_inputs", "literature", "genomics", "interactions"})
+_MODULE_KEYS = frozenset({"patient_inputs", "literature", "genomics", "interactions", "med_rec"})
 
 _BACKENDS_CACHE: dict[str, KnowledgeBackend] | None = None
 

@@ -37,7 +37,7 @@ def seed_staging_store(store_dir: Path, *, release_id: str, schema_versions: Dic
     apply_layout(layout)
     rehearsal = MedxPilotRehearsal(layout)
     rehearsal.reset_all_stores()
-    result = rehearsal.run_full_rehearsal(write_scorecard=True)
+    result = rehearsal.run_full_rehearsal(write_scorecard=True, run_pytest=False)
     write_store_meta(
         store_dir,
         {

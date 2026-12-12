@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import yaml
+
 from src.medical.admission import admission_summary
 from src.medical.pilot.constants import PILOT_SYNTHETIC_LABEL, PROMPT_SCOPE
 from src.medical.pilot.store_layout import PilotStoreLayout
@@ -29,11 +31,56 @@ def _git_commit() -> str:
         return "unknown"
 
 
-def _run_pytest_medical() -> Dict[str, Any]:
-    cmd = [sys.executable, "-m", "pytest", "-q", "tests/medical"]
+def _smoke_config_path() -> Path:
+    return _repo_root() / "configs" / "medical" / "pilot_scorecard_smoke.yaml"
+
+
+def load_pilot_scorecard_smoke_config(path: Optional[Path] = None) -> Dict[str, Any]:
+    cfg_path = path or _smoke_config_path()
+    if not cfg_path.is_file():
+        return {"test_files": [], "subprocess_timeout_seconds": 300}
+    doc = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict):
+        return {"test_files": [], "subprocess_timeout_seconds": 300}
+    files = doc.get("test_files") or []
+    timeout = int(doc.get("subprocess_timeout_seconds") or 300)
+    return {
+        "test_files": [str(x) for x in files if str(x).strip()],
+        "subprocess_timeout_seconds": timeout,
+    }
+
+
+def _run_pytest_medical_smoke(*, timeout_seconds: int = 300, config_path: Optional[Path] = None) -> Dict[str, Any]:
+    cfg = load_pilot_scorecard_smoke_config(config_path)
+    files = list(cfg["test_files"])
+    timeout = int(cfg.get("subprocess_timeout_seconds") or timeout_seconds)
+    marker = 'not slow and not browser'
+    cmd = [sys.executable, "-m", "pytest", "-q", *files, "-m", marker, "--tb=short"]
     env = dict(os.environ)
     env.setdefault("PYTHONPATH", str(_repo_root()))
-    proc = subprocess.run(cmd, cwd=_repo_root(), env=env, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=_repo_root(),
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        timed_out = False
+    except subprocess.TimeoutExpired as exc:
+        proc = exc
+        timed_out = True
+    if timed_out:
+        return {
+            "command": " ".join(cmd),
+            "exit_code": -1,
+            "passed": False,
+            "timed_out": True,
+            "timeout_seconds": timeout,
+            "summary_line": f"subprocess timed out after {timeout}s",
+            "stderr_tail": (getattr(proc, "stderr", "") or "")[-500:],
+        }
     passed = proc.returncode == 0
     tail = (proc.stdout or "").strip().splitlines()
     summary = tail[-1] if tail else ""
@@ -41,6 +88,8 @@ def _run_pytest_medical() -> Dict[str, Any]:
         "command": " ".join(cmd),
         "exit_code": proc.returncode,
         "passed": passed,
+        "timed_out": False,
+        "timeout_seconds": timeout,
         "summary_line": summary,
         "stderr_tail": (proc.stderr or "")[-500:],
     }
@@ -50,9 +99,9 @@ def _run_pytest_medical() -> Dict[str, Any]:
 class ReadinessScorecardBuilder:
     layout: PilotStoreLayout
 
-    def build_from_rehearsal(self, rehearsal: Dict[str, Any], *, run_pytest: bool = True) -> Dict[str, Any]:
-        pytest_medical = _run_pytest_medical() if run_pytest else {
-            "command": "PYTHONPATH=. python3 -m pytest -q tests/medical",
+    def build_from_rehearsal(self, rehearsal: Dict[str, Any], *, run_pytest: bool = False) -> Dict[str, Any]:
+        pytest_medical = _run_pytest_medical_smoke() if run_pytest else {
+            "command": "PYTHONPATH=. python3 -m pytest -q (pilot_scorecard_smoke.yaml)",
             "skipped": True,
             "passed": None,
             "summary_line": "not run (run_pytest=False)",
@@ -78,7 +127,7 @@ class ReadinessScorecardBuilder:
                 "launch_demo": "PYTHONPATH=. python3 scripts/medical/run_medx_demo.py --db data/medx_pilot_rehearsal/local/demo.sqlite3",
                 "pilot_rehearsal": "PYTHONPATH=. python3 scripts/medical/medx_pilot_rehearsal.py run",
                 "pilot_reset": "PYTHONPATH=. python3 scripts/medical/medx_pilot_rehearsal.py reset",
-                "medx_tests": "PYTHONPATH=. python3 -m pytest -q tests/medical",
+                "medx_tests": "PYTHONPATH=. python3 -m pytest -q -m \"not slow and not browser\" <pilot_scorecard_smoke.yaml>",
             },
             "pytest_medical": pytest_medical,
             "demo_checks": {

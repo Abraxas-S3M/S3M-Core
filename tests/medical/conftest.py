@@ -3,10 +3,72 @@
 from __future__ import annotations
 
 import logging
+import socket
+from typing import Any, Callable
 
 import pytest
 
 from src.medical.task_router.execution import get_model_execution_gate
+
+_original_socket_connect: Callable[..., None] = socket.socket.connect  # type: ignore[assignment]
+_original_create_connection: Callable[..., socket.socket] = socket.create_connection
+
+
+def _host_from_connect_args(address: Any) -> str | None:
+    if isinstance(address, tuple) and address:
+        return str(address[0])
+    if isinstance(address, str):
+        return address
+    return None
+
+
+def _network_permitted_host(host: str | None) -> bool:
+    if host is None:
+        return True
+    h = host.strip().lower()
+    if not h:
+        return True
+    if h in {"127.0.0.0", "::1", "localhost"}:
+        return True
+    if h.startswith("127."):
+        return True
+    if h.startswith("::ffff:127."):
+        return True
+    return False
+
+
+def _blocked_socket_connect(self: socket.socket, address: Any) -> None:
+    host = _host_from_connect_args(address)
+    if _network_permitted_host(host):
+        return _original_socket_connect(self, address)
+    label = host or repr(address)
+    raise OSError(f"MEDX tests block outbound network (attempted connect to {label!r})")
+
+
+def _blocked_create_connection(address: Any, *args: Any, **kwargs: Any) -> socket.socket:
+    host = _host_from_connect_args(address)
+    if not _network_permitted_host(host):
+        label = host or repr(address)
+        raise OSError(f"MEDX tests block outbound network (attempted create_connection to {label!r})")
+    return _original_create_connection(address, *args, **kwargs)
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers",
+        "allow_network: opt-in marker to permit outbound sockets (not used in MEDX suite)",
+    )
+
+
+@pytest.fixture(autouse=True)
+def _medx_block_outbound_network(request: pytest.FixtureRequest) -> None:
+    if request.node.get_closest_marker("allow_network") is not None:
+        return
+    socket.socket.connect = _blocked_socket_connect  # type: ignore[method-assign]
+    socket.create_connection = _blocked_create_connection  # type: ignore[assignment]
+    yield
+    socket.socket.connect = _original_socket_connect  # type: ignore[method-assign]
+    socket.create_connection = _original_create_connection  # type: ignore[assignment]
 
 
 @pytest.fixture(autouse=True)
