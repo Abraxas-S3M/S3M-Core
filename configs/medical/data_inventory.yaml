@@ -33,6 +33,14 @@ stores:
   - phi
   tenant_column: tenant_id
   retention_rule_id: research_dataset
+- id: disclosure_accounting
+  module: src.medical.disclosure_accounting
+  path_pattern: data/medical/disclosures/ledger.db
+  data_classes:
+  - phi
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: audit_compliance_min
 - id: ddil_sync
   module: src.medical.ddil_sync
   path_pattern: data/medical/ddil_sync/store.db
@@ -40,13 +48,6 @@ stores:
   - phi
   - operational
   tenant_column: tenant_id
-  retention_rule_id: clinical_record_min
-- id: disclosure_accounting
-  module: src.medical.disclosure_accounting
-  path_pattern: data/medical/disclosures
-  data_classes:
-  - operational
-  tenant_column: null
   retention_rule_id: clinical_record_min
 - id: fhir
   module: src.medical.fhir
@@ -71,6 +72,14 @@ stores:
   - pii
   tenant_column: tenant_id
   retention_rule_id: clinical_record_min
+- id: incidents
+  module: src.medical.incidents
+  path_pattern: data/medical/incidents/incidents.db
+  data_classes:
+  - operational
+  - pii
+  tenant_column: tenant_id
+  retention_rule_id: audit_compliance_min
 - id: integrative
   module: src.medical.integrative
   path_pattern: data/medical/integrative/store.db
@@ -87,13 +96,6 @@ stores:
   - operational
   tenant_column: tenant_id
   retention_rule_id: audit_compliance_min
-- id: incidents
-  module: src.medical.incidents
-  path_pattern: data/medical/incidents
-  data_classes:
-  - operational
-  tenant_column: null
-  retention_rule_id: clinical_record_min
 - id: knowledge_cache
   module: src.medical.knowledge.cache
   path_pattern: data/medical/knowledge/cache.db
@@ -247,11 +249,11 @@ stores:
   retention_rule_id: clinical_record_min
 - id: security_events
   module: src.medical.security_events
-  path_pattern: data/medical/security_events
+  path_pattern: data/medical/security_events/chain.db
   data_classes:
   - operational
-  tenant_column: null
-  retention_rule_id: clinical_record_min
+  tenant_column: tenant_id
+  retention_rule_id: audit_compliance_min
 - id: site_policy_release
   module: src.medical.site_policy.service
   path_pattern: data/medical/site_policy_release.db

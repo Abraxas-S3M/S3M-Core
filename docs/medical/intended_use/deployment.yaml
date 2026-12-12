@@ -13,3 +13,7 @@ prohibited_actions:
 device_rationale: Infrastructure governance control; fails closed when profile or residency checks deny egress.
 jurisdictions: [engineering_lab, sovereign_cloud_rehearsal, air_gapped_field]
 status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.
