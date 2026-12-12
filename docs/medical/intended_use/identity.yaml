@@ -1,0 +1,19 @@
+module: identity
+purpose: Enterprise SSO, CAC/PIV, MFA enforcement, break-glass, and access recertification for synthetic MEDX tenants.
+users:
+  - clinician
+  - privacy_officer
+  - identity_admin
+population: Synthetic IdP fixtures, test certificates, and SCIM provisioning records only.
+outputs:
+  - Server-side session cookies (no tokens in browser storage)
+  - Hash-chained break-glass and MFA denial audit events
+  - Access recertification and inactive-account reports (DRAFT — clinician review required)
+prohibited_actions:
+  - Accepting capability or patient grants from request bodies
+  - Honoring fixture authentication headers on the production API server
+device_rationale: Identity and access control boundary for hospital and DHA deployments; fails closed on missing MFA or invalid certificates.
+jurisdictions:
+  - engineering_lab
+  - synthetic_hospital_rehearsal
+status: synthetic_engineering

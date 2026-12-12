@@ -1,0 +1,32 @@
+name: MEDX identity (MX-41)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/identity/**"
+      - "src/api/medical_enterprise_identity_routes.py"
+      - "configs/medical/identity.yaml"
+      - "tests/medical/identity/**"
+  push:
+    branches: [main]
+    paths:
+      - "src/medical/identity/**"
+      - "src/api/medical_enterprise_identity_routes.py"
+      - "configs/medical/identity.yaml"
+      - "tests/medical/identity/**"
+
+jobs:
+  identity-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest httpx fastapi pyyaml PyJWT cryptography python-multipart jsonschema python-dateutil
+          python -m pip install -e .
+      - name: Pytest identity suite
+        run: python -m pytest tests/medical/identity/test_identity_mx41_smoke.py -q
