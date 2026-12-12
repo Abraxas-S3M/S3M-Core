@@ -1,0 +1,20 @@
+module: disease_knowledge
+status: draft
+requirements:
+- id: REQ-DISEASE-KNOWLEDGE-001
+  statement: Governed disease and phenotype knowledge retrieval with tiered sources and licence gates.
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/disease_knowledge/test_licence_gate_mx52.py::test_licence_fragments_have_text_and_monarch_disabled
+  - tests/medical/knowledge_live/test_hpo_contract_mx52.py::test_hpo_connector_provenance_fields
+  status: draft
+- id: REQ-DISEASE-KNOWLEDGE-002
+  statement: 'SHALL NOT: Enabling sources without licence metadata or commercial_use policy'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/disease_knowledge/test_licence_gate_mx52.py::test_licence_fragments_have_text_and_monarch_disabled
+  status: draft
