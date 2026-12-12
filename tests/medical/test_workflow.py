@@ -104,7 +104,7 @@ def test_fixture_headers_rejected_on_jwt_route(workflow_enabled: None) -> None:
         FIXTURE_TOKEN_HEADER: MEDX_FIXTURE_DEMO_TOKEN,
     }
     resp = client.post("/api/medx/workflow/patient360", json={"seed": 42}, headers=headers)
-    assert resp.status_code == 401
+    assert resp.status_code == 403
 
 
 def test_request_role_does_not_broaden_capabilities(workflow_enabled: None) -> None:

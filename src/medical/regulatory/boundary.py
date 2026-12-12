@@ -34,6 +34,7 @@ ROUTE_INTENDED_USE_ALIASES: Dict[str, str] = {
     "hospital_launch": "military",
     "i18n": "knowledge",
     "identity": "crypto",
+    "enterprise_identity": "identity",
     "pilot": "research_lab",
     "research": "federated_research",
     "silent_pilot": "research_lab",

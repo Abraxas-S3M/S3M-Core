@@ -1,0 +1,5 @@
+{
+  "break_glass.banner": "Break-glass access is audited and time-limited — DRAFT — clinician review required",
+  "logout.confirm": "Sign out of MEDX",
+  "mfa.required": "Multi-factor authentication is required for this role"
+}

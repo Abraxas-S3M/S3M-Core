@@ -1,0 +1,109 @@
+# MEDX enterprise identity — IdP group/claim mapping (synthetic fixtures only in-repo).
+# Grants are always derived here or from server session; never from request bodies.
+
+session:
+  cookie_name: medx_session
+  idle_timeout_minutes: 15
+  absolute_timeout_hours: 12
+  secure_cookie: true
+  same_site: lax
+
+# Clinician and admin surfaces require MFA evidence (amr/acr) unless auth is x509 CAC/PIV.
+mfa_required_capabilities:
+  - medx:review
+  - medx:assignment
+  - medx:import
+  - medx:genomic_review
+  - medx:operational_metrics
+  - medx:policy_admin
+
+mfa_accepted_amr:
+  - mfa
+  - otp
+  - hwk
+  - swk
+  - pwd  # paired with another factor in acr policies; synthetic tests use mfa only
+
+mfa_min_acr_values:
+  - "http://schemas.microsoft.com/claims/authnclassreferences/mfa"
+  - "urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport"
+
+oidc:
+  enabled: false
+  issuer: ""
+  client_id: ""
+  client_secret_env: S3M_MEDX_OIDC_CLIENT_SECRET  # pragma: allowlist secret
+  redirect_path: /api/medical/identity/oidc/callback
+  scopes:
+    - openid
+    - profile
+    - email
+    - groups
+
+saml:
+  enabled: false
+  sp_entity_id: ""
+  acs_path: /api/medical/identity/saml/acs
+
+x509:
+  enabled: false
+  client_cert_header: X-SSL-Client-Cert
+  trusted_proxy_cidrs:
+    - 127.0.0.1/32
+    - ::1/128
+  ca_bundle_path: configs/medical/identity/synthetic_ca.pem
+  edipi_oid: "2.16.840.1.101.3.6.9.1"
+  upn_san: true
+
+break_glass:
+  default_duration_minutes: 60
+  privacy_officer_recipient: privacy-officer-synthetic
+
+scim:
+  enabled: false
+  bearer_token_env: S3M_MEDX_SCIM_BEARER_TOKEN  # pragma: allowlist secret
+
+inactive_account_days: 90
+
+# Map IdP groups or claim values to server-derived MEDX grants.
+role_mappings:
+  - id: synthetic-clinicians
+    match_groups:
+      - Medx-Clinicians
+      - medx-clinicians
+    tenant_id: synthetic-tenant-a
+    actor_id_from_claim: sub
+    capabilities:
+      - medx:read
+      - medx:review
+      - medx:assignment
+      - medx:import
+    patient_grants:
+      - synthetic-*
+    source_grants:
+      - medplum
+      - synthea
+  - id: synthetic-auditors
+    match_groups:
+      - Medx-Auditors
+    tenant_id: synthetic-tenant-a
+    actor_id_from_claim: sub
+    capabilities:
+      - medx:read
+    patient_grants:
+      - "*"
+    source_grants:
+      - "*"
+  - id: synthetic-admins
+    match_groups:
+      - Medx-Admins
+    tenant_id: synthetic-tenant-a
+    actor_id_from_claim: sub
+    capabilities:
+      - medx:read
+      - medx:review
+      - medx:policy_admin
+    patient_grants:
+      - "*"
+    source_grants:
+      - "*"

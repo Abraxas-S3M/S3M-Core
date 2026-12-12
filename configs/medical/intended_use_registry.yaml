@@ -588,6 +588,26 @@ modules:
     - engineering_lab
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/integrative.yaml
+  identity:
+    purpose: Enterprise SSO (OIDC/SAML), CAC/PIV client certificates, MFA enforcement, break-glass access,
+      and access recertification for synthetic MEDX tenants.
+    users:
+    - clinician
+    - privacy_officer
+    - identity_admin
+    population: Synthetic IdP fixtures, test certificates, and SCIM records only; no live directory credentials in-repo.
+    outputs:
+    - HttpOnly session cookies and hash-chained identity audit events
+    - Break-glass and MFA denial records (DRAFT — clinician review required)
+    prohibited_actions:
+    - Accepting grants or capabilities from request bodies
+    - Honoring X-Medx-Fixture-* headers on the production API server
+    device_rationale: Identity boundary for hospital and DHA deployments; privileged roles fail closed without MFA or valid CAC/PIV.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/identity.yaml
   knowledge:
     purpose: Governed retrieval of public biomedical reference data with versioned caching and rate limits.
     users:
