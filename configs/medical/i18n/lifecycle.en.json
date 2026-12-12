@@ -1,0 +1,6 @@
+{
+  "lifecycle.health.banner": "Data lifecycle posture — synthetic inventory and retention drills only.",
+  "lifecycle.legal_hold.placed": "Legal hold recorded. Purge jobs skip held records.",
+  "lifecycle.erasure.restricted": "Processing restricted; clinical retention or hold applies.",
+  "lifecycle.export.part2_notice": "Federal Part 2 redisclosure rules apply to this export."
+}

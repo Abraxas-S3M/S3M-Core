@@ -626,6 +626,30 @@ modules:
     - engineering_lab
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/literature.yaml
+  lifecycle:
+    purpose: >
+      Data inventory, retention, legal hold, erasure workflow, encrypted backup drills,
+      tenant isolation checks, and FHIR export sensitivity labels for synthetic MEDX pilots.
+    users:
+    - policy_admin
+    - compliance_officer
+    - platform_engineer
+    population: Synthetic tenants and fixtures only; no live PHI in the public repository.
+    outputs:
+    - data_inventory.yaml coverage reports and retention dry-run certificates
+    - Legal hold and erasure disposition records on the hash-chained audit trail
+    - Encrypted backup manifests and restore-drill timing (DRAFT — clinician review required)
+    prohibited_actions:
+    - Autonomous deletion of clinical records without retention review and human approval
+    - Purging data under active legal hold
+    - Exporting labelled FHIR resources without consent engine permit
+    device_rationale: >
+      Compliance and data-governance controls for hospital rehearsal; retention durations
+      marked confirm_with_counsel must be signed by counsel before production use.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/lifecycle.yaml
   med_rec:
     purpose: Reconcile medications and supplements across EHR, pharmacy, and patient-reported sources
       (synthetic only).
