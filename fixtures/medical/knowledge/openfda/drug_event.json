@@ -1,0 +1,10 @@
+{
+  "results": [
+    {
+      "safetyreportid": "faers-synthetic-1",
+      "patient": {
+        "drug": [{"medicinalproduct": "Synthetic Drug"}]
+      }
+    }
+  ]
+}

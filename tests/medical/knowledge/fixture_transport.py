@@ -41,13 +41,14 @@ class FixtureKnowledgeTransport(httpx.BaseTransport):
                 return _load(_FIXTURE_ROOT / "clinvar" / "esummary.json")
             if "esearch" in path:
                 return _load(_FIXTURE_ROOT / "pubmed" / "esearch.json")
+            if "db=pmc" in str(request.url).lower():
+                return _load(_FIXTURE_ROOT / "pmc_oa" / "efetch.xml")
             return _load(_FIXTURE_ROOT / "pubmed" / "efetch.xml")
         if host == "www.ncbi.nlm.nih.gov":
             if "pubtator3" in path:
                 if "biocxml" in path:
                     return _load(_FIXTURE_ROOT / "pubtator3" / "bioc.xml")
                 return _load(_FIXTURE_ROOT / "pubtator3" / "entities.json")
-            return _load(_FIXTURE_ROOT / "pmc_oa" / "oa.json")
         if host == "clinicaltrials.gov":
             if "/studies/nct" in path:
                 return _load(_FIXTURE_ROOT / "clinicaltrials_v2" / "study.json")
@@ -71,6 +72,12 @@ class FixtureKnowledgeTransport(httpx.BaseTransport):
                 return _load(_FIXTURE_ROOT / "usda_fdc" / "food.json")
             return _load(_FIXTURE_ROOT / "usda_fdc" / "search.json")
         if host == "api.fda.gov":
+            if "drug/event" in path:
+                return _load(_FIXTURE_ROOT / "openfda" / "drug_event.json")
+            if "drug/enforcement" in path:
+                return _load(_FIXTURE_ROOT / "openfda" / "drug_enforcement.json")
+            if "food/enforcement" in path:
+                return _load(_FIXTURE_ROOT / "openfda" / "food_enforcement.json")
             return _load(_FIXTURE_ROOT / "openfda" / "labels.json")
         if host == "api.clinpgx.org":
             return _load(_FIXTURE_ROOT / "clinpgx" / "gene.json")

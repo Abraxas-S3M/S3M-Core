@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 from uuid import uuid4
 
+from src.medical.med_rec.recall_discrepancies import recall_discrepancies
 from src.medical.med_rec.constants import (
     SOURCE_EHR_REQUEST,
     SOURCE_EHR_STATEMENT,
@@ -101,6 +102,7 @@ def detect_discrepancies(
             )
         )
 
+    findings.extend(recall_discrepancies(merged_proposals=merged_proposals))
     return findings
 
 

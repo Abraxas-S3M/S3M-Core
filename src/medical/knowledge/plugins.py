@@ -1,12 +1,10 @@
-"""MX-47 plugin registry — register connectors without editing connectors_impl.py."""
+"""MX-47 plugin registry — register connectors without editing registry.py."""
 
 from __future__ import annotations
 
 from typing import Callable, Dict, Optional, Type
 
 from src.medical.knowledge.connector import KnowledgeConnector
-
-ConnectorFactory = Callable[..., KnowledgeConnector]
 
 _REGISTRY: Dict[str, Type[KnowledgeConnector]] = {}
 
@@ -29,6 +27,13 @@ def connector_class_for(source_id: str) -> Optional[Type[KnowledgeConnector]]:
     return _REGISTRY.get(source_id.strip().lower())
 
 
+def get_connector_class(source_id: str) -> Type[KnowledgeConnector]:
+    cls = connector_class_for(source_id)
+    if cls is None:
+        raise KeyError(f"no connector registered for source: {source_id}")
+    return cls
+
+
 def registered_connector_ids() -> frozenset[str]:
     return frozenset(_REGISTRY.keys())
 
@@ -36,3 +41,6 @@ def registered_connector_ids() -> frozenset[str]:
 def reset_connector_registry_for_tests() -> None:
     """Test isolation only — clears plugin registrations."""
     _REGISTRY.clear()
+
+
+clear_connector_registry_for_tests = reset_connector_registry_for_tests
