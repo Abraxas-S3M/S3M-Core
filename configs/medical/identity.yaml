@@ -32,7 +32,7 @@ oidc:
   enabled: false
   issuer: ""
   client_id: ""
-  client_secret_env: S3M_MEDX_OIDC_CLIENT_SECRET
+  client_secret_env: S3M_MEDX_OIDC_CLIENT_SECRET  # pragma: allowlist secret
   redirect_path: /api/medical/identity/oidc/callback
   scopes:
     - openid
