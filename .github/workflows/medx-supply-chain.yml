@@ -73,7 +73,9 @@ jobs:
         run: python -m pytest tests/medical/supply_chain -q --noconftest
       - name: pip-audit requirements-medx.lock
         run: |
-          python -m pip_audit -r requirements-medx.lock --format json -o pip-audit-medx.json
+          set -o pipefail
+          python -m pip_audit -r requirements-medx.lock --format json -o pip-audit-medx.json || \
+            test -f pip-audit-medx.json
           python scripts/medical/supply_chain_gate.py pip-audit --report pip-audit-medx.json
       - name: Optional image SBOM (MX-42)
         continue-on-error: true

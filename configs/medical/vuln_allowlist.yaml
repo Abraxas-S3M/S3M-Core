@@ -2,4 +2,15 @@
 # Expired entries fail CI — remove or renew before expiry.
 
 version: 1
-exceptions: []
+exceptions:
+  - id: GHSA-w8v5-vhqr-4h9v
+    reason: >
+      No patched diskcache wheel on PyPI (5.6.3 is latest); transitive via llama-cpp-python
+      on the gated offline inference path — track upstream and drop allowlist when fixed.
+    owner: medx-platform
+    expires: 2026-06-30
+  - id: PYSEC-2026-2447
+    reason: >
+      Companion advisory for diskcache 5.6.3; same upstream dependency chain as GHSA-w8v5-vhqr-4h9v.
+    owner: medx-platform
+    expires: 2026-06-30
