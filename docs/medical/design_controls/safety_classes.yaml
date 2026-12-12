@@ -49,6 +49,13 @@ classes:
   rationale: Synthetic engineering scaffold; offline fixtures only until human classification
     review.
   status: draft
+- id: SC-DEPLOYMENT
+  module: deployment
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
 - id: SC-DESIGN_CONTROLS
   module: design_controls
   iec_62304_class: A
@@ -76,6 +83,13 @@ classes:
   device_candidate: true
   rationale: May contribute to clinical decision-support drafts; fail-closed gates
     and human review required.
+  status: draft
+- id: SC-IDENTITY
+  module: identity
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
   status: draft
 - id: SC-IMAGING_FOLLOW_UP
   module: imaging_follow_up
@@ -268,6 +282,13 @@ classes:
   status: draft
 - id: SC-SMART_INTEROP
   module: smart_interop
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-SUPPLY_CHAIN
+  module: supply_chain
   iec_62304_class: A
   device_candidate: false
   rationale: Synthetic engineering scaffold; offline fixtures only until human classification

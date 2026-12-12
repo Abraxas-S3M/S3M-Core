@@ -11,10 +11,7 @@ jurisdictions: [engineering_lab]
 status: synthetic_engineering
 regulatory_class: administrative
 audience: operator
-<<<<<<< HEAD
 patient_release_requires_clinician_approval: true
 review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.
-=======
 patient_release_requires_clinician_approval: false
 review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.
->>>>>>> 2965645b (fix(medx): complete design-control coverage for new modules (MX-38))

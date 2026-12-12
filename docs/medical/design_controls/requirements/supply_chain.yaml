@@ -1,0 +1,90 @@
+module: supply_chain
+status: draft
+requirements:
+- id: REQ-SUPPLY_CHAIN-001
+  statement: Generate SBOM evidence, enforce open-source licence policy, and gate
+    known vulnerabilities before MEDX merges.
+  source: intended_use
+  safety_class_link: SC-SUPPLY_CHAIN
+  hazard_ids: []
+  verification:
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_classify_allow_and_deny
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_data_licence_not_runtime_gate
+  status: draft
+- id: REQ-SUPPLY_CHAIN-002
+  statement: 'SHALL NOT: Bypassing licence deny rules for linked runtime dependencies'
+  source: intended_use
+  safety_class_link: SC-SUPPLY_CHAIN
+  hazard_ids: []
+  verification:
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes
+  status: draft
+- id: REQ-SUPPLY_CHAIN-003
+  statement: 'SHALL NOT: Extending vulnerability allowlist without owner and expiry'
+  source: intended_use
+  safety_class_link: SC-SUPPLY_CHAIN
+  hazard_ids: []
+  verification:
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes
+  status: draft
+- id: REQ-SUPPLY_CHAIN-004
+  statement: 'SHALL NOT: Storing secrets or PHI in SBOM or allowlist YAML'
+  source: intended_use
+  safety_class_link: SC-SUPPLY_CHAIN
+  hazard_ids: []
+  verification:
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes
+  status: draft
+- id: REQ-SUPPLY_CHAIN-005
+  statement: 'Output control: CycloneDX JSON SBOM artifacts attached to CI runs (DRAFT)'
+  source: intended_use
+  safety_class_link: SC-SUPPLY_CHAIN
+  hazard_ids: []
+  verification:
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes
+  status: draft
+- id: REQ-SUPPLY_CHAIN-006
+  statement: 'Output control: Licence deny/review findings for merge gates'
+  source: intended_use
+  safety_class_link: SC-SUPPLY_CHAIN
+  hazard_ids: []
+  verification:
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes
+  status: draft
+- id: REQ-SUPPLY_CHAIN-007
+  statement: 'Output control: pip-audit reports with time-boxed allowlist exceptions'
+  source: intended_use
+  safety_class_link: SC-SUPPLY_CHAIN
+  hazard_ids: []
+  verification:
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes
+  status: draft
+- id: REQ-SUPPLY_CHAIN-008
+  statement: 'Device rationale recorded: Cyber-device supply-chain traceability; humans
+    approve exceptions and production releases.'
+  source: intended_use
+  safety_class_link: SC-SUPPLY_CHAIN
+  hazard_ids: []
+  verification:
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes
+  status: draft
+- id: REQ-SUPPLY_CHAIN-009
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-SUPPLY_CHAIN
+  hazard_ids: []
+  verification:
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_allow_fixture_passes
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_classify_allow_and_deny
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_data_licence_not_runtime_gate
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_deny_fixture_fails
+  - tests/medical/supply_chain/test_licence_policy_mx39.py::test_missing_licence_requires_review
+  - tests/medical/supply_chain/test_sbom_parser_mx39.py::test_load_fixture_components
+  - tests/medical/supply_chain/test_sbom_parser_mx39.py::test_round_trip_builder
+  - tests/medical/supply_chain/test_vuln_allowlist_mx39.py::test_active_exception_filters_audit_ids
+  - tests/medical/supply_chain/test_vuln_allowlist_mx39.py::test_empty_allowlist_valid
+  - tests/medical/supply_chain/test_vuln_allowlist_mx39.py::test_expired_entry_fails_validation
+  - tests/medical/supply_chain/test_vuln_allowlist_mx39.py::test_expired_exception_blocks_filter_even_without_match
+  status: draft
