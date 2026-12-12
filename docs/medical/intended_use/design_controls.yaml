@@ -1,0 +1,18 @@
+module: design_controls
+purpose: >
+  Generate and validate MEDX design-control evidence offline — IEC 62304 requirement
+  traceability, ISO 14971 hazard register, SOUP listings, and safety classification maps
+  for quality and regulatory review.
+users: [quality_engineer, regulatory_affairs, platform_engineer, security_reviewer]
+population: Synthetic MEDX artefacts only; public repository contains no PHI.
+outputs:
+  - Requirements registry drafts (status draft — human approval required)
+  - Hazard register and traceability reports (DRAFT)
+  - SOUP markdown derived from offline SBOM inputs
+prohibited_actions:
+  - Treating draft requirements or hazard scores as approved device labeling
+  - Skipping traceability gate failures in CI
+  - Claiming regulatory clearance based solely on generated reports
+device_rationale: Quality-system scaffolding; does not execute clinical inference or place orders.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

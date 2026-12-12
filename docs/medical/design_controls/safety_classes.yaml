@@ -28,6 +28,12 @@ classes:
   rationale: Synthetic engineering scaffold; offline fixtures only until human classification
     review.
   status: draft
+- id: SC-DESIGN_CONTROLS
+  module: design_controls
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Quality-system documentation and validation only; no direct patient-care outputs.
+  status: draft
 - id: SC-DDIL_SYNC
   module: ddil_sync
   iec_62304_class: A

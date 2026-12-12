@@ -1,0 +1,79 @@
+module: design_controls
+status: draft
+requirements:
+  - id: REQ-DESIGN_CONTROLS-001
+    statement: >-
+      Generate and validate MEDX design-control evidence offline — IEC 62304 requirement
+      traceability, ISO 14971 hazard register, SOUP listings, and safety classification maps
+      for quality and regulatory review.
+    source: intended_use
+    safety_class_link: SC-DESIGN_CONTROLS
+    hazard_ids: []
+    verification:
+      - tests/medical/design_controls/test_traceability_script_mx38.py::test_traceability_script_exits_nonzero_on_broken_fixture
+    status: draft
+  - id: REQ-DESIGN_CONTROLS-002
+    statement: 'SHALL NOT: Treating draft requirements or hazard scores as approved device labeling'
+    source: intended_use
+    safety_class_link: SC-DESIGN_CONTROLS
+    hazard_ids: []
+    verification:
+      - tests/medical/design_controls/test_traceability_mx38.py::test_traceability_passes_mini_registry
+    status: draft
+  - id: REQ-DESIGN_CONTROLS-003
+    statement: 'SHALL NOT: Skipping traceability gate failures in CI'
+    source: intended_use
+    safety_class_link: SC-DESIGN_CONTROLS
+    hazard_ids: []
+    verification:
+      - tests/medical/design_controls/test_traceability_mx38.py::test_traceability_fails_when_hazard_control_unknown
+    status: draft
+  - id: REQ-DESIGN_CONTROLS-004
+    statement: 'SHALL NOT: Claiming regulatory clearance based solely on generated reports'
+    source: intended_use
+    safety_class_link: SC-DESIGN_CONTROLS
+    hazard_ids: []
+    verification:
+      - tests/medical/design_controls/test_draft_requirements_mx38.py::test_draft_requirements_includes_prohibited_actions
+    status: draft
+  - id: REQ-DESIGN_CONTROLS-005
+    statement: 'Output control: Requirements registry drafts (status draft — human approval required)'
+    source: intended_use
+    safety_class_link: SC-DESIGN_CONTROLS
+    hazard_ids: []
+    verification:
+      - tests/medical/design_controls/test_draft_requirements_mx38.py::test_validate_requirements_rejects_empty_verification
+    status: draft
+  - id: REQ-DESIGN_CONTROLS-006
+    statement: 'Output control: Hazard register and traceability reports (DRAFT)'
+    source: intended_use
+    safety_class_link: SC-DESIGN_CONTROLS
+    hazard_ids: []
+    verification:
+      - tests/medical/design_controls/test_traceability_mx38.py::test_traceability_fails_when_requirement_has_no_verification
+    status: draft
+  - id: REQ-DESIGN_CONTROLS-007
+    statement: 'Output control: SOUP markdown derived from offline SBOM inputs'
+    source: intended_use
+    safety_class_link: SC-DESIGN_CONTROLS
+    hazard_ids: []
+    verification:
+      - tests/medical/design_controls/test_soup_report_mx38.py::test_soup_report_writes_markdown
+    status: draft
+  - id: REQ-DESIGN_CONTROLS-008
+    statement: 'Device rationale recorded: Quality-system scaffolding; does not execute clinical inference or place orders.'
+    source: intended_use
+    safety_class_link: SC-DESIGN_CONTROLS
+    hazard_ids: []
+    verification:
+      - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+    status: draft
+  - id: REQ-DESIGN_CONTROLS-009
+    statement: IEC 62304 software unit verification shall include automated tests for this module.
+    source: regulation
+    safety_class_link: SC-DESIGN_CONTROLS
+    hazard_ids: []
+    verification:
+      - tests/medical/design_controls/test_traceability_script_mx38.py::test_traceability_script_exits_nonzero_on_broken_fixture
+      - tests/medical/design_controls/test_soup_report_mx38.py::test_soup_report_writes_markdown
+    status: draft
