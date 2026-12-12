@@ -8,3 +8,4 @@ ignore = ["E501"]
 
 [lint.per-file-ignores]
 "tests/**" = ["F401", "F403"]
+"**/conftest.py" = ["E402"]

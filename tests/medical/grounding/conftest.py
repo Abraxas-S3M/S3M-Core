@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+pytest_plugins = ["tests.medical._knowledge_fixture"]
+
 from collections.abc import Iterator
 
 import pytest
@@ -28,6 +30,3 @@ def _grounding_consent_grant(tmp_path, monkeypatch: pytest.MonkeyPatch) -> Itera
         purposes=["evidence_grounding"],
     )
     yield
-
-
-pytest_plugins = ["tests.medical._knowledge_fixture"]

@@ -97,6 +97,7 @@ class GroundedAnswerService:
     ) -> Optional[GroundedAnswerResult]:
         try:
             from src.medical.model_gateway.gateway import get_medx_model_gateway
+            from src.medical.model_gateway import models as gw_models
         except ImportError:
             return None
 
@@ -124,13 +125,16 @@ class GroundedAnswerService:
             },
             "required": ["claims"],
         }
-        request = GatewayRequest(
+        request = gw_models.GatewayRequest(
             request_id=f"grd-{uuid4().hex[:12]}",
             tenant_id=tenant_id,
             task_id="medx.grounding.answer",
             purpose="evidence_grounding",
-            data_classification=DataClassification.SYNTHETIC,
-            messages=[GatewayMessage(role="system", content=system), GatewayMessage(role="user", content=user)],
+            data_classification=gw_models.DataClassification.SYNTHETIC,
+            messages=[
+                gw_models.GatewayMessage(role="system", content=system),
+                gw_models.GatewayMessage(role="user", content=user),
+            ],
             response_schema=schema,
             evidence_refs=evidence_cites,
             execution_gate_preapproved=True,
