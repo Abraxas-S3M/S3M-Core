@@ -22,7 +22,8 @@ _REGISTRY_REQUIRED = {
 }
 _ALLOWED_STATUS = {"synthetic_engineering", "clinical_evaluation", "production_restricted"}
 
-_CONTROL_REQUIRED = {"id", "framework", "title", "owner", "evidence"}
+_CONTROL_REQUIRED = {"id", "framework", "title", "owner", "status", "evidence"}
+_CONTROL_ALLOWED_STATUS = frozenset({"implemented", "partial", "planned", "organizational"})
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -76,6 +77,9 @@ def validate_compliance_controls_document(doc: dict[str, Any], *, repo: Path | N
         missing = _CONTROL_REQUIRED - set(ctrl.keys())
         if missing:
             errors.append(f"{ctrl.get('id', idx)}: missing {sorted(missing)}")
+        status = ctrl.get("status")
+        if status not in _CONTROL_ALLOWED_STATUS:
+            errors.append(f"{ctrl.get('id', idx)}: invalid status {status!r}")
         cid = str(ctrl.get("id", ""))
         if cid in seen_ids:
             errors.append(f"duplicate control id: {cid}")

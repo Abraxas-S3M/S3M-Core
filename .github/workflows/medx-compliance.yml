@@ -7,6 +7,14 @@ on:
       - "configs/medical/intended_use_registry.yaml"
       - "configs/medical/compliance_controls.yaml"
       - "scripts/medical/compliance_report.py"
+      - "scripts/medical/oscal_export.py"
+      - "scripts/medical/evidence_pack.py"
+      - "scripts/medical/gap_report.py"
+      - "scripts/medical/generate_acr_draft.py"
+      - "docs/medical/compliance/**"
+      - "docs/medical/security/**"
+      - "docs/medical/accessibility/**"
+      - "fixtures/medical/compliance/**"
       - "tests/medical/compliance/**"
   push:
     branches: [main]
@@ -38,3 +46,15 @@ jobs:
           python scripts/medical/compliance_report.py \
             --out-md /tmp/compliance_evidence_report.md \
             --out-html /tmp/compliance_evidence_report.html
+      - name: OSCAL export and gap report
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python scripts/medical/oscal_export.py
+          python scripts/medical/gap_report.py
+          python scripts/medical/generate_acr_draft.py
+      - name: Evidence pack rehearsal (hipaa, no junit)
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python scripts/medical/evidence_pack.py --framework hipaa --no-zip --out-dir /tmp/compliance_packs
