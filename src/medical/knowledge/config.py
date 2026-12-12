@@ -73,9 +73,22 @@ def _commercial_use(raw: Mapping[str, Any]) -> CommercialUse:
 
 
 def _source_tier(raw: Mapping[str, Any]) -> SourceTier:
-    value = str(raw.get("tier") or "T4").strip().upper()
-    if value in ("T1", "T2", "T3", "T4", "T5"):
-        return value  # type: ignore[return-value]
+    value = str(raw.get("tier") or "T4").strip().lower()
+    aliases = {
+        "reference_ontology": "T2",
+        "phenotype_similarity_api": "T4",
+        "rare_disease_catalogue": "T2",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5",
+    }
+    if value in aliases:
+        return aliases[value]  # type: ignore[return-value]
+    upper = value.upper()
+    if upper in ("T1", "T2", "T3", "T4", "T5"):
+        return upper  # type: ignore[return-value]
     return "T4"
 
 

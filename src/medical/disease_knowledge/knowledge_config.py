@@ -49,26 +49,29 @@ def load_source_fragments(fragment_dir: Path | None = None) -> Dict[str, Disease
         if not isinstance(doc, dict):
             continue
         sid = str(doc.get("source_id") or path.stem)
-        commercial = _parse_commercial(doc.get("commercial_use"))
-        licence_cleared = bool(doc.get("licence_cleared", False))
-        enabled = bool(doc.get("enabled", True))
+        raw = doc.get("source") if isinstance(doc.get("source"), dict) else doc
+        if not isinstance(raw, dict):
+            continue
+        commercial = _parse_commercial(raw.get("commercial_use", doc.get("commercial_use")))
+        licence_cleared = bool(raw.get("licence_cleared", doc.get("licence_cleared", False)))
+        enabled = bool(raw.get("enabled", doc.get("enabled", True)))
         if commercial != "allowed" and not licence_cleared:
             enabled = False
-        allowed = frozenset(str(h).strip().lower() for h in (doc.get("allowed_hosts") or []) if str(h).strip())
+        allowed = frozenset(str(h).strip().lower() for h in (raw.get("allowed_hosts") or []) if str(h).strip())
         out[sid] = DiseaseKnowledgeSourceConfig(
             source_id=sid,
-            tier=str(doc.get("tier") or "reference"),
+            tier=str(raw.get("tier") or doc.get("tier") or "reference"),
             enabled=enabled,
-            display_name=str(doc.get("display_name") or sid),
+            display_name=str(raw.get("display_name") or sid),
             allowed_hosts=allowed,
-            base_url=str(doc.get("base_url") or "").rstrip("/") + "/",
-            licence=str(doc.get("licence") or ""),
+            base_url=str(raw.get("base_url") or "").rstrip("/") + "/",
+            licence=str(raw.get("licence") or ""),
             commercial_use=commercial,
-            attribution=(str(doc["attribution"]) if doc.get("attribution") else None),
+            attribution=(str(raw["attribution"]) if raw.get("attribution") else None),
             licence_cleared=licence_cleared,
-            cache_ttl_seconds=int(doc.get("cache_ttl_seconds") or 86400),
-            rate_limit_per_second=float(doc.get("rate_limit_per_second") or 1.0),
-            record_id_kind=str(doc.get("record_id_kind") or "id"),
+            cache_ttl_seconds=int(raw.get("cache_ttl_seconds") or 86400),
+            rate_limit_per_second=float(raw.get("rate_limit_per_second") or 1.0),
+            record_id_kind=str(raw.get("record_id_kind") or "id"),
         )
     return out
 
