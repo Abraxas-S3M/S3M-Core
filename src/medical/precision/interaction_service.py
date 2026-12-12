@@ -12,6 +12,7 @@ from src.medical.precision.interaction_sources import (
     LicensedInteractionSource,
     LiverToxLinkEnrichment,
     NihOdsDslEnrichment,
+    OpenFdaLabelEnrichment,
     RecordedLicensedInteractionSource,
 )
 
@@ -33,6 +34,7 @@ def normalize_knowledge(raw: Mapping[str, Dict[str, Any]]) -> Dict[str, Dict[str
 def _default_enrichments() -> list[InteractionEnrichmentSource]:
     return [
         DailyMedLabelEnrichment(available=False),
+        OpenFdaLabelEnrichment(),
         NihOdsDslEnrichment(),
         LiverToxLinkEnrichment(),
     ]

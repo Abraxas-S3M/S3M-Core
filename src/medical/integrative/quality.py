@@ -7,6 +7,7 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from src.medical.integrative.openfda_recalls import openfda_supplement_recall_flags
 from src.medical.integrative.registry import Domain, MANUFACTURED_PRODUCT_DOMAINS
 
 
@@ -43,15 +44,18 @@ def screen_product_quality(
     domain: Domain,
     quality: ProductQuality,
     is_manufactured: bool = True,
+    product_name: str | None = None,
 ) -> tuple[QualityScreenResult, List[str]]:
     """Unverified Ayurvedic/botanical manufactured products default to HOLD."""
     reasons: List[str] = []
+    merged_flags = list(quality.adulteration_flags)
+    if product_name:
+        merged_flags.extend(openfda_supplement_recall_flags(product_name))
+    if merged_flags:
+        reasons.append(f"hold: adulteration flags ({', '.join(merged_flags)})")
+        return QualityScreenResult.HOLD, reasons
     if domain not in MANUFACTURED_PRODUCT_DOMAINS and not is_manufactured:
         return QualityScreenResult.PASS, ["quality gate: non-manufactured route — informational only"]
-
-    if quality.adulteration_flags:
-        reasons.append(f"hold: adulteration flags ({', '.join(quality.adulteration_flags)})")
-        return QualityScreenResult.HOLD, reasons
 
     if domain in MANUFACTURED_PRODUCT_DOMAINS:
         if not quality.passes_verification_gate:

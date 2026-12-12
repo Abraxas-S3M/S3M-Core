@@ -7,8 +7,6 @@ import os
 from pathlib import Path
 from typing import Literal, Mapping, Optional
 
-import yaml
-
 from src.medical.knowledge.config import KnowledgePlatformConfig, _DEFAULT_PATH, load_knowledge_config
 
 logger = logging.getLogger("s3m.medical.knowledge.module_backend")
@@ -26,13 +24,9 @@ def knowledge_live_egress_permitted() -> bool:
 
 
 def _load_backends_doc(path: Path) -> Mapping[str, object]:
-    if not path.is_file():
-        return {}
-    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(doc, dict):
-        return {}
-    raw = doc.get("module_backends") or {}
-    return raw if isinstance(raw, dict) else {}
+    """MX-35 compatibility — tests may monkeypatch this hook."""
+    platform = load_knowledge_config(path)
+    return {k: {"knowledge_backend": v} for k, v in platform.module_backends.items()}
 
 
 def load_module_backends(path: Optional[Path] = None) -> dict[str, KnowledgeBackend]:
