@@ -19,6 +19,8 @@ module_backends:
     knowledge_backend: fixture
   interactions:
     knowledge_backend: fixture
+  med_rec:
+    knowledge_backend: fixture
 
 sources:
   pubmed:

@@ -1,0 +1,12 @@
+# Fast MEDX smoke paths for pilot readiness scorecard (MX-36) — no slow/browser markers.
+product: Abraxas S3M MEDX
+draft_notice: "DRAFT — clinician review required"
+
+test_files:
+  - tests/medical/test_pilot_rehearsal.py
+  - tests/medical/med_rec/test_med_rec_smoke.py
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py
+  - tests/medical/literature/test_knowledge_port_mx35.py
+  - tests/medical/test_wiring_audit.py
+
+subprocess_timeout_seconds: 300

@@ -48,7 +48,10 @@ def cmd_seed(args: argparse.Namespace) -> int:
 
 def cmd_run(args: argparse.Namespace) -> int:
     rehearsal = MedxPilotRehearsal(default_layout(args.run_id))
-    result = rehearsal.run_full_rehearsal(write_scorecard=not args.skip_scorecard)
+    result = rehearsal.run_full_rehearsal(
+        write_scorecard=not args.skip_scorecard,
+        run_pytest=args.with_pytest,
+    )
     _print_json(result)
     return 0 if (result.get("resilience") or {}).get("failed", 0) == 0 else 1
 
@@ -68,7 +71,7 @@ def cmd_scorecard(args: argparse.Namespace) -> int:
     rehearsal = {}
     if checkpoint.is_file():
         rehearsal = json.loads(checkpoint.read_text(encoding="utf-8"))
-    card = ReadinessScorecardBuilder(layout=layout).build_from_rehearsal(rehearsal)
+    card = ReadinessScorecardBuilder(layout=layout).build_from_rehearsal(rehearsal, run_pytest=args.with_pytest)
     _print_json(card)
     return 0
 
@@ -109,12 +112,14 @@ def main() -> int:
 
     run = sub.add_parser("run", help="Full rehearsal + resilience + scorecard")
     run.add_argument("--skip-scorecard", action="store_true")
+    run.add_argument("--with-pytest", action="store_true", help="Embed pilot scorecard smoke pytest in scorecard")
     run.set_defaults(func=cmd_run)
 
     res = sub.add_parser("resilience", help="Operational resilience battery only")
     res.set_defaults(func=cmd_resilience)
 
     sc = sub.add_parser("scorecard", help="Regenerate readiness scorecard from checkpoint")
+    sc.add_argument("--with-pytest", action="store_true", help="Run pilot scorecard smoke pytest before writing scorecard")
     sc.set_defaults(func=cmd_scorecard)
 
     replay = sub.add_parser("replay-checkpoint", help="Print saved rehearsal checkpoint JSON")

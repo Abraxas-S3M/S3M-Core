@@ -132,7 +132,7 @@ class MedxPilotRehearsal:
             return {}
         return json.loads(self.layout.checkpoint_file.read_text(encoding="utf-8"))
 
-    def run_full_rehearsal(self, *, write_scorecard: bool = True) -> Dict[str, Any]:
+    def run_full_rehearsal(self, *, write_scorecard: bool = True, run_pytest: bool = False) -> Dict[str, Any]:
         self.reset_all_stores()
         seed = self.seed_companion_genetics_research()
         clinician = self.run_clinician_track()
@@ -155,7 +155,7 @@ class MedxPilotRehearsal:
         self.save_checkpoint(body)
         if write_scorecard:
             builder = ReadinessScorecardBuilder(layout=self.layout)
-            body["readiness_scorecard"] = builder.build_from_rehearsal(body, run_pytest=True)
+            body["readiness_scorecard"] = builder.build_from_rehearsal(body, run_pytest=run_pytest)
         return body
 
 

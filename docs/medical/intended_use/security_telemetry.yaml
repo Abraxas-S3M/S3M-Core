@@ -13,3 +13,7 @@ prohibited_actions:
 device_rationale: Supports RMF, HIPAA, FedRAMP, and sovereign healthcare security reviews with PHI-free logging.
 jurisdictions: [engineering_lab]
 status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.

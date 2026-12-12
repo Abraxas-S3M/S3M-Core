@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,21 @@ _ENV = {
     "S3M_MEDX_WORKFLOW_ENABLED": "true",
     "S3M_MEDX_INFERENCE_ENABLED": "false",
 }
+
+
+@pytest.fixture(autouse=True)
+def _forbid_nested_pytest(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Staging-release battery must not spawn the full MEDX pytest subprocess (MX-36)."""
+
+    real_run = subprocess.run
+
+    def _guarded_run(cmd, *args, **kwargs):  # type: ignore[no-untyped-def]
+        tokens = list(cmd) if isinstance(cmd, (list, tuple)) else [str(cmd)]
+        if any("pytest" in str(part) for part in tokens):
+            raise AssertionError(f"staging-release tests must not invoke pytest: {tokens!r}")
+        return real_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", _guarded_run)
 
 
 @pytest.fixture(scope="module")

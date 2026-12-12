@@ -41,6 +41,13 @@ stores:
   - operational
   tenant_column: tenant_id
   retention_rule_id: clinical_record_min
+- id: disclosure_accounting
+  module: src.medical.disclosure_accounting
+  path_pattern: data/medical/disclosures
+  data_classes:
+  - operational
+  tenant_column: null
+  retention_rule_id: clinical_record_min
 - id: fhir
   module: src.medical.fhir
   path_pattern: data/medical/medx_fhir_intake.db
@@ -71,6 +78,13 @@ stores:
   - phi
   - pii
   tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: incidents
+  module: src.medical.incidents
+  path_pattern: data/medical/incidents
+  data_classes:
+  - operational
+  tenant_column: null
   retention_rule_id: clinical_record_min
 - id: knowledge_cache
   module: src.medical.knowledge.cache
@@ -222,6 +236,13 @@ stores:
   - phi
   - pii
   tenant_column: tenant_id
+  retention_rule_id: clinical_record_min
+- id: security_events
+  module: src.medical.security_events
+  path_pattern: data/medical/security_events
+  data_classes:
+  - operational
+  tenant_column: null
   retention_rule_id: clinical_record_min
 - id: site_policy_release
   module: src.medical.site_policy.service
