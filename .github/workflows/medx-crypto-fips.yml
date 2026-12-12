@@ -1,0 +1,48 @@
+name: medx-crypto-fips
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/crypto/**"
+      - "src/medical/genomic/payload_encryption.py"
+      - "src/medical/genomic/crypto_keys.py"
+      - "configs/medical/medx_crypto.yaml"
+      - "tests/medical/crypto/**"
+      - "docs/medical/security/CRYPTOGRAPHY.md"
+      - ".github/workflows/medx-crypto-fips.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "src/medical/crypto/**"
+      - "configs/medical/medx_crypto.yaml"
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  medx-crypto-fips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt -r requirements-api.txt pytest pyyaml cryptography
+          pip install -e .
+      - name: FIPS and CMK unit tests
+        run: |
+          python -m pytest tests/medical/crypto/test_medx_crypto_fips.py \
+            tests/medical/crypto/test_medx_crypto_kms_adapters.py \
+            tests/medical/crypto/test_medx_crypto_field_encryption.py \
+            tests/medical/crypto/test_genomic_payload_field_encryption.py \
+            tests/medical/crypto/test_classical_envelope.py \
+            tests/medical/crypto/test_key_management.py -q

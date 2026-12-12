@@ -17,3 +17,7 @@ class MedxCryptoIntegrityError(MedxCryptoError):
 
 class MedxCryptoUnavailableError(MedxCryptoError):
     """Required primitive (e.g. liboqs for hybrid suite) is not available."""
+
+
+class MedxCryptoFipsError(MedxCryptoError):
+    """FIPS policy violation or FIPS provider not available when required."""
