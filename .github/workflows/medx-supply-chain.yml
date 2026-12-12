@@ -1,0 +1,129 @@
+name: MEDX supply chain
+
+on:
+  pull_request:
+    paths:
+      - "requirements-medx.in"
+      - "requirements-medx.lock"
+      - "configs/medical/licence_policy.yaml"
+      - "configs/medical/vuln_allowlist.yaml"
+      - "src/medical/supply_chain/**"
+      - "scripts/medical/supply_chain_gate.py"
+      - "tests/medical/supply_chain/**"
+      - "fixtures/medical/supply_chain/**"
+      - "docs/medical/supply_chain/**"
+      - "docs/medical/security/VULNERABILITY_DISCLOSURE.md"
+      - ".github/workflows/medx-supply-chain.yml"
+  push:
+    branches: [main]
+    paths:
+      - "requirements-medx.in"
+      - "requirements-medx.lock"
+      - "configs/medical/licence_policy.yaml"
+      - "configs/medical/vuln_allowlist.yaml"
+      - "src/medical/supply_chain/**"
+      - "scripts/medical/supply_chain_gate.py"
+      - ".github/workflows/medx-supply-chain.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: medx-supply-chain-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+  MEDX_SBOM_PATH: medx-dependencies.cdx.json
+  MEDX_IMAGE_SBOM_PATH: medx-image.cdx.json
+
+jobs:
+  sbom-and-gates:
+    name: sbom-licence-vuln
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-medx.lock
+      - name: Install gate tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install cyclonedx-bom pip-audit pyyaml pydantic
+      - name: Generate CycloneDX SBOM (requirements-medx.lock)
+        run: |
+          python -m cyclonedx_py requirements requirements-medx.lock \
+            --of JSON \
+            -o "${MEDX_SBOM_PATH}" \
+            --no-validate
+      - name: Enrich SBOM licences from PyPI metadata
+        run: |
+          python scripts/medical/enrich_sbom_licenses.py \
+            --sbom "${MEDX_SBOM_PATH}" \
+            --output "${MEDX_SBOM_PATH}"
+      - name: Validate vulnerability allowlist
+        run: python scripts/medical/supply_chain_gate.py allowlist
+      - name: Licence policy gate
+        run: |
+          python scripts/medical/supply_chain_gate.py licence --sbom "${MEDX_SBOM_PATH}"
+      - name: MEDX supply-chain unit tests
+        run: python -m pytest tests/medical/supply_chain -q
+      - name: pip-audit requirements-medx.lock
+        run: |
+          python -m pip_audit -r requirements-medx.lock --format json -o pip-audit-medx.json
+          python scripts/medical/supply_chain_gate.py pip-audit --report pip-audit-medx.json
+      - name: Optional image SBOM (MX-42)
+        continue-on-error: true
+        run: |
+          if [ -z "${{ vars.MEDX_CONTAINER_IMAGE }}" ]; then
+            echo "MEDX_CONTAINER_IMAGE not set; skipping Syft image SBOM (MX-42 follow-up)."
+            exit 0
+          fi
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          syft "${{ vars.MEDX_CONTAINER_IMAGE }}" -o cyclonedx-json="${MEDX_IMAGE_SBOM_PATH}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medx-supply-chain-sbom
+          path: |
+            ${{ env.MEDX_SBOM_PATH }}
+            pip-audit-medx.json
+            ${{ env.MEDX_IMAGE_SBOM_PATH }}
+          if-no-files-found: warn
+
+  sign-provenance:
+    name: sign-sbom-provenance
+    needs: sbom-and-gates
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: medx-supply-chain-sbom
+      - uses: sigstore/cosign-installer@v3.7.0
+      - name: Keyless cosign sign SBOM
+        run: |
+          if [ ! -f "${MEDX_SBOM_PATH}" ]; then
+            echo "SBOM artifact missing"
+            exit 1
+          fi
+          cosign sign-blob --yes "${MEDX_SBOM_PATH}" \
+            --output-signature "${MEDX_SBOM_PATH}.sig" \
+            --output-certificate "${MEDX_SBOM_PATH}.cert"
+      - uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: ${{ env.MEDX_SBOM_PATH }}
+          push-to-registry: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medx-supply-chain-signed
+          path: |
+            ${{ env.MEDX_SBOM_PATH }}.sig
+            ${{ env.MEDX_SBOM_PATH }}.cert

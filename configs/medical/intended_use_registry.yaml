@@ -1205,6 +1205,28 @@ modules:
     - engineering_lab
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
+  supply_chain:
+    purpose: Generate SBOM evidence, enforce open-source licence policy, and gate known vulnerabilities
+      before MEDX merges.
+    users:
+    - platform_engineer
+    - security_assessor
+    - compliance_officer
+    population: Synthetic MEDX engineering builds only; dependency metadata from public PyPI wheels.
+    outputs:
+    - CycloneDX JSON SBOM artifacts attached to CI runs (DRAFT)
+    - Licence deny/review findings for merge gates
+    - pip-audit reports with time-boxed allowlist exceptions
+    prohibited_actions:
+    - Bypassing licence deny rules for linked runtime dependencies
+    - Extending vulnerability allowlist without owner and expiry
+    - Storing secrets or PHI in SBOM or allowlist YAML
+    device_rationale: Cyber-device supply-chain traceability; humans approve exceptions and production releases.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/supply_chain.yaml
   synthetic_case:
     purpose: Synthetic MEDX synthetic case capabilities for hospital rehearsal; all algorithm output remains
       draft pending clinician review.

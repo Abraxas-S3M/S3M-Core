@@ -1,0 +1,5 @@
+# Temporary pip-audit exceptions for MEDX runtime lock (MX-39).
+# Expired entries fail CI — remove or renew before expiry.
+
+version: 1
+exceptions: []
