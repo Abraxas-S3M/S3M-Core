@@ -94,4 +94,4 @@ sources:
     attribution: "Natural Medicines Database"
     enabled: false
     licence_cleared: false
-    api_key_env: NATURAL_MEDICINES_API_KEY
+    api_key_env: NATURAL_MEDICINES_API_KEY  # pragma: allowlist secret
