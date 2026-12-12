@@ -10,6 +10,7 @@ from src.medical.integrative.quality import ProductQuality
 from src.medical.integrative.route_inputs import RouteInputs
 from src.medical.integrative.score import IntegrativeAssessment
 from src.medical.literature.models import DRAFT_NOTICE
+from src.medical.grounding.models import GroundedAnswerResult
 from src.medical.regulatory.basis import CdsBasis
 
 
@@ -31,6 +32,7 @@ class EvaluateInterventionResponse(BaseModel):
     route_input_preview: RouteInputs
     draft_notice: str = Field(default=DRAFT_NOTICE)
     basis: CdsBasis = Field(default_factory=CdsBasis)
+    grounded_answer: GroundedAnswerResult | None = None
 
 
 class InterventionListResponse(BaseModel):

@@ -90,6 +90,39 @@ def knowledge_service(tmp_path: Path) -> KnowledgeService:
 
 
 @pytest.fixture(autouse=True)
+def _medx_fixture_knowledge_service(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Recorded knowledge fixtures for grounding and connector calls under network block."""
+    from src.medical.grounding.service import reset_grounding_service_for_tests
+    from src.medical.knowledge.cache import KnowledgeCache
+    from src.medical.knowledge.config import load_knowledge_config
+    from src.medical.knowledge.egress import KnowledgeEgressClient
+    from src.medical.knowledge.registry import build_connectors
+    from src.medical.knowledge.service import KnowledgeService, reset_knowledge_service_for_tests
+    from tests.medical.knowledge.fixture_transport import FixtureKnowledgeTransport
+
+    reset_knowledge_service_for_tests()
+    reset_grounding_service_for_tests()
+    platform = load_knowledge_config()
+    transport = FixtureKnowledgeTransport()
+    egress = KnowledgeEgressClient(platform.all_allowed_hosts, transport=transport)
+    cache = KnowledgeCache(tmp_path / "medx_knowledge_autouse.db")
+    svc = KnowledgeService(
+        platform=platform,
+        cache=cache,
+        connectors=build_connectors(platform=platform, egress=egress),
+    )
+
+    def _get() -> KnowledgeService:
+        return svc
+
+    monkeypatch.setattr("src.medical.knowledge.service.get_knowledge_service", _get)
+    monkeypatch.setattr("src.medical.knowledge.get_knowledge_service", _get)
+    yield
+    reset_knowledge_service_for_tests()
+    reset_grounding_service_for_tests()
+
+
+@pytest.fixture(autouse=True)
 def _reset_model_execution_gate() -> None:
     gate = get_model_execution_gate()
     gate.reset()

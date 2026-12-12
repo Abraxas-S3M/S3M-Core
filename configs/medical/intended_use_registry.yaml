@@ -477,6 +477,22 @@ modules:
     - engineering_lab
     status: synthetic_engineering
     intended_use_doc: docs/medical/intended_use/genomics_review.yaml
+  grounding:
+    purpose: Shared evidence retrieval and citation-bound answers for MEDX engines.
+    users:
+    - clinician
+    population: Synthetic questions and public knowledge connector fixtures only.
+    outputs:
+    - Ranked evidence packs with stable source_id:record_id refs
+    - Citation-checked draft claims (DRAFT — clinician review required)
+    prohibited_actions:
+    - Autonomous clinical decisions from AI text
+    - Claims without in-set evidence citations
+    device_rationale: Clinician decision-support documentation with abstention when evidence is weak.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/grounding.yaml
   handoff:
     purpose: Synthetic MEDX handoff capabilities for hospital rehearsal; all algorithm output remains
       draft pending clinician review.

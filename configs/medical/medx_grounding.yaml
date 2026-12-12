@@ -1,0 +1,50 @@
+# MEDX shared evidence grounding — tiers and domain fan-out (synthetic engineering).
+draft_notice: "DRAFT — clinician review required"
+
+# Lower tier number = stronger evidence class (MX-47 aligned when merged).
+source_tiers:
+  dailymed: 1
+  openfda: 1
+  rxnorm: 2
+  clinpgx: 1
+  pubmed: 3
+  pmc_oa: 3
+  clinicaltrials_v2: 2
+  dsld: 2
+  usda_fdc: 3
+  medlineplus_connect: 3
+  pubtator3: 4
+
+min_evidence_tier: 4
+max_items_per_source: 3
+max_pack_size: 24
+
+domain_sources:
+  drugs:
+    - dailymed
+    - openfda
+    - rxnorm
+  supplements:
+    - dsld
+    - usda_fdc
+    - medlineplus_connect
+  genomics:
+    - clinpgx
+  literature:
+    - pubmed
+    - pmc_oa
+  trials:
+    - clinicaltrials_v2
+
+# Sources planned in MX-49/MX-50 — retriever skips when not registered on KnowledgeService.
+pending_sources:
+  - clinvar
+  - clingen
+  - civic
+  - europe_pmc
+  - ods
+  - coconut
+  - dr_duke
+  - ema_hmpc
+
+prompt_template_id: medx.grounding.answer.v1

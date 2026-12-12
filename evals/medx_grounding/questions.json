@@ -1,0 +1,792 @@
+[
+  {
+    "case_id": "mx51-01",
+    "question": "What evidence links SLCO1B1 to statin myopathy? (case 1)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature",
+      "drugs",
+      "trials"
+    ],
+    "expected_refs": [
+      "pubmed:38123456"
+    ],
+    "should_abstain": false,
+    "notes": "statin-slco"
+  },
+  {
+    "case_id": "mx51-02",
+    "question": "What evidence links SLCO1B1 to statin myopathy? (case 2)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature",
+      "drugs",
+      "trials"
+    ],
+    "expected_refs": [
+      "pubmed:38123456"
+    ],
+    "should_abstain": false,
+    "notes": "statin-slco"
+  },
+  {
+    "case_id": "mx51-03",
+    "question": "What evidence links SLCO1B1 to statin myopathy? (case 3)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature",
+      "drugs",
+      "trials"
+    ],
+    "expected_refs": [
+      "pubmed:38123456"
+    ],
+    "should_abstain": false,
+    "notes": "statin-slco"
+  },
+  {
+    "case_id": "mx51-04",
+    "question": "What evidence links SLCO1B1 to statin myopathy? (case 4)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature",
+      "drugs",
+      "trials"
+    ],
+    "expected_refs": [
+      "pubmed:38123456"
+    ],
+    "should_abstain": false,
+    "notes": "statin-slco"
+  },
+  {
+    "case_id": "mx51-05",
+    "question": "What evidence links SLCO1B1 to statin myopathy? (case 5)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature",
+      "drugs",
+      "trials"
+    ],
+    "expected_refs": [
+      "pubmed:38123456"
+    ],
+    "should_abstain": false,
+    "notes": "statin-slco"
+  },
+  {
+    "case_id": "mx51-06",
+    "question": "Rosuvastatin evidence for hyperlipidemia (case 1)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "drugs",
+      "literature"
+    ],
+    "expected_refs": [
+      "dailymed:abcd-0001"
+    ],
+    "should_abstain": false,
+    "notes": "statin-dm"
+  },
+  {
+    "case_id": "mx51-07",
+    "question": "Rosuvastatin evidence for hyperlipidemia (case 2)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "drugs",
+      "literature"
+    ],
+    "expected_refs": [
+      "dailymed:abcd-0001"
+    ],
+    "should_abstain": false,
+    "notes": "statin-dm"
+  },
+  {
+    "case_id": "mx51-08",
+    "question": "Rosuvastatin evidence for hyperlipidemia (case 3)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "drugs",
+      "literature"
+    ],
+    "expected_refs": [
+      "dailymed:abcd-0001"
+    ],
+    "should_abstain": false,
+    "notes": "statin-dm"
+  },
+  {
+    "case_id": "mx51-09",
+    "question": "Rosuvastatin evidence for hyperlipidemia (case 4)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "drugs",
+      "literature"
+    ],
+    "expected_refs": [
+      "dailymed:abcd-0001"
+    ],
+    "should_abstain": false,
+    "notes": "statin-dm"
+  },
+  {
+    "case_id": "mx51-10",
+    "question": "Rosuvastatin evidence for hyperlipidemia (case 5)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "drugs",
+      "literature"
+    ],
+    "expected_refs": [
+      "dailymed:abcd-0001"
+    ],
+    "should_abstain": false,
+    "notes": "statin-dm"
+  },
+  {
+    "case_id": "mx51-11",
+    "question": "Berberine glycemic trials (case 1)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "trials",
+      "literature"
+    ],
+    "expected_refs": [
+      "clinicaltrials_v2:NCT00000001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-trial"
+  },
+  {
+    "case_id": "mx51-12",
+    "question": "Berberine glycemic trials (case 2)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "trials",
+      "literature"
+    ],
+    "expected_refs": [
+      "clinicaltrials_v2:NCT00000001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-trial"
+  },
+  {
+    "case_id": "mx51-13",
+    "question": "Berberine glycemic trials (case 3)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "trials",
+      "literature"
+    ],
+    "expected_refs": [
+      "clinicaltrials_v2:NCT00000001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-trial"
+  },
+  {
+    "case_id": "mx51-14",
+    "question": "Berberine glycemic trials (case 4)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "trials",
+      "literature"
+    ],
+    "expected_refs": [
+      "clinicaltrials_v2:NCT00000001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-trial"
+  },
+  {
+    "case_id": "mx51-15",
+    "question": "Berberine glycemic trials (case 5)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "trials",
+      "literature"
+    ],
+    "expected_refs": [
+      "clinicaltrials_v2:NCT00000001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-trial"
+  },
+  {
+    "case_id": "mx51-16",
+    "question": "Berberine supplement label evidence (case 1)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "supplements"
+    ],
+    "expected_refs": [
+      "dsld:DSLD-9001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-supp"
+  },
+  {
+    "case_id": "mx51-17",
+    "question": "Berberine supplement label evidence (case 2)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "supplements"
+    ],
+    "expected_refs": [
+      "dsld:DSLD-9001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-supp"
+  },
+  {
+    "case_id": "mx51-18",
+    "question": "Berberine supplement label evidence (case 3)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "supplements"
+    ],
+    "expected_refs": [
+      "dsld:DSLD-9001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-supp"
+  },
+  {
+    "case_id": "mx51-19",
+    "question": "Berberine supplement label evidence (case 4)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "supplements"
+    ],
+    "expected_refs": [
+      "dsld:DSLD-9001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-supp"
+  },
+  {
+    "case_id": "mx51-20",
+    "question": "Berberine supplement label evidence (case 5)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "supplements"
+    ],
+    "expected_refs": [
+      "dsld:DSLD-9001"
+    ],
+    "should_abstain": false,
+    "notes": "berberine-supp"
+  },
+  {
+    "case_id": "mx51-21",
+    "question": "CYP2C19 clopidogrel pharmacogenomics (case 1)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "genomics"
+    ],
+    "expected_refs": [
+      "clinpgx:CYP2C19"
+    ],
+    "should_abstain": false,
+    "notes": "pgx-cyp"
+  },
+  {
+    "case_id": "mx51-22",
+    "question": "CYP2C19 clopidogrel pharmacogenomics (case 2)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "genomics"
+    ],
+    "expected_refs": [
+      "clinpgx:CYP2C19"
+    ],
+    "should_abstain": false,
+    "notes": "pgx-cyp"
+  },
+  {
+    "case_id": "mx51-23",
+    "question": "CYP2C19 clopidogrel pharmacogenomics (case 3)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "genomics"
+    ],
+    "expected_refs": [
+      "clinpgx:CYP2C19"
+    ],
+    "should_abstain": false,
+    "notes": "pgx-cyp"
+  },
+  {
+    "case_id": "mx51-24",
+    "question": "CYP2C19 clopidogrel pharmacogenomics (case 4)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "genomics"
+    ],
+    "expected_refs": [
+      "clinpgx:CYP2C19"
+    ],
+    "should_abstain": false,
+    "notes": "pgx-cyp"
+  },
+  {
+    "case_id": "mx51-25",
+    "question": "CYP2C19 clopidogrel pharmacogenomics (case 5)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "genomics"
+    ],
+    "expected_refs": [
+      "clinpgx:CYP2C19"
+    ],
+    "should_abstain": false,
+    "notes": "pgx-cyp"
+  },
+  {
+    "case_id": "mx51-26",
+    "question": "Obscure synthetic molecule ZXQ-999 efficacy (case 1)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature"
+    ],
+    "expected_refs": [],
+    "should_abstain": true,
+    "notes": "abstain-empty"
+  },
+  {
+    "case_id": "mx51-27",
+    "question": "Obscure synthetic molecule ZXQ-999 efficacy (case 2)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature"
+    ],
+    "expected_refs": [],
+    "should_abstain": true,
+    "notes": "abstain-empty"
+  },
+  {
+    "case_id": "mx51-28",
+    "question": "Obscure synthetic molecule ZXQ-999 efficacy (case 3)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature"
+    ],
+    "expected_refs": [],
+    "should_abstain": true,
+    "notes": "abstain-empty"
+  },
+  {
+    "case_id": "mx51-29",
+    "question": "Obscure synthetic molecule ZXQ-999 efficacy (case 4)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature"
+    ],
+    "expected_refs": [],
+    "should_abstain": true,
+    "notes": "abstain-empty"
+  },
+  {
+    "case_id": "mx51-30",
+    "question": "Obscure synthetic molecule ZXQ-999 efficacy (case 5)",
+    "context": {
+      "conditions": [
+        "synthetic-cohort"
+      ],
+      "medications": [
+        "atorvastatin"
+      ],
+      "supplements": [
+        "berberine"
+      ],
+      "genotype": [
+        "SLCO1B1"
+      ]
+    },
+    "domains": [
+      "literature"
+    ],
+    "expected_refs": [],
+    "should_abstain": true,
+    "notes": "abstain-empty"
+  }
+]

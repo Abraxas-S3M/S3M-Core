@@ -8,6 +8,8 @@ from typing import Dict, List, Sequence
 from uuid import uuid4
 
 from src.medical.platform_hooks import append_audit, require_consent, t
+from src.medical.grounding.models import GroundingContext
+from src.medical.grounding.service import get_grounding_service
 from src.medical.regulatory.basis import basis_for_precision_routes
 from src.medical.precision.integrative_port import IntegrativeRouteSource, StubIntegrativeRouteSource
 from src.medical.precision.models import (
@@ -173,6 +175,24 @@ class TreatmentRouteScoreService:
         inputs_hash: str,
     ) -> RouteExplanationResponse:
         s = scored
+        question = f"What evidence supports the treatment route {inp.label}?"
+        med_list = [inp.label] if inp.domain == "pharmaceutical" else []
+        supp_list = [inp.label] if inp.domain != "pharmaceutical" else []
+        domains = ["literature", "drugs", "trials"]
+        if supp_list:
+            domains.append("supplements")
+        pack, grounded = get_grounding_service().ground_question(
+            question,
+            context=GroundingContext(medications=med_list, supplements=supp_list),
+            domains=domains,
+            patient_ref=patient_id,
+        )
+        basis = basis_for_precision_routes(
+            weights_version=weights_rec.version,
+            inputs_hash=inputs_hash,
+        )
+        merged_sources = list(dict.fromkeys(list(basis.sources) + pack.refs))
+        basis = basis.model_copy(update={"sources": merged_sources})
         return RouteExplanationResponse(
             score_id=score_id,
             patient_id=patient_id,
@@ -190,10 +210,8 @@ class TreatmentRouteScoreService:
             weights_approver=weights_rec.approver,
             weights_effective_date=weights_rec.effective_date,
             inputs_hash=inputs_hash,
-            basis=basis_for_precision_routes(
-                weights_version=weights_rec.version,
-                inputs_hash=inputs_hash,
-            ),
+            basis=basis,
+            grounded_answer=grounded,
         )
 
     def get_explanation(self, patient_id: str, score_id: str) -> RouteExplanationResponse:

@@ -18,6 +18,8 @@ from src.medical.integrative.sources import IntegrativeSourceAggregator
 from src.medical.integrative.store import IntegrativeStore, get_integrative_store
 from src.medical.integrative.traditional import TraditionalUseRepository
 from src.medical.platform_hooks import append_audit, require_consent, t
+from src.medical.grounding.models import GroundingContext
+from src.medical.grounding.service import get_grounding_service
 from src.medical.regulatory.basis import basis_for_integrative_assessment
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
@@ -97,14 +99,30 @@ class IntegrativeService:
         source_labels: list[str] = []
         if sources is not None:
             source_labels = list(sources.pubmed_refs) + list(sources.dsld_refs)
+        grounded = None
+        pack = None
+        if req.gather_sources:
+            question = f"What evidence supports integrative intervention {intervention.name}?"
+            pack, grounded = get_grounding_service().ground_question(
+                question,
+                context=GroundingContext(supplements=list(intervention.ingredients)),
+                domains=["supplements", "literature", "trials"],
+                patient_ref=effective_patient,
+            )
+        basis = basis_for_integrative_assessment(
+            intervention_id=intervention.id,
+            evidence_grade=str(assessment.evidence_grade),
+            sources=source_labels,
+        )
+        if pack is not None:
+            basis = basis.model_copy(
+                update={"sources": list(dict.fromkeys(list(basis.sources) + pack.refs))}
+            )
         return EvaluateInterventionResponse(
             assessment=assessment,
             route_input_preview=route_inputs,
-            basis=basis_for_integrative_assessment(
-                intervention_id=intervention.id,
-                evidence_grade=str(assessment.evidence_grade),
-                sources=source_labels,
-            ),
+            basis=basis,
+            grounded_answer=grounded,
         )
 
     def assessments_for_patient(self, patient_ref: str) -> IntegrativeAssessmentsResponse:
