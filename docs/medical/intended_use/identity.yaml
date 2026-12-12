@@ -17,3 +17,7 @@ jurisdictions:
   - engineering_lab
   - synthetic_hospital_rehearsal
 status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: IAM and audit controls only; no clinical decision support.
