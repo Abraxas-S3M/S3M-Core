@@ -11,7 +11,9 @@ def test_network_guard_blocks_public_host() -> None:
         try:
             sock.connect(("example.com", 443))
         except OSError as exc:
-            assert "example.com" in str(exc).lower() or "block outbound network" in str(exc)
+            msg = str(exc).lower()
+            assert "block outbound network" in msg
+            assert "attempted connect" in msg
         else:
             raise AssertionError("expected outbound connect to be blocked")
     finally:
