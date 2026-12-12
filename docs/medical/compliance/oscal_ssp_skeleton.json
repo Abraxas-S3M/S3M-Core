@@ -1,0 +1,54 @@
+{
+  "system-security-plan": {
+    "uuid": "4e23948a-87a9-45b4-9c5c-f4fee36a08b8",
+    "metadata": {
+      "title": "MEDX system security plan (skeleton)",
+      "last-modified": "2026-12-12T10:39:03Z",
+      "version": "0.0.1-draft",
+      "oscal-version": "1.1.2",
+      "remarks": "PLACEHOLDER \u2014 complete for DHA/FedRAMP-style submissions with AO and boundary."
+    },
+    "import-profile": {
+      "href": "NIST_SP-800-53_rev5_HIGH-baseline_profile.json"
+    },
+    "system-characteristics": {
+      "system-ids": [
+        {
+          "identifier-type": "MEDX-internal",
+          "id": "medx-synthetic-engineering"
+        }
+      ],
+      "system-name": "MEDX",
+      "description": "Healthcare AI modules within S3M-Core (synthetic data only in public repo).",
+      "security-sensitivity-level": {
+        "prop": "fips-199",
+        "value": "PLACEHOLDER"
+      },
+      "responsible-parties": [
+        {
+          "role-id": "system-owner",
+          "party-uuids": [
+            "PLACEHOLDER-system-owner-uuid"
+          ]
+        }
+      ],
+      "system-information": {
+        "information-types": [
+          {
+            "title": "Synthetic PHI rehearsal",
+            "description": "No real PHI in public repository; production boundary is operator-defined.",
+            "confidentiality-impact": {
+              "base": "PLACEHOLDER"
+            },
+            "integrity-impact": {
+              "base": "PLACEHOLDER"
+            },
+            "availability-impact": {
+              "base": "PLACEHOLDER"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

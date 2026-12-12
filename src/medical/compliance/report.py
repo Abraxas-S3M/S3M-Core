@@ -47,7 +47,8 @@ def render_compliance_report(
         md_lines.append(f"### {framework}")
         for ctrl in sorted(by_fw[framework], key=lambda c: str(c.get("id", ""))):
             md_lines.append(
-                f"- **{ctrl.get('id')}** — {ctrl.get('title')} (owner: {ctrl.get('owner')})"
+                f"- **{ctrl.get('id')}** — {ctrl.get('title')} "
+                f"(owner: {ctrl.get('owner')}, status: {ctrl.get('status', '')})"
             )
         md_lines.append("")
 
@@ -70,7 +71,7 @@ def render_compliance_report(
         html_parts.append("</ul>")
 
     html_parts.append("<h2>Controls</h2><table><thead><tr>")
-    for col in ("id", "framework", "title", "owner", "evidence"):
+    for col in ("id", "framework", "title", "owner", "status", "evidence"):
         html_parts.append(f"<th>{_esc(col)}</th>")
     html_parts.append("</tr></thead><tbody>")
     for ctrl in controls:
@@ -81,7 +82,14 @@ def render_compliance_report(
             f"{e.get('type', 'file')}:{e.get('ref') or e.get('path')}" for e in ev if isinstance(e, dict)
         )
         html_parts.append("<tr>")
-        for val in (ctrl.get("id"), ctrl.get("framework"), ctrl.get("title"), ctrl.get("owner"), ev_text):
+        for val in (
+            ctrl.get("id"),
+            ctrl.get("framework"),
+            ctrl.get("title"),
+            ctrl.get("owner"),
+            ctrl.get("status"),
+            ev_text,
+        ):
             html_parts.append(f"<td>{_esc(str(val or ''))}</td>")
         html_parts.append("</tr>")
     html_parts.append("</tbody></table></body></html>")

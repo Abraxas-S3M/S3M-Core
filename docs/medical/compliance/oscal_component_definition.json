@@ -1,0 +1,1534 @@
+{
+  "component-definition": {
+    "uuid": "ae7549f3-70c7-4091-a9f0-0dc150ce2057",
+    "metadata": {
+      "title": "MEDX compliance component definition",
+      "last-modified": "2026-12-12T10:39:03Z",
+      "version": "0.1.0",
+      "oscal-version": "1.1.2",
+      "roles": [
+        {
+          "id": "provider",
+          "title": "MEDX engineering"
+        }
+      ]
+    },
+    "components": [
+      {
+        "uuid": "8ce7adfd-b0f3-44a2-b438-fe19eb64b19a",
+        "type": "software",
+        "title": "Abraxas MEDX (S3M-Core medical modules)",
+        "description": "Synthetic healthcare AI platform \u2014 public engineering repository.",
+        "props": [
+          {
+            "name": "implementation-status",
+            "value": "partial",
+            "remarks": "See configs/medical/compliance_controls.yaml per-control status."
+          }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "6bf0ac45-8b6d-428b-a96c-095ec3a5563d",
+            "source": "configs/medical/compliance_controls.yaml",
+            "description": "MEDX internal compliance register (MX-33/MX-46).",
+            "implemented-requirements": [
+              {
+                "uuid": "b636daf1-74a6-4c71-9ed4-b51ae4f3a41d",
+                "control-id": "HIPAA-164-312-a-1",
+                "description": "Access control \u2014 MEDX consent gate before PHI-category processing",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "HIPAA Security Rule"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_medx_consent.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "src/medical/platform_hooks.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "1b1d5969-c27d-4154-82c9-48a59256fa72",
+                "control-id": "HIPAA-164-312-b",
+                "description": "Audit controls \u2014 hash-chained append_audit on state changes",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "HIPAA Security Rule"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_platform_hooks.py::test_append_audit_hash_chain",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "src/medical/audit.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "a71e46d0-c3ac-4d52-bc65-41c8cb2bf338",
+                "control-id": "HIPAA-164-312-e-1",
+                "description": "Transmission security \u2014 model gateway policy and denylist",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "HIPAA Security Rule"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_model_gateway_policy.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "configs/medical/medx_model_gateway.yaml",
+                    "rel": "config"
+                  }
+                ]
+              },
+              {
+                "uuid": "28447045-698f-41ac-84d8-b38e8f037b52",
+                "control-id": "CFR42-PART2-CONSENT",
+                "description": "Substance-use disorder records \u2014 explicit consent categories",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "42 CFR Part 2"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_privacy"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_medx_consent.py::test_sud_part2_requires_explicit_grant",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "docs/medical/intended_use/consent_engine.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "845dbc49-d00b-45e5-93eb-745aa9222d6f",
+                "control-id": "INFOBLOCK-PATIENT-ACCESS",
+                "description": "Patient-facing summaries remain draft; export rehearsal with k-anonymity checks",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "info blocking"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_clinical"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/reports/test_patient_status_reports.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "docs/medical/intended_use/reports.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "f902eea0-ff5b-45a8-bce7-fa25f20e2bf4",
+                "control-id": "CMS0057-FHIR",
+                "description": "FHIR scheduling and care-plan rehearsal mappings",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "CMS-0057-F"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_interop"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/scheduling/test_scheduling.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "tests/medical/care_plans/test_care_plan_templates.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "829018b0-73e2-4329-a3bf-14363d166182",
+                "control-id": "FDA-CDS-HUMAN",
+                "description": "Human-in-the-loop \u2014 drafts not autonomous clinical decisions",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "FDA CDS criteria"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_clinical"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_clinical_safety.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "configs/medical/medx_engines.yaml",
+                    "rel": "config"
+                  },
+                  {
+                    "href": "src/medical/flags.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "b432f3aa-ae9d-440d-995e-ba585a14880c",
+                "control-id": "DEA-TELEHEALTH-RULES",
+                "description": "Effective-dated telehealth compliance evaluation",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "DEA telemedicine"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_telehealth"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/telehealth/test_telehealth.py::test_compliance_rule_date_boundaries",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "docs/medical/intended_use/telehealth.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "9b5ee4e2-02b7-4ce0-bbc5-5e7a7733ac1b",
+                "control-id": "DOD-SRG-DATA-RES",
+                "description": "DDIL sync bundles for disconnected edge rehearse without cloud egress",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "DoD SRG IL4/IL5"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_edge"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/ddil_sync/test_ddil_sync.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "docs/medical/intended_use/ddil_sync.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "d930a9c8-8a11-4197-98bb-3696bf1062fb",
+                "control-id": "NIST-800-53-AU-2",
+                "description": "Audit events for MEDX platform hooks",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_platform_hooks.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "src/medical/platform_hooks.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "f07d5952-63b7-494c-bacb-0ed4b1b81d8d",
+                "control-id": "NIST-800-171-SC-7",
+                "description": "Knowledge connector egress allowlist",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/knowledge/test_egress.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "configs/medical/medx_knowledge_sources.yaml",
+                    "rel": "config"
+                  }
+                ]
+              },
+              {
+                "uuid": "44579233-1a57-4233-a800-32f65bc657aa",
+                "control-id": "CMMC-L2-AC",
+                "description": "Medical crypto hybrid envelopes for sensitive payloads",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "CMMC L2"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_crypto"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/crypto/test_hybrid_envelope.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "docs/medical/intended_use/crypto.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "886d8e67-e826-40c1-a634-70938facac73",
+                "control-id": "KSA-PDPL-DEID",
+                "description": "De-identification attestations before external model egress",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "KSA PDPL + transfer regulation"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_privacy"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/deid/test_gateway_deid_attestation.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "docs/medical/intended_use/deid.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "28b1417a-c451-428c-a7b2-d93900c0b3b0",
+                "control-id": "SFDA-MDS-G010-TRACE",
+                "description": "Intended-use documentation per MEDX module",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "SFDA MDS-G010/G027"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_quality"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_intended_use_files.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "configs/medical/intended_use_registry.yaml",
+                    "rel": "config"
+                  }
+                ]
+              },
+              {
+                "uuid": "533481da-f829-4b3f-b00b-3f255912298f",
+                "control-id": "NCA-ECC-CRYPTO",
+                "description": "Post-quantum readiness rehearsal in medical crypto module",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NCA ECC/CCC"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_crypto"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/crypto/test_migration.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "tests/medical/crypto/test_key_management.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "58af35ec-783c-4474-ab3d-0d7828f02b12",
+                "control-id": "GDPR-ART25",
+                "description": "Privacy by design \u2014 de-identification and k-anonymity reports",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "GDPR"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_privacy"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/deid/test_text_deid.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "tests/medical/reports/test_k_anonymity.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "f63bad12-20c8-43d0-9063-200251466ef3",
+                "control-id": "EU-AI-ACT-LOGGING",
+                "description": "Inference disabled by default with auditable model gateway",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "EU AI Act"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_ai_governance"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_model_gateway_security.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "tests/medical/model_gateway/test_provider_catalog_mx02.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "eaa54b41-f2cb-4206-a1a3-9baf9e999ac8",
+                "control-id": "MDR-INTENDED-USE",
+                "description": "Software intended purpose captured in registry, not autonomous therapy",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "MDR"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_quality"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/compliance/test_compliance_registry_mx33.py::test_every_medx_module_has_registry_entry",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "configs/medical/intended_use_registry.yaml",
+                    "rel": "config"
+                  }
+                ]
+              },
+              {
+                "uuid": "e23947ab-09ae-42dc-a2d8-98955462c570",
+                "control-id": "EHDS-INTEROP",
+                "description": "FHIR intake and synthetic staging rehearsal",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "EHDS"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_interop"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_fhir_bundle_intake.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "tests/medical/test_medplum_staging_backend.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "c3890945-4e01-457c-a9db-4ada4385371a",
+                "control-id": "NIS2-INCIDENT-AUDIT",
+                "description": "Operational security reporting hooks and repo hygiene",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIS2"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_repo_hygiene.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "tests/medical/test_wiring_audit.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "8988b5b0-dd68-4551-b98c-5547d30d8088",
+                "control-id": "MX33-EVIDENCE-INTEGRITY",
+                "description": "Compliance control evidence pointers resolve in CI",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "MEDX internal"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_quality"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/compliance/test_compliance_registry_mx33.py::test_compliance_controls_evidence_resolves",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "scripts/medical/compliance_report.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "6f7121ab-fe6d-4a70-b100-f0add8a6ce49",
+                "control-id": "HIPAA-164-312-a-2-i",
+                "description": "Access control \u2014 unique user identification (synthetic IdP rehearsal)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "HIPAA Security Rule"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "configs/medical/medx_hospital_idp_users.json",
+                    "rel": "config"
+                  },
+                  {
+                    "href": "tests/medical/test_wiring_audit.py::test_medical_api_routers_mounted_on_demo_or_main_app",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "70eb0f64-6e49-4524-a074-b988a3739f5b",
+                "control-id": "HIPAA-164-312-a-2-ii",
+                "description": "Emergency access procedure (break-glass) \u2014 operator runbook",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "organizational"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "HIPAA Security Rule"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_clinical"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "docs/medical/MEDX_HOSPITAL_ACCEPTANCE_RUNBOOK.md",
+                    "rel": "doc"
+                  },
+                  {
+                    "href": "src/medical/pilot/scorecard.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "48eb5263-1aa9-4087-8c1f-fd49cfa3a788",
+                "control-id": "HIPAA-164-312-c-1",
+                "description": "Integrity \u2014 hybrid crypto envelopes for sensitive payloads",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "HIPAA Security Rule"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_crypto"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/crypto/test_hybrid_envelope.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "tests/medical/crypto/test_classical_envelope.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "893a8645-c771-427e-aa75-0c97ca0e3b6d",
+                "control-id": "HIPAA-164-312-d",
+                "description": "Person or entity authentication \u2014 gateway credential hygiene",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "HIPAA Security Rule"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_model_gateway_security.py::test_repo_has_no_committed_api_key_patterns",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "src/medical/model_gateway/repo_secrets.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "99d21098-4749-4afc-ad5c-91f143070ecb",
+                "control-id": "NIST-800-53-AC-2",
+                "description": "Account management \u2014 intended-use registry ownership",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_quality"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "configs/medical/intended_use_registry.yaml",
+                    "rel": "config"
+                  },
+                  {
+                    "href": "tests/medical/compliance/test_compliance_registry_mx33.py::test_every_medx_module_has_registry_entry",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "0ad6f2c6-e338-4a6a-9606-72d446ea3f5e",
+                "control-id": "NIST-800-53-AC-3",
+                "description": "Access enforcement \u2014 consent categories",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_privacy"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_medx_consent.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "25bdb6e7-4b53-42ca-8110-82bb9fe17e1a",
+                "control-id": "NIST-800-53-AU-12",
+                "description": "Audit generation \u2014 model gateway audit store",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_model_gateway_security.py::test_medical_suite_makes_zero_outbound_calls",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "src/medical/model_gateway/audit_store.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "610020ce-188c-44a8-bd3e-c32c8817c099",
+                "control-id": "NIST-800-53-IA-2",
+                "description": "Identification and authentication \u2014 enterprise IdP integration (MX-41)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "planned"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "docs/medical/MEDX_HOSPITAL_LAUNCH.md",
+                    "rel": "doc"
+                  },
+                  {
+                    "href": "configs/medical/medx_hospital_idp_users.json",
+                    "rel": "config"
+                  }
+                ]
+              },
+              {
+                "uuid": "ab51182f-eabc-402c-9562-41f45e3efa62",
+                "control-id": "NIST-800-53-SC-8",
+                "description": "Transmission confidentiality and integrity",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_model_gateway_policy.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "tests/medical/knowledge/test_egress.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "986139b5-31d2-48d3-af2e-b59b50a698af",
+                "control-id": "NIST-800-53-SI-2",
+                "description": "Flaw remediation \u2014 upstream SBOM catalog (MX-39 follow-up for vuln gates)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_engineering"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_upstream_acquisition_v2.py::test_cyclonedx_bom_shape",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "scripts/medical/upstream_sbom.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "47334a21-9b48-46e9-b7ea-8ae51b39349b",
+                "control-id": "NIST-800-53-CM-2",
+                "description": "Baseline configuration \u2014 MEDX module intended-use coverage",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_quality"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_intended_use_files.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "docs/medical/intended_use/_schema.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "1c00e576-6edf-4763-808e-625f3beeab48",
+                "control-id": "NIST-800-53-CP-9",
+                "description": "System backup \u2014 encrypted backup drill (MX-44)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "planned"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_operations"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_repo_hygiene.py::test_git_tracks_no_sqlite_database_artifacts",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "6b9af505-2359-4f7c-946d-deaa78b8c903",
+                "control-id": "NIST-800-53-IR-4",
+                "description": "Incident handling \u2014 security events module (MX-43)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "planned"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "docs/medical/MEDX_MODEL_GATEWAY_THREAT_MODEL.md",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "5b511af1-cce5-49b0-883b-f9317dccda5d",
+                "control-id": "NIST-800-53-SR-3",
+                "description": "Supply chain controls \u2014 pinned upstream acquisition manifest",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_engineering"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_upstream_acquisition_v2.py::test_every_component_has_required_fields_and_no_vendored_mode",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "41ae8641-ab5d-4d98-9360-2dcc8b5c0d97",
+                "control-id": "NIST-800-53-RA-3",
+                "description": "Risk assessment \u2014 engineering risk register (draft)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "docs/medical/security/risk_register.yaml",
+                    "rel": "doc"
+                  },
+                  {
+                    "href": "docs/medical/MEDX_MODEL_GATEWAY_THREAT_MODEL.md",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "327d502f-9a84-4840-b891-6179faa5e494",
+                "control-id": "NIST-800-171-3-1-12",
+                "description": "Monitor organizational systems \u2014 repo hygiene and wiring audit",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NIST 800-53/171"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_repo_hygiene.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "tests/medical/test_wiring_audit.py::test_no_doubled_medical_api_prefixes",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "43ac4583-ffb2-4fbb-bdef-53981fd6f5dc",
+                "control-id": "FDA-CDS-INTENDED-USE",
+                "description": "Non-device CDS boundary documentation (MX-37 follow-up)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "FDA CDS criteria"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_regulatory"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_intended_use_files.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "docs/medical/intended_use/model_gateway.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "0d4c3ebb-836d-4eba-86ed-a9a529b31cbc",
+                "control-id": "FDA-524B-SBOM",
+                "description": "Software bill of materials for MEDX upstream components",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "FDA 524B"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_engineering"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_upstream_acquisition_v2.py::test_upstream_sbom_script_emits_json",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "src/medical/acquisition/upstream_manifest_v2.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "60a08a8d-b0a7-4f26-b9d2-f803a6bfe3b2",
+                "control-id": "IEC-62304-SDLC",
+                "description": "Software lifecycle \u2014 design controls package (MX-38)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "planned"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "IEC 62304"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_quality"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_intended_use_files.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "b3c65192-a508-47f9-af09-a18285fc49bd",
+                "control-id": "ISO-14971-RISK",
+                "description": "Hazard analysis \u2014 threat model and draft risk register",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "ISO 14971"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_quality"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "docs/medical/MEDX_MODEL_GATEWAY_THREAT_MODEL.md",
+                    "rel": "doc"
+                  },
+                  {
+                    "href": "docs/medical/security/risk_register.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "c36890a9-b523-493c-b576-5cbcc88e8ed8",
+                "control-id": "EU-AI-ACT-RISK-MGMT",
+                "description": "Risk management for clinical AI assist (model gateway gate)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "EU AI Act"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_ai_governance"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_model_gateway_security.py::test_phi_classified_requests_never_reach_external_api_transport",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "src/medical/admission.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "5ecf26c2-eb0b-4fe0-ae0b-3f32553772d0",
+                "control-id": "EU-AI-ACT-HUMAN-OVERSIGHT",
+                "description": "Human oversight \u2014 treatment-order safety guards",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "EU AI Act"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_clinical"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_clinical_safety.py::test_blocks_treatment_order_language",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "e57de126-6d44-4b34-8045-b227f00bf7b5",
+                "control-id": "EU-AI-ACT-TRANSPARENCY",
+                "description": "Transparency \u2014 intended-use registry per module",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "EU AI Act"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_ai_governance"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "configs/medical/intended_use_registry.yaml",
+                    "rel": "config"
+                  },
+                  {
+                    "href": "tests/medical/compliance/test_compliance_registry_mx33.py::test_intended_use_registry_schema_valid",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "ff6147ed-40d7-4912-a96a-e8594a1f2863",
+                "control-id": "EU-AI-ACT-MONITORING",
+                "description": "Post-market monitoring \u2014 model monitoring module (MX-45)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "planned"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "EU AI Act"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_ai_governance"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_registry.py::test_registry_lists_gated_models",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "e4f855ba-f004-47d2-894e-880ab36720c1",
+                "control-id": "KSA-PDPL-TRANSFER",
+                "description": "Cross-border transfer rehearsal \u2014 de-id before egress",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "implemented"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "KSA PDPL + transfer regulation"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_privacy"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/deid/test_gateway_deid_attestation.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "0c4d82cb-e102-4074-98c9-1f1fe120fdbb",
+                "control-id": "NCA-ECC-AUDIT",
+                "description": "Security monitoring and audit logging hooks",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "NCA ECC/CCC"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_security"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_platform_hooks.py::test_append_audit_hash_chain",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "docs/medical/MEDX_MODEL_GATEWAY_GO_LIVE_CHECKLIST.md",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "f41d8d4f-d319-4232-9b5e-6eabf9cc8153",
+                "control-id": "SECTION-508-WCAG22AA",
+                "description": "WCAG 2.2 AA automated checks on bilingual demo pages",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "Section 508"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_ux"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/browser/test_medx_i18n_accessibility.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "a60962b3-2f84-4524-a0e9-85479bf7f28f",
+                "control-id": "MX-36-MED-REC-KNOWLEDGE",
+                "description": "Offline medication knowledge seam (MX-36)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "MEDX internal"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_clinical"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "src/medical/med_rec/knowledge_port.py",
+                    "rel": "file"
+                  },
+                  {
+                    "href": "docs/medical/intended_use/med_rec.yaml",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "db0f88e0-965d-4d67-9c82-0a81878ffd64",
+                "control-id": "MX-40-FIPS-CRYPTO",
+                "description": "FIPS-ready crypto backends (MX-40)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "planned"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "MEDX internal"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_crypto"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/crypto/test_key_management.py",
+                    "rel": "test"
+                  }
+                ]
+              },
+              {
+                "uuid": "bfce6076-8ebf-4136-aa3c-c2ce8fd4a4e1",
+                "control-id": "MX-42-RESIDENCY",
+                "description": "Deployment profiles and residency guard (MX-42)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "planned"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "MEDX internal"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_edge"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "docs/medical/MEDX_BUILD_PLAN.md",
+                    "rel": "doc"
+                  }
+                ]
+              },
+              {
+                "uuid": "431182b2-365f-41aa-a47f-60c883e9af61",
+                "control-id": "MX-44-DATA-LIFECYCLE",
+                "description": "Retention engine and legal hold (MX-44)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "planned"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "MEDX internal"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_privacy"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "src/medical/telehealth/transcription.py",
+                    "rel": "file"
+                  }
+                ]
+              },
+              {
+                "uuid": "7aeeae06-4911-4fe4-8fea-47b0028c2826",
+                "control-id": "MX-45-MODEL-CHANGE-CONTROL",
+                "description": "Locked model registry and change control (MX-45)",
+                "props": [
+                  {
+                    "name": "status",
+                    "value": "partial"
+                  },
+                  {
+                    "name": "framework",
+                    "value": "MEDX internal"
+                  },
+                  {
+                    "name": "owner",
+                    "value": "medx_ai_governance"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "tests/medical/test_registry.py",
+                    "rel": "test"
+                  },
+                  {
+                    "href": "configs/medical/medx_engines.yaml",
+                    "rel": "file"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

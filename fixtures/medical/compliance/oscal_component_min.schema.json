@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDX minimal OSCAL component-definition",
+  "type": "object",
+  "required": ["component-definition"],
+  "additionalProperties": true,
+  "properties": {
+    "component-definition": {
+      "type": "object",
+      "required": ["uuid", "metadata", "components"],
+      "properties": {
+        "uuid": { "type": "string", "minLength": 1 },
+        "metadata": { "type": "object" },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["uuid", "type", "title", "control-implementations"],
+            "properties": {
+              "uuid": { "type": "string" },
+              "type": { "type": "string" },
+              "title": { "type": "string" },
+              "control-implementations": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["implemented-requirements"],
+                  "properties": {
+                    "implemented-requirements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["control-id"],
+                        "properties": {
+                          "control-id": { "type": "string", "minLength": 1 }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

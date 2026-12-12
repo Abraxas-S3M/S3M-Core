@@ -1,0 +1,95 @@
+# MEDX security risk register — HIPAA security-rule risk analysis shape (MX-46).
+# DRAFT engineering values for rehearsal; operator review required before production.
+schema_version: medx.security_risk_register.v1
+review_cycle_days: 90
+risks:
+  - id: RISK-T1-PROMPT-INJECTION
+    asset: Clinical narrative in model prompts (reports, summaries)
+    threat: Adversarial instructions embedded in untrusted EHR text
+    vulnerability: LLM treats data as privileged instructions without taint labels
+    likelihood: medium
+    impact: high
+    controls:
+      - FDA-CDS-HUMAN
+      - EU-AI-ACT-HUMAN-OVERSIGHT
+      - EU-AI-ACT-RISK-MGMT
+    residual_risk: medium
+    owner: medx_clinical
+    review_date: DRAFT-2026-04-01
+  - id: RISK-T2-OUTPUT-EXFIL
+    asset: Model outputs shown in clinician workbench
+    threat: Covert PHI encoding in generated text or URLs
+    vulnerability: Operator copy-paste outside audited surfaces
+    likelihood: low
+    impact: high
+    controls:
+      - HIPAA-164-312-e-1
+      - NIST-800-53-SC-8
+      - EU-AI-ACT-LOGGING
+    residual_risk: medium
+    owner: medx_security
+    review_date: DRAFT-2026-04-01
+  - id: RISK-T3-API-KEY-THEFT
+    asset: Vendor inference API credentials
+    threat: Keys committed to public repository or logged in traces
+    vulnerability: Public S3M-Core repo increases blast radius of accidental commit
+    likelihood: medium
+    impact: high
+    controls:
+      - HIPAA-164-312-d
+      - NIST-800-53-SI-2
+      - MX33-EVIDENCE-INTEGRITY
+    residual_risk: low
+    owner: medx_security
+    review_date: DRAFT-2026-04-01
+  - id: RISK-T4-PROVIDER-OUTAGE
+    asset: External model availability
+    threat: Vendor API unavailable during clinical surge
+    vulnerability: Over-reliance on EXTERNAL_API transport
+    likelihood: medium
+    impact: medium
+    controls:
+      - FDA-CDS-HUMAN
+      - EU-AI-ACT-LOGGING
+      - MX-45-MODEL-CHANGE-CONTROL
+    residual_risk: low
+    owner: medx_operations
+    review_date: DRAFT-2026-04-01
+  - id: RISK-T5-COST-EXHAUST
+    asset: Tenant inference budget
+    threat: Bug or abuse triggers unbounded EXTERNAL_API calls
+    vulnerability: Misconfigured caps before go-live
+    likelihood: low
+    impact: medium
+    controls:
+      - EU-AI-ACT-LOGGING
+      - HIPAA-164-312-e-1
+    residual_risk: low
+    owner: medx_operations
+    review_date: DRAFT-2026-04-01
+  - id: RISK-T6-VENDOR-RETENTION
+    asset: PHI in vendor prompts
+    threat: Vendor retains or trains on hospital data contrary to contract
+    vulnerability: Contractual controls not evidenced in public repo
+    likelihood: low
+    impact: high
+    controls:
+      - KSA-PDPL-DEID
+      - KSA-PDPL-TRANSFER
+      - HIPAA-164-312-e-1
+    residual_risk: medium
+    owner: medx_privacy
+    review_date: DRAFT-2026-04-01
+  - id: RISK-T7-CROSS-BORDER
+    asset: Patient data residency
+    threat: Routing to jurisdictions forbidden by hospital policy
+    vulnerability: Residency matrix not yet enforced in all profiles (MX-42)
+    likelihood: medium
+    impact: high
+    controls:
+      - KSA-PDPL-TRANSFER
+      - MX-42-RESIDENCY
+      - DOD-SRG-DATA-RES
+    residual_risk: high
+    owner: medx_privacy
+    review_date: DRAFT-2026-04-01
