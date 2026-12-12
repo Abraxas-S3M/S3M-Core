@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml pydantic fastapi httpx jsonschema
+          pip install pytest pyyaml pydantic fastapi httpx jsonschema numpy
       - name: MX-45 model governance tests
         env:
           PYTHONPATH: ${{ github.workspace }}
