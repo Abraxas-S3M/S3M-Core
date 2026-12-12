@@ -37,6 +37,8 @@ class KnowledgeSourceConfig:
     licence_cleared: bool = False
     enabled: bool = True
     default_genome_build: str = "GRCh38"
+    # Sources owned by another subsystem (e.g. "terminology") are listed here but built by their owner.
+    managed_by: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -78,6 +80,11 @@ def _source_tier(raw: Mapping[str, Any]) -> SourceTier:
         "reference_ontology": "T2",
         "phenotype_similarity_api": "T4",
         "rare_disease_catalogue": "T2",
+        # MX-48 terminology access tiers are reference vocabularies in the T-scheme.
+        "tier_a_public": "T2",
+        "tier_b_registered": "T2",
+        "tier_c_licensed": "T2",
+        "tier_d_operator": "T2",
         "t1": "T1",
         "t2": "T2",
         "t3": "T3",
@@ -191,6 +198,7 @@ def _source_config_from_raw(
         licence_cleared=bool(raw.get("licence_cleared")),
         enabled=_source_enabled(raw),
         default_genome_build=str(raw.get("default_genome_build") or "GRCh38"),
+        managed_by=(str(raw["managed_by"]).strip() if raw.get("managed_by") else None),
     )
 
 

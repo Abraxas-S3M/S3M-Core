@@ -1,0 +1,13 @@
+source_id: mesh
+managed_by: terminology  # built by src/medical/terminology; listed by the knowledge layer
+tier: tier_a_public
+display_name: MeSH RDF lookup (NLM)
+allowed_hosts:
+  - id.nlm.nih.gov
+base_url: https://id.nlm.nih.gov/mesh/
+licence: NLM Terms and Conditions for Downloaded Data
+commercial_use: allowed
+attribution: Courtesy of the U.S. National Library of Medicine
+cache_ttl_seconds: 86400
+record_id_kind: DescriptorUI
+enabled: true

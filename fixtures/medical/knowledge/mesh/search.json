@@ -1,0 +1,16 @@
+{
+  "results": [
+    {
+      "id": "D003920",
+      "label": "Diabetes Mellitus",
+      "version": "mesh-2024-synthetic",
+      "synonyms": ["Diabetes", "DM"]
+    },
+    {
+      "id": "D006973",
+      "label": "Hypertension",
+      "version": "mesh-2024-synthetic",
+      "synonyms": ["High Blood Pressure"]
+    }
+  ]
+}

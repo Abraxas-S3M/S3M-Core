@@ -1323,6 +1323,26 @@ modules:
     - engineering_lab
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
+  terminology:
+    purpose: Unified concept lookup and crosswalk across MeSH, ICD-11, ICD-10-CM, LOINC, UMLS, HPO, and RxNorm
+      with licence gates and offline packs.
+    users:
+    - clinician
+    - platform_operator
+    population: Synthetic fixtures and operator-loaded public vocabulary slices only.
+    outputs:
+    - FHIR Parameters responses for $lookup, $translate, and search (DRAFT)
+    - Staleness report when egress is disabled
+    prohibited_actions:
+    - Placing orders or coverage decisions from terminology mappings alone
+    - Bypassing knowledge egress allowlists for vocabulary HTTP
+    - Enabling UMLS/SNOMED without recorded licence clearance
+    device_rationale: Reference grounding layer for downstream engines; humans approve clinical use.
+    jurisdictions:
+    - engineering_lab
+    - synthetic_hospital_rehearsal
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/terminology.yaml
   task_router:
     purpose: Synthetic MEDX task router capabilities for hospital rehearsal; all algorithm output remains
       draft pending clinician review.

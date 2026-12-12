@@ -1,0 +1,8 @@
+{
+  "banner": "Clinical terminology lookup — DRAFT outputs require clinician review.",
+  "lookup_label": "Code lookup",
+  "search_label": "Terminology search",
+  "translate_label": "Crosswalk translation",
+  "status_label": "Offline pack status",
+  "draft_notice": "DRAFT — clinician review required"
+}

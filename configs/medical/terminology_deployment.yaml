@@ -1,0 +1,3 @@
+# Operator toggles for terminology licence gates (synthetic defaults).
+snomed_licensed: false
+licence_cleared: {}

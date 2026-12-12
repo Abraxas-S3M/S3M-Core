@@ -1,0 +1,16 @@
+source_id: umls
+managed_by: terminology  # built by src/medical/terminology; listed by the knowledge layer
+tier: tier_c_licensed
+display_name: UMLS UTS REST API
+allowed_hosts:
+  - uts-ws.nlm.nih.gov
+base_url: https://uts-ws.nlm.nih.gov/rest/
+licence: UMLS Metathesaurus License Agreement
+commercial_use: requires_licence
+attribution: Courtesy of the U.S. National Library of Medicine
+cache_ttl_seconds: 86400
+record_id_kind: CUI
+enabled: false
+licence_cleared: false
+api_key_env: UMLS_API_KEY  # pragma: allowlist secret
+requires_snomed_licence: false

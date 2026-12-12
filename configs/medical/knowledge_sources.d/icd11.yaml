@@ -1,0 +1,16 @@
+source_id: icd11
+managed_by: terminology  # built by src/medical/terminology; listed by the knowledge layer
+tier: tier_b_registered
+display_name: WHO ICD-11 API
+allowed_hosts:
+  - icd.who.int
+  - id.who.int
+base_url: https://id.who.int/icd/release/11/2024-01/mms/
+licence: WHO ICD-API Terms of Use (register at https://icd.who.int/icdapi)
+commercial_use: allowed
+attribution: World Health Organization ICD-11
+cache_ttl_seconds: 43200
+record_id_kind: ICD11Entity
+enabled: true
+client_id_env: ICD_API_CLIENT_ID
+client_secret_env: ICD_API_CLIENT_SECRET  # pragma: allowlist secret

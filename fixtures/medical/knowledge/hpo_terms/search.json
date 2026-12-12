@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "id": "HP:0000103",
+      "label": "Polyuria",
+      "version": "hpo-2024-08-synthetic",
+      "synonyms": ["Increased urine output"]
+    },
+    {
+      "id": "HP:0000822",
+      "label": "Hypertension",
+      "version": "hpo-2024-08-synthetic"
+    }
+  ]
+}

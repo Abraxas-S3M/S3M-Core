@@ -1,0 +1,42 @@
+name: MEDX Terminology (MX-48)
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/terminology/**"
+      - "src/api/medical_terminology_routes.py"
+      - "configs/medical/knowledge_sources.d/**"
+      - "configs/medical/terminology_deployment.yaml"
+      - "tests/medical/terminology/**"
+      - "tests/medical/knowledge_live/test_terminology_contract_mx48.py"
+      - "fixtures/medical/knowledge/mesh/**"
+      - "fixtures/medical/knowledge/icd11/**"
+      - "fixtures/medical/knowledge/loinc/**"
+      - "fixtures/medical/knowledge/umls/**"
+      - "fixtures/medical/knowledge/hpo/**"
+      - "fixtures/medical/terminology/**"
+      - ".github/workflows/medx-terminology.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/medical/terminology/**"
+      - "src/api/medical_terminology_routes.py"
+      - "tests/medical/terminology/**"
+
+permissions:
+  contents: read
+
+jobs:
+  terminology-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install API dependencies
+        run: pip install -r requirements-api.txt pytest httpx pyyaml
+      - name: Terminology unit tests
+        run: python -m pytest tests/medical/terminology tests/medical/knowledge_live/test_terminology_contract_mx48.py -q
+      - name: Ruff (terminology paths)
+        run: pip install ruff && ruff check src/medical/terminology tests/medical/terminology src/api/medical_terminology_routes.py

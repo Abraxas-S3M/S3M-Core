@@ -49,6 +49,8 @@ def build_connectors(
     registered = registered_connector_ids()
     mapping: Dict[str, KnowledgeConnector] = {}
     for sid, scfg in cfg.sources.items():
+        if scfg.managed_by and scfg.managed_by != "knowledge":
+            continue  # built by its owning subsystem (e.g. TerminologyService), still listed with tier/licence
         if sid not in registered:
             raise KeyError(f"no connector plug-in registered for configured source: {sid}")
         mapping[sid] = _instantiate_connector(sid, scfg, platform=cfg, egress=client)
