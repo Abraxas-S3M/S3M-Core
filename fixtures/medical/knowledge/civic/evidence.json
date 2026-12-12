@@ -1,0 +1,16 @@
+{
+  "data": {
+    "evidenceItems": {
+      "nodes": [
+        {
+          "id": "9999",
+          "description": "BRAF V600E sensitizes melanoma to vemurafenib",
+          "significance": "SENSITIVITYRESPONSE",
+          "evidenceLevel": "A",
+          "disease": {"name": "melanoma"},
+          "therapies": [{"name": "vemurafenib"}]
+        }
+      ]
+    }
+  }
+}

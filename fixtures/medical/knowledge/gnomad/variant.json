@@ -1,0 +1,10 @@
+{
+  "data": {
+    "variantDetails": {
+      "variant_id": "1-12345-G-A",
+      "genome": "GRCh38",
+      "build": "GRCh38",
+      "exome": {"ac": 12, "an": 250000, "af": 4.8e-5}
+    }
+  }
+}

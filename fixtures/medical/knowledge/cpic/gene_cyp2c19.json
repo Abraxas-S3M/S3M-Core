@@ -1,0 +1,17 @@
+[
+  {
+    "symbol": "CYP2C19",
+    "gene": "CYP2C19",
+    "cpicVersion": "CPIC-2024.1",
+    "guidelines": [
+      {
+        "drug": "clopidogrel",
+        "appliesToPhenotypes": ["intermediate_metabolizer", "poor_metabolizer"],
+        "recommendationText": "Consider alternate therapy (CPIC). DRAFT — clinician review required.",
+        "guidelineVersion": "CPIC-2013-clopidogrel-v1",
+        "strength": "strong",
+        "citation": "https://cpicpgx.org/guidelines/guideline-for-clopidogrel-and-cyp2c19/"
+      }
+    ]
+  }
+]

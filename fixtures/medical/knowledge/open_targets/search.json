@@ -1,0 +1,13 @@
+{
+  "data": {
+    "search": {
+      "hits": [
+        {
+          "id": "ENSG00000198763",
+          "name": "BRAF",
+          "entity": "target"
+        }
+      ]
+    }
+  }
+}

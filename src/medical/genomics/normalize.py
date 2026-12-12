@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
+import os
 from typing import Any, Dict, Optional, Protocol, Tuple
 
 _RECORDED_FIXTURE = (
@@ -67,6 +68,7 @@ class NormalizedVariantIdentity:
     genome_build: GenomeBuild
     normalize_backend: str
     liftover: Optional[LiftoverProvenance] = None
+    vep_consequence: Optional[Dict[str, Any]] = None
     draft_label: str = "DRAFT — clinician review required"
 
     def storage_key(self) -> str:
@@ -178,6 +180,33 @@ def _recorded_vrs_for_canonical(
     return f"ga4gh:VA.synthetic.{digest}", transcript, "deterministic_fallback"
 
 
+def _try_vep_consequence(canonical_hgvs: str, *, genome_build: GenomeBuild) -> Optional[Dict[str, Any]]:
+    """Optional Ensembl VEP annotation via knowledge connectors when ``MEDX_VEP_KNOWLEDGE=1``."""
+    if os.environ.get("MEDX_VEP_KNOWLEDGE") != "1":
+        return None
+    try:
+        from src.medical.knowledge.service import get_knowledge_service
+
+        svc = get_knowledge_service()
+        query = f"build:{genome_build.value}|variant:{canonical_hgvs}"
+        out = svc.search("ensembl_vep", query)
+        rows = out.get("results") or []
+        if not rows:
+            return None
+        payload = rows[0].get("payload") if isinstance(rows[0], dict) else {}
+        if not isinstance(payload, dict):
+            return None
+        return {
+            "source_id": "ensembl_vep",
+            "genome_build": genome_build.value,
+            "consequences": payload.get("consequences"),
+            "licence": out.get("licence"),
+            "draft_notice": "DRAFT — clinician review required",
+        }
+    except Exception:
+        return None
+
+
 def _try_live_vrs(canonical_hgvs: str, *, genome_build: GenomeBuild) -> Optional[str]:
     """Optional GA4GH vrs-python path when operator containers (SeqRepo/UTA) are configured."""
     try:
@@ -248,14 +277,20 @@ class HgvsVrsVariantNormalizer:
             if not transcript:
                 transcript = rec_transcript
 
+        vep_block = _try_vep_consequence(canonical, genome_build=genome_build)
+        normalize_backend = f"{backend}+{vrs_backend}"
+        if vep_block:
+            normalize_backend = f"{normalize_backend}+ensembl_vep_knowledge"
+
         return NormalizedVariantIdentity(
             source_hgvs=raw,
             canonical_hgvs=canonical,
             vrs_id=vrs_id,
             transcript_id=transcript,
             genome_build=genome_build,
-            normalize_backend=f"{backend}+{vrs_backend}",
+            normalize_backend=normalize_backend,
             liftover=liftover,
+            vep_consequence=vep_block,
         )
 
 

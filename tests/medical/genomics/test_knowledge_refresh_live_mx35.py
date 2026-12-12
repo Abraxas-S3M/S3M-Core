@@ -28,10 +28,12 @@ def fixture_knowledge_service() -> KnowledgeService:
     return KnowledgeService(platform=platform, connectors=connectors)
 
 
-def test_clinvar_still_unavailable_on_live_port() -> None:
+def test_clinvar_available_with_fixture_service(fixture_knowledge_service: KnowledgeService) -> None:
     port = LiveClinPgxKnowledgeRefreshPort()
-    with pytest.raises(KnowledgeRefreshUnavailableError, match="ClinVar"):
-        port.pull_clinvar_or_clingen_release(source_id="clinvar")
+    port._service = fixture_knowledge_service  # type: ignore[attr-defined]
+    release = port.pull_clinvar_or_clingen_release(source_id="clinvar")
+    assert release.source.source_id == "clinvar"
+    assert release.assertions
 
 
 def test_clinpgx_live_pull_has_provenance(
@@ -47,11 +49,15 @@ def test_clinpgx_live_pull_has_provenance(
     assert "CC BY-SA" in release.synthetic_label or "ClinPGx" in release.synthetic_label
 
 
-def test_default_port_still_stub() -> None:
+def test_default_port_serves_clingen_with_fixtures(
+    fixture_knowledge_service: KnowledgeService,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     reset_module_backends_cache()
     port = get_knowledge_refresh_port()
-    with pytest.raises(KnowledgeRefreshUnavailableError):
-        port.pull_clinvar_or_clingen_release(source_id="clingen")
+    monkeypatch.setattr(port, "_service", fixture_knowledge_service)
+    release = port.pull_clinvar_or_clingen_release(source_id="clingen")
+    assert release.source.source_id == "clingen"
 
 
 def test_live_get_port_when_configured(

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "NM_000152.3:c.1318G>A",
+    "assembly_name": "GRCh38",
+    "transcript_consequences": [
+      {
+        "impact": "MODERATE",
+        "consequence_terms": ["missense_variant"],
+        "gene_symbol": "PAH"
+      }
+    ]
+  }
+]

@@ -58,3 +58,18 @@ class KnowledgeEgressClient:
             response.raise_for_status()
             logger.debug("knowledge egress GET json host=%s status=%s", host, response.status_code)
             return response.json()
+
+    def post_json(
+        self,
+        url: str,
+        *,
+        json_body: Any,
+        params: Optional[Dict[str, Any]] = None,
+        headers: Optional[Dict[str, str]] = None,
+    ) -> Any:
+        host = self._assert_host_allowed(url)
+        with httpx.Client(transport=self._transport, timeout=self._timeout) as client:
+            response = client.post(url, params=params or {}, json=json_body, headers=headers or {})
+            response.raise_for_status()
+            logger.debug("knowledge egress POST json host=%s status=%s", host, response.status_code)
+            return response.json()

@@ -13,6 +13,7 @@ from src.medical.genomics.evidence_foundation.fixtures import fixture_catalog
 from src.medical.genomics.evidence_foundation.mappings import registry_bytes_sha256
 from src.medical.genomics import store as genomics_store
 from src.medical.workflow.db import get_medx_workflow_connection
+from src.medical.genomics.molecular_evidence import civic_evidence_for_gene_variant
 from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 
@@ -111,6 +112,22 @@ def genetics_review_panel(
         change_detail = json.loads(active["payload_json"] or "{}")
         audit = genomics_store.list_audit_for_item(conn, str(active["review_item_id"]))
 
+    civic_block: Optional[Dict[str, Any]] = None
+    if lab_rows:
+        first = lab_rows[0]
+        try:
+            civic_block = civic_evidence_for_gene_variant(
+                gene_symbol=str(first.get("gene_symbol") or ""),
+                variant_label=str(first.get("variant_key") or ""),
+            )
+        except Exception:
+            civic_block = {
+                "draft_notice": "DRAFT — clinician review required",
+                "source_id": "civic",
+                "evidence": [],
+                "error": "civic_lookup_unavailable",
+            }
+
     return {
         "synthetic_label": "SYNTHETIC — NOT FOR CLINICAL USE",
         "inference_enabled": False,
@@ -123,6 +140,7 @@ def genetics_review_panel(
         "review_item": active,
         "historical_reviews": audit,
         "prior_clinical_review": prior_review,
+        "civic_molecular_evidence": civic_block,
         "comparison_policy": {
             "policy_id": "genomics_reinterpretation_compare",
             "note": "Automated match defers diagnosis, treatment, and patient communication to reviewer.",

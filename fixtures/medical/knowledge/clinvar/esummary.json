@@ -1,0 +1,15 @@
+{
+  "result": {
+    "uids": ["1234567"],
+    "1234567": {
+      "uid": "1234567",
+      "accession": "VCV0001234567",
+      "title": "NM_000152.3( PAH ):c.1318G>A (p.Gly440Arg)",
+      "clinical_significance": "Pathogenic",
+      "clinical_significance_description": "Pathogenic",
+      "last_evaluated": "2024-01-15",
+      "version": "2026.01",
+      "genes": [{"symbol": "PAH"}]
+    }
+  }
+}

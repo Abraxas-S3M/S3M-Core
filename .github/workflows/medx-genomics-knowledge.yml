@@ -1,0 +1,43 @@
+name: medx-genomics-knowledge
+
+on:
+  pull_request:
+    paths:
+      - "src/medical/knowledge/**"
+      - "src/medical/genomics/**"
+      - "src/medical/pgx/**"
+      - "configs/medical/knowledge_sources.d/**"
+      - "fixtures/medical/knowledge/**"
+      - "tests/medical/knowledge/**"
+      - "tests/medical/knowledge_live/**"
+      - "tests/medical/genomics/**"
+      - "tests/medical/pgx/**"
+      - ".github/workflows/medx-genomics-knowledge.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "src/medical/knowledge/**"
+      - "configs/medical/knowledge_sources.d/**"
+
+jobs:
+  genomics-knowledge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test deps
+        run: pip install pytest httpx pyyaml pydantic fastapi
+      - name: MX-49 knowledge tests
+        run: |
+          python -m pytest \
+            tests/medical/knowledge/test_genomics_connectors_mx49.py \
+            tests/medical/knowledge/test_licence_gates_mx49.py \
+            tests/medical/genomics/test_knowledge_refresh_mx49.py \
+            tests/medical/genomics/test_vep_build_mx49.py \
+            tests/medical/pgx/test_pgx_cpic_clinpgx_mx49.py \
+            -q --tb=short
+      - name: Ruff (MX-49 paths)
+        run: pip install ruff && ruff check src/medical/knowledge/connectors src/medical/knowledge/plugins.py src/medical/genomics/molecular_evidence.py

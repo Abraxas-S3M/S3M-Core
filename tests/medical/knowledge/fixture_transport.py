@@ -20,6 +20,9 @@ def _load(path: Path) -> httpx.Response:
 
 
 class FixtureKnowledgeTransport(httpx.BaseTransport):
+    def __init__(self) -> None:
+        self._clinvar_mode = "baseline"
+
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         host = (urlparse(str(request.url)).hostname or "").lower()
         path = urlparse(str(request.url)).path.lower()
@@ -27,6 +30,15 @@ class FixtureKnowledgeTransport(httpx.BaseTransport):
             return httpx.Response(418, text="blocked")
 
         if host == "eutils.ncbi.nlm.nih.gov":
+            q = (urlparse(str(request.url)).query or "").lower()
+            if "db=clinvar" in q:
+                if "esearch" in path:
+                    if "reclass" in q or "2026.02" in q:
+                        self._clinvar_mode = "reclass"
+                    return _load(_FIXTURE_ROOT / "clinvar" / "esearch.json")
+                if self._clinvar_mode == "reclass":
+                    return _load(_FIXTURE_ROOT / "clinvar" / "esummary_reclass.json")
+                return _load(_FIXTURE_ROOT / "clinvar" / "esummary.json")
             if "esearch" in path:
                 return _load(_FIXTURE_ROOT / "pubmed" / "esearch.json")
             return _load(_FIXTURE_ROOT / "pubmed" / "efetch.xml")
@@ -62,4 +74,25 @@ class FixtureKnowledgeTransport(httpx.BaseTransport):
             return _load(_FIXTURE_ROOT / "openfda" / "labels.json")
         if host == "api.clinpgx.org":
             return _load(_FIXTURE_ROOT / "clinpgx" / "gene.json")
+        if host == "gnomad.broadinstitute.org":
+            return _load(_FIXTURE_ROOT / "gnomad" / "variant.json")
+        if host == "api.clinicalgenome.org":
+            if "validity" in path or "gene" in path:
+                return _load(_FIXTURE_ROOT / "clingen" / "gene_validity.json")
+            return _load(_FIXTURE_ROOT / "clingen" / "allele.json")
+        if host == "civicdb.org":
+            return _load(_FIXTURE_ROOT / "civic" / "evidence.json")
+        if host == "rest.ensembl.org":
+            return _load(_FIXTURE_ROOT / "ensembl_vep" / "vep.json")
+        if host == "cpicpgx.org":
+            body = (request.content or b"").decode("utf-8", errors="ignore")
+            if "disagree" in body or "disagree" in path:
+                return _load(_FIXTURE_ROOT / "cpic" / "gene_cyp2c19_disagree.json")
+            return _load(_FIXTURE_ROOT / "cpic" / "gene_cyp2c19.json")
+        if host == "api.platform.opentargets.org":
+            return _load(_FIXTURE_ROOT / "open_targets" / "search.json")
+        if host == "www.ebi.ac.uk":
+            return _load(_FIXTURE_ROOT / "gwas_catalog" / "study.json")
+        if host == "www.pgscatalog.org":
+            return _load(_FIXTURE_ROOT / "pgs_catalog" / "search.json")
         return httpx.Response(404, text=f"no fixture for {host}{path}")

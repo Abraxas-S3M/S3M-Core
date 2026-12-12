@@ -1,0 +1,14 @@
+source_id: clingen
+source:
+  display_name: ClinGen Allele Registry & validity
+  tier: T2
+  commercial_use: allowed
+  licence: "ClinGen data sharing policy (https://clinicalgenome.org/docs/)"
+  attribution: "ClinGen / ClinVar Allele Registry"
+  allowed_hosts:
+    - api.clinicalgenome.org
+  base_url: https://api.clinicalgenome.org/
+  default_genome_build: GRCh38
+  cache_ttl_seconds: 86400
+  rate_limit_per_second: 2
+  record_id_kind: ClinGen id

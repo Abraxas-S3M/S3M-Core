@@ -1,0 +1,14 @@
+source_id: ensembl_vep
+source:
+  display_name: Ensembl REST / VEP
+  tier: T2
+  commercial_use: allowed
+  licence: "Ensembl code licence (Apache 2.0); data licences per Ensembl documentation"
+  attribution: "Ensembl / EMBL-EBI"
+  allowed_hosts:
+    - rest.ensembl.org
+  base_url: https://rest.ensembl.org/
+  default_genome_build: GRCh38
+  cache_ttl_seconds: 86400
+  rate_limit_per_second: 3
+  record_id_kind: HGVS

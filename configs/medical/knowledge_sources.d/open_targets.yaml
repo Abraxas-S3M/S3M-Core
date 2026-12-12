@@ -1,0 +1,13 @@
+source_id: open_targets
+source:
+  display_name: Open Targets Platform
+  tier: T4
+  commercial_use: allowed
+  licence: "CC0 1.0 Universal (Open Targets Platform)"
+  attribution: "Open Targets — CC0"
+  allowed_hosts:
+    - api.platform.opentargets.org
+  base_url: https://api.platform.opentargets.org/api/v4/graphql
+  cache_ttl_seconds: 86400
+  rate_limit_per_second: 3
+  record_id_kind: Ensembl id

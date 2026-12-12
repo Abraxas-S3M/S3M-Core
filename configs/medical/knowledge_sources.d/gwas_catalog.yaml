@@ -1,0 +1,16 @@
+source_id: gwas_catalog
+source:
+  display_name: GWAS Catalog (EBI)
+  tier: T4
+  commercial_use: requires_licence
+  licence: "EBI terms of use (https://www.ebi.ac.uk/data-protection)"
+  attribution: "NHGRI-EBI GWAS Catalog — research context only"
+  licence_cleared: true
+  licence_cleared_ref: "MEDX synthetic engineering acknowledgement MX-49"
+  allowed_hosts:
+    - www.ebi.ac.uk
+  base_url: https://www.ebi.ac.uk/gwas/api/
+  default_genome_build: GRCh38
+  cache_ttl_seconds: 86400
+  rate_limit_per_second: 3
+  record_id_kind: GWAS accession

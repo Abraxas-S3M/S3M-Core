@@ -1,0 +1,13 @@
+source_id: cpic
+source:
+  display_name: CPIC guideline API
+  tier: T2
+  commercial_use: allowed
+  licence: "CPIC public guidelines (https://cpicpgx.org)"
+  attribution: "Clinical Pharmacogenetics Implementation Consortium (CPIC)"
+  allowed_hosts:
+    - cpicpgx.org
+  base_url: https://cpicpgx.org/v1/
+  cache_ttl_seconds: 86400
+  rate_limit_per_second: 2
+  record_id_kind: gene symbol
