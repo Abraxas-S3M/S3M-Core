@@ -1,0 +1,73 @@
+module: crypto
+status: draft
+requirements:
+- id: REQ-CRYPTO-001
+  statement: Versioned algorithm-labeled envelopes and controlled re-encryption for
+    synthetic health and genomic payloads at rest.
+  source: intended_use
+  safety_class_link: SC-CRYPTO
+  hazard_ids: []
+  verification:
+  - tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip
+  - tests/medical/crypto/test_classical_envelope.py::test_downgrade_seal_rejected
+  - tests/medical/crypto/test_classical_envelope.py::test_tampered_envelope_rejected
+  status: draft
+- id: REQ-CRYPTO-002
+  statement: 'SHALL NOT: Bypassing human approval workflows for key or suite changes'
+  source: intended_use
+  safety_class_link: SC-CRYPTO
+  hazard_ids: []
+  verification:
+  - tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip
+  status: draft
+- id: REQ-CRYPTO-003
+  statement: 'SHALL NOT: Using repository defaults as production KMS or HSM policy'
+  source: intended_use
+  safety_class_link: SC-CRYPTO
+  hazard_ids: []
+  verification:
+  - tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip
+  status: draft
+- id: REQ-CRYPTO-004
+  statement: 'Output control: Suite catalog and liboqs availability (DRAFT — clinician
+    review required)'
+  source: intended_use
+  safety_class_link: SC-CRYPTO
+  hazard_ids: []
+  verification:
+  - tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip
+  status: draft
+- id: REQ-CRYPTO-005
+  statement: 'Output control: Envelope metadata for migration rehearsals'
+  source: intended_use
+  safety_class_link: SC-CRYPTO
+  hazard_ids: []
+  verification:
+  - tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip
+  status: draft
+- id: REQ-CRYPTO-006
+  statement: 'Device rationale recorded: Security posture scaffold; operators approve
+    suite rotation before any regulated deployment.'
+  source: intended_use
+  safety_class_link: SC-CRYPTO
+  hazard_ids: []
+  verification:
+  - tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip
+  status: draft
+- id: REQ-CRYPTO-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-CRYPTO
+  hazard_ids: []
+  verification:
+  - tests/medical/crypto/test_classical_envelope.py::test_classical_round_trip
+  - tests/medical/crypto/test_classical_envelope.py::test_downgrade_seal_rejected
+  - tests/medical/crypto/test_classical_envelope.py::test_tampered_envelope_rejected
+  - tests/medical/crypto/test_hybrid_envelope.py::test_hybrid_round_trip
+  - tests/medical/crypto/test_key_management.py::test_hsm_stub_fails_closed
+  - tests/medical/crypto/test_key_management.py::test_local_dev_keystore_round_trip
+  - tests/medical/crypto/test_migration.py::test_migration_classical_stays_idempotent
+  - tests/medical/crypto/test_migration.py::test_migration_to_hybrid_and_back
+  - tests/medical/crypto/test_xiid_stub.py::test_xiid_stub_send_receive
+  status: draft

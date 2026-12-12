@@ -1,0 +1,73 @@
+module: literature
+status: draft
+requirements:
+- id: REQ-LITERATURE-001
+  statement: Patient-context literature retrieval with GRADE-style certainty and citation-bound
+    draft answers.
+  source: intended_use
+  safety_class_link: SC-LITERATURE
+  hazard_ids: []
+  verification:
+  - tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid
+  - tests/medical/literature/test_citations.py::test_uncited_sentences_dropped
+  - tests/medical/literature/test_knowledge_port_mx35.py::test_live_backend_without_egress_falls_back
+  status: draft
+- id: REQ-LITERATURE-002
+  statement: 'SHALL NOT: Autonomous clinical decisions from AI text'
+  source: intended_use
+  safety_class_link: SC-LITERATURE
+  hazard_ids: []
+  verification:
+  - tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid
+  status: draft
+- id: REQ-LITERATURE-003
+  statement: 'SHALL NOT: Answers without in-set PMID/NCT/SetID citations'
+  source: intended_use
+  safety_class_link: SC-LITERATURE
+  hazard_ids: []
+  verification:
+  - tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid
+  status: draft
+- id: REQ-LITERATURE-004
+  statement: 'Output control: Graded evidence summaries (DRAFT — clinician review
+    required)'
+  source: intended_use
+  safety_class_link: SC-LITERATURE
+  hazard_ids: []
+  verification:
+  - tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid
+  status: draft
+- id: REQ-LITERATURE-005
+  statement: 'Output control: Citation-verified literature answer drafts'
+  source: intended_use
+  safety_class_link: SC-LITERATURE
+  hazard_ids: []
+  verification:
+  - tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid
+  status: draft
+- id: REQ-LITERATURE-006
+  statement: 'Device rationale recorded: Clinician decision-support documentation;
+    humans validate before care actions.'
+  source: intended_use
+  safety_class_link: SC-LITERATURE
+  hazard_ids: []
+  verification:
+  - tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid
+  status: draft
+- id: REQ-LITERATURE-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-LITERATURE
+  hazard_ids: []
+  verification:
+  - tests/medical/literature/test_citations.py::test_citation_verifier_rejects_invented_pmid
+  - tests/medical/literature/test_citations.py::test_uncited_sentences_dropped
+  - tests/medical/literature/test_knowledge_port_mx35.py::test_live_backend_without_egress_falls_back
+  - tests/medical/literature/test_knowledge_port_mx35.py::test_live_connector_recorded_pubmed_has_provenance
+  - tests/medical/literature/test_knowledge_port_mx35.py::test_live_retrieval_shape_compatible_with_fixture_bundle
+  - tests/medical/literature/test_knowledge_port_mx35.py::test_resolve_defaults_to_fixture_connector
+  - tests/medical/literature/test_literature_offline.py::test_berberine_glycaemia_fixture_query
+  - tests/medical/literature/test_literature_offline.py::test_literature_api_routes
+  - tests/medical/literature/test_literature_offline.py::test_statin_slco1b1_fixture_query
+  status: draft

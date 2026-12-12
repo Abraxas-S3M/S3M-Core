@@ -1,0 +1,219 @@
+status: draft
+classes:
+- id: SC-CARE_EPISODE
+  module: care_episode
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-CARE_PLANS
+  module: care_plans
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-CONSENT_ENGINE
+  module: consent_engine
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-CRYPTO
+  module: crypto
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-DDIL_SYNC
+  module: ddil_sync
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-DEID
+  module: deid
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-FEDERATED_RESEARCH
+  module: federated_research
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-GENOMICS_REVIEW
+  module: genomics_review
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-IMAGING_FOLLOW_UP
+  module: imaging_follow_up
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-IMAGING_INTEROP
+  module: imaging_interop
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-INTEGRATIVE
+  module: integrative
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-INTERACTIONS
+  module: interactions
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-KNOWLEDGE
+  module: knowledge
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-LITERATURE
+  module: literature
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-MED_REC
+  module: med_rec
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-MILITARY
+  module: military
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-MODEL_GATEWAY
+  module: model_gateway
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-PATIENT_COMPANION
+  module: patient_companion
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-PATIENT_INPUTS
+  module: patient_inputs
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-PAYER
+  module: payer
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-PGX
+  module: pgx
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-PRECISION
+  module: precision
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-PRECISION_DIAGNOSTICS
+  module: precision_diagnostics
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-PRECISION_UI
+  module: precision_ui
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-REMINDERS
+  module: reminders
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-REPORTS
+  module: reports
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-RESEARCH_LAB
+  module: research_lab
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-RPM
+  module: rpm
+  iec_62304_class: B
+  device_candidate: true
+  rationale: May contribute to clinical decision-support drafts; fail-closed gates
+    and human review required.
+  status: draft
+- id: SC-SCHEDULING
+  module: scheduling
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-SMART_INTEROP
+  module: smart_interop
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft
+- id: SC-TELEHEALTH
+  module: telehealth
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Synthetic engineering scaffold; offline fixtures only until human classification
+    review.
+  status: draft

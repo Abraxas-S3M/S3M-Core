@@ -1,0 +1,62 @@
+module: interactions
+status: draft
+requirements:
+- id: REQ-INTERACTIONS-001
+  statement: Mechanism-based screening for drug–drug, herb, supplement, food, gene
+    interactions and therapeutic duplication; draft findings for clinician review
+    only.
+  source: intended_use
+  safety_class_link: SC-INTERACTIONS
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance
+  - tests/medical/precision/test_interaction_sources.py::test_normalize_knowledge_converts_list_fields_to_sets
+  - tests/medical/precision/test_interaction_sources.py::test_open_enrichments_emit_provenance_for_eligible_items
+  status: draft
+- id: REQ-INTERACTIONS-002
+  statement: 'SHALL NOT: Automated order placement or dose changes'
+  source: intended_use
+  safety_class_link: SC-INTERACTIONS
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance
+  status: draft
+- id: REQ-INTERACTIONS-003
+  statement: 'SHALL NOT: Patient-facing clinical advice without human approval'
+  source: intended_use
+  safety_class_link: SC-INTERACTIONS
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance
+  status: draft
+- id: REQ-INTERACTIONS-004
+  statement: 'Output control: Ranked interaction findings with provenance (source,
+    version, evidence pointer)'
+  source: intended_use
+  safety_class_link: SC-INTERACTIONS
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance
+  status: draft
+- id: REQ-INTERACTIONS-005
+  statement: 'Device rationale recorded: Supports medication reconciliation rehearsal;
+    humans interpret all findings.'
+  source: intended_use
+  safety_class_link: SC-INTERACTIONS
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance
+  status: draft
+- id: REQ-INTERACTIONS-006
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-INTERACTIONS
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_interaction_sources.py::test_every_service_finding_has_provenance
+  - tests/medical/precision/test_interaction_sources.py::test_normalize_knowledge_converts_list_fields_to_sets
+  - tests/medical/precision/test_interaction_sources.py::test_open_enrichments_emit_provenance_for_eligible_items
+  - tests/medical/precision/test_interaction_sources.py::test_recorded_fixture_path_exists
+  - tests/medical/precision/test_interaction_sources.py::test_recorded_licensed_source_satisfies_protocol
+  status: draft

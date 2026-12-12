@@ -1,0 +1,56 @@
+module: reminders
+status: draft
+requirements:
+- id: REQ-REMINDERS-001
+  statement: Synthetic scheduling and delivery of patient reminders for demonstration
+    and automated testing only.
+  source: intended_use
+  safety_class_link: SC-REMINDERS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-REMINDERS-002
+  statement: 'SHALL NOT: Autonomous clinical decisions or patient-specific treatment
+    changes'
+  source: intended_use
+  safety_class_link: SC-REMINDERS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-REMINDERS-003
+  statement: 'SHALL NOT: Sending to external channels without explicit per-channel
+    patient consent'
+  source: intended_use
+  safety_class_link: SC-REMINDERS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-REMINDERS-004
+  statement: 'Output control: Reminder schedules and delivery attempt logs (DRAFT)'
+  source: intended_use
+  safety_class_link: SC-REMINDERS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-REMINDERS-005
+  statement: 'Device rationale recorded: Notification scaffold; humans review templates
+    and channels before rehearsal beyond fixtures.'
+  source: intended_use
+  safety_class_link: SC-REMINDERS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-REMINDERS-006
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-REMINDERS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

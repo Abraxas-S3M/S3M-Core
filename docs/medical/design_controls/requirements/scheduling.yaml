@@ -1,0 +1,73 @@
+module: scheduling
+status: draft
+requirements:
+- id: REQ-SCHEDULING-001
+  statement: Self-scheduling and care-team appointment booking with waitlists (synthetic
+    MEDX).
+  source: intended_use
+  safety_class_link: SC-SCHEDULING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SCHEDULING-002
+  statement: 'SHALL NOT: Autonomous clinical scheduling decisions without human approval'
+  source: intended_use
+  safety_class_link: SC-SCHEDULING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SCHEDULING-003
+  statement: 'SHALL NOT: Outbound Medplum writes unless staging connector is explicitly
+    enabled'
+  source: intended_use
+  safety_class_link: SC-SCHEDULING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SCHEDULING-004
+  statement: 'Output control: FHIR Schedule, Slot, and Appointment representations
+    (DRAFT — clinician review required)'
+  source: intended_use
+  safety_class_link: SC-SCHEDULING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SCHEDULING-005
+  statement: 'Output control: Waitlist offers on cancellation (notification drafts
+    only)'
+  source: intended_use
+  safety_class_link: SC-SCHEDULING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SCHEDULING-006
+  statement: 'Output control: Linked telehealth visits for virtual modalities (MX-11)'
+  source: intended_use
+  safety_class_link: SC-SCHEDULING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SCHEDULING-007
+  statement: 'Device rationale recorded: Operational scheduling support; all patient-facing
+    text marked draft.'
+  source: intended_use
+  safety_class_link: SC-SCHEDULING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SCHEDULING-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-SCHEDULING
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

@@ -1,0 +1,11 @@
+module: pgx
+purpose: Synthetic PGx fixture intended-use for MX-38 unit tests.
+users: [clinician]
+population: Fixtures only.
+outputs:
+  - DRAFT phenotype summary
+prohibited_actions:
+  - Automated dose changes without human approval
+device_rationale: Test fixture.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

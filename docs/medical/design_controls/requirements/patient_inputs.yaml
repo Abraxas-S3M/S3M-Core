@@ -1,0 +1,76 @@
+module: patient_inputs
+status: draft
+requirements:
+- id: REQ-PATIENT_INPUTS-001
+  statement: Capture patient-reported nutrition, supplements, lifestyle, and PRO instruments
+    with provenance into the Patient Evidence Twin timeline.
+  source: intended_use
+  safety_class_link: SC-PATIENT_INPUTS
+  hazard_ids: []
+  verification:
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_recorded_usda_matches_fixture_shape
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_without_egress_ack_falls_back_to_fixture
+  status: draft
+- id: REQ-PATIENT_INPUTS-002
+  statement: 'SHALL NOT: Persisting Open Food Facts ODbL payload bodies in MEDX databases'
+  source: intended_use
+  safety_class_link: SC-PATIENT_INPUTS
+  hazard_ids: []
+  verification:
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture
+  status: draft
+- id: REQ-PATIENT_INPUTS-003
+  statement: 'SHALL NOT: Automated treatment or dosing recommendations from PRO scores'
+  source: intended_use
+  safety_class_link: SC-PATIENT_INPUTS
+  hazard_ids: []
+  verification:
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture
+  status: draft
+- id: REQ-PATIENT_INPUTS-004
+  statement: 'Output control: Meal, supplement, lifestyle, and PRO entries labeled
+    DRAFT — clinician review required'
+  source: intended_use
+  safety_class_link: SC-PATIENT_INPUTS
+  hazard_ids: []
+  verification:
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture
+  status: draft
+- id: REQ-PATIENT_INPUTS-005
+  statement: 'Output control: Positive PRO screen items routed as care-team tasks
+    (no automated clinical advice)'
+  source: intended_use
+  safety_class_link: SC-PATIENT_INPUTS
+  hazard_ids: []
+  verification:
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture
+  status: draft
+- id: REQ-PATIENT_INPUTS-006
+  statement: 'Device rationale recorded: Self-reported evidence requires provenance
+    and human verification before clinical use.'
+  source: intended_use
+  safety_class_link: SC-PATIENT_INPUTS
+  hazard_ids: []
+  verification:
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture
+  status: draft
+- id: REQ-PATIENT_INPUTS-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-PATIENT_INPUTS
+  hazard_ids: []
+  verification:
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_recorded_usda_matches_fixture_shape
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_without_egress_ack_falls_back_to_fixture
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_open_food_facts_never_written_to_knowledge_cache
+  - tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_api_smoke
+  - tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_clinician_bundle_groups_patient_reported
+  - tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_evidence_twin_timeline_includes_patient_source_labels
+  - tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_off_lookup_not_persisted
+  - tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_positive_pro_routes_care_team_task
+  - tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_provenance_on_every_entry
+  - tests/medical/patient_inputs/test_patient_inputs_mx09.py::test_usda_barcode_persisted_description
+  status: draft

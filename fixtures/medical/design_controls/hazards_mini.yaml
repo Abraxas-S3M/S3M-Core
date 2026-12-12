@@ -1,0 +1,13 @@
+status: draft
+hazards:
+  - id: HAZ-MINI-001
+    hazard: Test hazard
+    sequence_of_events: [step]
+    hazardous_situation: situation
+    harm: harm
+    severity: 2
+    probability: 2
+    risk_controls:
+      - REQ-PGX-001
+    residual_risk: draft
+    owner: test

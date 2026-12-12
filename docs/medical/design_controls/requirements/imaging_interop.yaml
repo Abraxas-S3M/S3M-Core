@@ -1,0 +1,75 @@
+module: imaging_interop
+status: draft
+requirements:
+- id: REQ-IMAGING_INTEROP-001
+  statement: Study retrieval via DICOMweb, OHIF viewer hand-off tokens, and MONAI
+    sandbox jobs on synthetic imaging only.
+  source: intended_use
+  safety_class_link: SC-IMAGING_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_monai_route_returns_403_when_not_admitted
+  status: draft
+- id: REQ-IMAGING_INTEROP-002
+  statement: 'SHALL NOT: Presenting MONAI sandbox output as a clinical finding outside
+    validation_mode'
+  source: intended_use
+  safety_class_link: SC-IMAGING_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture
+  status: draft
+- id: REQ-IMAGING_INTEROP-003
+  statement: 'SHALL NOT: Bypassing model admission or imaging access checks'
+  source: intended_use
+  safety_class_link: SC-IMAGING_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture
+  status: draft
+- id: REQ-IMAGING_INTEROP-004
+  statement: 'Output control: FHIR-aligned ImagingStudy projections (DRAFT — clinician
+    review required)'
+  source: intended_use
+  safety_class_link: SC-IMAGING_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture
+  status: draft
+- id: REQ-IMAGING_INTEROP-005
+  statement: 'Output control: Scoped OHIF launch URLs with short-lived tokens'
+  source: intended_use
+  safety_class_link: SC-IMAGING_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture
+  status: draft
+- id: REQ-IMAGING_INTEROP-006
+  statement: 'Output control: MONAI sandbox job records labeled research_validation
+    or validation_rehearsal'
+  source: intended_use
+  safety_class_link: SC-IMAGING_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture
+  status: draft
+- id: REQ-IMAGING_INTEROP-007
+  statement: 'Device rationale recorded: Interoperability rehearsal; clinicians remain
+    accountable for interpretation.'
+  source: intended_use
+  safety_class_link: SC-IMAGING_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture
+  status: draft
+- id: REQ-IMAGING_INTEROP-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-IMAGING_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_dicomweb_search_route_uses_recorded_fixture
+  - tests/medical/imaging/test_imaging_interop_routes.py::test_monai_route_returns_403_when_not_admitted
+  status: draft

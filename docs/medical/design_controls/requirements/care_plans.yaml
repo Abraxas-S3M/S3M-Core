@@ -1,0 +1,72 @@
+module: care_plans
+status: draft
+requirements:
+- id: REQ-CARE_PLANS-001
+  statement: Condition-specific care plans with FHIR CarePlan/Goal exports and reminder-backed
+    tasks.
+  source: intended_use
+  safety_class_link: SC-CARE_PLANS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CARE_PLANS-002
+  statement: 'SHALL NOT: Automated treatment decisions'
+  source: intended_use
+  safety_class_link: SC-CARE_PLANS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CARE_PLANS-003
+  statement: 'SHALL NOT: Patient-facing clinical advice without human review'
+  source: intended_use
+  safety_class_link: SC-CARE_PLANS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CARE_PLANS-004
+  statement: 'Output control: Clinician-authored YAML templates with version and approver
+    stamp'
+  source: intended_use
+  safety_class_link: SC-CARE_PLANS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CARE_PLANS-005
+  statement: 'Output control: Patient care plan instances linked to MX-08 reminders'
+  source: intended_use
+  safety_class_link: SC-CARE_PLANS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CARE_PLANS-006
+  statement: 'Output control: FHIR CarePlan/Goal bundle fragments (DRAFT — clinician
+    review required)'
+  source: intended_use
+  safety_class_link: SC-CARE_PLANS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CARE_PLANS-007
+  statement: 'Device rationale recorded: Coordinates monitoring tasks; does not interpret
+    vitals clinically.'
+  source: intended_use
+  safety_class_link: SC-CARE_PLANS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-CARE_PLANS-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-CARE_PLANS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

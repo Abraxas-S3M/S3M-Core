@@ -1,0 +1,88 @@
+module: ddil_sync
+status: draft
+requirements:
+- id: REQ-DDIL_SYNC-001
+  statement: Offline-first DDIL sync for disconnected field nodes; signed encrypted
+    bundles and reconciliation tasks (synthetic only).
+  source: intended_use
+  safety_class_link: SC-DDIL_SYNC
+  hazard_ids: []
+  verification:
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_chunked_transfer_round_trip
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_conflict_creates_reconciliation_task
+  status: draft
+- id: REQ-DDIL_SYNC-002
+  statement: 'SHALL NOT: Automatic merge of conflicting clinical facts without human
+    reconciliation'
+  source: intended_use
+  safety_class_link: SC-DDIL_SYNC
+  hazard_ids: []
+  verification:
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke
+  status: draft
+- id: REQ-DDIL_SYNC-003
+  statement: 'SHALL NOT: Clinical decision automation'
+  source: intended_use
+  safety_class_link: SC-DDIL_SYNC
+  hazard_ids: []
+  verification:
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke
+  status: draft
+- id: REQ-DDIL_SYNC-004
+  statement: 'SHALL NOT: Disabling encryption or signature verification on sync bundles'
+  source: intended_use
+  safety_class_link: SC-DDIL_SYNC
+  hazard_ids: []
+  verification:
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke
+  status: draft
+- id: REQ-DDIL_SYNC-005
+  statement: 'Output control: Sealed sync bundles (DRAFT — clinician review required)'
+  source: intended_use
+  safety_class_link: SC-DDIL_SYNC
+  hazard_ids: []
+  verification:
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke
+  status: draft
+- id: REQ-DDIL_SYNC-006
+  statement: 'Output control: Reconciliation tasks for concurrent clinical facts'
+  source: intended_use
+  safety_class_link: SC-DDIL_SYNC
+  hazard_ids: []
+  verification:
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke
+  status: draft
+- id: REQ-DDIL_SYNC-007
+  statement: 'Output control: Resumable chunked transfer sessions'
+  source: intended_use
+  safety_class_link: SC-DDIL_SYNC
+  hazard_ids: []
+  verification:
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke
+  status: draft
+- id: REQ-DDIL_SYNC-008
+  statement: 'Device rationale recorded: Forward-deployed MEDX must operate disconnected
+    and synchronize when links return.'
+  source: intended_use
+  safety_class_link: SC-DDIL_SYNC
+  hazard_ids: []
+  verification:
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke
+  status: draft
+- id: REQ-DDIL_SYNC-009
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-DDIL_SYNC
+  hazard_ids: []
+  verification:
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_api_health_smoke
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_chunked_transfer_round_trip
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_conflict_creates_reconciliation_task
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_outbox_priority_ordering
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_partition_merge_bidirectional
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_replay_idempotent
+  - tests/medical/ddil_sync/test_ddil_sync.py::test_tampered_bundle_rejected
+  - tests/medical/ddil_sync/test_ddil_sync_smoke.py::test_ddil_sync_health_smoke
+  status: draft

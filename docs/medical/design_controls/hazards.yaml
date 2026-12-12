@@ -1,0 +1,408 @@
+status: draft
+standard: ISO 14971
+hazards:
+  - id: HAZ-001
+    hazard: Wrong-patient data presented in workflow UI
+    sequence_of_events:
+      - Operator selects incorrect synthetic patient fixture
+      - Module loads cached context from prior session
+      - Draft recommendations attach to wrong subject
+    hazardous_situation: Clinician reviews AI draft for patient A while viewing patient B context
+    harm: Inappropriate medication or follow-up directed at wrong individual (synthetic rehearsal proxy for patient harm)
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-PATIENT_COMPANION-001
+      - REQ-SMART_INTEROP-002
+    residual_risk: Draft-only outputs; human verification required before any order
+    owner: clinical_safety
+  - id: HAZ-002
+    hazard: Stale or retracted knowledge source used for recommendation text
+    sequence_of_events:
+      - Knowledge connector serves cached guideline snapshot
+      - Upstream retracts publication
+      - CDS draft cites outdated evidence
+    hazardous_situation: Prescribing draft references retracted literature
+    harm: Suboptimal or unsafe therapy selection
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-KNOWLEDGE-001
+      - REQ-LITERATURE-002
+    residual_risk: Clinician must confirm citations; knowledge refresh jobs are monitored
+    owner: clinical_safety
+  - id: HAZ-003
+    hazard: Missed drug–drug or drug–gene interaction
+    sequence_of_events:
+      - Interaction knowledge incomplete in fixture
+      - Screening module returns no alert
+      - Clinician assumes clearance
+    hazardous_situation: Concurrent therapies with contraindicated combination
+    harm: Adverse drug reaction or loss of efficacy
+    severity: 5
+    probability: 2
+    risk_controls:
+      - REQ-INTERACTIONS-001
+      - REQ-PGX-003
+    residual_risk: Alerts are drafts; pharmacist/clinician sign-off required
+    owner: clinical_safety
+  - id: HAZ-004
+    hazard: AI hallucination or uncited clinical claim
+    sequence_of_events:
+      - Model gateway allows rehearsal call despite gate misconfiguration
+      - Model emits plausible but false statement
+      - UI surfaces text without DRAFT banner
+    hazardous_situation: Unchecked narrative mistaken for verified guidance
+    harm: Incorrect clinical decision
+    severity: 5
+    probability: 2
+    risk_controls:
+      - REQ-MODEL_GATEWAY-002
+      - REQ-MODEL_GATEWAY-006
+    residual_risk: Inference disabled by default; outputs labeled DRAFT
+    owner: platform_security
+  - id: HAZ-005
+    hazard: Unit or dose conversion error
+    sequence_of_events:
+      - Lab result recorded in non-SI units
+      - Conversion routine uses wrong factor
+      - Dose suggestion module miscomputes range
+    hazardous_situation: Displayed dose off by order of magnitude
+    harm: Toxic dose or subtherapeutic treatment
+    severity: 5
+    probability: 2
+    risk_controls:
+      - REQ-MED_REC-001
+      - REQ-PGX-004
+    residual_risk: Human approval before order placement
+    owner: clinical_safety
+  - id: HAZ-006
+    hazard: Alert fatigue leading to ignored critical warning
+    sequence_of_events:
+      - RPM module emits repeated low-priority notices
+      - Critical interaction alert presented similarly
+      - Clinician dismisses all alerts
+    hazardous_situation: True contraindication overlooked
+    harm: Preventable adverse event
+    severity: 4
+    probability: 3
+    risk_controls:
+      - REQ-RPM-002
+      - REQ-INTERACTIONS-003
+    residual_risk: Severity tagging and consolidation rules (draft tuning)
+    owner: clinical_safety
+  - id: HAZ-007
+    hazard: Consent bypass for restricted processing
+    sequence_of_events:
+      - API caller omits consent category check
+      - Service processes genomics without recorded grant
+      - Results stored in shared episode
+    hazardous_situation: Processing without valid patient authorization
+    harm: Privacy violation and loss of trust; regulatory breach
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-CONSENT_ENGINE-002
+      - REQ-CONSENT_ENGINE-004
+    residual_risk: Fail-closed consent hooks; audit hash chain
+    owner: privacy_officer
+  - id: HAZ-008
+    hazard: De-identification failure releases identifiable residue
+    sequence_of_events:
+      - De-ID pipeline leaves quasi-identifiers
+      - Research export bundle published
+      - Recipient re-identifies synthetic cohort member
+    hazardous_situation: Shared dataset richer than intended
+    harm: Privacy harm; rehearsal proxy for PHI leak
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-DEID-001
+      - REQ-FEDERATED_RESEARCH-003
+    residual_risk: Synthetic data only in public repo; export review gates
+    owner: privacy_officer
+  - id: HAZ-009
+    hazard: Cross-border data transfer without jurisdiction policy
+    sequence_of_events:
+      - DDIL sync replicates episode to non-approved region
+      - Policy engine not consulted
+      - Data at rest outside approved territory
+    hazardous_situation: Regulatory residency requirement violated
+    harm: Legal non-compliance and forced shutdown
+    severity: 3
+    probability: 2
+    risk_controls:
+      - REQ-DDIL_SYNC-002
+      - REQ-CRYPTO-003
+    residual_risk: Site policy rehearsal; operator approval for sync
+    owner: compliance
+  - id: HAZ-010
+    hazard: Patient sees unapproved clinician-only draft
+    sequence_of_events:
+      - Patient companion polls workflow API
+      - Draft CDS text not filtered by audience
+      - Patient reads unvetted recommendation
+    hazardous_situation: Self-directed treatment based on draft AI text
+    harm: Patient harm from unsupervised action
+    severity: 5
+    probability: 2
+    risk_controls:
+      - REQ-PATIENT_COMPANION-003
+      - REQ-PATIENT_COMPANION-006
+    residual_risk: Audience separation and DRAFT labeling
+    owner: clinical_safety
+  - id: HAZ-011
+    hazard: Follow-up obligation lost in handoff queue
+    sequence_of_events:
+      - Imaging follow-up task closed in error
+      - Reminder scheduler not notified
+      - Patient misses surveillance interval
+    hazardous_situation: Delayed diagnosis of progression
+    harm: Morbidity from late detection
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-IMAGING_FOLLOW_UP-002
+      - REQ-REMINDERS-001
+    residual_risk: Human must confirm closure; audit on state changes
+    owner: clinical_safety
+  - id: HAZ-012
+    hazard: Offline sync conflict overwrites newer clinical note
+    sequence_of_events:
+      - Two edge nodes edit same episode offline
+      - DDIL merge prefers older timestamp
+      - Latest clinician amendment discarded
+    hazardous_situation: Care plan lacks most recent decisions
+    harm: Wrong therapy continues
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-DDIL_SYNC-004
+      - REQ-CARE_EPISODE-003
+    residual_risk: Conflict surfaces as review task (draft behavior)
+    owner: platform_engineering
+  - id: HAZ-013
+    hazard: Wrong human genome reference build (GRCh37 vs GRCh38)
+    sequence_of_events:
+      - VCF annotated against mismatched build
+      - PGx variant misclassified
+      - Phenotype calling incorrect
+    hazardous_situation: Gene–drug pair wrong for patient genotype
+    harm: Adverse reaction or treatment failure
+    severity: 5
+    probability: 2
+    risk_controls:
+      - REQ-GENOMICS_REVIEW-002
+      - REQ-PGX-005
+    residual_risk: Reviewer task when builds disagree
+    owner: genomic_reviewer
+  - id: HAZ-014
+    hazard: Mis-ranked treatment route in precision UI
+    sequence_of_events:
+      - Integrative scoring weights misconfigured
+      - UI sorts non-viable route first
+      - Clinician selects inferior pathway
+    hazardous_situation: Suboptimal care path taken
+    harm: Delayed remission or toxicity
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-PRECISION_UI-002
+      - REQ-INTEGRATIVE-003
+    residual_risk: Ranking is draft; clinician authority retained
+    owner: clinical_safety
+  - id: HAZ-015
+    hazard: Unauthorized payer coverage inference presented as decision
+    sequence_of_events:
+      - Payer module heuristic labels claim covered
+      - Staff skips manual verification
+      - Treatment plan assumes reimbursement incorrectly
+    hazardous_situation: Financial denial after care delivered
+    harm: Care disruption and access harm
+    severity: 3
+    probability: 3
+    risk_controls:
+      - REQ-PAYER-002
+      - REQ-PAYER-004
+    residual_risk: No automated coverage decisions; drafts only
+    owner: revenue_cycle
+  - id: HAZ-016
+    hazard: Telehealth session media logged without redaction
+    sequence_of_events:
+      - Telemetry captures frame thumbnails
+      - Redaction policy not applied
+      - Identifiable imagery in audit store
+    hazardous_situation: Sensitive visual PHI in logs (synthetic proxy)
+    harm: Privacy breach
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-TELEHEALTH-003
+      - REQ-DEID-002
+    residual_risk: Synthetic fixtures only; redaction tests required
+    owner: privacy_officer
+  - id: HAZ-017
+    hazard: SMART app launches with excessive OAuth scope
+    sequence_of_events:
+      - Interop config grants wide scopes by default
+      - Third-party SMART app connected in demo
+      - App reads more resources than intended
+    hazardous_situation: Over-collection of clinical data
+    harm: Privacy and security breach
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-SMART_INTEROP-003
+      - REQ-CONSENT_ENGINE-005
+    residual_risk: Scope minimized in staging configs; human approval
+    owner: security_engineering
+  - id: HAZ-018
+    hazard: Scheduling double-books critical resource
+    sequence_of_events:
+      - Race on slot reservation
+      - Two patients assigned same OR slot
+      - Delay cascades
+    hazardous_situation: Time-sensitive procedure deferred
+    harm: Clinical harm from delay
+    severity: 3
+    probability: 3
+    risk_controls:
+      - REQ-SCHEDULING-002
+      - REQ-SCHEDULING-004
+    residual_risk: Human scheduler reconciliation
+    owner: operations
+  - id: HAZ-019
+    hazard: Military rules of engagement conflated with civilian care protocol
+    sequence_of_events:
+      - Military module triage heuristic applied to civilian demo
+      - Unapproved triage color assigned
+      - Wrong escalation path
+    hazardous_situation: Mismatch between doctrine and hospital workflow
+    harm: Delayed treatment or inappropriate resource use
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-MILITARY-002
+      - REQ-MILITARY-004
+    residual_risk: Module jurisdiction tags; synthetic rehearsal only
+    owner: clinical_safety
+  - id: HAZ-020
+    hazard: Report PDF embeds hidden macro or script (supply chain)
+    sequence_of_events:
+      - Compromised reporting library
+      - Clinician opens exported PDF
+      - Workstation compromise
+    hazardous_situation: Malware in clinical client environment
+    harm: System outage or data exfiltration
+    severity: 4
+    probability: 1
+    risk_controls:
+      - REQ-REPORTS-003
+      - REQ-MODEL_GATEWAY-007
+    residual_risk: SBOM and vulnerability gates (MX-39 follow-up)
+    owner: security_engineering
+  - id: HAZ-021
+    hazard: Patient-entered OTC supplement omitted from interaction check
+    sequence_of_events:
+      - Patient inputs captured but not merged
+      - Interaction screen uses meds list only
+      - Herb–drug interaction missed
+    hazardous_situation: Concurrent supplement and prescription interact
+    harm: Toxicity or reduced efficacy
+    severity: 4
+    probability: 3
+    risk_controls:
+      - REQ-PATIENT_INPUTS-002
+      - REQ-INTERACTIONS-004
+    residual_risk: Merge rules draft; clinician interview remains standard
+    owner: clinical_safety
+  - id: HAZ-022
+    hazard: Imaging DICOM hanging protocol mismatch hides critical series
+    sequence_of_events:
+      - Interop assumes wrong modality layout
+      - Viewer hides contrast phase
+      - Reader misses finding
+    hazardous_situation: Incomplete image review
+    harm: Missed diagnosis
+    severity: 5
+    probability: 2
+    risk_controls:
+      - REQ-IMAGING_INTEROP-002
+      - REQ-IMAGING_FOLLOW_UP-003
+    residual_risk: Radiologist override and second read policies
+    owner: imaging_lead
+  - id: HAZ-023
+    hazard: Research lab export includes live API tokens in notebook
+    sequence_of_events:
+      - Developer commits notebook output to shared folder
+      - Export script fails to scrub secrets
+      - Token visible in artefact
+    hazardous_situation: Credential leak from engineering artefact
+    harm: Unauthorized API access
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-RESEARCH_LAB-003
+      - REQ-CRYPTO-002
+    residual_risk: Public repo hygiene; env-var only secrets policy
+    owner: security_engineering
+  - id: HAZ-024
+    hazard: Care plan goal closed without achieving metric
+    sequence_of_events:
+      - Automation suggests closure
+      - Nurse accepts without reading metrics
+      - Ongoing condition unmanaged
+    hazardous_situation: Chronic condition lacks follow-up plan
+    harm: Preventable exacerbation
+    severity: 4
+    probability: 3
+    risk_controls:
+      - REQ-CARE_PLANS-002
+      - REQ-REMINDERS-003
+    residual_risk: Human approval on closure; drafts only
+    owner: care_management
+  - id: HAZ-025
+    hazard: Precision diagnostics model version skew across nodes
+    sequence_of_events:
+      - Edge node runs older quantised weights
+      - Central node updated
+      - Scores diverge for same fixture
+    hazardous_situation: Conflicting diagnostic drafts at edge and core
+    harm: Wrong pathway selected
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-PRECISION_DIAGNOSTICS-003
+      - REQ-MODEL_GATEWAY-004
+    residual_risk: Version pins in medx_sources; acquisition audit
+    owner: platform_engineering
+  - id: HAZ-026
+    hazard: Crypto module falls back to non-post-quantum suite silently
+    sequence_of_events:
+      - liboqs missing in container
+      - TLS helper downgrades algorithm
+      - Traffic exposed to harvest-now-decrypt-later
+    hazardous_situation: Sensitive clinical metadata inadequately protected
+    harm: Long-term confidentiality loss
+    severity: 4
+    probability: 2
+    risk_controls:
+      - REQ-CRYPTO-001
+      - REQ-CRYPTO-004
+    residual_risk: Fail-closed when liboqs absent (per cortex security rules)
+    owner: security_engineering
+  - id: HAZ-027
+    hazard: Integrative medicine module suggests contraindicated botanical
+    sequence_of_events:
+      - Knowledge gap for rare allergy
+      - Integrative ranker boosts botanical
+      - Draft plan includes unsafe supplement
+    hazardous_situation: Allergic reaction risk not surfaced
+    harm: Patient harm from anaphylaxis (proxy in synthetic eval)
+    severity: 5
+    probability: 2
+    risk_controls:
+      - REQ-INTEGRATIVE-002
+      - REQ-PATIENT_INPUTS-003
+    residual_risk: Clinician review; allergy list must be complete
+    owner: clinical_safety

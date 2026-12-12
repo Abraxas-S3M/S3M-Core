@@ -1,0 +1,68 @@
+module: federated_research
+status: draft
+requirements:
+- id: REQ-FEDERATED_RESEARCH-001
+  statement: Coordinate synthetic federated research cohort contracts without moving
+    PHI across sites.
+  source: intended_use
+  safety_class_link: SC-FEDERATED_RESEARCH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_federated_research.py::test_api_federated_routes
+  - tests/medical/test_federated_research.py::test_coordinator_envelope_has_no_row_level_keys
+  - tests/medical/test_federated_research.py::test_idempotent_dispatch
+  status: draft
+- id: REQ-FEDERATED_RESEARCH-002
+  statement: 'SHALL NOT: Exporting identifiable patient data from fixtures'
+  source: intended_use
+  safety_class_link: SC-FEDERATED_RESEARCH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_federated_research.py::test_api_federated_routes
+  status: draft
+- id: REQ-FEDERATED_RESEARCH-003
+  statement: 'SHALL NOT: Auto-approving data releases'
+  source: intended_use
+  safety_class_link: SC-FEDERATED_RESEARCH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_federated_research.py::test_api_federated_routes
+  status: draft
+- id: REQ-FEDERATED_RESEARCH-004
+  statement: 'Output control: Cohort eligibility summaries (DRAFT)'
+  source: intended_use
+  safety_class_link: SC-FEDERATED_RESEARCH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_federated_research.py::test_api_federated_routes
+  status: draft
+- id: REQ-FEDERATED_RESEARCH-005
+  statement: 'Output control: Release policy digests for human approval'
+  source: intended_use
+  safety_class_link: SC-FEDERATED_RESEARCH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_federated_research.py::test_api_federated_routes
+  status: draft
+- id: REQ-FEDERATED_RESEARCH-006
+  statement: 'Device rationale recorded: Governance rehearsal for federated study
+    planning, not autonomous release.'
+  source: intended_use
+  safety_class_link: SC-FEDERATED_RESEARCH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_federated_research.py::test_api_federated_routes
+  status: draft
+- id: REQ-FEDERATED_RESEARCH-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-FEDERATED_RESEARCH
+  hazard_ids: []
+  verification:
+  - tests/medical/test_federated_research.py::test_api_federated_routes
+  - tests/medical/test_federated_research.py::test_coordinator_envelope_has_no_row_level_keys
+  - tests/medical/test_federated_research.py::test_idempotent_dispatch
+  - tests/medical/test_federated_research.py::test_primary_two_site_combined
+  - tests/medical/test_federated_research.py::test_suppressed_small_site
+  status: draft

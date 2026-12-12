@@ -1,0 +1,8 @@
+status: draft
+classes:
+  - id: SC-PGX
+    module: pgx
+    iec_62304_class: B
+    device_candidate: true
+    rationale: Unit test fixture.
+    status: draft

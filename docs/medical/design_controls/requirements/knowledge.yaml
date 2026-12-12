@@ -1,0 +1,107 @@
+module: knowledge
+status: draft
+requirements:
+- id: REQ-KNOWLEDGE-001
+  statement: Governed retrieval of public biomedical reference data with versioned
+    caching and rate limits.
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_still_unavailable_on_live_port
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_still_stub
+  status: draft
+- id: REQ-KNOWLEDGE-002
+  statement: 'SHALL NOT: Placing orders or making coverage decisions from knowledge
+    connector output'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
+  status: draft
+- id: REQ-KNOWLEDGE-003
+  statement: 'SHALL NOT: Bypassing medx_knowledge_sources.yaml egress allowlist'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
+  status: draft
+- id: REQ-KNOWLEDGE-004
+  statement: 'SHALL NOT: Storing PHI in knowledge cache or audit payloads'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
+  status: draft
+- id: REQ-KNOWLEDGE-005
+  statement: 'Output control: Cached knowledge records with licence, URL, and source
+    version metadata (DRAFT)'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
+  status: draft
+- id: REQ-KNOWLEDGE-006
+  statement: 'Output control: Audit events for search and record retrieval'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
+  status: draft
+- id: REQ-KNOWLEDGE-007
+  statement: 'Device rationale recorded: Decision support reference layer; humans
+    review before any clinical action.'
+  source: intended_use
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
+  status: draft
+- id: REQ-KNOWLEDGE-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-KNOWLEDGE
+  hazard_ids: []
+  verification:
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinpgx_live_pull_has_provenance
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_clinvar_still_unavailable_on_live_port
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_default_port_still_stub
+  - tests/medical/genomics/test_knowledge_refresh_live_mx35.py::test_live_get_port_when_configured
+  - tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_get_knowledge_refresh_port_returns_stub_without_mx05
+  - tests/medical/genomics/test_knowledge_refresh_stub_mx18.py::test_stub_knowledge_refresh_fails_closed
+  - tests/medical/knowledge/test_cache.py::test_cache_appends_versions_without_overwrite
+  - tests/medical/knowledge/test_cache.py::test_cache_ttl_expires_rows
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[clinicaltrials_v2-synthetic-NCT00000001]
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[clinpgx-CYP2C19-CYP2C19]
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[dailymed-synthetic
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[dsld-vitamin-9001]
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[medlineplus_connect-E11.9-topic-synthetic-1]
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[openfda-Synthetic-label-synthetic-1]
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[pmc_oa-PMC1234567-PMC1234567]
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[pubmed-diabetes
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[pubtator3-38123456-38123456]
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[rxnorm-aspirin-12345]
+  - tests/medical/knowledge/test_connectors.py::test_connector_fetch_parses_fixture[usda_fdc-apple-170379]
+  - tests/medical/knowledge/test_egress.py::test_egress_denies_unlisted_host
+  - tests/medical/knowledge/test_ratelimit.py::test_registry_configures_per_source
+  - tests/medical/knowledge/test_ratelimit.py::test_token_bucket_waits_when_depleted
+  - tests/medical/literature/test_knowledge_port_mx35.py::test_live_backend_without_egress_falls_back
+  - tests/medical/literature/test_knowledge_port_mx35.py::test_live_connector_recorded_pubmed_has_provenance
+  - tests/medical/literature/test_knowledge_port_mx35.py::test_live_retrieval_shape_compatible_with_fixture_bundle
+  - tests/medical/literature/test_knowledge_port_mx35.py::test_resolve_defaults_to_fixture_connector
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_default_connector_is_synthetic_fixture
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_recorded_usda_matches_fixture_shape
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_live_without_egress_ack_falls_back_to_fixture
+  - tests/medical/patient_inputs/test_knowledge_bridge_mx35.py::test_open_food_facts_never_written_to_knowledge_cache
+  - tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_build_from_service_includes_provenance
+  - tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_live_resolve_merges_without_dropping_fixture
+  - tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_live_without_egress_keeps_fixture
+  - tests/medical/precision/test_r2_knowledge_loader_mx35.py::test_resolve_defaults_to_checked_in_fixture
+  status: draft

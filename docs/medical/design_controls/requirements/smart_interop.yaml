@@ -1,0 +1,65 @@
+module: smart_interop
+status: draft
+requirements:
+- id: REQ-SMART_INTEROP-001
+  statement: SMART on FHIR launch (EHR and standalone) with PKCE and CDS Hooks cards
+    surfacing draft interaction, PGx, follow-up obligation, and RPM exception context
+    in clinician workflow.
+  source: intended_use
+  safety_class_link: SC-SMART_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SMART_INTEROP-002
+  statement: 'SHALL NOT: Automated order placement, signing, or dose changes'
+  source: intended_use
+  safety_class_link: SC-SMART_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SMART_INTEROP-003
+  statement: 'SHALL NOT: Patient-facing clinical advice without recorded human approval'
+  source: intended_use
+  safety_class_link: SC-SMART_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SMART_INTEROP-004
+  statement: 'Output control: SMART session metadata without exposing access tokens
+    to browser URLs'
+  source: intended_use
+  safety_class_link: SC-SMART_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SMART_INTEROP-005
+  statement: 'Output control: CDS Hook cards labeled DRAFT with suggestions that are
+    never auto-accepted'
+  source: intended_use
+  safety_class_link: SC-SMART_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SMART_INTEROP-006
+  statement: 'Device rationale recorded: EHR interoperability and CDS guidance support;
+    clinicians remain accountable for all decisions.'
+  source: intended_use
+  safety_class_link: SC-SMART_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-SMART_INTEROP-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-SMART_INTEROP
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

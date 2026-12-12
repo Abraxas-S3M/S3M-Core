@@ -1,0 +1,82 @@
+module: precision_diagnostics
+status: draft
+requirements:
+- id: REQ-PRECISION_DIAGNOSTICS-001
+  statement: Personal health signature assembly from Evidence Twin and domain feeds,
+    plus ranked Bayesian differential with explicit remainder and next-best-test (R4).
+    Narratives are draft decision support only.
+  source: intended_use
+  safety_class_link: SC-PRECISION_DIAGNOSTICS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-PRECISION_DIAGNOSTICS-002
+  statement: 'SHALL NOT: Automated diagnosis or treatment orders'
+  source: intended_use
+  safety_class_link: SC-PRECISION_DIAGNOSTICS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-PRECISION_DIAGNOSTICS-003
+  statement: 'SHALL NOT: Patient-facing clinical advice without human approval'
+  source: intended_use
+  safety_class_link: SC-PRECISION_DIAGNOSTICS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-PRECISION_DIAGNOSTICS-004
+  statement: 'SHALL NOT: Use of demo LR tables for live care without clinical curation'
+  source: intended_use
+  safety_class_link: SC-PRECISION_DIAGNOSTICS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-PRECISION_DIAGNOSTICS-005
+  statement: 'Output control: PersonalHealthSignature with per-section source fact
+    refs'
+  source: intended_use
+  safety_class_link: SC-PRECISION_DIAGNOSTICS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-PRECISION_DIAGNOSTICS-006
+  statement: 'Output control: PersonalizedDiagnosticProfile with R4 probabilities,
+    LR contributions, missing findings, next-best test'
+  source: intended_use
+  safety_class_link: SC-PRECISION_DIAGNOSTICS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-PRECISION_DIAGNOSTICS-007
+  statement: 'Output control: Optional MedGemma narrative that cannot alter numeric
+    snapshot'
+  source: intended_use
+  safety_class_link: SC-PRECISION_DIAGNOSTICS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-PRECISION_DIAGNOSTICS-008
+  statement: 'Device rationale recorded: Rehearses precision diagnostics workflow;
+    humans interpret all draft outputs.'
+  source: intended_use
+  safety_class_link: SC-PRECISION_DIAGNOSTICS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft
+- id: REQ-PRECISION_DIAGNOSTICS-009
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-PRECISION_DIAGNOSTICS
+  hazard_ids: []
+  verification:
+  - tests/medical/test_intended_use_files.py::test_intended_use_documents_match_schema
+  status: draft

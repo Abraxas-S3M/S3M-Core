@@ -1,0 +1,71 @@
+module: deid
+status: draft
+requirements:
+- id: REQ-DEID-001
+  statement: Produce de-identified synthetic clinical text and FHIR bundles with hash-chained
+    attestations for gateway egress policy.
+  source: intended_use
+  safety_class_link: SC-DEID
+  hazard_ids: []
+  verification:
+  - tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain
+  - tests/medical/deid/test_fhir_deid.py::test_fhir_bundle_redacts_patient_identifiers
+  - tests/medical/deid/test_text_deid.py::test_arabic_note_removes_gazetteer_name
+  status: draft
+- id: REQ-DEID-002
+  statement: 'SHALL NOT: Treating automated output as HIPAA-safe without expert determination
+    or human review'
+  source: intended_use
+  safety_class_link: SC-DEID
+  hazard_ids: []
+  verification:
+  - tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain
+  status: draft
+- id: REQ-DEID-003
+  statement: 'SHALL NOT: Sending DEIDENTIFIED payloads to external providers without
+    a matching attestation id'
+  source: intended_use
+  safety_class_link: SC-DEID
+  hazard_ids: []
+  verification:
+  - tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain
+  status: draft
+- id: REQ-DEID-004
+  statement: 'Output control: De-identified text or FHIR bundle (DRAFT — clinician
+    review required)'
+  source: intended_use
+  safety_class_link: SC-DEID
+  hazard_ids: []
+  verification:
+  - tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain
+  status: draft
+- id: REQ-DEID-005
+  statement: 'Output control: DeidAttestation record for MG-01 gateway verification'
+  source: intended_use
+  safety_class_link: SC-DEID
+  hazard_ids: []
+  verification:
+  - tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain
+  status: draft
+- id: REQ-DEID-006
+  statement: 'Device rationale recorded: Privacy control for research rehearsal; fails
+    closed on residual identifier detection.'
+  source: intended_use
+  safety_class_link: SC-DEID
+  hazard_ids: []
+  verification:
+  - tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain
+  status: draft
+- id: REQ-DEID-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-DEID
+  hazard_ids: []
+  verification:
+  - tests/medical/deid/test_attestation_store.py::test_attestation_round_trip_and_chain
+  - tests/medical/deid/test_fhir_deid.py::test_fhir_bundle_redacts_patient_identifiers
+  - tests/medical/deid/test_text_deid.py::test_arabic_note_removes_gazetteer_name
+  - tests/medical/deid/test_text_deid.py::test_date_shift_is_stable_per_patient
+  - tests/medical/deid/test_text_deid.py::test_english_note_removes_planted_identifiers
+  status: draft

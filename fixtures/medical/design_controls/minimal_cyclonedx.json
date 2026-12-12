@@ -1,0 +1,21 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "components": [
+    {
+      "type": "library",
+      "name": "pytest",
+      "version": "8.0.0",
+      "description": "MEDX unit verification harness",
+      "licenses": [{ "license": { "id": "MIT" } }]
+    },
+    {
+      "type": "library",
+      "name": "fastapi",
+      "version": "0.110.0",
+      "description": "Synthetic MEDX API surface",
+      "licenses": [{ "license": { "id": "MIT" } }]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+module: pgx
+status: draft
+requirements:
+  - id: REQ-PGX-001
+    statement: Synthetic PGx requirement for traceability unit test.
+    source: intended_use
+    safety_class_link: SC-PGX
+    hazard_ids: [HAZ-MINI-001]
+    verification:
+      - tests/medical/pgx/test_pgx_smoke.py::test_smoke
+    status: draft

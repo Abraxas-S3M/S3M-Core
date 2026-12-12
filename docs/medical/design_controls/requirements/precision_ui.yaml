@@ -1,0 +1,67 @@
+module: precision_ui
+status: draft
+requirements:
+- id: REQ-PRECISION_UI-001
+  statement: Clinician precision route table and bilingual patient explanations (synthetic
+    fixtures); patient release requires clinician approval.
+  source: intended_use
+  safety_class_link: SC-PRECISION_UI
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_mx21_scoring_modules_present
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_patient_view_blocked_until_release
+  status: draft
+- id: REQ-PRECISION_UI-002
+  statement: 'SHALL NOT: Autonomous treatment selection or dosing'
+  source: intended_use
+  safety_class_link: SC-PRECISION_UI
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling
+  status: draft
+- id: REQ-PRECISION_UI-003
+  statement: 'SHALL NOT: Patient-visible summaries without recorded clinician release'
+  source: intended_use
+  safety_class_link: SC-PRECISION_UI
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling
+  status: draft
+- id: REQ-PRECISION_UI-004
+  statement: 'Output control: DRAFT route scores, differential summaries, and patient
+    plain-language options'
+  source: intended_use
+  safety_class_link: SC-PRECISION_UI
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling
+  status: draft
+- id: REQ-PRECISION_UI-005
+  statement: 'Output control: Gate labels HOLD / DO NOT USE (not score bars)'
+  source: intended_use
+  safety_class_link: SC-PRECISION_UI
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling
+  status: draft
+- id: REQ-PRECISION_UI-006
+  statement: 'Device rationale recorded: Precision scoring outputs require human review
+    before patient communication.'
+  source: intended_use
+  safety_class_link: SC-PRECISION_UI
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling
+  status: draft
+- id: REQ-PRECISION_UI-007
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-PRECISION_UI
+  hazard_ids: []
+  verification:
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_clinician_view_includes_gates_and_ceiling
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_mx21_scoring_modules_present
+  - tests/medical/precision/test_precision_ui_routes_mx22.py::test_patient_view_blocked_until_release
+  status: draft

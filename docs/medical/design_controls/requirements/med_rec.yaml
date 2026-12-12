@@ -1,0 +1,80 @@
+module: med_rec
+status: draft
+requirements:
+- id: REQ-MED_REC-001
+  statement: Reconcile medications and supplements across EHR, pharmacy, and patient-reported
+    sources (synthetic only).
+  source: intended_use
+  safety_class_link: SC-MED_REC
+  hazard_ids: []
+  verification:
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discrepancy_list_for_synthetic_patient
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_duplicate_across_sources_merged
+  status: draft
+- id: REQ-MED_REC-002
+  statement: 'SHALL NOT: Automatic updates to the active medication list without clinician
+    reconcile action'
+  source: intended_use
+  safety_class_link: SC-MED_REC
+  hazard_ids: []
+  verification:
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected
+  status: draft
+- id: REQ-MED_REC-003
+  statement: 'SHALL NOT: Placing orders or changing doses'
+  source: intended_use
+  safety_class_link: SC-MED_REC
+  hazard_ids: []
+  verification:
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected
+  status: draft
+- id: REQ-MED_REC-004
+  statement: 'Output control: Proposed merged medication list with discrepancy findings'
+  source: intended_use
+  safety_class_link: SC-MED_REC
+  hazard_ids: []
+  verification:
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected
+  status: draft
+- id: REQ-MED_REC-005
+  statement: 'Output control: Clinician-approved canonical list (audit logged)'
+  source: intended_use
+  safety_class_link: SC-MED_REC
+  hazard_ids: []
+  verification:
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected
+  status: draft
+- id: REQ-MED_REC-006
+  statement: 'Output control: Interaction screening item feed (MX-16) and treatment
+    route score stub (MX-21)'
+  source: intended_use
+  safety_class_link: SC-MED_REC
+  hazard_ids: []
+  verification:
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected
+  status: draft
+- id: REQ-MED_REC-007
+  statement: 'Device rationale recorded: Supports admission and transition medication
+    reconciliation rehearsal; humans approve every list change.'
+  source: intended_use
+  safety_class_link: SC-MED_REC
+  hazard_ids: []
+  verification:
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected
+  status: draft
+- id: REQ-MED_REC-008
+  statement: IEC 62304 software unit verification shall include automated tests for
+    this module.
+  source: regulation
+  safety_class_link: SC-MED_REC
+  hazard_ids: []
+  verification:
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discontinued_but_taking_detected
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_discrepancy_list_for_synthetic_patient
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_duplicate_across_sources_merged
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_no_automatic_canonical_without_clinician_action
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_reconcile_route_smoke
+  - tests/medical/med_rec/test_med_rec_mx14.py::test_supplement_mapped_to_ingredients
+  - tests/medical/med_rec/test_med_rec_smoke.py::test_med_rec_health_smoke
+  status: draft
