@@ -79,6 +79,14 @@ stores:
   - pii
   tenant_column: tenant_id
   retention_rule_id: clinical_record_min
+- id: identity
+  module: src.medical.identity
+  path_pattern: data/medical/identity/store.db
+  data_classes:
+  - pii
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: audit_compliance_min
 - id: incidents
   module: src.medical.incidents
   path_pattern: data/medical/incidents

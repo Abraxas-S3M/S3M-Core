@@ -27,13 +27,12 @@ def create_medx_demo_app() -> FastAPI:
     os.environ.setdefault("S3M_MEDX_API_ENABLED", "true")
     os.environ.setdefault("S3M_MEDX_WORKFLOW_ENABLED", "true")
     os.environ.setdefault("S3M_MEDX_INFERENCE_ENABLED", "false")
-    os.environ.setdefault("S3M_MEDX_FIXTURE_AUTH", "1")
-
     app = FastAPI(
         title="S3M MEDX Synthetic Workflow Demo",
         description="SYNTHETIC healthcare workflow rehearsal — not for clinical use.",
         version="0.1.0-demo",
     )
+    app.state.medx_fixture_auth = True
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],

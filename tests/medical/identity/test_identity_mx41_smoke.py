@@ -174,7 +174,6 @@ def test_fixture_headers_rejected_on_production_app(monkeypatch: pytest.MonkeyPa
     from src.medical.identity.dependencies import get_medx_principal_strict
 
     monkeypatch.setenv("S3M_MEDX_WORKFLOW_ENABLED", "true")
-    monkeypatch.delenv("S3M_MEDX_FIXTURE_AUTH", raising=False)
     from fastapi import Depends
 
     mini = FastAPI()
@@ -198,8 +197,8 @@ def test_fixture_headers_allowed_on_demo_app(monkeypatch: pytest.MonkeyPatch) ->
     from src.medical.identity.dependencies import get_medx_principal_with_fixture
 
     monkeypatch.setenv("S3M_MEDX_WORKFLOW_ENABLED", "true")
-    monkeypatch.setenv("S3M_MEDX_FIXTURE_AUTH", "1")
     mini = FastAPI()
+    mini.state.medx_fixture_auth = True
 
     @mini.get("/protected")
     async def protected(principal=Depends(get_medx_principal_with_fixture)):

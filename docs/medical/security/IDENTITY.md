@@ -19,7 +19,7 @@ Hospital and DHA deployments replace demo JWT and fixture headers with federated
 | `S3M_MEDX_SCIM_BEARER_TOKEN` | SCIM provisioning bearer token |
 | `S3M_MEDX_IDENTITY_DB` | Override path for identity SQLite store |
 | `S3M_MEDX_IDENTITY_POLICY` | Override path for `identity.yaml` |
-| `S3M_MEDX_FIXTURE_AUTH` | Set to `1` only on the isolated demo app (`create_medx_demo_app`) |
+| `app.state.medx_fixture_auth` | Set on the isolated demo app (`create_medx_demo_app`); do not enable on production |
 
 ## Session policy
 

@@ -24,8 +24,12 @@ FIXTURE_ACTOR_HEADER = "X-Medx-Fixture-Actor"
 FIXTURE_TOKEN_HEADER = "X-Medx-Fixture-Token"
 
 
-def medx_fixture_auth_allowed() -> bool:
-    """Demo app sets S3M_MEDX_FIXTURE_AUTH=1; production must reject fixture headers."""
+def medx_fixture_auth_allowed(request: Optional[Request] = None) -> bool:
+    """Isolated demo app sets ``app.state.medx_fixture_auth``; production must reject fixture headers."""
+    if request is not None:
+        if getattr(getattr(request, "app", None), "state", None) is not None:
+            if getattr(request.app.state, "medx_fixture_auth", False):
+                return True
     return os.environ.get("S3M_MEDX_FIXTURE_AUTH", "").strip().lower() in {"1", "true", "yes"}
 
 
@@ -35,7 +39,7 @@ def _ensure_workflow_enabled() -> None:
 
 
 def _reject_fixture_headers_on_production(request: Request) -> None:
-    if medx_fixture_auth_allowed():
+    if medx_fixture_auth_allowed(request):
         return
     if request.headers.get(FIXTURE_ACTOR_HEADER) or request.headers.get(FIXTURE_TOKEN_HEADER):
         from src.medical.platform_hooks import append_audit
@@ -138,7 +142,7 @@ async def get_medx_principal(
         enforce_mfa_for_principal(principal, {}, auth_source=principal.auth_source, policy=policy)
         return principal
 
-    if allow_fixture or medx_fixture_auth_allowed():
+    if allow_fixture or medx_fixture_auth_allowed(request):
         actor = request.headers.get(FIXTURE_ACTOR_HEADER, "")
         token = request.headers.get(FIXTURE_TOKEN_HEADER, "")
         fixture = resolve_fixture_principal(actor, token)
