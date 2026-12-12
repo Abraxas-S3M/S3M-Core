@@ -17,6 +17,12 @@ on:
       - "src/medical/crypto/**"
       - "configs/medical/medx_crypto.yaml"
 
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
 jobs:
   medx-crypto-fips:
     runs-on: ubuntu-latest
@@ -25,10 +31,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
       - name: Install dependencies
         run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt -r requirements-api.txt pytest pyyaml cryptography
           pip install -e .
-          pip install pytest pyyaml
       - name: FIPS and CMK unit tests
         run: |
           python -m pytest tests/medical/crypto/test_medx_crypto_fips.py \
