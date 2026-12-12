@@ -70,7 +70,7 @@ jobs:
         run: |
           python scripts/medical/supply_chain_gate.py licence --sbom "${MEDX_SBOM_PATH}"
       - name: MEDX supply-chain unit tests
-        run: python -m pytest tests/medical/supply_chain -q
+        run: python -m pytest tests/medical/supply_chain -q --noconftest
       - name: pip-audit requirements-medx.lock
         run: |
           python -m pip_audit -r requirements-medx.lock --format json -o pip-audit-medx.json
