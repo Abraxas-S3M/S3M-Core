@@ -1,0 +1,14 @@
+{
+  "results": [
+    {
+      "code": "2345-7",
+      "display": "Glucose [Mass/volume] in Serum or Plasma",
+      "version": "loinc-2.77-synthetic"
+    },
+    {
+      "code": "718-7",
+      "display": "Hemoglobin [Mass/volume] in Blood",
+      "version": "loinc-2.77-synthetic"
+    }
+  ]
+}

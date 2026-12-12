@@ -6,6 +6,7 @@ on:
       - "src/medical/knowledge/**"
       - "src/api/medical_knowledge_routes.py"
       - "configs/medical/medx_knowledge_sources.yaml"
+      - "configs/medical/knowledge_sources.d/**"
       - "tests/medical/knowledge/**"
       - "fixtures/medical/knowledge/**"
       - ".github/workflows/medx-knowledge.yml"
@@ -15,6 +16,7 @@ on:
       - "src/medical/knowledge/**"
       - "src/api/medical_knowledge_routes.py"
       - "configs/medical/medx_knowledge_sources.yaml"
+      - "configs/medical/knowledge_sources.d/**"
       - "tests/medical/knowledge/**"
 
 permissions:

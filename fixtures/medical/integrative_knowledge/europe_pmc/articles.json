@@ -1,0 +1,13 @@
+[
+  {
+    "fact_id": "epmc:1",
+    "record_id": "PMC9990001",
+    "name": "Ayurveda integrative review",
+    "botanical_names": ["turmeric"],
+    "ingredient": "",
+    "title": "Europe PMC — integrative Ayurveda literature (fixture)",
+    "body": "Bibliographic pointer to open-access integrative medicine literature.",
+    "url": "https://www.ebi.ac.uk/europepmc/website/rest/MED/PMC9990001",
+    "tags": ["literature"]
+  }
+]

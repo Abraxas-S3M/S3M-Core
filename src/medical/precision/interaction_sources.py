@@ -122,6 +122,49 @@ class NihOdsDslEnrichment:
         return out
 
 
+class OpenFdaLabelEnrichment:
+    """openFDA SPL boxed_warning and drug_interactions as label evidence (MX-47)."""
+
+    enrichment_id = "openfda_labels"
+
+    def enrich(self, items: tuple[str, ...]) -> list[EnrichmentFinding]:
+        from src.medical.knowledge.openfda_ports import label_interaction_evidence
+
+        out: list[EnrichmentFinding] = []
+        for item in items:
+            for row in label_interaction_evidence(item):
+                interactions = row.get("drug_interactions") or []
+                boxed = row.get("boxed_warning") or []
+                if interactions:
+                    out.append(
+                        EnrichmentFinding(
+                            severity="info",
+                            mechanism="enrichment:openfda:drug_interactions",
+                            items=(item,),
+                            message=(
+                                "DRAFT — clinician review required: openFDA drug-interactions section "
+                                f"for {item}"
+                            ),
+                            source_id="openfda",
+                            source_version=str(row.get("source_version") or "openfda:label"),
+                            evidence_pointer="https://open.fda.gov/apis/drug/label/",
+                        )
+                    )
+                for note in boxed[:1]:
+                    out.append(
+                        EnrichmentFinding(
+                            severity="info",
+                            mechanism="enrichment:openfda:boxed_warning",
+                            items=(item,),
+                            message=f"DRAFT — clinician review required: openFDA boxed warning — {note[:160]}",
+                            source_id="openfda",
+                            source_version=str(row.get("source_version") or "openfda:label"),
+                            evidence_pointer="https://open.fda.gov/apis/drug/label/",
+                        )
+                    )
+        return out
+
+
 class LiverToxLinkEnrichment:
     """LiverTox hepatotoxicity link-outs for hepatotoxic drug classes."""
 

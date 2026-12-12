@@ -112,6 +112,13 @@ stores:
   - pii
   tenant_column: tenant_id
   retention_rule_id: clinical_record_min
+- id: integrative_knowledge
+  module: src.medical.integrative.knowledge.store
+  path_pattern: data/medical/integrative_knowledge/store.db
+  data_classes:
+  - operational
+  tenant_column: tenant_id
+  retention_rule_id: reference_data
 - id: identity
   module: src.medical.identity
   path_pattern: data/medical/identity/store.db

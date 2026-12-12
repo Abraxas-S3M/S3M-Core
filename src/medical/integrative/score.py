@@ -19,6 +19,14 @@ class SafetyScreenSummary(BaseModel):
     notes: List[str] = Field(default_factory=list)
 
 
+class EmaRegulatorySummary(BaseModel):
+    status: str = Field(description="well_established_use | traditional_use | other")
+    monograph_id: str = ""
+    url: str = ""
+    summary: str = ""
+    draft_notice: str = Field(default=DRAFT_NOTICE)
+
+
 class IntegrativeAssessment(BaseModel):
     intervention_id: str
     domain: str
@@ -28,6 +36,8 @@ class IntegrativeAssessment(BaseModel):
     quality_reasons: List[str] = Field(default_factory=list)
     safety_screen: SafetyScreenSummary
     traditional_use: List[dict] = Field(default_factory=list)
+    ema_regulatory: Optional[EmaRegulatorySummary] = None
+    knowledge_tiers: List[str] = Field(default_factory=list)
     source_refs: List[str] = Field(default_factory=list)
     overall_recommendation: str = Field(
         description="clinician-facing disposition: proceed, hold, or review",
@@ -80,8 +90,19 @@ def assess_intervention(
         safety.notes.append("no safety_refs on intervention — clinician must verify")
 
     source_refs: List[str] = list(intervention.safety_refs)
+    ema_summary: Optional[EmaRegulatorySummary] = None
+    knowledge_tiers: List[str] = []
     if sources:
         source_refs.extend(sources.all_source_ids())
+        knowledge_tiers = list(sources.knowledge_tiers)
+        if sources.ema_herbal_monograph_links:
+            link = sources.ema_herbal_monograph_links[0]
+            ema_summary = EmaRegulatorySummary(
+                status=sources.ema_regulatory_status or "other",
+                monograph_id=link.record_id,
+                url=link.url,
+                summary=sources.ema_regulatory_summary or f"EMA HMPC monograph — {link.record_id}",
+            )
 
     overall = "review"
     if q_result == QualityScreenResult.HOLD:
@@ -100,6 +121,8 @@ def assess_intervention(
         quality_reasons=q_reasons,
         safety_screen=safety,
         traditional_use=traditional_payload,
+        ema_regulatory=ema_summary,
+        knowledge_tiers=knowledge_tiers,
         source_refs=sorted(set(source_refs)),
         overall_recommendation=overall,
     )

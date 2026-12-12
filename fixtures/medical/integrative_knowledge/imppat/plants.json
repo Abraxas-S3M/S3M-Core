@@ -1,0 +1,13 @@
+[
+  {
+    "fact_id": "imppat:1",
+    "record_id": "IMPPAT-0001",
+    "name": "Curcuma longa",
+    "botanical_names": ["Curcuma longa"],
+    "ingredient": "curcumin",
+    "title": "IMPPAT therapeutic use (fixture — licence gate)",
+    "body": "Synthetic slice only; live IMPPAT disabled until licence_cleared.",
+    "url": "https://webs.iiitd.edu.in/raghava/imppat/",
+    "tags": ["traditional_use"]
+  }
+]

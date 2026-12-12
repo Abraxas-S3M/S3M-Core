@@ -1,0 +1,13 @@
+[
+  {
+    "fact_id": "nccih:1",
+    "record_id": "turmeric",
+    "name": "turmeric",
+    "botanical_names": ["turmeric"],
+    "ingredient": "turmeric",
+    "title": "NCCIH Herbs at a Glance — Turmeric",
+    "body": "Consumer-oriented summary of what is known from research vs traditional use.",
+    "url": "https://www.nccih.nih.gov/health/turmeric",
+    "tags": []
+  }
+]

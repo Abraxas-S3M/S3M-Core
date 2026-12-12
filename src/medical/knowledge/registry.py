@@ -4,27 +4,30 @@ from __future__ import annotations
 
 from typing import Dict, Optional
 
-from src.medical.knowledge.config import KnowledgePlatformConfig, effective_ncbi_rate, load_knowledge_config
+import src.medical.knowledge.connectors  # noqa: F401 — plug-in discovery
+
+from src.medical.knowledge.config import KnowledgePlatformConfig, KnowledgeSourceConfig, effective_ncbi_rate, load_knowledge_config
 from src.medical.knowledge.connector import KnowledgeConnector
-from src.medical.knowledge.connectors_impl import (
-    ClinPgxConnector,
-    ClinicalTrialsV2Connector,
-    DailyMedConnector,
-    DsldConnector,
-    MedlinePlusConnectConnector,
-    OpenFdaConnector,
-    PmcOaConnector,
-    PubMedConnector,
-    PubTator3Connector,
-    RxNormConnector,
-    UsdaFdcConnector,
-)
 from src.medical.knowledge.egress import KnowledgeEgressClient
+from src.medical.knowledge.plugins import get_connector_class, registered_connector_ids
 from src.medical.knowledge.ratelimit import RateLimiterRegistry
 
-# Plugin connectors (MX-47) — legacy rows in connectors_impl remain authoritative when both exist.
-import src.medical.knowledge.connectors  # noqa: F401
-from src.medical.knowledge.plugins import connector_class_for
+_NCBI_RATE_SOURCES = frozenset({"pubmed", "pmc_oa", "pubtator3"})
+_PLATFORM_SOURCES = frozenset({"pubmed", "pmc_oa"})
+_GENOMICS_PLATFORM_SOURCES = frozenset({"clinvar"})
+
+
+def _instantiate_connector(
+    source_id: str,
+    scfg: KnowledgeSourceConfig,
+    *,
+    platform: KnowledgePlatformConfig,
+    egress: KnowledgeEgressClient,
+) -> KnowledgeConnector:
+    cls = get_connector_class(source_id)
+    if source_id in _PLATFORM_SOURCES | _GENOMICS_PLATFORM_SOURCES:
+        return cls(cfg=scfg, platform=platform, egress=egress)
+    return cls(cfg=scfg, egress=egress)
 
 
 def build_connectors(
@@ -37,45 +40,18 @@ def build_connectors(
     client = egress or KnowledgeEgressClient(cfg.all_allowed_hosts)
     rate_registry = limiters or RateLimiterRegistry()
     for source_id, source_cfg in cfg.sources.items():
-        if source_id in ("pubmed", "pmc_oa", "pubtator3"):
+        if source_id in _NCBI_RATE_SOURCES:
             rate = effective_ncbi_rate(source_cfg, cfg)
         else:
             rate = source_cfg.rate_limit_per_second
         rate_registry.configure(source_id, rate)
 
+    registered = registered_connector_ids()
     mapping: Dict[str, KnowledgeConnector] = {}
     for sid, scfg in cfg.sources.items():
-        if sid == "pubmed":
-            mapping[sid] = PubMedConnector(cfg=scfg, platform=cfg, egress=client)
-        elif sid == "pmc_oa":
-            mapping[sid] = PmcOaConnector(cfg=scfg, egress=client)
-        elif sid == "pubtator3":
-            mapping[sid] = PubTator3Connector(cfg=scfg, egress=client)
-        elif sid == "clinicaltrials_v2":
-            mapping[sid] = ClinicalTrialsV2Connector(cfg=scfg, egress=client)
-        elif sid == "dailymed":
-            mapping[sid] = DailyMedConnector(cfg=scfg, egress=client)
-        elif sid == "rxnorm":
-            mapping[sid] = RxNormConnector(cfg=scfg, egress=client)
-        elif sid == "medlineplus_connect":
-            mapping[sid] = MedlinePlusConnectConnector(cfg=scfg, egress=client)
-        elif sid == "dsld":
-            mapping[sid] = DsldConnector(cfg=scfg, egress=client)
-        elif sid == "usda_fdc":
-            mapping[sid] = UsdaFdcConnector(cfg=scfg, egress=client)
-        elif sid == "openfda":
-            mapping[sid] = OpenFdaConnector(cfg=scfg, egress=client)
-        elif sid == "clinpgx":
-            mapping[sid] = ClinPgxConnector(cfg=scfg, egress=client)
-
-    for sid, scfg in cfg.sources.items():
-        if sid in mapping:
-            continue
-        plugin_cls = connector_class_for(sid)
-        if plugin_cls is None:
-            continue
-        if sid in ("clinvar",):
-            mapping[sid] = plugin_cls(cfg=scfg, platform=cfg, egress=client)
-        else:
-            mapping[sid] = plugin_cls(cfg=scfg, egress=client)
+        if scfg.managed_by and scfg.managed_by != "knowledge":
+            continue  # built by its owning subsystem (e.g. TerminologyService), still listed with tier/licence
+        if sid not in registered:
+            raise KeyError(f"no connector plug-in registered for configured source: {sid}")
+        mapping[sid] = _instantiate_connector(sid, scfg, platform=cfg, egress=client)
     return mapping

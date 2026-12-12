@@ -3,7 +3,9 @@
     {
       "id": "label-synthetic-1",
       "openfda": {"brand_name": ["Synthetic Drug"]},
-      "set_id": "label-synthetic-1"
+      "set_id": "label-synthetic-1",
+      "boxed_warning": ["DRAFT — synthetic boxed warning for clinician review."],
+      "drug_interactions": ["DRAFT — synthetic interaction text for clinician review."]
     }
   ]
 }

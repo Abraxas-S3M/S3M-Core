@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional
 from src.medical.knowledge.cache import KnowledgeCache
 from src.medical.knowledge.config import KnowledgePlatformConfig, load_knowledge_config
 from src.medical.knowledge.connector import KnowledgeConnector, KnowledgeRecord
+from src.medical.knowledge.licence_gate import assert_retrieval_permitted
 from src.medical.knowledge.registry import build_connectors
 from src.medical.knowledge.ratelimit import RateLimiterRegistry
 from src.medical.platform_hooks import append_audit
@@ -36,16 +37,22 @@ class KnowledgeService:
                 {
                     "source_id": sid,
                     "display_name": scfg.display_name,
+                    "tier": scfg.tier,
                     "licence": scfg.licence,
+                    "licence_ref": scfg.licence_ref,
+                    "licence_cleared": scfg.licence_cleared,
+                    "commercial_use": scfg.commercial_use,
+                    "attribution": scfg.attribution,
                     "record_id_kind": scfg.record_id_kind,
                     "draft_notice": "DRAFT — clinician review required",
                 }
             )
         return out
 
-    def search(self, source: str, query: str) -> Dict[str, Any]:
+    def search(self, source: str, query: str, *, commercial: bool = True) -> Dict[str, Any]:
         connector = self._require_connector(source)
         scfg = self._platform.sources[source]
+        assert_retrieval_permitted(scfg, commercial=commercial)
         append_audit("knowledge", "search", {"source": source, "query": query[:256]})
         self._limiters.wait(source)
         records = connector.fetch(query)
@@ -61,9 +68,12 @@ class KnowledgeService:
             "draft_notice": "DRAFT — clinician review required",
         }
 
-    def get_record(self, source: str, record_id: str, *, use_cache: bool = True) -> Dict[str, Any]:
+    def get_record(
+        self, source: str, record_id: str, *, use_cache: bool = True, commercial: bool = True
+    ) -> Dict[str, Any]:
         connector = self._require_connector(source)
         scfg = self._platform.sources[source]
+        assert_retrieval_permitted(scfg, commercial=commercial)
         append_audit("knowledge", "get_record", {"source": source, "record_id": record_id})
         rec: Optional[KnowledgeRecord] = None
         if use_cache:

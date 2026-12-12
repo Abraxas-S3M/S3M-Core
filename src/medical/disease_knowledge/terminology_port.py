@@ -33,21 +33,40 @@ class FixtureTerminologyPort:
 
 
 def get_terminology_port() -> TerminologyPort:
+    """Prefer the MX-48 TerminologyService (search/lookup); fall back to the fixture map per call."""
+    fallback = FixtureTerminologyPort()
     try:
-        from src.medical.terminology.service import get_terminology_service  # type: ignore[import-not-found]
+        from src.medical.terminology.service import get_terminology_service
 
         svc = get_terminology_service()
-
-        class _Adapter:
-            def map_text_to_hpo(self, text: str) -> Optional[str]:
-                hits = svc.map_free_text(system="hpo", text=text)
-                if hits:
-                    return str(hits[0].get("code") or hits[0].get("concept_id") or "")
-                return None
-
-            def resolve_icd11(self, code: str) -> Optional[str]:
-                return svc.normalize(system="icd11", code=code)
-
-        return _Adapter()
     except ImportError:
-        return FixtureTerminologyPort()
+        return fallback
+
+    class _Adapter:
+        def map_text_to_hpo(self, text: str) -> Optional[str]:
+            curated = fallback.map_text_to_hpo(text)
+            if curated:
+                return curated
+            try:
+                hits = svc.search("hpo", text)
+            except Exception:  # offline/stale terminology must not break ranking
+                hits = []
+            needle = text.strip().lower()
+            for hit in hits:
+                names = [str(getattr(hit, "display", "") or "")] + [str(x) for x in (getattr(hit, "synonyms", None) or [])]
+                if needle and any(needle == n.strip().lower() or needle in n.strip().lower() for n in names if n):
+                    code = str(getattr(hit, "code", "") or "")
+                    if code:
+                        return code
+            return None
+
+        def resolve_icd11(self, code: str) -> Optional[str]:
+            try:
+                concept = svc.lookup("icd11", code)
+            except Exception:
+                concept = None
+            if concept is not None and getattr(concept, "code", None):
+                return str(concept.code)
+            return fallback.resolve_icd11(code)
+
+    return _Adapter()

@@ -1,0 +1,13 @@
+[
+  {
+    "fact_id": "ods:fs:1",
+    "record_id": "Turmeric-HealthProfessional",
+    "name": "turmeric",
+    "botanical_names": ["turmeric", "Curcuma longa"],
+    "ingredient": "turmeric",
+    "title": "NIH ODS — Turmeric fact sheet (synthetic excerpt)",
+    "body": "Dietary supplement fact sheet excerpt for clinician orientation only.",
+    "url": "https://ods.od.nih.gov/factsheets/Turmeric-HealthProfessional/",
+    "tags": ["ods"]
+  }
+]

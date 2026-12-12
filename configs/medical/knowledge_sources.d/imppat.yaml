@@ -1,0 +1,12 @@
+# Listed by the knowledge platform; built and loaded by src/medical/integrative/knowledge (MX-50).
+# Keep in sync with configs/medical/integrative_knowledge_sources.yaml.
+source_id: imppat
+managed_by: integrative
+display_name: IMPPAT 2.0 (Indian medicinal plants)
+tier: T4
+licence: "No clear commercial licence published \u2014 contact authors"
+commercial_use: requires_licence
+attribution: IMPPAT consortium
+allowed_hosts: []
+enabled: false
+licence_cleared: false

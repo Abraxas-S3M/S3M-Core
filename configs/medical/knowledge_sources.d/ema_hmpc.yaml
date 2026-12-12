@@ -1,0 +1,13 @@
+# Listed by the knowledge platform; built and loaded by src/medical/integrative/knowledge (MX-50).
+# Keep in sync with configs/medical/integrative_knowledge_sources.yaml.
+source_id: ema_hmpc
+managed_by: integrative
+display_name: EMA HMPC European Union herbal monographs
+tier: T1
+licence: "EMA website reuse: reproduction authorised provided the source is acknowledged\
+  \ (\xA9 European Medicines Agency)"
+commercial_use: allowed
+attribution: European Medicines Agency (EMA)
+allowed_hosts: []
+enabled: true
+licence_cleared: false

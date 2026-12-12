@@ -11,6 +11,7 @@ from urllib.parse import quote
 from src.medical.knowledge.config import KnowledgePlatformConfig, KnowledgeSourceConfig, ncbi_request_params
 from src.medical.knowledge.connector import BaseKnowledgeConnector, KnowledgeRecord, utc_now_iso
 from src.medical.knowledge.egress import KnowledgeEgressClient
+from src.medical.knowledge.plugins import register_connector
 
 
 def _first_text(elem: Optional[ET.Element], path: str) -> str:
@@ -20,6 +21,7 @@ def _first_text(elem: Optional[ET.Element], path: str) -> str:
     return (found.text or "").strip() if found is not None else ""
 
 
+@register_connector("pubmed")
 class PubMedConnector(BaseKnowledgeConnector):
     source_id = "pubmed"
 
@@ -79,52 +81,55 @@ class PubMedConnector(BaseKnowledgeConnector):
         ]
 
 
+@register_connector("pmc_oa")
 class PmcOaConnector(BaseKnowledgeConnector):
+    """PMC full text via NCBI E-utilities efetch (db=pmc); bulk sync uses PMC Cloud operator script."""
+
     source_id = "pmc_oa"
 
-    def __init__(self, *, cfg: KnowledgeSourceConfig, egress: KnowledgeEgressClient) -> None:
+    def __init__(
+        self,
+        *,
+        cfg: KnowledgeSourceConfig,
+        platform: KnowledgePlatformConfig,
+        egress: KnowledgeEgressClient,
+    ) -> None:
         self._cfg = cfg
+        self._platform = platform
         self._egress = egress
         self.licence = cfg.licence
 
     def fetch(self, query: str) -> List[KnowledgeRecord]:
         pmcid = query.removeprefix("record_id:").strip() or query.strip()
-        params = {"ids": pmcid}
-        doc = self._egress.get_json(f"{self._cfg.base_url}utils/oa/oa.fcgi", params=params)
-        records = doc if isinstance(doc, list) else doc.get("records") or []
-        out: List[KnowledgeRecord] = []
-        for row in records:
-            rid = str(row.get("pmcid") or pmcid)
-            title = str(row.get("title") or f"PMC OA {rid}")
-            payload = dict(row)
-            out.append(
-                KnowledgeRecord(
-                    source_id=self.source_id,
-                    record_id=rid,
-                    title=title,
-                    url=f"https://www.ncbi.nlm.nih.gov/pmc/articles/{rid}/",
-                    retrieved_at=utc_now_iso(),
-                    source_version=str(row.get("license") or "oa"),
-                    licence=self.licence,
-                    payload=payload,
-                )
+        if not pmcid.upper().startswith("PMC"):
+            pmcid = f"PMC{pmcid}"
+        numeric = pmcid.replace("PMC", "").strip()
+        params = {
+            "db": "pmc",
+            "id": numeric,
+            "retmode": "xml",
+            **ncbi_request_params(self._platform),
+        }
+        xml_text = self._egress.get_text(f"{self._cfg.base_url}efetch.fcgi", params=params)
+        root = ET.fromstring(xml_text)
+        title = _first_text(root, ".//article-title") or f"PMC {pmcid}"
+        license_node = _first_text(root, ".//license") or "oa"
+        payload = {"pmcid": pmcid, "raw_xml_excerpt": xml_text[:512]}
+        return [
+            KnowledgeRecord(
+                source_id=self.source_id,
+                record_id=pmcid,
+                title=title,
+                url=f"https://www.ncbi.nlm.nih.gov/pmc/articles/{pmcid}/",
+                retrieved_at=utc_now_iso(),
+                source_version=license_node,
+                licence=self.licence,
+                payload=payload,
             )
-        if not out and pmcid:
-            out.append(
-                KnowledgeRecord(
-                    source_id=self.source_id,
-                    record_id=pmcid,
-                    title=f"PMC OA {pmcid}",
-                    url=f"https://www.ncbi.nlm.nih.gov/pmc/articles/{pmcid}/",
-                    retrieved_at=utc_now_iso(),
-                    source_version="oa",
-                    licence=self.licence,
-                    payload={"pmcid": pmcid, "oa": True},
-                )
-            )
-        return out
+        ]
 
 
+@register_connector("pubtator3")
 class PubTator3Connector(BaseKnowledgeConnector):
     source_id = "pubtator3"
 
@@ -172,6 +177,7 @@ class PubTator3Connector(BaseKnowledgeConnector):
         return out
 
 
+@register_connector("clinicaltrials_v2")
 class ClinicalTrialsV2Connector(BaseKnowledgeConnector):
     source_id = "clinicaltrials_v2"
 
@@ -226,6 +232,7 @@ class ClinicalTrialsV2Connector(BaseKnowledgeConnector):
         return out
 
 
+@register_connector("dailymed")
 class DailyMedConnector(BaseKnowledgeConnector):
     source_id = "dailymed"
 
@@ -273,6 +280,7 @@ class DailyMedConnector(BaseKnowledgeConnector):
         return out
 
 
+@register_connector("rxnorm")
 class RxNormConnector(BaseKnowledgeConnector):
     source_id = "rxnorm"
 
@@ -322,6 +330,7 @@ class RxNormConnector(BaseKnowledgeConnector):
         return out[:5]
 
 
+@register_connector("medlineplus_connect")
 class MedlinePlusConnectConnector(BaseKnowledgeConnector):
     source_id = "medlineplus_connect"
 
@@ -373,6 +382,7 @@ class MedlinePlusConnectConnector(BaseKnowledgeConnector):
         return out
 
 
+@register_connector("dsld")
 class DsldConnector(BaseKnowledgeConnector):
     source_id = "dsld"
 
@@ -420,6 +430,7 @@ class DsldConnector(BaseKnowledgeConnector):
         return out
 
 
+@register_connector("usda_fdc")
 class UsdaFdcConnector(BaseKnowledgeConnector):
     source_id = "usda_fdc"
 
@@ -474,37 +485,105 @@ class UsdaFdcConnector(BaseKnowledgeConnector):
         return out
 
 
+@register_connector("openfda")
 class OpenFdaConnector(BaseKnowledgeConnector):
+    """openFDA label, FAERS events, enforcement (drug/food), and NDC search."""
+
     source_id = "openfda"
+
+    _ENDPOINT_PREFIX = frozenset(
+        {"label", "drug/event", "drug/enforcement", "food/enforcement", "ndc", "drug/ndc"}
+    )
 
     def __init__(self, *, cfg: KnowledgeSourceConfig, egress: KnowledgeEgressClient) -> None:
         self._cfg = cfg
         self._egress = egress
         self.licence = cfg.licence
 
-    def fetch(self, query: str) -> List[KnowledgeRecord]:
+    def _parse_query(self, query: str) -> tuple[str, str]:
         q = query.removeprefix("record_id:").strip() or query.strip()
-        doc = self._egress.get_json(f"{self._cfg.base_url}drug/label.json", params={"search": f'openfda.brand_name:"{q}"', "limit": 5})
+        if q.startswith("endpoint:"):
+            _, rest = q.split(":", 1)
+            if " " in rest:
+                endpoint, term = rest.split(None, 1)
+            else:
+                endpoint, term = rest, ""
+            return endpoint.strip().lower(), term.strip()
+        for prefix in self._ENDPOINT_PREFIX:
+            key = f"{prefix}:"
+            if q.lower().startswith(key):
+                return prefix, q[len(key) :].strip()
+        return "label", q
+
+    def _search_param(self, endpoint: str, term: str) -> dict[str, str]:
+        if endpoint in {"ndc", "drug/ndc"}:
+            return {"search": f'product_ndc:"{term}"' if term else "*", "limit": "5"}
+        if endpoint == "drug/event":
+            return {
+                "search": f'patient.drug.medicinalproduct:"{term}"' if term else "receivedate:[20240101+TO+20241231]",
+                "limit": "5",
+            }
+        if endpoint == "drug/enforcement":
+            return {"search": f'product_description:"{term}"' if term else "status:Ongoing", "limit": "5"}
+        if endpoint == "food/enforcement":
+            return {
+                "search": f'product_description:"{term}"' if term else "status:Ongoing",
+                "limit": "5",
+            }
+        return {"search": f'openfda.brand_name:"{term}"' if term else "*", "limit": "5"}
+
+    def fetch(self, query: str) -> List[KnowledgeRecord]:
+        endpoint, term = self._parse_query(query)
+        if endpoint in {"ndc", "drug/ndc"}:
+            path = "drug/ndc.json"
+        elif endpoint == "label":
+            path = "drug/label.json"
+        elif endpoint in self._ENDPOINT_PREFIX:
+            path = f"{endpoint}.json"
+        else:
+            path = "drug/label.json"
+        params = self._search_param(endpoint, term)
+        doc = self._egress.get_json(f"{self._cfg.base_url}{path}", params=params)
         results = doc.get("results") or []
         out: List[KnowledgeRecord] = []
         for row in results:
-            rid = str(row.get("id") or row.get("set_id") or json.dumps(row, sort_keys=True)[:16])
-            brand = (row.get("openfda") or {}).get("brand_name", ["unknown"])[0]
+            rid = str(row.get("id") or row.get("set_id") or row.get("recall_number") or json.dumps(row, sort_keys=True)[:16])
+            title = self._title_for(endpoint, row, term)
+            payload = dict(row)
+            payload["openfda_endpoint"] = endpoint
+            if endpoint == "drug/event":
+                payload["faers_signal_notice"] = (
+                    "FAERS counts are disproportionality signals only — not evidence of causation."
+                )
             out.append(
                 KnowledgeRecord(
                     source_id=self.source_id,
                     record_id=rid,
-                    title=str(brand),
+                    title=title,
                     url="https://open.fda.gov/",
                     retrieved_at=utc_now_iso(),
-                    source_version="openfda",
+                    source_version=f"openfda:{endpoint}",
                     licence=self.licence,
-                    payload=row,
+                    payload=payload,
                 )
             )
         return out
 
+    @staticmethod
+    def _title_for(endpoint: str, row: Dict[str, Any], term: str) -> str:
+        if endpoint == "label":
+            brand = (row.get("openfda") or {}).get("brand_name", ["unknown"])[0]
+            return str(brand)
+        if endpoint == "drug/event":
+            return str(row.get("safetyreportid") or f"FAERS signal {term or 'query'}")
+        if endpoint in {"drug/enforcement", "food/enforcement"}:
+            return str(row.get("product_description") or row.get("recall_number") or "enforcement")
+        if endpoint in {"ndc", "drug/ndc"}:
+            return str((row.get("openfda") or {}).get("brand_name", ["NDC"])[0])
+        return str(row.get("id") or term or "openfda")
 
+
+@register_connector("clinpgx")
 class ClinPgxConnector(BaseKnowledgeConnector):
     source_id = "clinpgx"
 

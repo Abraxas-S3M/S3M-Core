@@ -1,0 +1,11 @@
+{
+  "packs": [
+    {"source_id": "mesh", "version": "fixture-mesh-2024", "sha256": "synthetic"},
+    {"source_id": "icd11", "version": "fixture-icd11-2024-01", "sha256": "synthetic"},
+    {"source_id": "hpo", "version": "fixture-hpo-mini", "sha256": "synthetic"},
+    {"source_id": "loinc", "version": "fixture-loinc-slice", "sha256": "synthetic"},
+    {"source_id": "umls", "version": "fixture-umls-slice", "sha256": "synthetic"},
+    {"source_id": "rxnorm", "version": "knowledge-fixture", "sha256": "synthetic"},
+    {"source_id": "icd10cm", "version": "crosswalk-fixture", "sha256": "synthetic"}
+  ]
+}

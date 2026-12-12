@@ -1,0 +1,16 @@
+{
+  "results": [
+    {
+      "id": "45537004",
+      "title": "Type 2 diabetes mellitus",
+      "releaseId": "icd11-2024-01-synthetic",
+      "browserUrl": "https://icd.who.int/browse/45537004"
+    },
+    {
+      "id": "149742000",
+      "title": "Essential hypertension",
+      "releaseId": "icd11-2024-01-synthetic",
+      "browserUrl": "https://icd.who.int/browse/149742000"
+    }
+  ]
+}
