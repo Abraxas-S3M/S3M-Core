@@ -1,0 +1,14 @@
+module: model_monitoring
+purpose: Locked-model performance, drift monitoring, and fail-safe suspension before inference is enabled.
+users: [policy_admin, platform_engineer, security_reviewer]
+population: Synthetic patients and gateway fixtures only.
+outputs:
+  - Monitoring dashboard metrics (DRAFT — clinician review required)
+  - Route suspension / human re-enable audit events
+  - AI oversight log entries per patient and model
+prohibited_actions:
+  - Auto re-enabling suspended routes without recorded human reason
+  - Inventing evaluation metrics in model cards
+device_rationale: EU AI Act logging and human-oversight scaffold; FDA PCCP change-control rehearsal.
+jurisdictions: [engineering_lab, synthetic_hospital_rehearsal]
+status: synthetic_engineering

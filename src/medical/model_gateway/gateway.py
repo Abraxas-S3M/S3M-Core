@@ -23,6 +23,11 @@ from src.medical.model_gateway.models import (
 from src.medical.model_gateway.policy import EgressPolicy, estimate_cost_usd, load_egress_policy
 from src.medical.model_gateway.providers.base import Provider
 from src.medical.model_gateway.providers.s3m_internal import S3MInternalProvider
+from src.medical.ai_change_control.prompt_templates import active_prompt_hash
+from src.medical.ai_oversight.store import AiOversightStore
+from src.medical.model_monitoring.service import get_model_monitoring_service
+from src.medical.model_monitoring.suspension import is_route_suspended
+from src.medical.registry import MedxModelRegistry
 from src.medical.task_router.execution import ModelExecutionGate, get_model_execution_gate
 
 
@@ -45,6 +50,8 @@ class MedxModelGateway:
         self._cost_ledger = cost_ledger
         self._gate = execution_gate or get_model_execution_gate()
         self._inference_enabled = inference_enabled or medx_inference_enabled
+        self._oversight = AiOversightStore()
+        self._registry = MedxModelRegistry.from_config()
 
     def register_provider(self, provider: Provider) -> None:
         self._providers[provider.provider_id] = provider
@@ -103,6 +110,51 @@ class MedxModelGateway:
         )
         return GatewayResponse(request_id=request.request_id, status="blocked", block_reason=reason)
 
+    def _governance_block(self, request: GatewayRequest, model_id: str, provider_id: str) -> Optional[GatewayResponse]:
+        deny = self._registry.gateway_lock_deny(model_id)
+        if deny:
+            return self._blocked(request, deny, provider_id=provider_id, model_id=model_id)
+        if is_route_suspended(model_id):
+            return self._blocked(request, "model_route_suspended", provider_id=provider_id, model_id=model_id)
+        return None
+
+    def _record_observability(
+        self,
+        request: GatewayRequest,
+        *,
+        model_id: str,
+        decision: str,
+        reason: str = "",
+        latency_ms: int = 0,
+        input_tokens: int = 0,
+        citations: Optional[list[str]] = None,
+    ) -> None:
+        if not model_id or model_id == "none":
+            return
+        get_model_monitoring_service().ingest_gateway_observation(
+            model_id=model_id,
+            task_id=request.task_id,
+            decision=decision,
+            reason=reason,
+            latency_ms=latency_ms,
+            input_tokens=input_tokens,
+            age_band=request.age_band,
+            sex=request.sex,
+            language=request.language,
+        )
+        lock = self._registry.get_locked_version(model_id)
+        template_hash = active_prompt_hash(request.prompt_template_id) if request.prompt_template_id else ""
+        self._oversight.append(
+            request_id=request.request_id,
+            patient_ref=request.patient_ref,
+            model_id=model_id,
+            model_version_id=lock.version_id if lock else "",
+            prompt_template_hash=template_hash,
+            inputs_ref=request.inputs_ref or request.request_id,
+            citations=citations or [],
+            gateway_decision=decision,
+        )
+
     def invoke(self, request: GatewayRequest) -> GatewayResponse:
         if not request.execution_gate_preapproved and not self._inference_enabled():
             return self._blocked(request, "inference_disabled")
@@ -125,6 +177,16 @@ class MedxModelGateway:
                     reason=deny_reason,
                 )
                 continue
+            if model_id:
+                blocked = self._governance_block(request, model_id, provider_cfg.provider_id)
+                if blocked is not None:
+                    self._record_observability(
+                        request,
+                        model_id=model_id,
+                        decision="blocked",
+                        reason=blocked.block_reason,
+                    )
+                    return blocked
             if not model_id:
                 last_deny = "provider_has_no_models"
                 self._audit_attempt(
@@ -314,6 +376,14 @@ class MedxModelGateway:
             decision="ok",
             usage=result.usage,
             cost_usd=cost,
+        )
+        self._record_observability(
+            request,
+            model_id=model_id,
+            decision="ok",
+            latency_ms=latency_ms,
+            input_tokens=result.usage.input_tokens,
+            citations=citations,
         )
         return GatewayResponse(
             request_id=request.request_id,

@@ -1,0 +1,13 @@
+module: ai_change_control
+purpose: PCCP-aligned change requests for models, prompt templates, and monitoring thresholds.
+users: [policy_admin, platform_engineer]
+population: Synthetic engineering fixtures only.
+outputs:
+  - Change-request audit trail (DRAFT — clinician review required)
+  - Synthetic evaluation scorecards
+prohibited_actions:
+  - Applying model changes without evaluation and approval records
+  - Bypassing locked registry versions
+device_rationale: Predetermined change control rehearsal for regulated AI updates.
+jurisdictions: [engineering_lab]
+status: synthetic_engineering

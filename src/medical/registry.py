@@ -9,6 +9,14 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 from src.medical.config import list_catalog_models, list_source_repos, load_engines_config
+from src.medical.model_version_lock import (
+    LockedModelVersion,
+    ModelChangeRecord,
+    InMemoryVersionLockStore,
+    gateway_lock_deny_reason,
+    get_version_lock_store,
+    sha256_file,
+)
 
 
 @dataclass
@@ -67,6 +75,10 @@ class SourceAdapterEntry:
 class MedxModelRegistry:
     entries: List[ModelRegistryEntry] = field(default_factory=list)
     source_adapters: List[SourceAdapterEntry] = field(default_factory=list)
+    active_locks: Dict[str, LockedModelVersion] = field(default_factory=dict)
+    version_history: Dict[str, LockedModelVersion] = field(default_factory=dict)
+    change_records: List[ModelChangeRecord] = field(default_factory=list)
+    _lock_store: Optional[InMemoryVersionLockStore] = field(default=None, repr=False, compare=False)
 
     @classmethod
     def from_config(cls, repo_root: Optional[Path] = None) -> "MedxModelRegistry":
@@ -107,7 +119,51 @@ class MedxModelRegistry:
             )
             for r in list_source_repos()
         ]
-        return cls(entries=models, source_adapters=adapters)
+        lock_store = get_version_lock_store()
+        return cls(
+            entries=models,
+            source_adapters=adapters,
+            active_locks=dict(lock_store.active),
+            version_history=dict(lock_store.versions),
+            change_records=list(lock_store.changes),
+            _lock_store=lock_store,
+        )
+
+    def get_locked_version(self, model_id: str) -> Optional[LockedModelVersion]:
+        if self._lock_store is not None:
+            return self._lock_store.active.get(model_id)
+        return self.active_locks.get(model_id)
+
+    def gateway_lock_deny(self, model_id: str, *, repo_root: Optional[Path] = None) -> str:
+        """Return non-empty reason when the gateway must not route to this model_id."""
+        entry = self.get(model_id)
+        if entry is None:
+            # Provider-local model aliases in gateway policy tests are not catalog engines.
+            return ""
+        lock = self.get_locked_version(model_id)
+        manifest_hash = ""
+        if entry.manifest_path:
+            root = repo_root or Path.cwd()
+            manifest = root / entry.manifest_path
+            if manifest.is_file():
+                manifest_hash = sha256_file(manifest)
+        return gateway_lock_deny_reason(model_id, lock, manifest_hash=manifest_hash or None)
+
+    def list_locked_versions(self) -> List[Dict[str, Any]]:
+        locks = self._lock_store.active if self._lock_store is not None else self.active_locks
+        return [lock.to_dict() for lock in locks.values()]
+
+    def apply_locked_version(
+        self,
+        version: LockedModelVersion,
+        change: ModelChangeRecord,
+    ) -> None:
+        if self._lock_store is None:
+            raise RuntimeError("registry lock store unavailable")
+        self._lock_store.apply_new_version(version, change=change)
+        self.active_locks = dict(self._lock_store.active)
+        self.version_history = dict(self._lock_store.versions)
+        self.change_records = list(self._lock_store.changes)
 
     def get(self, model_id: str) -> Optional[ModelRegistryEntry]:
         for entry in self.entries:
@@ -120,6 +176,8 @@ class MedxModelRegistry:
             "models": [e.to_dict() for e in self.entries],
             "source_adapters": [a.to_dict() for a in self.source_adapters],
             "inference_any_enabled": any(e.inference_enabled for e in self.entries),
+            "locked_models": self.list_locked_versions(),
+            "change_records": [c.to_dict() for c in self.change_records],
         }
 
 

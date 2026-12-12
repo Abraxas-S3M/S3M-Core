@@ -1,0 +1,198 @@
+schema: medx_model_version_locks_v1
+draft_notice: DRAFT — clinician review required
+active:
+  allam-7b: allam-7b@5f7f1aff62b7
+  cellgemma_e4b: cellgemma_e4b@dbba5cce4a69
+  grok1: grok1@4691fa8d9222
+  medgemma_2_26b: medgemma_2_26b@111151bea84e
+  medgemma_2_e4b: medgemma_2_e4b@6630b6393010
+  mixtral-8x7b: mixtral-8x7b@4ec4c82e6e41
+  mistral_large_4: mistral_large_4@255b3987f175
+  phi3_medium: phi3_medium@e300ae0d8cbf
+  phi3-medium: phi3-medium@2c9bb19c695a
+versions:
+- version_id: allam-7b@5f7f1aff62b7
+  model_id: allam-7b
+  manifest_path: configs/model_manifests/allam_7b.yaml
+  manifest_hash: 5f7f1aff62b739797c5b5ee34aa20cd0128ee9b35918cfd253aa13c1d33f495f
+  revision: allam-7b
+  weights_sha256: ''
+  license: ''
+  intended_tasks:
+  - Allam
+  admission_evidence:
+    admission_status: unknown
+    admission_verified: true
+    admission_reasons: []
+    manifest_hash: 5f7f1aff62b739797c5b5ee34aa20cd0128ee9b35918cfd253aa13c1d33f495f
+    scanner_passed: false
+    evals_passed: false
+  approver: mx45_bootstrap
+  locked_at: '2026-12-12T10:37:53.718958+00:00'
+  cosign_verified: false
+  superseded_by: ''
+- version_id: cellgemma_e4b@dbba5cce4a69
+  model_id: cellgemma_e4b
+  manifest_path: configs/model_manifests/cellgemma_e4b.yaml
+  manifest_hash: dbba5cce4a6980631f9f528514ce484129ed67f3e86918d96341368e1e2fe5d6
+  revision: cellgemma_e4b
+  weights_sha256: ''
+  license: Apache-2.0
+  intended_tasks:
+  - Preclinical cellular-response research — never patient treatment orders
+  - cellgemma
+  admission_evidence:
+    admission_status: not_acquired
+    admission_verified: true
+    admission_reasons: []
+    manifest_hash: dbba5cce4a6980631f9f528514ce484129ed67f3e86918d96341368e1e2fe5d6
+    scanner_passed: false
+    evals_passed: false
+  approver: mx45_bootstrap
+  locked_at: '2026-12-12T10:37:53.720860+00:00'
+  cosign_verified: false
+  superseded_by: ''
+- version_id: grok1@4691fa8d9222
+  model_id: grok1
+  manifest_path: configs/model_manifests/grok_8b.yaml
+  manifest_hash: 4691fa8d92220b763d158e48491327a6e60880dadcaee4c34b3f296ca79a1b7d
+  revision: grok1
+  weights_sha256: ''
+  license: ''
+  intended_tasks:
+  - Grok
+  admission_evidence:
+    admission_status: unknown
+    admission_verified: true
+    admission_reasons: []
+    manifest_hash: 4691fa8d92220b763d158e48491327a6e60880dadcaee4c34b3f296ca79a1b7d
+    scanner_passed: false
+    evals_passed: false
+  approver: mx45_bootstrap
+  locked_at: '2026-12-12T10:37:53.723954+00:00'
+  cosign_verified: false
+  superseded_by: ''
+- version_id: medgemma_2_26b@111151bea84e
+  model_id: medgemma_2_26b
+  manifest_path: configs/model_manifests/medgemma_2_26b.yaml
+  manifest_hash: 111151bea84e7276865fc078696a36953a73107d4da4aabd52bdb8d6ce286293
+  revision: 7b3cfd24a9016d61812993108993b225c840f38e
+  weights_sha256: ''
+  license: health-ai-developer-foundations
+  intended_tasks:
+  - Hospital-server clinical language evaluation (post-license)
+  - medgemma
+  admission_evidence:
+    admission_status: not_acquired
+    admission_verified: true
+    admission_reasons: []
+    manifest_hash: 111151bea84e7276865fc078696a36953a73107d4da4aabd52bdb8d6ce286293
+    scanner_passed: false
+    evals_passed: false
+  approver: mx45_bootstrap
+  locked_at: '2026-12-12T10:37:53.726023+00:00'
+  cosign_verified: false
+  superseded_by: ''
+- version_id: medgemma_2_e4b@6630b6393010
+  model_id: medgemma_2_e4b
+  manifest_path: configs/model_manifests/medgemma_2_e4b.yaml
+  manifest_hash: 6630b6393010bb34195b0f414a0473f56a6ea4d0e20857e4b8779da79175a513
+  revision: 394ee9f08c07a240872abc64a7b63e0bb8cbc13b
+  weights_sha256: ''
+  license: health-ai-developer-foundations
+  intended_tasks:
+  - Synthetic Patient 360 and radiology-report research (post-license)
+  - medgemma
+  admission_evidence:
+    admission_status: not_acquired
+    admission_verified: true
+    admission_reasons: []
+    manifest_hash: 6630b6393010bb34195b0f414a0473f56a6ea4d0e20857e4b8779da79175a513
+    scanner_passed: false
+    evals_passed: false
+  approver: mx45_bootstrap
+  locked_at: '2026-12-12T10:37:53.727914+00:00'
+  cosign_verified: false
+  superseded_by: ''
+- version_id: mixtral-8x7b@4ec4c82e6e41
+  model_id: mixtral-8x7b
+  manifest_path: configs/model_manifests/mistral_7b.yaml
+  manifest_hash: 4ec4c82e6e419450aa68e2dad77ee99f17ffcc25089c329a1be363056aa8e77b
+  revision: mixtral-8x7b
+  weights_sha256: ''
+  license: ''
+  intended_tasks:
+  - Mistral
+  admission_evidence:
+    admission_status: unknown
+    admission_verified: true
+    admission_reasons: []
+    manifest_hash: 4ec4c82e6e419450aa68e2dad77ee99f17ffcc25089c329a1be363056aa8e77b
+    scanner_passed: false
+    evals_passed: false
+  approver: mx45_bootstrap
+  locked_at: '2026-12-12T10:37:53.730747+00:00'
+  cosign_verified: false
+  superseded_by: ''
+- version_id: mistral_large_4@255b3987f175
+  model_id: mistral_large_4
+  manifest_path: configs/model_manifests/mistral_large_4.yaml
+  manifest_hash: 255b3987f175b7cdecf6ee6c09e7cb7877be14066f520d641f00635a2c2a0921
+  revision: af2627869af601441d6cdf75a1272469ddc3d059
+  weights_sha256: 4f71776652028a2ab49bd70b6c017a4c3f2f37baceaafe6c5271474d7d1e0a89
+  license: ''
+  intended_tasks:
+  - S3M Quad Engine planning_engine candidate replacing legacy Mixtral
+  - Mistral Large
+  admission_evidence:
+    admission_status: quarantine
+    admission_verified: true
+    admission_reasons: []
+    manifest_hash: 255b3987f175b7cdecf6ee6c09e7cb7877be14066f520d641f00635a2c2a0921
+    scanner_passed: false
+    evals_passed: false
+  approver: mx45_bootstrap
+  locked_at: '2026-12-12T10:37:53.733718+00:00'
+  cosign_verified: false
+  superseded_by: ''
+- version_id: phi3_medium@e300ae0d8cbf
+  model_id: phi3_medium
+  manifest_path: configs/model_manifests/phi3_medium.yaml
+  manifest_hash: e300ae0d8cbf18c05376463ac710d7445a7a16a6499e2c39247330e34f7e228e
+  revision: phi3_medium
+  weights_sha256: ''
+  license: ''
+  intended_tasks:
+  - unspecified_intended_task
+  admission_evidence:
+    admission_status: unknown
+    admission_verified: true
+    admission_reasons: []
+    manifest_hash: e300ae0d8cbf18c05376463ac710d7445a7a16a6499e2c39247330e34f7e228e
+    scanner_passed: false
+    evals_passed: false
+  approver: mx45_bootstrap
+  locked_at: '2026-12-12T10:37:53.734571+00:00'
+  cosign_verified: false
+  superseded_by: ''
+- version_id: phi3-medium@2c9bb19c695a
+  model_id: phi3-medium
+  manifest_path: configs/model_manifests/phi3_mini.yaml
+  manifest_hash: 2c9bb19c695a87066ccbec89cf59e4eeee8aecb4b873ecb7f98a5e828713acd6
+  revision: phi3-medium
+  weights_sha256: ''
+  license: ''
+  intended_tasks:
+  - Phi-3
+  admission_evidence:
+    admission_status: unknown
+    admission_verified: true
+    admission_reasons: []
+    manifest_hash: 2c9bb19c695a87066ccbec89cf59e4eeee8aecb4b873ecb7f98a5e828713acd6
+    scanner_passed: false
+    evals_passed: false
+  approver: mx45_bootstrap
+  locked_at: '2026-12-12T10:37:53.737355+00:00'
+  cosign_verified: false
+  superseded_by: ''
+changes: []

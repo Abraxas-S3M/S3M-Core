@@ -1,0 +1,5 @@
+template_id: followup_extraction
+draft_notice: "DRAFT — clinician review required"
+versions:
+  - version: "1.0.0"
+    path: followup_extraction_v1.txt
