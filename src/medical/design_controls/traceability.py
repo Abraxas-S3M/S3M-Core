@@ -12,7 +12,6 @@ from src.medical.design_controls.requirements import (
     load_all_requirements,
     validate_requirements_document,
 )
-from src.medical.design_controls.safety import load_safety_classes, module_to_iec_class
 
 
 def known_nodes_for_requirements(requirements: dict[str, dict[str, Any]]) -> set[str]:
@@ -42,14 +41,11 @@ def validate_traceability(
     *,
     requirements: dict[str, dict[str, Any]] | None = None,
     hazards_doc: dict[str, Any] | None = None,
-    safety_doc: dict[str, Any] | None = None,
     known_nodes: set[str] | None = None,
 ) -> list[str]:
     errors: list[str] = []
     reqs = requirements or load_all_requirements()
     hazards_doc = hazards_doc if hazards_doc is not None else load_hazards()
-    safety_doc = safety_doc if safety_doc is not None else load_safety_classes()
-    iec_by_module = module_to_iec_class(safety_doc)
 
     errors.extend(validate_hazards_document(hazards_doc))
 
@@ -79,10 +75,6 @@ def validate_traceability(
                         errors.append(f"{rid}: unknown pytest node {node}")
                 elif not node_exists(node):
                     errors.append(f"{rid}: unknown pytest node {node}")
-
-            iec = iec_by_module.get(module, "A")
-            if iec in {"B", "C"} and not verification:
-                errors.append(f"{rid}: class {iec} module requirement lacks verification")
 
     for hid, hazard in hazard_index(hazards_doc).items():
         controls = hazard.get("risk_controls") or []

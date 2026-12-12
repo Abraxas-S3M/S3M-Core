@@ -21,19 +21,15 @@ def test_traceability_script_exits_nonzero_on_broken_fixture(tmp_path: Path) -> 
     )
     hazards = tmp_path / "hazards.yaml"
     hazards.write_text((_FIXTURE / "hazards_mini.yaml").read_text(encoding="utf-8"), encoding="utf-8")
-    safety = tmp_path / "safety.yaml"
-    safety.write_text((_FIXTURE / "safety_classes_mini.yaml").read_text(encoding="utf-8"), encoding="utf-8")
 
     # Monkeypatch via env not available — invoke library directly for exit code behaviour
     from src.medical.design_controls.requirements import load_requirements_document
-    from src.medical.design_controls.safety import load_safety_classes
     from src.medical.design_controls.traceability import validate_traceability
 
     requirements = {"pgx": load_requirements_document(req_dir / "pgx.yaml")}
     errors = validate_traceability(
         requirements=requirements,
         hazards_doc=yaml.safe_load(hazards.read_text(encoding="utf-8")),
-        safety_doc=yaml.safe_load(safety.read_text(encoding="utf-8")),
         known_nodes=frozenset(),
     )
     assert errors

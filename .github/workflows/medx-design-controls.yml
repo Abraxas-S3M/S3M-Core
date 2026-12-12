@@ -18,6 +18,9 @@ on:
       - "docs/medical/design_controls/**"
       - "src/medical/design_controls/**"
 
+permissions:
+  contents: read
+
 env:
   PYTHONPATH: ${{ github.workspace }}
 
