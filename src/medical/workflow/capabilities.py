@@ -15,6 +15,7 @@ class MedxCapability(StrEnum):
     GENOMIC_REVIEW = "medx:genomic_review"
     OPERATIONAL_METRICS = "medx:operational_metrics"
     POLICY_ADMIN = "medx:policy_admin"
+    SCHEDULING_ADMIN = "medx:scheduling_admin"
 
 
 ALL_CAPABILITIES = frozenset(MedxCapability)

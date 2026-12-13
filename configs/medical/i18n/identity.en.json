@@ -1,5 +1,7 @@
 {
   "break_glass.banner": "Break-glass access is audited and time-limited — DRAFT — clinician review required",
   "logout.confirm": "Sign out of MEDX",
-  "mfa.required": "Multi-factor authentication is required for this role"
+  "mfa.required": "Multi-factor authentication is required for this role",
+  "session.rate_limited": "Too many session checks — try again shortly",
+  "csrf.failed": "Request blocked — refresh the page and sign in again"
 }

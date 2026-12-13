@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Dict
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from src.medical.flags import medx_api_enabled
@@ -18,6 +18,10 @@ from src.medical.scheduling.models import (
     SchedulingHealthResponse,
 )
 from src.medical.scheduling.seed import seed_demo_schedule
+from src.medical.scheduling.worklist import build_worklist
+from src.medical.scheduling.worklist_models import WorklistResponse
+from src.medical.scheduling.worklist_seed import seed_worklist_demo_day
+from src.medical.identity.dependencies import get_medx_principal_strict
 from src.medical.scheduling.service import (
     DoubleBookingError,
     SchedulingService,
@@ -55,8 +59,10 @@ async def seed_scheduling_demo(
 ) -> Dict[str, Any]:
     _ensure_api_enabled()
     require_scheduling_reader(principal)
-    ids = seed_demo_schedule(_svc())
-    return {"synthetic": True, **ids}
+    svc = _svc()
+    ids = seed_demo_schedule(svc)
+    worklist_stats = seed_worklist_demo_day(svc)
+    return {"synthetic": True, **ids, **worklist_stats}
 
 
 @scheduling_router.post("/demo/reset")
@@ -238,6 +244,17 @@ async def get_appointment(
     if appt is None:
         raise HTTPException(status_code=404, detail="appointment_not_found")
     return appt.model_dump()
+
+
+@scheduling_router.get("/worklist", response_model=WorklistResponse)
+async def scheduling_worklist(
+    worklist_date: date = Query(..., alias="date"),
+    clinician_id: str | None = None,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_principal_strict),
+) -> WorklistResponse:
+    _ensure_api_enabled()
+    require_scheduling_reader(principal)
+    return build_worklist(_svc(), principal=principal, day=worklist_date, clinician_id=clinician_id)
 
 
 @scheduling_router.get("/fhir/outbox")

@@ -89,6 +89,12 @@ def migrate_scheduling_schema(conn: sqlite3.Connection) -> None:
 
         CREATE INDEX IF NOT EXISTS idx_waitlist_schedule_pos
             ON waitlist_row(schedule_id, position, created_at);
+
+        CREATE TABLE IF NOT EXISTS patient_interaction_cache (
+            patient_id TEXT PRIMARY KEY,
+            findings_json TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
         """
     )
     conn.commit()
@@ -300,6 +306,71 @@ class SchedulingStore:
                 (schedule_id,),
             ).fetchone()
         return int(row["max_pos"]) + 1 if row else 1
+
+    def list_schedules_for_practitioner(self, practitioner_id: str) -> List[ScheduleRecord]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT payload_json FROM schedule_row ORDER BY created_at",
+            ).fetchall()
+        out: List[ScheduleRecord] = []
+        for row in rows:
+            sched = ScheduleRecord.model_validate_json(str(row["payload_json"]))
+            if sched.practitioner_id == practitioner_id:
+                out.append(sched)
+        return out
+
+    def list_appointments_for_practitioner_between(
+        self,
+        practitioner_id: str,
+        *,
+        start_iso: str,
+        end_iso: str,
+    ) -> List[AppointmentRecord]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT payload_json FROM appointment_row
+                ORDER BY created_at
+                """,
+            ).fetchall()
+        out: List[AppointmentRecord] = []
+        for row in rows:
+            appt = AppointmentRecord.model_validate_json(str(row["payload_json"]))
+            if appt.practitioner_id != practitioner_id:
+                continue
+            if appt.start < start_iso or appt.start > end_iso:
+                continue
+            out.append(appt)
+        out.sort(key=lambda a: a.start)
+        return out
+
+    def save_interaction_cache(self, *, patient_id: str, findings: list[dict]) -> None:
+        import json
+
+        with self._conn() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO patient_interaction_cache (patient_id, findings_json, updated_at)
+                VALUES (?, ?, ?)
+                """,
+                (patient_id, json.dumps(findings, ensure_ascii=True), _utc_iso()),
+            )
+
+    def get_interaction_cache(self, patient_id: str) -> list[dict]:
+        import json
+
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT findings_json FROM patient_interaction_cache WHERE patient_id = ?",
+                (patient_id,),
+            ).fetchone()
+        if row is None:
+            return []
+        try:
+            loaded = json.loads(str(row["findings_json"]))
+        except json.JSONDecodeError:
+            return []
+        return loaded if isinstance(loaded, list) else []
 
 
 @lru_cache(maxsize=1)

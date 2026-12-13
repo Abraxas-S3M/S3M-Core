@@ -7,6 +7,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from src.medical.scheduling.worklist_models import AppointmentWorklistMeta
+
 DRAFT_NOTICE = "DRAFT — clinician review required"
 
 
@@ -119,6 +121,7 @@ class AppointmentRecord(BaseModel):
     reminder_rule_id: Optional[str] = None
     fhir_appointment: Dict[str, Any] = Field(default_factory=dict)
     draft_notice: str = Field(default=DRAFT_NOTICE)
+    worklist_meta: Optional[AppointmentWorklistMeta] = None
 
 
 class WaitlistEntry(BaseModel):

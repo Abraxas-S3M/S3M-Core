@@ -22,6 +22,13 @@ from src.medical.workflow.principal import MedxWorkflowPrincipal
 router = APIRouter(prefix="/api/medical/identity", tags=["MEDX Enterprise Identity"])
 
 
+@router.get("/session")
+async def identity_session(request: Request) -> Dict[str, Any]:
+    from src.medical.identity.session_api import session_from_cookie_request
+
+    return session_from_cookie_request(request)
+
+
 class BreakGlassRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=256)
     reason: str = Field(min_length=8, max_length=2000)
@@ -29,6 +36,8 @@ class BreakGlassRequest(BaseModel):
 
 
 def _session_cookie(response: Response, session_id: str) -> None:
+    from src.medical.identity.csrf import attach_csrf_cookie
+
     policy = load_identity_policy()
     response.set_cookie(
         key=policy.cookie_name,
@@ -38,6 +47,7 @@ def _session_cookie(response: Response, session_id: str) -> None:
         samesite=policy.same_site,
         max_age=policy.absolute_timeout_hours * 3600,
     )
+    attach_csrf_cookie(response, policy)
 
 
 @router.get("/oidc/login")
@@ -191,5 +201,9 @@ async def logout(request: Request, response: Response) -> Dict[str, str]:
         from src.medical.identity.store import get_identity_store
 
         get_identity_store().delete_session(session_id)
+    from src.medical.identity.csrf import CSRF_COOKIE_NAME, clear_csrf_cookie
+
     response.delete_cookie(policy.cookie_name)
+    response.delete_cookie(CSRF_COOKIE_NAME)
+    clear_csrf_cookie(response, policy)
     return {"status": "logged_out"}

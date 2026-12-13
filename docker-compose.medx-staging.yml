@@ -43,8 +43,9 @@ services:
       retries: 8
 
   medx-staging-medplum:
-    image: medplum/medplum-server:latest
+    image: medplum/medplum-server:5.2.19
     restart: unless-stopped
+    command: ["env"]
     depends_on:
       medx-staging-postgres:
         condition: service_healthy

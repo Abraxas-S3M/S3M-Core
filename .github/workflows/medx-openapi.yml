@@ -1,0 +1,36 @@
+name: MEDX OpenAPI export
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: medx-openapi-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+
+jobs:
+  export-openapi:
+    name: medx-openapi
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install API dependencies
+        run: |
+          pip install --upgrade pip
+          grep -vE '^torch([=<>!~]|$)|^#.*torch' requirements.txt > /tmp/requirements-no-torch.txt
+          pip install -r /tmp/requirements-no-torch.txt -r requirements-api.txt
+      - name: Export OpenAPI
+        run: python scripts/medical/export_openapi.py --out openapi.json
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: medx-openapi
+          path: openapi.json

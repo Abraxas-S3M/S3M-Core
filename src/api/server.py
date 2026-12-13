@@ -413,6 +413,10 @@ if os.path.exists(security_config_path):
 # Add security middleware (wraps ALL requests)
 app.add_middleware(SecurityMiddleware, config=security_config)
 
+from src.medical.identity.csrf import MedxCsrfMiddleware
+
+app.add_middleware(MedxCsrfMiddleware)
+
 # Add security routes
 if security_router:
     app.include_router(security_router, tags=["Security & Compliance"])
