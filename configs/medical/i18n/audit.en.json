@@ -1,0 +1,4 @@
+{
+  "audit.events.title": "Platform audit events",
+  "audit.events.banner": "Operator audit log — summaries are PHI-scrubbed; payloads are never returned."
+}

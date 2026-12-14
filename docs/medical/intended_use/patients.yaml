@@ -1,0 +1,19 @@
+module: console
+purpose: Clinician patient search over synthetic worklist fixtures for chart navigation.
+users:
+  - clinician
+  - care_coordinator
+population: Synthetic tenant-scoped demo patients only.
+outputs:
+  - Patient search hit list (display name, age, sex, MRN)
+prohibited_actions:
+  - Cross-tenant patient disclosure
+  - Treating search results as authorization to bypass workflow consent gates
+device_rationale: Administrative clinician navigation aid over synthetic data.
+jurisdictions:
+  - engineering_lab
+status: synthetic_engineering
+regulatory_class: administrative
+audience: hcp
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.

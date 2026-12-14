@@ -170,7 +170,37 @@ modules:
     - engineering_lab
     - synthetic_hospital_rehearsal
     status: synthetic_engineering
-    intended_use_doc: docs/medical/build_ledger/MX-33.md
+    intended_use_doc: docs/medical/intended_use/compliance.yaml
+  console:
+    purpose: Clinician and operator console helpers including synthetic patient search (MX-55).
+    users:
+    - clinician
+    - care_coordinator
+    population: Synthetic tenant-scoped demo patients only.
+    outputs:
+    - Patient search hits for clinician navigation
+    prohibited_actions:
+    - Cross-tenant disclosure of patient identifiers
+    device_rationale: Administrative navigation over synthetic fixtures.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/patients.yaml
+  platform_audit:
+    purpose: Tamper-evident platform audit chain read APIs with scrubbed summaries (MX-55).
+    users:
+    - compliance_officer
+    - platform_engineer
+    population: Synthetic MEDX audit events only.
+    outputs:
+    - Scrubbed audit summaries and chain verification for operators
+    prohibited_actions:
+    - Exporting raw payload_json via HTTP
+    device_rationale: Administrative security monitoring over synthetic fixtures.
+    jurisdictions:
+    - engineering_lab
+    status: synthetic_engineering
+    intended_use_doc: docs/medical/intended_use/audit.yaml
   crypto:
     purpose: Versioned algorithm-labeled envelopes and controlled re-encryption for synthetic health and
       genomic payloads at rest.

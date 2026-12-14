@@ -69,9 +69,9 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
     },
     "demo-clinician": {
         "tenant_id": "synthetic-tenant-a",
-        "capabilities": ["medx:read", "medx:review", "medx:assignment", "medx:import"],
+        "capabilities": ["medx:read", "medx:patient_read", "medx:review", "medx:assignment", "medx:import"],
         "access_grant_ids": ["grant-synth-clinician-care"],
-        "patient_grants": ["synthetic-*", "patient-demo-*", "patient-syn-radiology-06"],
+        "patient_grants": ["synthetic-*", "patient-demo-*", "patient-wl-*", "patient-syn-radiology-06"],
         "source_grants": [
             "medplum",
             "ohif",
@@ -136,9 +136,15 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "patient_grants": ["patient-demo-alex"],
         "source_grants": [],
     },
+    "compliance-officer": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:read", "medx:audit_read", "medx:compliance"],
+        "patient_grants": ["synthetic-*"],
+        "source_grants": ["*"],
+    },
     "site-policy-operator": {
         "tenant_id": "synthetic-tenant-a",
-        "capabilities": ["medx:read", "medx:policy_admin"],
+        "capabilities": ["medx:read", "medx:policy_admin", "medx:audit_read", "medx:compliance"],
         "patient_grants": ["synthetic-*"],
         "source_grants": ["*"],
     },

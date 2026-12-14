@@ -16,6 +16,9 @@ class MedxCapability(StrEnum):
     OPERATIONAL_METRICS = "medx:operational_metrics"
     POLICY_ADMIN = "medx:policy_admin"
     SCHEDULING_ADMIN = "medx:scheduling_admin"
+    AUDIT_READ = "medx:audit_read"
+    COMPLIANCE = "medx:compliance"
+    PATIENT_READ = "medx:patient_read"
 
 
 ALL_CAPABILITIES = frozenset(MedxCapability)

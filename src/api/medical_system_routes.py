@@ -7,6 +7,8 @@ from typing import Any, Dict, List
 from fastapi import APIRouter, Depends, HTTPException
 
 from src.api.medical_router_registry import discover_medical_routers, iter_http_paths, list_router_import_failures
+from src.medical.identity.dependencies import get_medx_principal_with_fixture
+from src.medical.system_status import build_system_status
 from src.medical.workflow.capabilities import MedxCapability
 from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
 from src.medical.workflow.principal import MedxWorkflowPrincipal
@@ -20,6 +22,14 @@ system_router = router
 def _require_admin(principal: MedxWorkflowPrincipal) -> None:
     if not principal.has_capability(MedxCapability.POLICY_ADMIN):
         raise HTTPException(status_code=403, detail="MEDX policy admin capability required")
+
+
+@router.get("/status")
+async def system_status(
+    principal: MedxWorkflowPrincipal = Depends(get_medx_principal_with_fixture),
+) -> Dict[str, Any]:
+    _ = principal
+    return build_system_status()
 
 
 @router.get("/routers")

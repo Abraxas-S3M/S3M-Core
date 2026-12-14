@@ -1,0 +1,18 @@
+module: platform_audit
+purpose: Operator read API for hash-chained platform audit events with PHI-scrubbed summaries.
+users:
+  - compliance_officer
+  - platform_engineer
+population: Synthetic MEDX audit fixtures only.
+outputs:
+  - Scrubbed audit event summaries and chain verification metadata
+prohibited_actions:
+  - Returning raw audit payload_json over HTTP
+device_rationale: Security monitoring and compliance operator tooling; not clinical decision support.
+jurisdictions:
+  - engineering_lab
+status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.

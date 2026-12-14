@@ -41,6 +41,8 @@ ROUTE_INTENDED_USE_ALIASES: Dict[str, str] = {
     "site_policy": "military",
     "synthetic_case": "patient_inputs",
     "system": "model_gateway",
+    "audit": "platform_audit",
+    "patients": "console",
 }
 
 ALLOWED_REGULATORY_CLASSES = frozenset(

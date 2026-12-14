@@ -1,0 +1,20 @@
+module: compliance
+purpose: HTTP exposure of compliance evidence registers and downloadable evidence packs (MX-46).
+users:
+  - compliance_officer
+  - security_engineer
+population: Repository-resident compliance artifacts and synthetic packs under data/medical/compliance/.
+outputs:
+  - Evidence manifests with SHA-256 pointers
+  - Dated ZIP evidence packs for framework review
+prohibited_actions:
+  - Packaging files that match secret patterns
+  - Issuing regulatory certification claims via API
+device_rationale: Quality-system evidence automation for engineering and operator review.
+jurisdictions:
+  - engineering_lab
+status: synthetic_engineering
+regulatory_class: administrative
+audience: operator
+patient_release_requires_clinician_approval: false
+review_note: Engineering classification for regulatory review — not a legal or regulatory conclusion.
