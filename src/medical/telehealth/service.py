@@ -100,7 +100,14 @@ class TelehealthService:
             "blocked": False,
         }
 
-    def join_token(self, visit_id: str, *, participant_identity: str, ttl_seconds: int = 600):
+    def join_token(
+        self,
+        visit_id: str,
+        *,
+        participant_identity: str,
+        ttl_seconds: int = 600,
+        audit_actor: str | None = None,
+    ):
         visit = self._store.get_visit(visit_id)
         if visit is None:
             raise VisitLifecycleError("visit_not_found")
@@ -109,6 +116,16 @@ class TelehealthService:
             room_name=room,
             participant_identity=participant_identity,
             ttl_seconds=ttl_seconds,
+        )
+        append_audit(
+            "telehealth",
+            "join_token_issued",
+            {
+                "visit_id": visit_id,
+                "participant_identity": participant_identity,
+                "ttl_seconds": ttl_seconds,
+                "audit_actor": audit_actor or participant_identity,
+            },
         )
         if visit.status == VisitStatus.SCHEDULED:
             visit = self._visits.transition(visit_id, VisitStatus.CHECKED_IN)

@@ -1,0 +1,32 @@
+module: me
+status: draft
+requirements:
+- id: REQ-ME-001
+  statement: Patient /me endpoints resolve the active patient only from verified binding,
+    never from request parameters.
+  source: intended_use
+  safety_class_link: SC-ME
+  hazard_ids: []
+  verification:
+  - tests/medical/me/test_me_contracts.py::test_me_profile_binding_scoped
+  - tests/medical/me/test_me_contracts_mx54_cross_patient.py::test_cross_patient_appointments_empty
+  status: draft
+- id: REQ-ME-002
+  statement: Unreleased clinician drafts are excluded from /me/released aggregations
+    with documented excluded_sources entries.
+  source: intended_use
+  safety_class_link: SC-ME
+  hazard_ids: []
+  verification:
+  - tests/medical/me/test_me_contracts.py::test_released_excludes_draft_sources
+  status: draft
+- id: REQ-ME-003
+  statement: Telehealth join tokens use session identity, audit issuance, and wss://
+    media_url from LIVEKIT_PUBLIC_URL.
+  source: intended_use
+  safety_class_link: SC-ME
+  hazard_ids: []
+  verification:
+  - tests/medical/me/test_me_telehealth_join_mx54.py::test_join_token_uses_session_identity
+  - tests/medical/me/test_me_telehealth_join_mx54.py::test_join_token_denies_non_participant
+  status: draft

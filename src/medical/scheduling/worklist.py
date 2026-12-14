@@ -119,6 +119,7 @@ def build_worklist(
         if channel == "telehealth":
             tele += 1
         status = meta.worklist_status if meta else "scheduled"
+        visit_id = appt.telehealth_visit_id if channel == "telehealth" else None
         items.append(
             WorklistItem(
                 appointment_id=appt.appointment_id,
@@ -128,6 +129,7 @@ def build_worklist(
                 channel=channel,  # type: ignore[arg-type]
                 status=status,  # type: ignore[arg-type]
                 flags=flags,
+                visit_id=visit_id,
             )
         )
 

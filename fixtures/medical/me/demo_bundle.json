@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "patient_id": "synthetic-73475cb40a56",
+  "released": [
+    {
+      "item_id": "fixture-rel-001",
+      "kind": "health_report",
+      "title": "Fixture released health report",
+      "summary": "Synthetic fixture only."
+    }
+  ],
+  "medications": [
+    {
+      "line_id": "fixture-med-001",
+      "display_name": "Synthetic lisinopril 10 MG",
+      "status": "active",
+      "source": "ehr"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+module: me
+purpose: Patient self-service read API for binding-scoped appointments, released
+  records, and medication lists (synthetic rehearsal).
+users:
+- patient_proxy_demo
+population: Verified fixture patient bindings only; no patient_id query parameters.
+outputs:
+- Released clinician-approved summaries only
+- Appointment lists with telehealth join hints (not autonomous care decisions)
+prohibited_actions:
+- Surfacing unreconciled medication drafts as patient decisions
+- Join tokens for actors outside the visit participant set
+- Enabling clinical execution from /me responses
+device_rationale: Administrative patient portal contract for FE integration rehearsal.
+jurisdictions:
+- synthetic_hospital_rehearsal
+status: synthetic_engineering
+regulatory_class: general_wellness
+audience: patient
+patient_release_requires_clinician_approval: true
+review_note: Engineering classification for regulatory review — not a legal or regulatory
+  conclusion.

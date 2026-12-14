@@ -338,11 +338,20 @@ def seed_demo_workflow(*, db_path: str | Path | None = None) -> Dict[str, Any]:
         patient_id=patient_id, tenant_id="synthetic-tenant-a"
     )
 
+    me_seed: dict[str, Any] = {}
+    try:
+        from src.medical.me.seed import seed_me_demo_data
+
+        me_seed = seed_me_demo_data(patient_id=patient_id, tenant_id="synthetic-tenant-a")
+    except Exception:
+        me_seed = {"skipped": True}
+
     return {
         "synthetic": True,
         "database": str(medx_demo_db_path().resolve()),
         "patient_id": patient_id,
         "patient_companion_binding": companion_binding,
+        "patient_me_demo": me_seed,
         "personal_baseline_snapshot_id": baseline.get("snapshot_id"),
         "imaging_record_id": IMAGING_RECORD_ID,
         "followup_record_id": FOLLOWUP_RECORD_ID,

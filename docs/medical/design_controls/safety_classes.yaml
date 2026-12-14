@@ -182,6 +182,12 @@ classes:
   rationale: May contribute to clinical decision-support drafts; fail-closed gates
     and human review required.
   status: draft
+- id: SC-ME
+  module: me
+  iec_62304_class: A
+  device_candidate: false
+  rationale: Read-only patient portal aggregates; drafts and join scope fail closed.
+  status: draft
 - id: SC-PATIENT_INPUTS
   module: patient_inputs
   iec_62304_class: A

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Literal
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -48,6 +48,7 @@ class WorklistItem(BaseModel):
     channel: WorklistChannel
     status: WorklistStatus
     flags: List[WorklistFlag] = Field(default_factory=list)
+    visit_id: Optional[str] = None
 
 
 class WorklistClinician(BaseModel):

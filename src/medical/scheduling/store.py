@@ -319,6 +319,24 @@ class SchedulingStore:
                 out.append(sched)
         return out
 
+    def list_appointments_for_patient(self, patient_id: str) -> List[AppointmentRecord]:
+        pid = (patient_id or "").strip()
+        with self._conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT payload_json FROM appointment_row
+                ORDER BY created_at
+                """,
+            ).fetchall()
+        out: List[AppointmentRecord] = []
+        for row in rows:
+            appt = AppointmentRecord.model_validate_json(str(row["payload_json"]))
+            if appt.patient_id != pid:
+                continue
+            out.append(appt)
+        out.sort(key=lambda a: a.start)
+        return out
+
     def list_appointments_for_practitioner_between(
         self,
         practitioner_id: str,

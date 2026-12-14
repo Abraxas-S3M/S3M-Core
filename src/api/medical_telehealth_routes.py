@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -13,7 +13,11 @@ from src.medical.platform_hooks import grant_consent, require_consent, t
 from src.medical.telehealth.models import VisitType
 from src.medical.telehealth.errors import RecordingConsentError
 from src.medical.telehealth.service import TelehealthService, get_telehealth_service
+from src.medical.telehealth.media_url import media_provider_name, resolve_livekit_public_wss_url
+from src.medical.telehealth.participant_auth import resolve_visit_join_identity
 from src.medical.telehealth.visits import VisitLifecycleError
+from src.medical.workflow.dependencies import get_medx_workflow_fixture_principal
+from src.medical.workflow.principal import MedxWorkflowPrincipal
 
 router = APIRouter(prefix="/telehealth", tags=["MEDX Telehealth"])
 
@@ -36,7 +40,6 @@ class PrevisitRequest(BaseModel):
 
 
 class JoinTokenRequest(BaseModel):
-    participant_identity: str = Field(..., min_length=1, max_length=128)
     ttl_seconds: int = Field(default=600, ge=60, le=3600)
 
 
@@ -101,18 +104,36 @@ async def draft_brief(visit_id: str) -> Dict[str, Any]:
 
 
 @router.post("/visits/{visit_id}/join-token")
-async def issue_join_token(visit_id: str, body: JoinTokenRequest) -> Dict[str, Any]:
+async def issue_join_token(
+    visit_id: str,
+    body: JoinTokenRequest,
+    principal: MedxWorkflowPrincipal = Depends(get_medx_workflow_fixture_principal),
+) -> Dict[str, Any]:
+    visit = _svc()._store.get_visit(visit_id)  # noqa: SLF001
+    if visit is None:
+        raise HTTPException(status_code=404, detail="visit_not_found")
+    identity = resolve_visit_join_identity(visit, principal)
     try:
         token = _svc().join_token(
-            visit_id, participant_identity=body.participant_identity, ttl_seconds=body.ttl_seconds
+            visit_id,
+            participant_identity=identity.participant_identity,
+            ttl_seconds=body.ttl_seconds,
+            audit_actor=principal.actor_id,
         )
     except VisitLifecycleError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    try:
+        media_url = resolve_livekit_public_wss_url()
+    except ValueError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     return {
         "token": token.token,
         "room_name": token.room_name,
         "expires_at": token.expires_at,
         "ttl_seconds": token.ttl_seconds,
+        "participant_identity": token.participant_identity,
+        "media_url": media_url,
+        "provider": media_provider_name(),
     }
 
 

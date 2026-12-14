@@ -123,6 +123,12 @@ _FIXTURE_ACTORS: Dict[str, dict] = {
         "patient_grants": [],
         "source_grants": ["medx.patient_companion"],
     },
+    "synthetic-patient-other": {
+        "tenant_id": "synthetic-tenant-a",
+        "capabilities": ["medx:patient-contribute", "medx:patient_respond"],
+        "patient_grants": [],
+        "source_grants": ["medx.patient_companion"],
+    },
     "demo-patient-alex": {
         "tenant_id": "synthetic-tenant-a",
         "capabilities": ["medx:read", "medx:patient_respond"],

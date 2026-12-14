@@ -1,0 +1,10 @@
+{
+  "me.profile.title": "Your health summary",
+  "me.appointments.upcoming": "Upcoming visits",
+  "me.appointments.past": "Past visits",
+  "me.released.title": "Released records",
+  "me.medications.title": "Medications",
+  "me.draft.banner": "DRAFT — not a clinical decision; clinician review required",
+  "me.join.open": "You can join this telehealth visit now.",
+  "me.join.wait": "Join opens within 60 minutes of your scheduled visit."
+}
