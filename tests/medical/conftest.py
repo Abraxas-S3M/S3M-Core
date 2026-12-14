@@ -65,6 +65,9 @@ def pytest_configure(config: pytest.Config) -> None:
 @pytest.fixture(autouse=True)
 def _medx_block_outbound_network(request: pytest.FixtureRequest) -> None:
     if request.node.get_closest_marker("allow_network") is not None:
+        # A generator fixture must yield even when it does nothing; a bare return here made every
+        # allow_network test (the nightly live API checks) error before it ran.
+        yield
         return
     socket.socket.connect = _blocked_socket_connect  # type: ignore[method-assign]
     socket.create_connection = _blocked_create_connection  # type: ignore[assignment]
