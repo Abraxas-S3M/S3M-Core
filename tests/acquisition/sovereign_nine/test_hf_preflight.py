@@ -51,13 +51,15 @@ class _StubHf:
             license_id = "apache-2.0"
         siblings = [
             _Sibling("config.json"),
+            _Sibling("tokenizer.json"),
+            _Sibling("LICENSE"),
             _Sibling("model.safetensors.index.json"),
             _Sibling("model-00001-of-00002.safetensors"),
             _Sibling("model-00002-of-00002.safetensors"),
             _Sibling("model-fp8-00001-of-00002.safetensors"),
         ]
         return _RepoInfo(
-            sha="abc123def456",
+            sha="abc123def456",  # pragma: allowlist secret
             siblings=siblings,
             card_data=_Card(license=license_id),
             gated=gated,

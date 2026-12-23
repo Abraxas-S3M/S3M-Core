@@ -116,6 +116,23 @@ def _precision_score(index_name: str, layout_id: str, hint: str) -> int:
     return sum(1 for tag in tags if tag and tag in combined)
 
 
+def _layout_rank_key(layout: CheckpointLayout, hint: str) -> Tuple[int, int, str]:
+    return (
+        -_precision_score(layout.layout_id, layout.layout_id, hint),
+        -len(layout.weight_paths),
+        layout.layout_id,
+    )
+
+
+def _alternate_layout_dir_prefixes(alternate_layout_ids: Sequence[str]) -> Tuple[str, ...]:
+    """Directory prefixes for alternate indexed trees (e.g. original/ for GPT-OSS)."""
+    prefixes: List[str] = []
+    for layout_id in alternate_layout_ids:
+        if "/" in layout_id:
+            prefixes.append(f"{layout_id.rsplit('/', 1)[0]}/")
+    return tuple(prefixes)
+
+
 def select_checkpoint_layout(
     *,
     sibling_names: Sequence[str],
@@ -170,21 +187,23 @@ def select_checkpoint_layout(
         reasons.append("single_layout_in_repo")
     else:
         hint = (layout_hint or "native").lower()
-        ranked = sorted(
-            layouts,
-            key=lambda L: (
-                -_precision_score(L.layout_id, L.layout_id, hint),
-                -len(L.weight_paths),
-                L.layout_id,
-            ),
-        )
+        ranked = sorted(layouts, key=lambda L: _layout_rank_key(L, hint))
         chosen = ranked[0]
         reasons.append(f"selected_among_{len(layouts)}_layouts:hint={hint}")
+        if len(ranked) >= 2:
+            top = _layout_rank_key(ranked[0], hint)[:2]
+            runner = _layout_rank_key(ranked[1], hint)[:2]
+            if top == runner:
+                reasons.append("ambiguous_layout_selection")
 
     supporting: List[str] = []
     weight_set = set(chosen.weight_paths)
+    others = tuple(l.layout_id for l in layouts if l.layout_id != chosen.layout_id)
+    alt_dir_prefixes = _alternate_layout_dir_prefixes(others)
     for name in names:
         if name in weight_set:
+            continue
+        if any(name.startswith(prefix) for prefix in alt_dir_prefixes):
             continue
         base = name.split("/")[-1]
         if name.endswith(_INDEX_SUFFIXES) and name != chosen.layout_id:
@@ -196,7 +215,6 @@ def select_checkpoint_layout(
         elif base in ("LICENSE", "LICENSE.md", "NOTICE", "README.md"):
             supporting.append(name)
 
-    others = tuple(l.layout_id for l in layouts if l.layout_id != chosen.layout_id)
     final = CheckpointLayout(
         layout_id=chosen.layout_id,
         precision_hint=chosen.precision_hint,
