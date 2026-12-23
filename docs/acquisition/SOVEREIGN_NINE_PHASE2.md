@@ -110,7 +110,7 @@ PYTHONPATH=. python scripts/acquisition/sovereign_nine_transfer.py \
 # 7) Progress
 python -c 'import json;print(json.load(open("/opt/s3m-acquisition/journals/gpt_oss_120b.json"))["files"])'
 
-# 8) Resume after interrupt — re-run the same transfer command (journal resumes non-VERIFIED files)
+# 8) Resume after interrupt — re-run the same transfer command (journal retains multipart upload_id + parts)
 
 # 9) Verify journal
 PYTHONPATH=. python -c "
@@ -127,9 +127,28 @@ print(verify_journal_files(Path('/opt/s3m-acquisition/journals/gpt_oss_120b.json
 2. `lechonk_integrity.py` documents streaming SHA-256 over R2 objects in bounded chunks.
 3. Admission stays `TRANSFER_COMPLETE` until byte verification completes.
 
+## Phase 2.1 reliability checkout (Hetzner)
+
+```bash
+cd /opt/s3m-acquisition/repo
+git fetch origin main
+git checkout main && git pull origin main
+git fetch origin cursor/sovereign-nine-transfer-reliability-604b
+git checkout cursor/sovereign-nine-transfer-reliability-604b
+
+source /opt/s3m-acquisition/venv/bin/activate
+pip install -r configs/sovereign_nine/acquisition-requirements.txt
+PYTHONPATH=. python3 -m pytest tests/acquisition/sovereign_nine -q
+
+# Safe live multipart test (tiny JSON only; no weights)
+set -a && source /opt/s3m/.env.r2 && set +a
+PYTHONPATH=. python scripts/acquisition/sovereign_nine_multipart_probe.py \
+  --output /opt/s3m-acquisition/reports/multipart_probe_post_2_1.json
+```
+
 ## What remains before first production transfer
 
-1. Merge this branch and deploy checkout on Hetzner.
+1. Merge Phase 2.1 reliability PR and deploy checkout on Hetzner.
 2. Run live preflight with `S3M_STORAGE_*` + `HF_TOKEN` for gated Meta repos.
 3. Run multipart probe on R2; delete only `_multipart_probe_tests` keys.
 4. Operator approval, then `sovereign_nine_transfer.py --model-id gpt_oss_120b`.

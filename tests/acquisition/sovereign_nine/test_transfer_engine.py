@@ -34,7 +34,7 @@ def test_multipart_stream_emulated(tmp_path: Path) -> None:
 
     result = multipart_upload_stream(
         connector,
-        remote_key="s3m-core-models/00-manifests/_multipart_probe_tests/payload.bin",
+        remote_key="s3m-core-models/01-quarantine-original/_multipart_probe_tests/payload.bin",
         chunks=chunks,
         expected_size=len(payload),
         part_size_bytes=5 * 1024 * 1024,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
@@ -26,8 +27,10 @@ class TransferFileRecord:
     destination_key: str
     state: TransferFileState = TransferFileState.PENDING
     sha256: str = ""
+    trusted_sha256: str = ""
     multipart_upload_id: str = ""
     completed_parts: List[Dict[str, Any]] = field(default_factory=list)
+    bytes_uploaded: int = 0
     last_error: str = ""
     verified_at: str = ""
 
@@ -46,8 +49,10 @@ class TransferFileRecord:
             destination_key=str(payload.get("destination_key") or ""),
             state=state,
             sha256=str(payload.get("sha256") or ""),
+            trusted_sha256=str(payload.get("trusted_sha256") or ""),
             multipart_upload_id=str(payload.get("multipart_upload_id") or ""),
             completed_parts=list(payload.get("completed_parts") or []),
+            bytes_uploaded=int(payload.get("bytes_uploaded") or 0),
             last_error=str(payload.get("last_error") or ""),
             verified_at=str(payload.get("verified_at") or ""),
         )
@@ -75,9 +80,13 @@ class TransferJournal:
         }
 
     def save(self, path: Path) -> None:
+        """Atomically persist journal so multipart IDs survive operator host crashes."""
         path.parent.mkdir(parents=True, exist_ok=True)
         self.updated_at = datetime.now(timezone.utc).isoformat()
-        path.write_text(json.dumps(self.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        payload = json.dumps(self.to_dict(), indent=2, sort_keys=True) + "\n"
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(payload, encoding="utf-8")
+        os.replace(tmp, path)
 
     @classmethod
     def load(cls, path: Path) -> "TransferJournal":
@@ -103,11 +112,13 @@ class TransferJournal:
         destination_prefix: str,
         file_paths: List[str],
         size_by_path: Optional[Dict[str, int]] = None,
+        trusted_sha_by_path: Optional[Dict[str, str]] = None,
     ) -> "TransferJournal":
         now = datetime.now(timezone.utc).isoformat()
         prefix = destination_prefix.rstrip("/")
         records: List[TransferFileRecord] = []
         sizes = size_by_path or {}
+        trusted = trusted_sha_by_path or {}
         for rel in file_paths:
             records.append(
                 TransferFileRecord(
@@ -115,6 +126,7 @@ class TransferJournal:
                     source_revision=source_revision,
                     size_bytes=int(sizes.get(rel, 0)),
                     destination_key=f"{prefix}/{rel}",
+                    trusted_sha256=str(trusted.get(rel, "") or ""),
                 )
             )
         return cls(
@@ -132,6 +144,13 @@ class TransferJournal:
             if row.relative_path == relative_path:
                 return row
         return None
+
+    @staticmethod
+    def bytes_from_completed_parts(completed_parts: List[Dict[str, Any]]) -> int:
+        total = 0
+        for part in completed_parts:
+            total += int(part.get("Size") or part.get("size_bytes") or 0)
+        return total
 
     def progress_summary(self) -> Dict[str, int]:
         counts: Dict[str, int] = {s.value: 0 for s in TransferFileState}
