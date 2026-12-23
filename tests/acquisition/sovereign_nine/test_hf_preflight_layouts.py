@@ -70,7 +70,7 @@ class _PathInfo:
 class GptOssStubHf:
     """Mirrors openai/gpt-oss-120b @ b5c939de without downloading weights."""
 
-    REVISION = "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+    REVISION = "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"  # pragma: allowlist secret
     WEIGHT_BYTES_EACH = 4_349_925_888  # ~65.25 GiB / 15 shards (approximate)
 
     def __init__(self) -> None:

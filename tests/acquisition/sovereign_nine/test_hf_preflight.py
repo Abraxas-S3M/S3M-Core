@@ -59,7 +59,7 @@ class _StubHf:
             _Sibling("model-fp8-00001-of-00002.safetensors"),
         ]
         return _RepoInfo(
-            sha="abc123def456",
+            sha="abc123def456",  # pragma: allowlist secret
             siblings=siblings,
             card_data=_Card(license=license_id),
             gated=gated,
