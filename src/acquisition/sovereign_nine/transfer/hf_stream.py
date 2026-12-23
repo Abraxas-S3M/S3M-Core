@@ -76,6 +76,32 @@ def stream_hf_file(
         end = (byte_offset + byte_limit - 1) if byte_limit is not None else ""
         headers["Range"] = f"bytes={byte_offset}-{end}"
 
+    def _validate_partial_response(resp: requests.Response) -> None:
+        """Resume and byte-range fetches must be HTTP 206 with a matching Content-Range."""
+        if byte_offset <= 0 and byte_limit is None:
+            return
+        if resp.status_code != 206:
+            raise ValueError(
+                f"range_response_must_be_206: got {resp.status_code} for bytes={byte_offset}-"
+            )
+        total = size if size > 0 else None
+        content_range = (resp.headers.get("Content-Range") or "").strip()
+        if not content_range.startswith("bytes "):
+            raise ValueError("range_response_missing_content_range")
+        span, _, entity = content_range[6:].partition("/")
+        if entity != "*" and total is not None and int(entity) != total:
+            raise ValueError("range_response_total_length_mismatch")
+        start_s, _, end_s = span.partition("-")
+        if not start_s.isdigit() or not end_s.isdigit():
+            raise ValueError("range_response_malformed_content_range")
+        start = int(start_s)
+        end = int(end_s)
+        if start != byte_offset:
+            raise ValueError(f"range_response_start_mismatch: expected {byte_offset} got {start}")
+        expected_len = byte_limit if byte_limit is not None else ((total - byte_offset) if total else None)
+        if expected_len is not None and (end - start + 1) != expected_len:
+            raise ValueError("range_response_length_mismatch")
+
     def _gen() -> Iterator[bytes]:
         with session.get(url, stream=True, timeout=None, headers=headers) as resp:
             if resp.status_code in _REDIRECT_CODES:
@@ -84,7 +110,11 @@ def stream_hf_file(
                     raise ValueError("redirect_blocked")
             if resp.status_code == 416:
                 raise ValueError("range_not_satisfiable")
-            resp.raise_for_status()
+            _validate_partial_response(resp)
+            if byte_offset <= 0 and byte_limit is None:
+                resp.raise_for_status()
+            elif resp.status_code != 206:
+                raise ValueError(f"range_response_must_be_206: got {resp.status_code}")
             remaining = byte_limit
             for chunk in resp.iter_content(chunk_size=chunk_size):
                 if not chunk:

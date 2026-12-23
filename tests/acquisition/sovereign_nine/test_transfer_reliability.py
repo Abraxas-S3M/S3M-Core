@@ -100,6 +100,13 @@ def test_mock_multipart_resume_after_interrupted_upload(tmp_path: Path) -> None:
 
     client.get_object.side_effect = fake_get_object
 
+    def head_object(**kwargs: Any) -> Dict[str, Any]:
+        if kwargs["Key"] not in stored:
+            raise ClientError({"Error": {"Code": "404", "Message": "missing"}}, "HeadObject")
+        return {"ContentLength": len(stored[kwargs["Key"]])}
+
+    client.head_object.side_effect = head_object
+
     def capture_complete(**kwargs: Any) -> None:
         stored[kwargs["Key"]] = payload
 

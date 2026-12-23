@@ -58,6 +58,7 @@ Le Chonk metadata match alone stays below `INTEGRITY_VERIFIED` until streaming S
 | Checkpoint layout selection | **PASS** (offline pytest) |
 | HF preflight (stub) | **PASS** (offline pytest) |
 | Transfer journal + emulated multipart stream | **PASS** (offline pytest) |
+| R2 checksum manifests (no `PutObjectTagging`) + HTTP 206 range gate | **PASS** (offline pytest) |
 | Live HF upstream metadata | **NOT TESTED** in CI (requires token/network) |
 | Live R2 multipart against Cloudflare | **NOT TESTED** in CI (Hetzner operator step) |
 | Full-weight GPT-OSS transfer | **NOT RUN** (blocked until operator command) |
@@ -146,9 +147,28 @@ PYTHONPATH=. python scripts/acquisition/sovereign_nine_multipart_probe.py \
   --output /opt/s3m-acquisition/reports/multipart_probe_post_2_1.json
 ```
 
+## Phase 2.2 R2 compatibility checkout (Hetzner)
+
+Cloudflare R2 does not implement `PutObjectTagging`. Verified SHA-256 digests live in the **transfer journal** and **`s3m-core-models/00-manifests/checksums-{model_id}.json`** on R2. Skips and overwrite protection use readback hashing, never object tags or multipart ETags.
+
+```bash
+cd /opt/s3m-acquisition/repo
+git fetch origin main && git checkout main && git pull origin main
+git fetch origin cursor/sovereign-nine-r2-compat-9ac8
+git checkout cursor/sovereign-nine-r2-compat-9ac8
+
+source /opt/s3m-acquisition/venv/bin/activate
+pip install -r configs/sovereign_nine/acquisition-requirements.txt
+PYTHONPATH=. python3 -m pytest tests/acquisition/sovereign_nine -q
+
+set -a && source /opt/s3m/.env.r2 && set +a
+PYTHONPATH=. python scripts/acquisition/sovereign_nine_multipart_probe.py \
+  --output /opt/s3m-acquisition/reports/multipart_probe_post_2_2.json
+```
+
 ## What remains before first production transfer
 
-1. Merge Phase 2.1 reliability PR and deploy checkout on Hetzner.
+1. Merge Phase 2.2 R2 compatibility PR and deploy checkout on Hetzner.
 2. Run live preflight with `S3M_STORAGE_*` + `HF_TOKEN` for gated Meta repos.
 3. Run multipart probe on R2; delete only `_multipart_probe_tests` keys.
 4. Operator approval, then `sovereign_nine_transfer.py --model-id gpt_oss_120b`.
