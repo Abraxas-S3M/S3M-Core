@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Protocol, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Protocol, Sequence
 
 from src.acquisition.sovereign_nine.catalog import SovereignNineCatalog, SovereignNineModelEntry
 from src.acquisition.sovereign_nine.checkpoint_layout import (
@@ -17,6 +17,8 @@ _INDEX_SUFFIXES = (
     "pytorch_model.bin.index.json",
     "model.safetensors.index.fp8.json",
 )
+
+_LICENSE_BASES = frozenset({"LICENSE", "LICENSE.md"})
 
 
 class HfClient(Protocol):
@@ -54,6 +56,7 @@ class UpstreamModelPreflight:
     verified: bool
     duplicate_layouts: List[str] = field(default_factory=list)
     layout_selection_notes: List[str] = field(default_factory=list)
+    warnings: List[str] = field(default_factory=list)
     reasons: List[str] = field(default_factory=list)
     skip_upstream_weight_enumeration: bool = False
 
@@ -73,6 +76,7 @@ class UpstreamModelPreflight:
             "total_selected_bytes": self.total_selected_bytes,
             "duplicate_layouts": list(self.duplicate_layouts),
             "layout_selection_notes": list(self.layout_selection_notes),
+            "warnings": list(self.warnings),
             "verified": self.verified,
             "reasons": list(self.reasons),
             "skip_upstream_weight_enumeration": self.skip_upstream_weight_enumeration,
@@ -81,6 +85,91 @@ class UpstreamModelPreflight:
 
 def _sibling_names(siblings: Sequence[Any]) -> List[str]:
     return [str(getattr(row, "rfilename", "") or "") for row in siblings]
+
+
+def _path_info_lookup(
+    entry: SovereignNineModelEntry,
+    client: HfClient,
+    paths: Sequence[str],
+    revision: str,
+) -> Dict[str, int]:
+    """Map repo-relative path to byte size (0 when Hub reports unknown/missing)."""
+    sizes: Dict[str, int] = {}
+    if not paths:
+        return sizes
+    path_list = list(paths)
+    for start in range(0, len(path_list), 40):
+        batch = path_list[start : start + 40]
+        for row in client.get_paths_info(
+            entry.upstream_repo,
+            batch,
+            repo_type="model",
+            revision=revision,
+        ):
+            rname = str(getattr(row, "path", "") or getattr(row, "rfilename", "") or "")
+            sizes[rname] = int(getattr(row, "size", 0) or 0)
+    return sizes
+
+
+def _resolve_path_size(path: str, path_sizes: Mapping[str, int]) -> int:
+    size = int(path_sizes.get(path, 0) or 0)
+    if size > 0:
+        return size
+    base = path.split("/")[-1]
+    for key, val in path_sizes.items():
+        if key.split("/")[-1] == base:
+            return int(val or 0)
+    return 0
+
+
+def _validate_selected_layout(
+    *,
+    layout: CheckpointLayout,
+    sibling_names: Sequence[str],
+    path_sizes: Mapping[str, int],
+    layout_notes: Sequence[str],
+) -> tuple[List[str], List[str]]:
+    """Return blocking reasons and non-blocking warnings for the chosen checkpoint."""
+    blocking: List[str] = []
+    warnings: List[str] = []
+    names = set(sibling_names)
+
+    if "ambiguous_layout_selection" in layout_notes:
+        blocking.append("ambiguous_layout_selection")
+    if layout.duplicate_layouts_detected:
+        warnings.append(f"alternate_layouts_present:{len(layout.duplicate_layouts_detected)}")
+
+    weights = list(layout.weight_paths)
+    if len(weights) != len(set(weights)):
+        blocking.append(f"duplicate_weight_shards:{len(weights) - len(set(weights))}")
+
+    missing = [p for p in weights if p not in names]
+    if missing:
+        blocking.append(f"missing_weight_shards:{len(missing)}")
+
+    zero_or_unknown = [p for p in weights if _resolve_path_size(p, path_sizes) <= 0]
+    if zero_or_unknown:
+        blocking.append(f"weight_shard_size_unavailable:{len(zero_or_unknown)}")
+
+    # Mixed-layout guard: subdirectory indices must not reference root-level weight files.
+    chosen_dir = ""
+    if "/" in layout.layout_id:
+        chosen_dir = f"{layout.layout_id.rsplit('/', 1)[0]}/"
+    mixed = [p for p in weights if chosen_dir and not p.startswith(chosen_dir)]
+    if mixed:
+        blocking.append(f"mixed_layout_weight_paths:{len(mixed)}")
+
+    supporting_bases = {p.split("/")[-1] for p in layout.supporting_paths}
+    if layout.layout_id not in layout.supporting_paths:
+        blocking.append("selected_index_missing_from_inventory")
+    if "config.json" not in supporting_bases:
+        blocking.append("missing_config_json")
+    if not ({"tokenizer.json", "tokenizer.model"} & supporting_bases):
+        blocking.append("missing_tokenizer")
+    if not (_LICENSE_BASES & supporting_bases):
+        blocking.append("missing_license_file")
+
+    return blocking, warnings
 
 
 def _fetch_index_blobs(
@@ -131,6 +220,7 @@ def preflight_upstream_model(
         )
 
     reasons: List[str] = []
+    warnings: List[str] = []
     revision = entry.pinned_source_revision or None
     try:
         info = client.repo_info(entry.upstream_repo, repo_type="model", revision=revision)
@@ -164,26 +254,19 @@ def preflight_upstream_model(
         layout_hint=entry.checkpoint_layout_hint,
     )
 
+    path_sizes: Dict[str, int] = {}
     weight_bytes = 0
     supporting_bytes = 0
     if layout is not None and layout.all_paths:
-        paths = list(layout.all_paths)
-        for start in range(0, len(paths), 40):
-            batch = paths[start : start + 40]
-            for row in client.get_paths_info(
-                entry.upstream_repo,
-                batch,
-                repo_type="model",
-                revision=resolved_revision,
-            ):
-                size = int(getattr(row, "size", 0) or 0)
-                rname = str(getattr(row, "path", "") or getattr(row, "rfilename", "") or "")
-                if rname in layout.weight_paths or rname.split("/")[-1] in {
-                    p.split("/")[-1] for p in layout.weight_paths
-                }:
-                    weight_bytes += size
-                else:
-                    supporting_bytes += size
+        path_sizes = _path_info_lookup(entry, client, layout.all_paths, resolved_revision)
+        weight_set = set(layout.weight_paths)
+        weight_bases = {p.split("/")[-1] for p in layout.weight_paths}
+        for path in layout.all_paths:
+            size = _resolve_path_size(path, path_sizes)
+            if path in weight_set or path.split("/")[-1] in weight_bases:
+                weight_bytes += size
+            else:
+                supporting_bytes += size
 
     card = getattr(info, "card_data", None)
     license_id = ""
@@ -197,8 +280,20 @@ def preflight_upstream_model(
         reasons.append("no_complete_checkpoint_layout")
     elif not layout.weight_paths:
         reasons.append("layout_has_no_weight_shards")
-    if layout and layout.duplicate_layouts_detected:
-        reasons.append(f"alternate_layouts_present:{len(layout.duplicate_layouts_detected)}")
+    pinned = (entry.pinned_source_revision or "").strip()
+    if pinned and resolved_revision and pinned != resolved_revision:
+        reasons.append(f"revision_mismatch:pinned={pinned}:resolved={resolved_revision}")
+
+    if layout is not None:
+        layout_blockers, layout_warnings = _validate_selected_layout(
+            layout=layout,
+            sibling_names=names,
+            path_sizes=path_sizes,
+            layout_notes=layout_notes,
+        )
+        reasons.extend(layout_blockers)
+        warnings.extend(layout_warnings)
+
     if gated and not entry.gated:
         reasons.append("gated_repo_not_flagged_in_catalog")
     if entry.gated and not gated:
@@ -223,6 +318,7 @@ def preflight_upstream_model(
         total_selected_bytes=total,
         duplicate_layouts=list(layout.duplicate_layouts_detected) if layout else [],
         layout_selection_notes=layout_notes,
+        warnings=warnings,
         verified=len(reasons) == 0,
         reasons=reasons,
     )

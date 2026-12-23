@@ -34,4 +34,37 @@ def test_selects_bf16_index_over_fp8_shards() -> None:
     )
     assert layout is not None
     assert len(layout.weight_paths) == 2
-    assert layout.duplicate_layouts_detected
+    assert layout.duplicate_layouts_detected == ("model.safetensors.index.fp8.json",)
+
+
+def test_excludes_alternate_subdirectory_supporting_files() -> None:
+    siblings = [
+        "config.json",
+        "tokenizer.json",
+        "LICENSE",
+        "model.safetensors.index.json",
+        "original/model.safetensors.index.json",
+        "original/config.json",
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors",
+        "original/model--00001-of-00002.safetensors",
+    ]
+    root_index = {
+        "weight_map": {
+            "a": "model-00001-of-00002.safetensors",
+            "b": "model-00002-of-00002.safetensors",
+        }
+    }
+    alt_index = {
+        "weight_map": {"a": "original/model--00001-of-00002.safetensors"},
+    }
+    layout, _ = select_checkpoint_layout(
+        sibling_names=siblings,
+        index_blobs={
+            "model.safetensors.index.json": root_index,
+            "original/model.safetensors.index.json": alt_index,
+        },
+        layout_hint="native",
+    )
+    assert layout is not None
+    assert "original/config.json" not in layout.supporting_paths
