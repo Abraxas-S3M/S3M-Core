@@ -11,6 +11,11 @@ from typing import Any, Dict, List, Optional
 
 from src.acquisition.sovereign_nine.catalog import SovereignNineCatalog, load_catalog
 from src.acquisition.sovereign_nine.hf_preflight import HfApiClient, preflight_upstream_model
+from src.acquisition.sovereign_nine.transfer.checksum_manifest import (
+    ChecksumManifest,
+    load_manifest_from_connector,
+    persist_manifest,
+)
 from src.acquisition.sovereign_nine.transfer.hf_stream import digest_hf_byte_range, stream_hf_file
 from src.acquisition.sovereign_nine.transfer.journal import TransferFileState, TransferJournal
 from src.acquisition.sovereign_nine.transfer.streaming_r2 import multipart_upload_stream
@@ -87,6 +92,18 @@ def run_model_transfer(
         )
         journal.save(config.journal_path)
 
+    manifest_local = config.journal_path.with_name(f"checksums-{entry.model_id}.json")
+    checksum_manifest = (
+        ChecksumManifest.load(manifest_local)
+        if manifest_local.is_file()
+        else load_manifest_from_connector(connector, model_id=entry.model_id)
+    )
+    if checksum_manifest is None:
+        checksum_manifest = ChecksumManifest.create(model_id=entry.model_id, source_revision=revision)
+        checksum_manifest.save(manifest_local)
+    elif checksum_manifest.source_revision != revision:
+        checksum_manifest = ChecksumManifest.create(model_id=entry.model_id, source_revision=revision)
+
     part_bytes = config.part_size_mb * 1024 * 1024
     chunk_bytes = config.chunk_size_mb * 1024 * 1024
     results: List[Dict[str, Any]] = []
@@ -143,6 +160,10 @@ def run_model_transfer(
                     record.bytes_uploaded = int(payload.get("bytes_uploaded") or 0)
                     journal.save(config.journal_path)
 
+                durable_sha = ""
+                if record.state == TransferFileState.VERIFIED and record.sha256:
+                    durable_sha = record.sha256
+                manifest_sha = checksum_manifest.verified_sha256_for_key(record.destination_key)
                 upload = multipart_upload_stream(
                     connector,
                     remote_key=record.destination_key,
@@ -151,7 +172,8 @@ def run_model_transfer(
                     part_size_bytes=part_bytes,
                     upload_id=record.multipart_upload_id,
                     completed_parts=record.completed_parts,
-                    skip_if_verified_sha256=record.sha256,
+                    skip_if_verified_sha256=record.sha256 if record.sha256 else durable_sha,
+                    manifest_verified_sha256=manifest_sha,
                     trusted_sha256=record.trusted_sha256,
                     on_checkpoint=_checkpoint,
                     verify_readback=config.verify_readback,
@@ -172,13 +194,21 @@ def run_model_transfer(
                 if config.verify_readback and not upload.readback_verified:
                     raise RuntimeError("readback_sha256_mismatch")
 
-                if upload.verified:
-                    record.state = TransferFileState.VERIFIED
-                    record.verified_at = datetime.now(timezone.utc).isoformat()
-                else:
+                if not upload.verified:
                     raise RuntimeError("integrity_verification_incomplete")
 
+                verified_at = datetime.now(timezone.utc).isoformat()
+                record.state = TransferFileState.VERIFIED
+                record.verified_at = verified_at
+                checksum_manifest.record_integrity_verified(
+                    destination_key=record.destination_key,
+                    sha256=record.sha256,
+                    size_bytes=record.size_bytes,
+                    trusted_sha256=record.trusted_sha256,
+                    verified_at=verified_at,
+                )
                 journal.save(config.journal_path)
+                persist_manifest(checksum_manifest, local_path=manifest_local, connector=connector)
                 results.append(upload.to_dict())
                 break
             except Exception as exc:

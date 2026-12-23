@@ -115,20 +115,6 @@ def list_and_validate_remote_parts(
     return validated
 
 
-def _attach_sha256_metadata(client: Any, *, bucket: str, key: str, checksum: str) -> bool:
-    """Attach digest without copy_object (unsafe for multi-GB completed objects)."""
-    try:
-        client.put_object_tagging(
-            Bucket=bucket,
-            Key=key,
-            Tagging={"TagSet": [{"Key": "sha256", "Value": checksum}]},
-        )
-        return True
-    except Exception as exc:
-        logger.warning("Could not tag sha256 on %s: %s; journal retains digest", key, type(exc).__name__)
-        return False
-
-
 def _checkpoint(
     callback: Optional[OnMultipartCheckpoint],
     *,
@@ -157,6 +143,7 @@ def multipart_upload_stream(
     upload_id: str = "",
     completed_parts: Optional[List[Dict[str, Any]]] = None,
     skip_if_verified_sha256: str = "",
+    manifest_verified_sha256: str = "",
     trusted_sha256: str = "",
     on_checkpoint: Optional[OnMultipartCheckpoint] = None,
     verify_readback: bool = True,
@@ -170,35 +157,46 @@ def multipart_upload_stream(
     )
 
     trusted = (trusted_sha256 or "").strip().lower()
-    if skip_if_verified_sha256 and connector.file_exists(key):
-        existing = connector.get_file_sha256(key)
-        meta = (existing or "").strip().lower()
-        want = skip_if_verified_sha256.strip().lower()
+    durable_digest = (
+        (manifest_verified_sha256 or skip_if_verified_sha256 or "").strip().lower()
+    )
+    in_flight_multipart = bool(upload_id) or bool(completed_parts)
+    if connector.file_exists(key) and not in_flight_multipart:
         size = connector.get_file_size(key)
-        if meta and meta == want:
-            readback_ok = True
-            if verify_readback:
-                readback_ok = verify_remote_sha256_stream(
-                    connector,
-                    remote_key=key,
-                    expected_sha256=want,
-                )
-            trusted_ok = (not trusted) or trusted == want
-            if trusted and meta != trusted:
-                trusted_ok = False
-            return StreamingUploadResult(
-                remote_key=key,
-                size_bytes=size,
-                sha256=want,
-                parts=0,
-                trusted_sha256=trusted,
-                trusted_sha256_matched=trusted_ok,
-                readback_verified=readback_ok,
-            )
-        if existing:
+        object_tags_digest = (connector.get_file_sha256(key) or "").strip().lower()
+        if object_tags_digest and durable_digest and object_tags_digest != durable_digest:
             raise ObjectStorageChecksumError(
-                f"refusing to overwrite verified object {key} with different digest"
+                f"refusing to overwrite object {key}: stored metadata digest disagrees with durable record"
             )
+        if durable_digest:
+            if not verify_readback:
+                raise ObjectStorageChecksumError(
+                    f"refusing skip for {key} without readback verification (R2 has no tagging API)"
+                )
+            readback_ok = verify_remote_sha256_stream(
+                connector,
+                remote_key=key,
+                expected_sha256=durable_digest,
+            )
+            trusted_ok = (not trusted) or trusted == durable_digest
+            if trusted and durable_digest != trusted:
+                trusted_ok = False
+            if readback_ok and (not trusted or trusted_ok):
+                return StreamingUploadResult(
+                    remote_key=key,
+                    size_bytes=size,
+                    sha256=durable_digest,
+                    parts=0,
+                    trusted_sha256=trusted,
+                    trusted_sha256_matched=trusted_ok,
+                    readback_verified=readback_ok,
+                )
+            raise ObjectStorageChecksumError(
+                f"refusing to overwrite verified object {key}; readback or trusted digest failed"
+            )
+        raise ObjectStorageChecksumError(
+            f"refusing to overwrite existing object {key} without durable checksum manifest or journal record"
+        )
 
     parts_meta: List[Dict[str, Any]] = list(completed_parts or [])
     resume_bytes = sum(int(p.get("Size") or p.get("size_bytes") or 0) for p in parts_meta)
@@ -316,16 +314,17 @@ def multipart_upload_stream(
             UploadId=mpu_id,
             MultipartUpload={"Parts": complete_parts},
         )
-        _attach_sha256_metadata(client, bucket=bucket, key=key, checksum=checksum)
 
         readback_ok = False
         if verify_readback:
-            expect = trusted or checksum
+            expect = checksum
             readback_ok = verify_remote_sha256_stream(
                 connector,
                 remote_key=key,
                 expected_sha256=expect,
             )
+            if trusted and checksum.lower() != trusted:
+                readback_ok = False
 
         return StreamingUploadResult(
             remote_key=key,
