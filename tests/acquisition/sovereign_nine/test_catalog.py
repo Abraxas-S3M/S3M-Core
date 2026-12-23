@@ -10,11 +10,14 @@ REPO = Path(__file__).resolve().parents[3]
 CATALOG = REPO / "configs" / "sovereign_nine" / "acquisition_catalog.yaml"
 
 
-def test_catalog_has_nine_models() -> None:
+def test_catalog_has_nine_model_families() -> None:
     catalog = load_catalog(CATALOG)
     assert len(catalog.models) == 9
     assert catalog.bucket == "s3m-vault"
     assert catalog.root_prefix == "s3m-core-models/"
+    ids = {m.model_id for m in catalog.models}
+    assert "mistral_large_4_le_chonk" in ids
+    assert "phi3_medium" not in ids
 
 
 def test_destination_policy_rejects_tigon() -> None:
@@ -23,6 +26,22 @@ def test_destination_policy_rejects_tigon() -> None:
     assert validate_destination_policy(catalog) == []
 
 
-def test_transfer_priority_matches_phase1_order() -> None:
+def test_transfer_priority_starts_with_gpt_oss() -> None:
     catalog = load_catalog(CATALOG)
-    assert catalog.transfer_priority[:3] == ["gpt_oss_120b", "mistral_small_4", "devstral_2"]
+    assert catalog.transfer_priority[0] == "gpt_oss_120b"
+    assert catalog.transfer_priority[-1] == "mistral_large_4_le_chonk"
+
+
+def test_quarantine_paths_use_shared_tree() -> None:
+    catalog = load_catalog(CATALOG)
+    entry = catalog.model_by_id("gpt_oss_120b")
+    assert entry is not None
+    assert entry.quarantine_prefix == "s3m-core-models/01-quarantine-original/gpt-oss-120b/"
+
+
+def test_le_chonk_single_family_with_variants() -> None:
+    catalog = load_catalog(CATALOG)
+    entry = catalog.model_by_id("mistral_large_4_le_chonk")
+    assert entry is not None
+    assert entry.integrity_only
+    assert len(entry.r2_variants) == 2

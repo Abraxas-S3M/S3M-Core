@@ -22,6 +22,11 @@ def main() -> int:
     parser.add_argument("--emulated", action="store_true", help="Use local emulated object storage (offline).")
     parser.add_argument("--model-id", default="gpt_oss_120b", help="Catalog model_id for probe path.")
     parser.add_argument("--output", default="reports/sovereign_nine_multipart_probe.json")
+    parser.add_argument(
+        "--test-prefix",
+        default="s3m-core-models/00-manifests/_multipart_probe_tests",
+        help="Temporary R2 prefix (clean up only objects you create here)",
+    )
     args = parser.parse_args()
 
     catalog = load_catalog()
@@ -34,6 +39,7 @@ def main() -> int:
         connector,
         model_id=args.model_id,
         root_prefix=catalog.root_prefix,
+        test_prefix=args.test_prefix,
     )
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)

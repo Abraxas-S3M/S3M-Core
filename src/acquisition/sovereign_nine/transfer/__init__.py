@@ -1,0 +1,1 @@
+"""Resumable Hugging Face → Cloudflare R2 transfer engine (quarantine only)."""

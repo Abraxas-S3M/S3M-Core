@@ -1,0 +1,4 @@
+# Isolated deps for Hetzner /opt/s3m-acquisition (do not mix into production venv without intent)
+-r ../../requirements-api.txt
+huggingface_hub>=0.26.0
+PyYAML>=6.0
