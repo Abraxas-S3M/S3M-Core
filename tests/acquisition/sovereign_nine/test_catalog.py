@@ -39,6 +39,16 @@ def test_quarantine_paths_use_shared_tree() -> None:
     assert entry.quarantine_prefix == "s3m-core-models/01-quarantine-original/gpt-oss-120b/"
 
 
+def test_mistral_small_4_pins_revision_and_required_files() -> None:
+    catalog = load_catalog(CATALOG)
+    entry = catalog.model_by_id("mistral_small_4")
+    assert entry is not None
+    assert entry.pinned_source_revision == "7ecb947bde3885a67436a956c76681660eb32456"
+    assert entry.native_precision == "fp8_bf16_mixed"
+    assert entry.expected_weight_shard_count == 3
+    assert "tekken.json" in entry.required_supporting_files
+
+
 def test_le_chonk_single_family_with_variants() -> None:
     catalog = load_catalog(CATALOG)
     entry = catalog.model_by_id("mistral_large_4_le_chonk")

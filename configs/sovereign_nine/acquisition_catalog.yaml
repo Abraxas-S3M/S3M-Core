@@ -132,11 +132,25 @@ sovereign_nine_acquisition:
       parameters_total: "~119B"
       parameters_active: ""
       upstream_repo: mistralai/Mistral-Small-4-119B-2603
-      native_precision: bf16
+      pinned_source_revision: 7ecb947bde3885a67436a956c76681660eb32456
+      native_precision: fp8_bf16_mixed
       checkpoint_layout_hint: native
       acquisition_mode: hf_download
       gated: false
       expected_license: apache-2.0
+      expected_weight_shard_count: 3
+      required_supporting_files:
+        - README.md
+        - SYSTEM_PROMPT.txt
+        - chat_template.jinja
+        - config.json
+        - generation_config.json
+        - model.safetensors.index.json
+        - params.json
+        - processor_config.json
+        - tekken.json
+        - tokenizer.json
+        - tokenizer_config.json
       r2_slug: mistral-small-4
 
     - model_id: gpt_oss_120b

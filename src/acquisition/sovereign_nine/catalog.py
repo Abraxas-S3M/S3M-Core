@@ -52,6 +52,8 @@ class SovereignNineModelEntry:
     existing_r2_prefix: str
     skip_download_when_r2_complete: bool
     manifest_path: str
+    required_supporting_files: Tuple[str, ...] = ()
+    expected_weight_shard_count: int = 0
     r2_variants: Tuple[LeChonkR2Variant, ...] = ()
 
     @property
@@ -143,6 +145,10 @@ def load_catalog(path: str | Path = _DEFAULT_CATALOG) -> SovereignNineCatalog:
                 existing_r2_prefix=_norm_prefix(str(row.get("existing_r2_prefix") or "")),
                 skip_download_when_r2_complete=bool(row.get("skip_download_when_r2_complete")),
                 manifest_path=str(row.get("manifest_path") or "").strip(),
+                required_supporting_files=tuple(
+                    str(x).strip() for x in (row.get("required_supporting_files") or []) if str(x).strip()
+                ),
+                expected_weight_shard_count=int(row.get("expected_weight_shard_count") or 0),
                 r2_variants=tuple(variants),
             )
         )

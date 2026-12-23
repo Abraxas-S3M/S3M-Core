@@ -93,7 +93,9 @@ def build_acquisition_manifest(
                 model_id=entry.model_id,
                 upstream_repo=entry.upstream_repo,
                 source_revision=(upstream.source_revision if upstream else entry.pinned_source_revision),
-                native_precision=entry.native_precision,
+                native_precision=(
+                    upstream.native_precision if upstream and upstream.native_precision else entry.native_precision
+                ),
                 destination_prefix=entry.destination_prefix,
                 admission_state=state,
                 weight_shard_count=upstream.weight_shard_count if upstream else 0,

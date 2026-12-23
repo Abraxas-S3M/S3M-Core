@@ -15,6 +15,12 @@ from src.acquisition.sovereign_nine.preflight import run_sovereign_nine_prefligh
 CATALOG = "configs/sovereign_nine/acquisition_catalog.yaml"
 
 
+def _load_mistral_small_stub() -> Any:
+    from tests.acquisition.sovereign_nine.test_mistral_small_4_preflight import MistralSmall4StubHf
+
+    return MistralSmall4StubHf()
+
+
 @dataclass
 class _Sibling:
     rfilename: str
@@ -37,13 +43,17 @@ class _RepoInfo:
 class _PathInfo:
     size: int
     path: str = ""
+    lfs: Any = None
 
 
 class _StubHf:
     def __init__(self) -> None:
         self._index_written: Optional[Path] = None
+        self._mistral_small = _load_mistral_small_stub()
 
     def repo_info(self, repo_id: str, *, repo_type: str = "model", revision: Optional[str] = None) -> Any:
+        if "Mistral-Small-4-119B" in repo_id:
+            return self._mistral_small.repo_info(repo_id, repo_type=repo_type, revision=revision)
         gated = "meta-llama" in repo_id or "meta-models" in repo_id
         if "nvidia/" in repo_id or "Mistral-Large-4" in repo_id or "Devstral" in repo_id or gated:
             license_id = "other"
@@ -73,6 +83,10 @@ class _StubHf:
         repo_type: str = "model",
         revision: Optional[str] = None,
     ) -> Sequence[Any]:
+        if "Mistral-Small-4-119B" in repo_id:
+            return self._mistral_small.get_paths_info(
+                repo_id, paths, repo_type=repo_type, revision=revision
+            )
         return [_PathInfo(size=2048, path=p) for p in paths]
 
     def hf_hub_download(
@@ -83,6 +97,10 @@ class _StubHf:
         repo_type: str = "model",
         revision: Optional[str] = None,
     ) -> str:
+        if "Mistral-Small-4-119B" in repo_id:
+            return self._mistral_small.hf_hub_download(
+                repo_id, filename, repo_type=repo_type, revision=revision
+            )
         payload = {
             "metadata": {"format": "bf16"},
             "weight_map": {

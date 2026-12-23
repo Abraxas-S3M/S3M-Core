@@ -11,15 +11,15 @@ from src.acquisition.sovereign_nine.checkpoint_layout import (
     load_index_blob,
     select_checkpoint_layout,
 )
+from src.acquisition.sovereign_nine.license_provenance import LicenseProvenance, resolve_license_provenance
+from src.acquisition.sovereign_nine.precision_inference import load_config_precision_from_path
+from src.acquisition.sovereign_nine.transfer.upstream_digest import _digest_from_row
 
 _INDEX_SUFFIXES = (
     "model.safetensors.index.json",
     "pytorch_model.bin.index.json",
     "model.safetensors.index.fp8.json",
 )
-
-_LICENSE_BASES = frozenset({"LICENSE", "LICENSE.md"})
-
 
 class HfClient(Protocol):
     def repo_info(self, repo_id: str, *, repo_type: str = "model", revision: Optional[str] = None) -> Any:
@@ -59,6 +59,7 @@ class UpstreamModelPreflight:
     warnings: List[str] = field(default_factory=list)
     reasons: List[str] = field(default_factory=list)
     skip_upstream_weight_enumeration: bool = False
+    license_provenance: Optional[LicenseProvenance] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -66,6 +67,7 @@ class UpstreamModelPreflight:
             "upstream_repo": self.upstream_repo,
             "source_revision": self.source_revision,
             "license": self.license,
+            "license_provenance": self.license_provenance.to_dict() if self.license_provenance else None,
             "gated": self.gated,
             "native_precision": self.native_precision,
             "layout": self.layout.to_dict() if self.layout else None,
@@ -92,11 +94,12 @@ def _path_info_lookup(
     client: HfClient,
     paths: Sequence[str],
     revision: str,
-) -> Dict[str, int]:
-    """Map repo-relative path to byte size (0 when Hub reports unknown/missing)."""
+) -> tuple[Dict[str, int], Dict[str, str]]:
+    """Map repo-relative path to byte size and trusted sha256 (LFS OID) when published."""
     sizes: Dict[str, int] = {}
+    digests: Dict[str, str] = {}
     if not paths:
-        return sizes
+        return sizes, digests
     path_list = list(paths)
     for start in range(0, len(path_list), 40):
         batch = path_list[start : start + 40]
@@ -107,8 +110,11 @@ def _path_info_lookup(
             revision=revision,
         ):
             rname = str(getattr(row, "path", "") or getattr(row, "rfilename", "") or "")
-            sizes[rname] = int(getattr(row, "size", 0) or 0)
-    return sizes
+            size, trusted = _digest_from_row(row)
+            sizes[rname] = size
+            if trusted:
+                digests[rname] = trusted
+    return sizes, digests
 
 
 def _resolve_path_size(path: str, path_sizes: Mapping[str, int]) -> int:
@@ -122,12 +128,26 @@ def _resolve_path_size(path: str, path_sizes: Mapping[str, int]) -> int:
     return 0
 
 
+def _resolve_path_digest(path: str, path_digests: Mapping[str, str]) -> str:
+    digest = str(path_digests.get(path, "") or "")
+    if digest:
+        return digest
+    base = path.split("/")[-1]
+    for key, val in path_digests.items():
+        if key.split("/")[-1] == base:
+            return str(val or "")
+    return ""
+
+
 def _validate_selected_layout(
     *,
     layout: CheckpointLayout,
     sibling_names: Sequence[str],
     path_sizes: Mapping[str, int],
+    path_digests: Mapping[str, str],
     layout_notes: Sequence[str],
+    required_supporting_files: Sequence[str] = (),
+    expected_weight_shard_count: int = 0,
 ) -> tuple[List[str], List[str]]:
     """Return blocking reasons and non-blocking warnings for the chosen checkpoint."""
     blocking: List[str] = []
@@ -166,8 +186,32 @@ def _validate_selected_layout(
         blocking.append("missing_config_json")
     if not ({"tokenizer.json", "tokenizer.model"} & supporting_bases):
         blocking.append("missing_tokenizer")
-    if not (_LICENSE_BASES & supporting_bases):
-        blocking.append("missing_license_file")
+
+    if expected_weight_shard_count > 0 and len(weights) != expected_weight_shard_count:
+        blocking.append(
+            f"weight_shard_count_mismatch:expected={expected_weight_shard_count}:got={len(weights)}"
+        )
+
+    required = [str(x).strip() for x in required_supporting_files if str(x).strip()]
+    if required:
+        present_bases = {n.split("/")[-1] for n in names}
+        missing_support = [name for name in required if name not in present_bases]
+        if missing_support:
+            blocking.append(f"missing_required_supporting_files:{len(missing_support)}")
+        not_inventoried = [
+            name for name in required if name in present_bases and name not in supporting_bases
+        ]
+        if not_inventoried:
+            blocking.append(f"required_supporting_not_in_inventory:{len(not_inventoried)}")
+
+    if expected_weight_shard_count > 0:
+        missing_digest = [
+            p
+            for p in weights
+            if _resolve_path_size(p, path_sizes) > 0 and not _resolve_path_digest(p, path_digests)
+        ]
+        if missing_digest:
+            blocking.append(f"missing_trusted_weight_digest:{len(missing_digest)}")
 
     return blocking, warnings
 
@@ -255,10 +299,11 @@ def preflight_upstream_model(
     )
 
     path_sizes: Dict[str, int] = {}
+    path_digests: Dict[str, str] = {}
     weight_bytes = 0
     supporting_bytes = 0
     if layout is not None and layout.all_paths:
-        path_sizes = _path_info_lookup(entry, client, layout.all_paths, resolved_revision)
+        path_sizes, path_digests = _path_info_lookup(entry, client, layout.all_paths, resolved_revision)
         weight_set = set(layout.weight_paths)
         weight_bases = {p.split("/")[-1] for p in layout.weight_paths}
         for path in layout.all_paths:
@@ -268,14 +313,34 @@ def preflight_upstream_model(
             else:
                 supporting_bytes += size
 
-    card = getattr(info, "card_data", None)
-    license_id = ""
-    if card is not None:
-        license_id = str(getattr(card, "license", "") or "").strip().lower()
     gated = bool(getattr(info, "gated", False) or entry.gated)
 
-    if entry.expected_license and license_id and license_id != entry.expected_license:
-        reasons.append(f"license_mismatch:expected={entry.expected_license}:card={license_id}")
+    license_provenance, license_blockers = resolve_license_provenance(
+        repo_info=info,
+        sibling_names=names,
+        expected_license=entry.expected_license,
+        publisher=entry.publisher,
+        repository=entry.upstream_repo,
+        source_revision=resolved_revision,
+    )
+    license_id = license_provenance.spdx_id
+    reasons.extend(license_blockers)
+
+    resolved_precision = entry.native_precision
+    if layout is not None and "config.json" in names:
+        try:
+            config_path = client.hf_hub_download(
+                entry.upstream_repo,
+                "config.json",
+                repo_type="model",
+                revision=resolved_revision,
+            )
+            inferred = load_config_precision_from_path(config_path)
+            if inferred:
+                resolved_precision = inferred
+        except Exception:
+            warnings.append("config_precision_probe_failed")
+
     if layout is None:
         reasons.append("no_complete_checkpoint_layout")
     elif not layout.weight_paths:
@@ -289,7 +354,10 @@ def preflight_upstream_model(
             layout=layout,
             sibling_names=names,
             path_sizes=path_sizes,
+            path_digests=path_digests,
             layout_notes=layout_notes,
+            required_supporting_files=entry.required_supporting_files,
+            expected_weight_shard_count=entry.expected_weight_shard_count,
         )
         reasons.extend(layout_blockers)
         warnings.extend(layout_warnings)
@@ -309,7 +377,7 @@ def preflight_upstream_model(
         source_revision=resolved_revision,
         license=license_id,
         gated=gated,
-        native_precision=entry.native_precision,
+        native_precision=resolved_precision,
         layout=layout,
         weight_shard_count=len(layout.weight_paths) if layout else 0,
         weight_bytes=weight_bytes,
@@ -321,6 +389,7 @@ def preflight_upstream_model(
         warnings=warnings,
         verified=len(reasons) == 0,
         reasons=reasons,
+        license_provenance=license_provenance,
     )
 
 

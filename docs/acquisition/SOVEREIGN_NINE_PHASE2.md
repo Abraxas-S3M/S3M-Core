@@ -13,7 +13,7 @@ Quarantine-only acquisition for **nine frontier model families** (~4T aggregate 
 | 5 | Meta Llama 4 Maverick | Meta | `meta-llama/Llama-4-Maverick-17B-128E` | BF16 | `.../llama-4-maverick/` |
 | 6 | Mistral Devstral 2 | Mistral AI | `mistralai/Devstral-2-123B-Instruct-2512` | BF16 | `.../devstral-2/` |
 | 7 | NVIDIA Nemotron 3 Super | NVIDIA | `nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16` | BF16 | `.../nemotron-3-super/` |
-| 8 | Mistral Small 4 | Mistral AI | `mistralai/Mistral-Small-4-119B-2603` | BF16 | `.../mistral-small-4/` |
+| 8 | Mistral Small 4 | Mistral AI | `mistralai/Mistral-Small-4-119B-2603` @ `7ecb947bde3885a67436a956c76681660eb32456` | FP8 + BF16 (mixed) | `.../mistral-small-4/` |
 | 9 | OpenAI GPT-OSS 120B | OpenAI | `openai/gpt-oss-120b` @ `b5c939de8f754692c1647ca79fbf85e8c1e70f8a` | MXFP4 | `.../gpt-oss-120b/` |
 
 Transfer priority: GPT-OSS → Small 4 → Devstral 2 → Nemotron Super → Llama 4 Maverick → Nemotron Ultra → K-EXAONE → Muse Spark → Le Chonk integrity (no weight re-fetch).
@@ -165,6 +165,29 @@ set -a && source /opt/s3m/.env.r2 && set +a
 PYTHONPATH=. python scripts/acquisition/sovereign_nine_multipart_probe.py \
   --output /opt/s3m-acquisition/reports/multipart_probe_post_2_2.json
 ```
+
+## Mistral Small 4 preflight checkout (Hetzner)
+
+After merging the Mistral Small 4 correction PR onto `main`:
+
+```bash
+cd /opt/s3m-acquisition/repo
+git fetch origin main && git checkout main && git pull origin main
+
+source /opt/s3m-acquisition/venv/bin/activate
+pip install -r configs/sovereign_nine/acquisition-requirements.txt
+PYTHONPATH=. python3 -m pytest tests/acquisition/sovereign_nine -q
+
+set -a && source /opt/s3m/.env.r2 && set +a
+export HF_TOKEN=…   # optional for this public repo; required for gated Meta families
+PYTHONPATH=. python scripts/acquisition/sovereign_nine_preflight.py \
+  --output /opt/s3m-acquisition/reports/sovereign_nine_preflight_post_mistral_small_4.json
+
+# Expect mistral_small_4: verified=true, weight_shard_count=3, license_provenance.evidence_source=huggingface_model_card
+# Quarantine destination: s3m-core-models/01-quarantine-original/mistral-small-4/
+```
+
+Do **not** run `sovereign_nine_transfer.py` for Mistral Small 4 until operator approval after a clean live preflight.
 
 ## What remains before first production transfer
 

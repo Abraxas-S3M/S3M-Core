@@ -165,6 +165,7 @@ def test_incomplete_selected_layout_blocks() -> None:
         layout=layout,
         sibling_names=siblings,
         path_sizes={"config.json": 1, "tokenizer.json": 1, "LICENSE": 1, "model.safetensors.index.json": 1},
+        path_digests={},
         layout_notes=notes,
     )
     assert "missing_weight_shards:2" in reasons
@@ -175,31 +176,30 @@ def test_ambiguous_layout_selection_blocks() -> None:
         "config.json",
         "tokenizer.json",
         "LICENSE",
-        "model.safetensors.index.json",
-        "model.safetensors.index.fp8.json",
+        "tree_a/model.safetensors.index.json",
+        "tree_b/model.safetensors.index.json",
         "model-00001-of-00002.safetensors",
         "model-00002-of-00002.safetensors",
-        "model-fp8-00001-of-00002.safetensors",
-        "model-fp8-00002-of-00002.safetensors",
+        "alt/model-00001-of-00002.safetensors",
+        "alt/model-00002-of-00002.safetensors",
     ]
-    bf16 = {
+    index_a = {
         "weight_map": {
             "a": "model-00001-of-00002.safetensors",
             "b": "model-00002-of-00002.safetensors",
         }
     }
-    fp8 = {
-        "metadata": {"format": "fp8"},
+    index_b = {
         "weight_map": {
-            "a": "model-fp8-00001-of-00002.safetensors",
-            "b": "model-fp8-00002-of-00002.safetensors",
-        },
+            "a": "alt/model-00001-of-00002.safetensors",
+            "b": "alt/model-00002-of-00002.safetensors",
+        }
     }
     _layout, notes = select_checkpoint_layout(
         sibling_names=siblings,
         index_blobs={
-            "model.safetensors.index.json": bf16,
-            "model.safetensors.index.fp8.json": fp8,
+            "tree_a/model.safetensors.index.json": index_a,
+            "tree_b/model.safetensors.index.json": index_b,
         },
         layout_hint="native",
     )

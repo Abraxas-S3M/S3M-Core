@@ -23,7 +23,7 @@ sovereign_nine_model_registry:
     - model_id: mistral_small_4
       publisher: "Mistral AI, France"
       upstream_repo: mistralai/Mistral-Small-4-119B-2603
-      precision: bf16
+      precision: fp8_bf16_mixed
       parameters_total: "~119B"
       r2_quarantine_prefix: s3m-core-models/01-quarantine-original/mistral-small-4/
       integrity_status: not_verified

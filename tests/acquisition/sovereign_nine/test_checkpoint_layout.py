@@ -68,3 +68,37 @@ def test_excludes_alternate_subdirectory_supporting_files() -> None:
     )
     assert layout is not None
     assert "original/config.json" not in layout.supporting_paths
+
+
+def test_prefers_model_safetensors_index_over_consolidated() -> None:
+    siblings = [
+        "config.json",
+        "tokenizer.json",
+        "model.safetensors.index.json",
+        "consolidated.safetensors.index.json",
+        "model-00001-of-00003.safetensors",
+        "model-00002-of-00003.safetensors",
+        "model-00003-of-00003.safetensors",
+        "consolidated-00001-of-00007.safetensors",
+    ]
+    hf_index = {
+        "weight_map": {
+            "a": "model-00001-of-00003.safetensors",
+            "b": "model-00002-of-00003.safetensors",
+            "c": "model-00003-of-00003.safetensors",
+        }
+    }
+    consolidated_index = {
+        "weight_map": {"a": "consolidated-00001-of-00007.safetensors"},
+    }
+    layout, _ = select_checkpoint_layout(
+        sibling_names=siblings,
+        index_blobs={
+            "model.safetensors.index.json": hf_index,
+            "consolidated.safetensors.index.json": consolidated_index,
+        },
+        layout_hint="native",
+    )
+    assert layout is not None
+    assert layout.layout_id == "model.safetensors.index.json"
+    assert len(layout.weight_paths) == 3
