@@ -1,0 +1,114 @@
+# Prepared Cortex admission registry — NOT ACTIVE (inference gated).
+# Tactical context: documents intended R2 locations without enabling routing.
+
+sovereign_nine_model_registry:
+  version: 1
+  inference_activation_gate: false
+  models:
+    - model_id: gpt_oss_120b
+      publisher: "OpenAI, United States"
+      upstream_repo: openai/gpt-oss-120b
+      checkpoint_revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a
+      precision: mxfp4
+      parameters_total: "~116.8B"
+      parameters_active: ""
+      required_runtime: "vllm_candidate_unverified"
+      hardware_requirements: "Multi-GPU; confirm against publisher serving guide"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/gpt-oss-120b/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: reasoning_specialist
+      admission_state: READY_FOR_ACQUISITION
+
+    - model_id: mistral_small_4
+      publisher: "Mistral AI, France"
+      upstream_repo: mistralai/Mistral-Small-4-119B-2603
+      precision: bf16
+      parameters_total: "~119B"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/mistral-small-4/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: fast_generalist
+      admission_state: READY_FOR_ACQUISITION
+
+    - model_id: devstral_2
+      publisher: "Mistral AI, France"
+      upstream_repo: mistralai/Devstral-2-123B-Instruct-2512
+      precision: bf16
+      parameters_total: "~123B"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/devstral-2/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: coding_agent
+      admission_state: READY_FOR_ACQUISITION
+
+    - model_id: nemotron_3_super
+      publisher: "NVIDIA, United States"
+      upstream_repo: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+      precision: bf16
+      parameters_total: "~120B"
+      parameters_active: "~12B"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/nemotron-3-super/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: agentic_worker
+      admission_state: READY_FOR_ACQUISITION
+
+    - model_id: llama_4_maverick
+      publisher: "Meta, United States"
+      upstream_repo: meta-llama/Llama-4-Maverick-17B-128E
+      precision: bf16
+      parameters_total: "~402B"
+      parameters_active: "~17B"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/llama-4-maverick/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: multimodal_generalist
+      admission_state: READY_FOR_ACQUISITION
+
+    - model_id: nemotron_3_ultra
+      publisher: "NVIDIA, United States"
+      upstream_repo: nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
+      precision: bf16
+      parameters_total: "~550B"
+      parameters_active: "~55B"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/nemotron-3-ultra/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: frontier_reasoner
+      admission_state: READY_FOR_ACQUISITION
+
+    - model_id: k_exaone_2
+      publisher: "LG AI Research, South Korea"
+      upstream_repo: LGAI-EXAONE/K-EXAONE-2.0-750B-A37B
+      precision: bf16
+      parameters_total: "~750B"
+      parameters_active: "~37B"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/k-exaone-2/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: multilingual_frontier
+      admission_state: READY_FOR_ACQUISITION
+
+    - model_id: muse_spark_open
+      publisher: "Meta, United States"
+      upstream_repo: meta-models/Muse-Spark-Open-816B-A42B
+      precision: bf16
+      parameters_total: "~816B"
+      parameters_active: "~42B"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/muse-spark-open/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: multimodal_spark
+      admission_state: READY_FOR_ACQUISITION
+
+    - model_id: mistral_large_4_le_chonk
+      publisher: "Mistral AI, France"
+      upstream_repo: mistralai/Mistral-Large-4-1T-A52B
+      precision: "fp8+nvfp4"
+      parameters_total: "~1.05T"
+      r2_location: mistral-le-chonk/
+      integrity_status: metadata_only
+      security_approval_status: quarantine
+      cortex_council_role: planning_engine_candidate
+      admission_state: TRANSFER_COMPLETE

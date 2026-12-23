@@ -1,9 +1,9 @@
-# S3M Sovereign Nine — Phase 1 acquisition catalog (quarantine only; no inference).
-# Tactical context: pins official upstream checkpoints before they enter the sovereign vault.
+# S3M Sovereign Nine — Phase 2 acquisition catalog (quarantine only; no inference).
+# Tactical context: nine distinct frontier families pinned to official Hugging Face publishers.
 
 sovereign_nine_acquisition:
-  version: 1
-  stage: phase_1_quarantine
+  version: 2
+  stage: phase_2_quarantine
   bucket: s3m-vault
   root_prefix: s3m-core-models/
   forbidden_destination_names:
@@ -17,79 +17,138 @@ sovereign_nine_acquisition:
     - gpt_oss_120b
     - mistral_small_4
     - devstral_2
+    - nemotron_3_super
+    - llama_4_maverick
+    - nemotron_3_ultra
+    - k_exaone_2
+    - muse_spark_open
+    - mistral_large_4_le_chonk
   models:
-    - model_id: gpt_oss_120b
-      display_name: "GPT-OSS 120B"
-      upstream_repo: openai/gpt-oss-120b
-      quarantine_prefix: s3m-core-models/gpt-oss-120b/01-quarantine-original/
-      weight_glob: "*.safetensors"
+    - model_id: mistral_large_4_le_chonk
+      display_name: "Mistral Large 4 — Le Chonk"
+      publisher: "Mistral AI, France"
+      parameters_total: "~1.05T"
+      parameters_active: ""
+      upstream_repo: mistralai/Mistral-Large-4-1T-A52B
+      native_precision: fp8
+      acquisition_mode: existing_r2_integrity
       gated: false
-      expected_license: apache-2.0
+      expected_license: other
+      r2_slug: mistral-le-chonk
+      existing_r2_prefix: mistral-le-chonk/
+      manifest_path: configs/model_manifests/mistral_large_4.yaml
+      skip_download_when_r2_complete: true
+      r2_variants:
+        - variant_tag: fp8_gpu
+          upstream_repo: mistralai/Mistral-Large-4-1T-A52B
+          existing_r2_prefix: mistral-le-chonk/01-quarantine-original/fp8/
+          native_precision: fp8
+        - variant_tag: nvfp4_blackwell_gpu
+          upstream_repo: mistralai/Mistral-Large-4-1T-A52B-NVFP4
+          existing_r2_prefix: mistral-le-chonk/01-quarantine-original/nvfp4/
+          native_precision: nvfp4
 
-    - model_id: mistral_small_4
-      display_name: "Mistral Small 4 119B"
-      upstream_repo: mistralai/Mistral-Small-4-119B-2603
-      quarantine_prefix: s3m-core-models/mistral-small-4/01-quarantine-original/
-      weight_glob: "*.safetensors"
+    - model_id: muse_spark_open
+      display_name: "Meta Muse Spark Open"
+      publisher: "Meta, United States"
+      parameters_total: "~816B"
+      parameters_active: "~42B"
+      upstream_repo: meta-models/Muse-Spark-Open-816B-A42B
+      native_precision: bf16
+      checkpoint_layout_hint: bf16
+      acquisition_mode: hf_download
+      gated: true
+      expected_license: other
+      r2_slug: muse-spark-open
+
+    - model_id: k_exaone_2
+      display_name: "LG K-EXAONE 2.0"
+      publisher: "LG AI Research, South Korea"
+      parameters_total: "~750B"
+      parameters_active: "~37B"
+      upstream_repo: LGAI-EXAONE/K-EXAONE-2.0-750B-A37B
+      native_precision: bf16
+      checkpoint_layout_hint: bf16
+      acquisition_mode: hf_download
       gated: false
       expected_license: apache-2.0
+      r2_slug: k-exaone-2
+
+    - model_id: nemotron_3_ultra
+      display_name: "NVIDIA Nemotron 3 Ultra"
+      publisher: "NVIDIA, United States"
+      parameters_total: "~550B"
+      parameters_active: "~55B"
+      upstream_repo: nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
+      native_precision: bf16
+      checkpoint_layout_hint: bf16
+      acquisition_mode: hf_download
+      gated: false
+      expected_license: other
+      r2_slug: nemotron-3-ultra
+
+    - model_id: llama_4_maverick
+      display_name: "Meta Llama 4 Maverick"
+      publisher: "Meta, United States"
+      parameters_total: "~402B"
+      parameters_active: "~17B"
+      upstream_repo: meta-llama/Llama-4-Maverick-17B-128E
+      native_precision: bf16
+      checkpoint_layout_hint: bf16
+      acquisition_mode: hf_download
+      gated: true
+      expected_license: other
+      r2_slug: llama-4-maverick
 
     - model_id: devstral_2
-      display_name: "Devstral 2 123B Instruct"
+      display_name: "Mistral Devstral 2"
+      publisher: "Mistral AI, France"
+      parameters_total: "~123B"
+      parameters_active: ""
       upstream_repo: mistralai/Devstral-2-123B-Instruct-2512
-      quarantine_prefix: s3m-core-models/devstral-2/01-quarantine-original/
-      weight_glob: "*.safetensors"
+      native_precision: bf16
+      checkpoint_layout_hint: native
+      acquisition_mode: hf_download
       gated: false
       expected_license: other
+      r2_slug: devstral-2
 
-    - model_id: mistral_large_4_fp8
-      display_name: "Mistral Large 4 Le Chonk (FP8)"
-      upstream_repo: mistralai/Mistral-Large-4-1T-A52B
-      existing_r2_prefix: mistral-le-chonk/01-quarantine-original/fp8/
-      manifest_path: configs/model_manifests/mistral_large_4.yaml
-      variant_tag: fp8_gpu
-      skip_download_when_r2_complete: true
+    - model_id: nemotron_3_super
+      display_name: "NVIDIA Nemotron 3 Super"
+      publisher: "NVIDIA, United States"
+      parameters_total: "~120B"
+      parameters_active: "~12B"
+      upstream_repo: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+      native_precision: bf16
+      checkpoint_layout_hint: bf16
+      acquisition_mode: hf_download
       gated: false
       expected_license: other
+      r2_slug: nemotron-3-super
 
-    - model_id: mistral_large_4_nvfp4
-      display_name: "Mistral Large 4 Le Chonk (NVFP4)"
-      upstream_repo: mistralai/Mistral-Large-4-1T-A52B-NVFP4
-      existing_r2_prefix: mistral-le-chonk/01-quarantine-original/nvfp4/
-      manifest_path: configs/model_manifests/mistral_large_4.yaml
-      variant_tag: nvfp4_blackwell_gpu
-      skip_download_when_r2_complete: true
-      gated: false
-      expected_license: other
-
-    - model_id: phi3_medium
-      display_name: "Phi-3 Medium"
-      upstream_repo: microsoft/Phi-3-medium-4k-instruct
-      quarantine_prefix: s3m-core-models/phi3-medium/01-quarantine-original/
-      weight_glob: "*.safetensors"
-      gated: false
-      expected_license: mit
-
-    - model_id: phi3_mini
-      display_name: "Phi-3 mini"
-      upstream_repo: microsoft/Phi-3-mini-4k-instruct
-      quarantine_prefix: s3m-core-models/phi3-mini/01-quarantine-original/
-      weight_glob: "*.safetensors"
-      gated: false
-      expected_license: mit
-
-    - model_id: allam_7b
-      display_name: "ALLaM-7B Instruct"
-      upstream_repo: humain-ai/ALLaM-7B-Instruct-preview
-      quarantine_prefix: s3m-core-models/allam-7b/01-quarantine-original/
-      weight_glob: "*.safetensors"
+    - model_id: mistral_small_4
+      display_name: "Mistral Small 4"
+      publisher: "Mistral AI, France"
+      parameters_total: "~119B"
+      parameters_active: ""
+      upstream_repo: mistralai/Mistral-Small-4-119B-2603
+      native_precision: bf16
+      checkpoint_layout_hint: native
+      acquisition_mode: hf_download
       gated: false
       expected_license: apache-2.0
+      r2_slug: mistral-small-4
 
-    - model_id: mixtral_8x7b
-      display_name: "Mixtral 8x7B Instruct"
-      upstream_repo: mistralai/Mixtral-8x7B-Instruct-v0.1
-      quarantine_prefix: s3m-core-models/mixtral-8x7b/01-quarantine-original/
-      weight_glob: "*.safetensors"
+    - model_id: gpt_oss_120b
+      display_name: "OpenAI GPT-OSS 120B"
+      publisher: "OpenAI, United States"
+      parameters_total: "~116.8B"
+      parameters_active: ""
+      upstream_repo: openai/gpt-oss-120b
+      pinned_source_revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a
+      native_precision: mxfp4
+      checkpoint_layout_hint: mxfp4
+      acquisition_mode: hf_download
       gated: false
       expected_license: apache-2.0
+      r2_slug: gpt-oss-120b

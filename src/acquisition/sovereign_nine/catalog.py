@@ -2,31 +2,69 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import yaml
 
 _DEFAULT_CATALOG = Path("configs/sovereign_nine/acquisition_catalog.yaml")
+
+_REQUIRED_MODEL_IDS = frozenset(
+    {
+        "mistral_large_4_le_chonk",
+        "muse_spark_open",
+        "k_exaone_2",
+        "nemotron_3_ultra",
+        "llama_4_maverick",
+        "devstral_2",
+        "nemotron_3_super",
+        "mistral_small_4",
+        "gpt_oss_120b",
+    }
+)
+
+
+@dataclass(frozen=True)
+class LeChonkR2Variant:
+    variant_tag: str
+    upstream_repo: str
+    existing_r2_prefix: str
+    native_precision: str
 
 
 @dataclass(frozen=True)
 class SovereignNineModelEntry:
     model_id: str
     display_name: str
+    publisher: str
+    parameters_total: str
+    parameters_active: str
     upstream_repo: str
+    native_precision: str
+    acquisition_mode: str
+    gated: bool
+    expected_license: str
+    r2_slug: str
+    pinned_source_revision: str
+    checkpoint_layout_hint: str
     quarantine_prefix: str
     existing_r2_prefix: str
     skip_download_when_r2_complete: bool
-    gated: bool
-    expected_license: str
     manifest_path: str
-    variant_tag: str
+    r2_variants: Tuple[LeChonkR2Variant, ...] = ()
 
     @property
     def destination_prefix(self) -> str:
         return self.existing_r2_prefix or self.quarantine_prefix
+
+    @property
+    def requires_hf_download(self) -> bool:
+        return self.acquisition_mode == "hf_download"
+
+    @property
+    def integrity_only(self) -> bool:
+        return self.acquisition_mode == "existing_r2_integrity"
 
 
 @dataclass(frozen=True)
@@ -51,6 +89,10 @@ def _norm_prefix(value: str) -> str:
     return f"{p}/" if p else ""
 
 
+def _quarantine_prefix(root_prefix: str, r2_slug: str) -> str:
+    return _norm_prefix(f"{root_prefix.rstrip('/')}/01-quarantine-original/{r2_slug}")
+
+
 def load_catalog(path: str | Path = _DEFAULT_CATALOG) -> SovereignNineCatalog:
     doc = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     root = doc.get("sovereign_nine_acquisition") or {}
@@ -66,23 +108,56 @@ def load_catalog(path: str | Path = _DEFAULT_CATALOG) -> SovereignNineCatalog:
     for row in models_raw:
         if not isinstance(row, dict):
             continue
+        model_id = str(row.get("model_id") or "").strip()
+        r2_slug = str(row.get("r2_slug") or model_id.replace("_", "-")).strip()
+        mode = str(row.get("acquisition_mode") or "hf_download").strip()
+        variants_raw = row.get("r2_variants") or []
+        variants: List[LeChonkR2Variant] = []
+        for vr in variants_raw:
+            if not isinstance(vr, dict):
+                continue
+            variants.append(
+                LeChonkR2Variant(
+                    variant_tag=str(vr.get("variant_tag") or "").strip(),
+                    upstream_repo=str(vr.get("upstream_repo") or "").strip(),
+                    existing_r2_prefix=_norm_prefix(str(vr.get("existing_r2_prefix") or "")),
+                    native_precision=str(vr.get("native_precision") or "").strip(),
+                )
+            )
         models.append(
             SovereignNineModelEntry(
-                model_id=str(row.get("model_id") or "").strip(),
+                model_id=model_id,
                 display_name=str(row.get("display_name") or "").strip(),
+                publisher=str(row.get("publisher") or "").strip(),
+                parameters_total=str(row.get("parameters_total") or "").strip(),
+                parameters_active=str(row.get("parameters_active") or "").strip(),
                 upstream_repo=str(row.get("upstream_repo") or "").strip(),
-                quarantine_prefix=_norm_prefix(str(row.get("quarantine_prefix") or "")),
-                existing_r2_prefix=_norm_prefix(str(row.get("existing_r2_prefix") or "")),
-                skip_download_when_r2_complete=bool(row.get("skip_download_when_r2_complete")),
+                native_precision=str(row.get("native_precision") or "").strip(),
+                acquisition_mode=mode,
                 gated=bool(row.get("gated")),
                 expected_license=str(row.get("expected_license") or "").strip().lower(),
+                r2_slug=r2_slug,
+                pinned_source_revision=str(row.get("pinned_source_revision") or "").strip(),
+                checkpoint_layout_hint=str(row.get("checkpoint_layout_hint") or row.get("native_precision") or "native").strip(),
+                quarantine_prefix=_quarantine_prefix(root_prefix, r2_slug),
+                existing_r2_prefix=_norm_prefix(str(row.get("existing_r2_prefix") or "")),
+                skip_download_when_r2_complete=bool(row.get("skip_download_when_r2_complete")),
                 manifest_path=str(row.get("manifest_path") or "").strip(),
-                variant_tag=str(row.get("variant_tag") or "").strip(),
+                r2_variants=tuple(variants),
             )
         )
 
     if len(models) != 9:
         raise ValueError(f"sovereign nine catalog must define exactly 9 models, found {len(models)}")
+    ids = {m.model_id for m in models}
+    if ids != _REQUIRED_MODEL_IDS:
+        missing = sorted(_REQUIRED_MODEL_IDS - ids)
+        extra = sorted(ids - _REQUIRED_MODEL_IDS)
+        raise ValueError(f"catalog model_id mismatch missing={missing} extra={extra}")
+
+    priority = [str(x) for x in root.get("transfer_priority") or []]
+    if sorted(priority) != sorted(_REQUIRED_MODEL_IDS):
+        raise ValueError("transfer_priority must list each sovereign nine model_id exactly once")
 
     return SovereignNineCatalog(
         version=int(root.get("version") or 0),
@@ -90,7 +165,7 @@ def load_catalog(path: str | Path = _DEFAULT_CATALOG) -> SovereignNineCatalog:
         bucket=bucket,
         root_prefix=root_prefix,
         forbidden_destination_names=forbidden,
-        transfer_priority=[str(x) for x in root.get("transfer_priority") or []],
+        transfer_priority=priority,
         models=models,
     )
 
@@ -108,16 +183,19 @@ def validate_destination_policy(catalog: SovereignNineCatalog) -> List[str]:
         if forbidden and forbidden in bucket_lower:
             reasons.append(f"forbidden_bucket_token:{forbidden}")
 
+    quarantine_root = f"{catalog.root_prefix.rstrip('/')}/01-quarantine-original/"
     for entry in catalog.models:
         dest = entry.destination_prefix.lower()
         for forbidden in catalog.forbidden_destination_names:
             if forbidden and forbidden in dest:
                 reasons.append(f"forbidden_prefix_token:{entry.model_id}:{forbidden}")
-        if entry.quarantine_prefix and not entry.existing_r2_prefix:
-            if not entry.quarantine_prefix.startswith(catalog.root_prefix):
+        if entry.requires_hf_download:
+            if not entry.quarantine_prefix.startswith(quarantine_root):
                 reasons.append(
-                    f"quarantine_prefix_outside_root:{entry.model_id}:{entry.quarantine_prefix}"
+                    f"quarantine_prefix_outside_shared_tree:{entry.model_id}:{entry.quarantine_prefix}"
                 )
+        if entry.integrity_only and not entry.existing_r2_prefix:
+            reasons.append(f"le_chonk_missing_existing_r2_prefix:{entry.model_id}")
     return reasons
 
 
@@ -130,3 +208,13 @@ def catalog_summary(catalog: SovereignNineCatalog) -> Dict[str, Any]:
         "model_count": len(catalog.models),
         "transfer_priority": list(catalog.transfer_priority),
     }
+
+
+def manifest_prefixes(catalog: SovereignNineCatalog) -> Tuple[str, str, str]:
+    """Return (manifests, security_reports, approved) prefixes under root."""
+    root = catalog.root_prefix.rstrip("/")
+    return (
+        f"{root}/00-manifests/",
+        f"{root}/02-security-reports/",
+        f"{root}/03-approved/",
+    )

@@ -34,6 +34,7 @@ def run_metadata_multipart_probe(
     *,
     model_id: str = "gpt_oss_120b",
     root_prefix: str = "s3m-core-models/",
+    test_prefix: str = "",
 ) -> MultipartProbeResult:
     """Upload a tiny JSON manifest via multipart (no model weights)."""
     payload = {
@@ -42,7 +43,8 @@ def run_metadata_multipart_probe(
         "quarantine": True,
         "inference": False,
     }
-    remote_key = f"{root_prefix.rstrip('/')}/{model_id}/00-manifests/multipart_probe.json"
+    base = test_prefix.strip().rstrip("/") if test_prefix else f"{root_prefix.rstrip('/')}/00-manifests/_multipart_probe_tests"
+    remote_key = f"{base}/probe_{model_id}.json"
 
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as fh:
         json.dump(payload, fh)
