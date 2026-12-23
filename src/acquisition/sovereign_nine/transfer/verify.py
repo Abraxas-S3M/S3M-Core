@@ -21,14 +21,23 @@ def verify_journal_files(
         if not record.sha256:
             rows.append({"path": record.relative_path, "verified": False, "reason": "missing_journal_sha256"})
             continue
-        ok = verify_remote_sha256_stream(
+        expect = (record.trusted_sha256 or record.sha256).strip().lower()
+        ok = bool(expect) and verify_remote_sha256_stream(
             connector,
             remote_key=record.destination_key,
-            expected_sha256=record.sha256,
+            expected_sha256=expect,
         )
+        if ok and record.trusted_sha256 and record.sha256.lower() != record.trusted_sha256.lower():
+            ok = False
         if ok:
             record.state = TransferFileState.VERIFIED
-        rows.append({"path": record.relative_path, "verified": ok})
+        rows.append(
+            {
+                "path": record.relative_path,
+                "verified": ok,
+                "trusted_sha256": record.trusted_sha256,
+            }
+        )
     journal.save(journal_path)
     return {
         "model_id": journal.model_id,

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import hashlib
 import os
 import re
+import hashlib
 from typing import Iterator, Optional, Tuple
 from urllib.parse import urlparse
 
@@ -62,24 +62,66 @@ def stream_hf_file(
     filename: str,
     revision: str,
     chunk_size: int = 8 * 1024 * 1024,
+    byte_offset: int = 0,
+    byte_limit: Optional[int] = None,
 ) -> Tuple[Iterator[bytes], int]:
-    """Yield chunks from Hugging Face with redirect host enforcement."""
+    """Yield chunks from Hugging Face with redirect host enforcement and optional Range."""
     url, size = resolve_hf_download_url(repo_id=repo_id, filename=filename, revision=revision)
+    if byte_offset and byte_offset >= size and size > 0:
+        raise ValueError(f"byte_offset {byte_offset} beyond content-length {size}")
     session = requests.Session()
     session.headers.update(_headers())
+    headers: dict[str, str] = {}
+    if byte_offset > 0 or byte_limit is not None:
+        end = (byte_offset + byte_limit - 1) if byte_limit is not None else ""
+        headers["Range"] = f"bytes={byte_offset}-{end}"
 
     def _gen() -> Iterator[bytes]:
-        with session.get(url, stream=True, timeout=None) as resp:
+        with session.get(url, stream=True, timeout=None, headers=headers) as resp:
             if resp.status_code in _REDIRECT_CODES:
                 target = resp.headers.get("Location") or ""
                 if target and not _host_allowed(target):
                     raise ValueError("redirect_blocked")
+            if resp.status_code == 416:
+                raise ValueError("range_not_satisfiable")
             resp.raise_for_status()
+            remaining = byte_limit
             for chunk in resp.iter_content(chunk_size=chunk_size):
-                if chunk:
-                    yield chunk
+                if not chunk:
+                    continue
+                if byte_limit is not None and remaining is not None:
+                    if len(chunk) > remaining:
+                        chunk = chunk[:remaining]
+                    remaining -= len(chunk)
+                yield chunk
+                if byte_limit is not None and remaining is not None and remaining <= 0:
+                    break
 
     return _gen(), size
+
+
+def digest_hf_byte_range(
+    *,
+    repo_id: str,
+    filename: str,
+    revision: str,
+    byte_offset: int = 0,
+    byte_length: int,
+    chunk_size: int = 8 * 1024 * 1024,
+) -> "hashlib._Hash":
+    """Hash a byte range from upstream without persisting to disk (resume prefix rebuild)."""
+    digest = hashlib.sha256()
+    chunks, _ = stream_hf_file(
+        repo_id=repo_id,
+        filename=filename,
+        revision=revision,
+        chunk_size=chunk_size,
+        byte_offset=byte_offset,
+        byte_limit=byte_length,
+    )
+    for block in chunks:
+        digest.update(block)
+    return digest
 
 
 def sha256_iter(chunks: Iterator[bytes]) -> str:

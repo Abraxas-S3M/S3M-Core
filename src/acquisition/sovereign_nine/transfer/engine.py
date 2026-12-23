@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -10,9 +11,10 @@ from typing import Any, Dict, List, Optional
 
 from src.acquisition.sovereign_nine.catalog import SovereignNineCatalog, load_catalog
 from src.acquisition.sovereign_nine.hf_preflight import HfApiClient, preflight_upstream_model
-from src.acquisition.sovereign_nine.transfer.hf_stream import stream_hf_file
+from src.acquisition.sovereign_nine.transfer.hf_stream import digest_hf_byte_range, stream_hf_file
 from src.acquisition.sovereign_nine.transfer.journal import TransferFileState, TransferJournal
 from src.acquisition.sovereign_nine.transfer.streaming_r2 import multipart_upload_stream
+from src.acquisition.sovereign_nine.transfer.upstream_digest import trusted_digest_by_path
 
 
 @dataclass
@@ -57,6 +59,14 @@ def run_model_transfer(
 
     revision = upstream.source_revision
     layout_paths = list(upstream.layout.all_paths)
+    digest_map = trusted_digest_by_path(
+        client,
+        repo_id=entry.upstream_repo,
+        paths=layout_paths,
+        revision=revision,
+    )
+    size_by_path = {path: size for path, (size, _trusted) in digest_map.items()}
+    trusted_by_path = {path: trusted for path, (_size, trusted) in digest_map.items()}
 
     if config.journal_path.is_file():
         journal = TransferJournal.load(config.journal_path)
@@ -72,7 +82,10 @@ def run_model_transfer(
             source_revision=revision,
             destination_prefix=entry.quarantine_prefix,
             file_paths=layout_paths,
+            size_by_path=size_by_path,
+            trusted_sha_by_path=trusted_by_path,
         )
+        journal.save(config.journal_path)
 
     part_bytes = config.part_size_mb * 1024 * 1024
     chunk_bytes = config.chunk_size_mb * 1024 * 1024
@@ -83,6 +96,13 @@ def run_model_transfer(
             results.append({"path": record.relative_path, "skipped": "verified"})
             continue
 
+        if not record.trusted_sha256:
+            _size, trusted = digest_map.get(record.relative_path, (0, ""))
+            if trusted:
+                record.trusted_sha256 = trusted
+        if not record.size_bytes:
+            record.size_bytes = int(size_by_path.get(record.relative_path, 0))
+
         last_error = ""
         for attempt in range(config.max_retries):
             try:
@@ -90,14 +110,38 @@ def run_model_transfer(
                     results.append({"path": record.relative_path, "dry_run": True})
                     break
 
+                resume_bytes = TransferJournal.bytes_from_completed_parts(record.completed_parts)
+                if resume_bytes != record.bytes_uploaded and record.completed_parts:
+                    record.bytes_uploaded = resume_bytes
+
+                digest_prefix: Optional[hashlib._Hash] = None
+                if resume_bytes > 0:
+                    digest_prefix = digest_hf_byte_range(
+                        repo_id=entry.upstream_repo,
+                        filename=record.relative_path,
+                        revision=revision,
+                        byte_length=resume_bytes,
+                        chunk_size=chunk_bytes,
+                    )
+
                 chunks, expected_size = stream_hf_file(
                     repo_id=entry.upstream_repo,
                     filename=record.relative_path,
                     revision=revision,
                     chunk_size=chunk_bytes,
+                    byte_offset=resume_bytes,
                 )
+                if expected_size <= 0 and record.size_bytes > 0:
+                    expected_size = record.size_bytes
+
                 record.state = TransferFileState.TRANSFERRING
                 journal.save(config.journal_path)
+
+                def _checkpoint(payload: Dict[str, Any]) -> None:
+                    record.multipart_upload_id = str(payload.get("multipart_upload_id") or "")
+                    record.completed_parts = list(payload.get("completed_parts") or [])
+                    record.bytes_uploaded = int(payload.get("bytes_uploaded") or 0)
+                    journal.save(config.journal_path)
 
                 upload = multipart_upload_stream(
                     connector,
@@ -108,23 +152,31 @@ def run_model_transfer(
                     upload_id=record.multipart_upload_id,
                     completed_parts=record.completed_parts,
                     skip_if_verified_sha256=record.sha256,
+                    trusted_sha256=record.trusted_sha256,
+                    on_checkpoint=_checkpoint,
+                    verify_readback=config.verify_readback,
+                    digest_prefix=digest_prefix,
                 )
+
+                if record.trusted_sha256 and not upload.trusted_sha256_matched:
+                    raise RuntimeError("trusted_upstream_sha256_mismatch")
+
                 record.sha256 = upload.sha256
                 record.size_bytes = upload.size_bytes
+                record.multipart_upload_id = ""
+                record.completed_parts = []
+                record.bytes_uploaded = upload.size_bytes
                 record.state = TransferFileState.UPLOADED
-                record.verified_at = datetime.now(timezone.utc).isoformat()
+                record.last_error = ""
 
-                if config.verify_readback:
-                    from src.acquisition.sovereign_nine.transfer.streaming_r2 import verify_remote_sha256_stream
+                if config.verify_readback and not upload.readback_verified:
+                    raise RuntimeError("readback_sha256_mismatch")
 
-                    ok = verify_remote_sha256_stream(
-                        connector,
-                        remote_key=record.destination_key,
-                        expected_sha256=record.sha256,
-                    )
-                    if not ok:
-                        raise RuntimeError("readback_sha256_mismatch")
+                if upload.verified:
                     record.state = TransferFileState.VERIFIED
+                    record.verified_at = datetime.now(timezone.utc).isoformat()
+                else:
+                    raise RuntimeError("integrity_verification_incomplete")
 
                 journal.save(config.journal_path)
                 results.append(upload.to_dict())
