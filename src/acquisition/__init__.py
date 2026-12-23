@@ -1,0 +1,1 @@
+"""Model acquisition tooling (quarantine staging; no inference activation)."""
