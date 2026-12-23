@@ -1,0 +1,95 @@
+# S3M Sovereign Nine — Phase 1 acquisition catalog (quarantine only; no inference).
+# Tactical context: pins official upstream checkpoints before they enter the sovereign vault.
+
+sovereign_nine_acquisition:
+  version: 1
+  stage: phase_1_quarantine
+  bucket: s3m-vault
+  root_prefix: s3m-core-models/
+  forbidden_destination_names:
+    - project-tigon
+    - tigon
+  admission:
+    preserve_quarantine: true
+    allow_model_execution: false
+    allow_inference_routing: false
+  transfer_priority:
+    - gpt_oss_120b
+    - mistral_small_4
+    - devstral_2
+  models:
+    - model_id: gpt_oss_120b
+      display_name: "GPT-OSS 120B"
+      upstream_repo: openai/gpt-oss-120b
+      quarantine_prefix: s3m-core-models/gpt-oss-120b/01-quarantine-original/
+      weight_glob: "*.safetensors"
+      gated: false
+      expected_license: apache-2.0
+
+    - model_id: mistral_small_4
+      display_name: "Mistral Small 4 119B"
+      upstream_repo: mistralai/Mistral-Small-4-119B-2603
+      quarantine_prefix: s3m-core-models/mistral-small-4/01-quarantine-original/
+      weight_glob: "*.safetensors"
+      gated: false
+      expected_license: apache-2.0
+
+    - model_id: devstral_2
+      display_name: "Devstral 2 123B Instruct"
+      upstream_repo: mistralai/Devstral-2-123B-Instruct-2512
+      quarantine_prefix: s3m-core-models/devstral-2/01-quarantine-original/
+      weight_glob: "*.safetensors"
+      gated: false
+      expected_license: other
+
+    - model_id: mistral_large_4_fp8
+      display_name: "Mistral Large 4 Le Chonk (FP8)"
+      upstream_repo: mistralai/Mistral-Large-4-1T-A52B
+      existing_r2_prefix: mistral-le-chonk/01-quarantine-original/fp8/
+      manifest_path: configs/model_manifests/mistral_large_4.yaml
+      variant_tag: fp8_gpu
+      skip_download_when_r2_complete: true
+      gated: false
+      expected_license: other
+
+    - model_id: mistral_large_4_nvfp4
+      display_name: "Mistral Large 4 Le Chonk (NVFP4)"
+      upstream_repo: mistralai/Mistral-Large-4-1T-A52B-NVFP4
+      existing_r2_prefix: mistral-le-chonk/01-quarantine-original/nvfp4/
+      manifest_path: configs/model_manifests/mistral_large_4.yaml
+      variant_tag: nvfp4_blackwell_gpu
+      skip_download_when_r2_complete: true
+      gated: false
+      expected_license: other
+
+    - model_id: phi3_medium
+      display_name: "Phi-3 Medium"
+      upstream_repo: microsoft/Phi-3-medium-4k-instruct
+      quarantine_prefix: s3m-core-models/phi3-medium/01-quarantine-original/
+      weight_glob: "*.safetensors"
+      gated: false
+      expected_license: mit
+
+    - model_id: phi3_mini
+      display_name: "Phi-3 mini"
+      upstream_repo: microsoft/Phi-3-mini-4k-instruct
+      quarantine_prefix: s3m-core-models/phi3-mini/01-quarantine-original/
+      weight_glob: "*.safetensors"
+      gated: false
+      expected_license: mit
+
+    - model_id: allam_7b
+      display_name: "ALLaM-7B Instruct"
+      upstream_repo: humain-ai/ALLaM-7B-Instruct-preview
+      quarantine_prefix: s3m-core-models/allam-7b/01-quarantine-original/
+      weight_glob: "*.safetensors"
+      gated: false
+      expected_license: apache-2.0
+
+    - model_id: mixtral_8x7b
+      display_name: "Mixtral 8x7B Instruct"
+      upstream_repo: mistralai/Mixtral-8x7B-Instruct-v0.1
+      quarantine_prefix: s3m-core-models/mixtral-8x7b/01-quarantine-original/
+      weight_glob: "*.safetensors"
+      gated: false
+      expected_license: apache-2.0
