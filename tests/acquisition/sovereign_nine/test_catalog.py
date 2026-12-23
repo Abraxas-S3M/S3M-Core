@@ -43,7 +43,7 @@ def test_mistral_small_4_pins_revision_and_required_files() -> None:
     catalog = load_catalog(CATALOG)
     entry = catalog.model_by_id("mistral_small_4")
     assert entry is not None
-    assert entry.pinned_source_revision == "7ecb947bde3885a67436a956c76681660eb32456"
+    assert entry.pinned_source_revision == "7ecb947bde3885a67436a956c76681660eb32456"  # pragma: allowlist secret
     assert entry.native_precision == "fp8_bf16_mixed"
     assert entry.expected_weight_shard_count == 3
     assert "tekken.json" in entry.required_supporting_files
