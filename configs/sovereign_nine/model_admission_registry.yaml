@@ -8,7 +8,7 @@ sovereign_nine_model_registry:
     - model_id: gpt_oss_120b
       publisher: "OpenAI, United States"
       upstream_repo: openai/gpt-oss-120b
-      checkpoint_revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a
+      checkpoint_revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a # pragma: allowlist secret
       precision: mxfp4
       parameters_total: "~116.8B"
       parameters_active: ""
@@ -23,7 +23,7 @@ sovereign_nine_model_registry:
     - model_id: mistral_small_4
       publisher: "Mistral AI, France"
       upstream_repo: mistralai/Mistral-Small-4-119B-2603
-      precision: bf16
+      precision: fp8_bf16_mixed
       parameters_total: "~119B"
       r2_quarantine_prefix: s3m-core-models/01-quarantine-original/mistral-small-4/
       integrity_status: not_verified
@@ -44,7 +44,7 @@ sovereign_nine_model_registry:
 
     - model_id: nemotron_3_super
       publisher: "NVIDIA, United States"
-      upstream_repo: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+      upstream_repo: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 # pragma: allowlist secret
       precision: bf16
       parameters_total: "~120B"
       parameters_active: "~12B"

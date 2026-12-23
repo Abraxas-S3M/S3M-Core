@@ -37,6 +37,9 @@ _SUPPORTING_GLOBS = (
     "model.safetensors.index.json",
     "pytorch_model.bin.index.json",
     "chat_template.jinja",
+    "SYSTEM_PROMPT.txt",
+    "params.json",
+    "tekken.json",
     "LICENSE",
     "LICENSE.md",
     "NOTICE",
@@ -116,8 +119,20 @@ def _precision_score(index_name: str, layout_id: str, hint: str) -> int:
     return sum(1 for tag in tags if tag and tag in combined)
 
 
-def _layout_rank_key(layout: CheckpointLayout, hint: str) -> Tuple[int, int, str]:
+def _standard_index_priority(layout_id: str) -> int:
+    """Prefer Hugging Face `model.safetensors.index.json` over publisher consolidated trees."""
+    base = layout_id.split("/")[-1]
+    if base == "model.safetensors.index.json":
+        return 2
+    if base.startswith("consolidated.") and base.endswith(".index.json"):
+        return -2
+    return 0
+
+
+def _layout_rank_key(layout: CheckpointLayout, hint: str) -> Tuple[int, int, int, str]:
+    # Ascending sort: more negative keys win (matches legacy shard/precision ranking).
     return (
+        -_standard_index_priority(layout.layout_id),
         -_precision_score(layout.layout_id, layout.layout_id, hint),
         -len(layout.weight_paths),
         layout.layout_id,
@@ -191,8 +206,8 @@ def select_checkpoint_layout(
         chosen = ranked[0]
         reasons.append(f"selected_among_{len(layouts)}_layouts:hint={hint}")
         if len(ranked) >= 2:
-            top = _layout_rank_key(ranked[0], hint)[:2]
-            runner = _layout_rank_key(ranked[1], hint)[:2]
+            top = _layout_rank_key(ranked[0], hint)[:3]
+            runner = _layout_rank_key(ranked[1], hint)[:3]
             if top == runner:
                 reasons.append("ambiguous_layout_selection")
 
