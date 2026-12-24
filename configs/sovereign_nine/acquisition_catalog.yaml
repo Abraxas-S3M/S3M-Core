@@ -106,11 +106,26 @@ sovereign_nine_acquisition:
       parameters_total: "~123B"
       parameters_active: ""
       upstream_repo: mistralai/Devstral-2-123B-Instruct-2512
-      native_precision: bf16
+      pinned_source_revision: 9e1ea36ef022e0eeee598f0edbd27a54b8e09334 # pragma: allowlist secret
+      native_precision: fp8_bf16_mixed
       checkpoint_layout_hint: native
       acquisition_mode: hf_download
       gated: false
       expected_license: other
+      expected_weight_shard_count: 27
+      required_supporting_files:
+        - LICENSE
+        - README.md
+        - CHAT_SYSTEM_PROMPT.txt
+        - VIBE_SYSTEM_PROMPT.txt
+        - chat_template.jinja
+        - config.json
+        - generation_config.json
+        - model.safetensors.index.json
+        - params.json
+        - tekken.json
+        - tokenizer.json
+        - tokenizer_config.json
       r2_slug: devstral-2
 
     - model_id: nemotron_3_super

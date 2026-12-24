@@ -11,7 +11,7 @@ Quarantine-only acquisition for **nine frontier model families** (~4T aggregate 
 | 3 | LG K-EXAONE 2.0 | LG AI Research | `LGAI-EXAONE/K-EXAONE-2.0-750B-A37B` | BF16 | `.../k-exaone-2/` |
 | 4 | NVIDIA Nemotron 3 Ultra | NVIDIA | `nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16` | BF16 | `.../nemotron-3-ultra/` |
 | 5 | Meta Llama 4 Maverick | Meta | `meta-llama/Llama-4-Maverick-17B-128E` | BF16 | `.../llama-4-maverick/` |
-| 6 | Mistral Devstral 2 | Mistral AI | `mistralai/Devstral-2-123B-Instruct-2512` | BF16 | `.../devstral-2/` |
+| 6 | Mistral Devstral 2 | Mistral AI | `mistralai/Devstral-2-123B-Instruct-2512` @ `9e1ea36ef022e0eeee598f0edbd27a54b8e09334` | FP8 + BF16 (mixed) | `.../devstral-2/` |
 | 7 | NVIDIA Nemotron 3 Super | NVIDIA | `nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16` | BF16 | `.../nemotron-3-super/` |
 | 8 | Mistral Small 4 | Mistral AI | `mistralai/Mistral-Small-4-119B-2603` @ `7ecb947bde3885a67436a956c76681660eb32456` | FP8 + BF16 (mixed) | `.../mistral-small-4/` |
 | 9 | OpenAI GPT-OSS 120B | OpenAI | `openai/gpt-oss-120b` @ `b5c939de8f754692c1647ca79fbf85e8c1e70f8a` | MXFP4 | `.../gpt-oss-120b/` |
@@ -188,6 +188,31 @@ PYTHONPATH=. python scripts/acquisition/sovereign_nine_preflight.py \
 ```
 
 Do **not** run `sovereign_nine_transfer.py` for Mistral Small 4 until operator approval after a clean live preflight.
+
+## Devstral 2 preflight checkout (Hetzner)
+
+After merging the Devstral 2 correction PR onto `main`:
+
+```bash
+cd /opt/s3m-acquisition/repo
+git fetch origin main && git checkout main && git pull origin main
+
+source /opt/s3m-acquisition/venv/bin/activate
+pip install -r configs/sovereign_nine/acquisition-requirements.txt
+PYTHONPATH=. python3 -m pytest tests/acquisition/sovereign_nine -q
+
+set -a && source /opt/s3m/.env.r2 && set +a
+export HF_TOKEN=…   # optional for this public repo
+PYTHONPATH=. python scripts/acquisition/sovereign_nine_preflight.py \
+  --output /opt/s3m-acquisition/reports/sovereign_nine_preflight_post_devstral_2.json
+
+# Expect devstral_2: verified=true, weight_shard_count=27, supporting_file_count=12,
+# native_precision=fp8_bf16_mixed, license_provenance.spdx_id=other (separate admission review).
+# Publisher CHAT_SYSTEM_PROMPT.txt and VIBE_SYSTEM_PROMPT.txt are quarantine archives only — not Cortex prompts.
+# Quarantine destination: s3m-core-models/01-quarantine-original/devstral-2/
+```
+
+Do **not** run `sovereign_nine_transfer.py` for Devstral 2 until operator approval after a clean live preflight.
 
 ## What remains before first production transfer
 

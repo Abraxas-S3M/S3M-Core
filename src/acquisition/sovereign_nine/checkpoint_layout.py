@@ -38,6 +38,8 @@ _SUPPORTING_GLOBS = (
     "pytorch_model.bin.index.json",
     "chat_template.jinja",
     "SYSTEM_PROMPT.txt",
+    "CHAT_SYSTEM_PROMPT.txt",
+    "VIBE_SYSTEM_PROMPT.txt",
     "params.json",
     "tekken.json",
     "LICENSE",
