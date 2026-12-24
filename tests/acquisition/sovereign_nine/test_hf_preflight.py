@@ -21,6 +21,12 @@ def _load_mistral_small_stub() -> Any:
     return MistralSmall4StubHf()
 
 
+def _load_devstral_2_stub() -> Any:
+    from tests.acquisition.sovereign_nine.test_devstral_2_preflight import Devstral2StubHf
+
+    return Devstral2StubHf()
+
+
 @dataclass
 class _Sibling:
     rfilename: str
@@ -50,10 +56,13 @@ class _StubHf:
     def __init__(self) -> None:
         self._index_written: Optional[Path] = None
         self._mistral_small = _load_mistral_small_stub()
+        self._devstral_2 = _load_devstral_2_stub()
 
     def repo_info(self, repo_id: str, *, repo_type: str = "model", revision: Optional[str] = None) -> Any:
         if "Mistral-Small-4-119B" in repo_id:
             return self._mistral_small.repo_info(repo_id, repo_type=repo_type, revision=revision)
+        if "Devstral-2" in repo_id:
+            return self._devstral_2.repo_info(repo_id, repo_type=repo_type, revision=revision)
         gated = "meta-llama" in repo_id or "meta-models" in repo_id
         if "nvidia/" in repo_id or "Mistral-Large-4" in repo_id or "Devstral" in repo_id or gated:
             license_id = "other"
@@ -87,6 +96,10 @@ class _StubHf:
             return self._mistral_small.get_paths_info(
                 repo_id, paths, repo_type=repo_type, revision=revision
             )
+        if "Devstral-2" in repo_id:
+            return self._devstral_2.get_paths_info(
+                repo_id, paths, repo_type=repo_type, revision=revision
+            )
         return [_PathInfo(size=2048, path=p) for p in paths]
 
     def hf_hub_download(
@@ -99,6 +112,10 @@ class _StubHf:
     ) -> str:
         if "Mistral-Small-4-119B" in repo_id:
             return self._mistral_small.hf_hub_download(
+                repo_id, filename, repo_type=repo_type, revision=revision
+            )
+        if "Devstral-2" in repo_id:
+            return self._devstral_2.hf_hub_download(
                 repo_id, filename, repo_type=repo_type, revision=revision
             )
         payload = {

@@ -102,3 +102,30 @@ def test_prefers_model_safetensors_index_over_consolidated() -> None:
     assert layout is not None
     assert layout.layout_id == "model.safetensors.index.json"
     assert len(layout.weight_paths) == 3
+
+
+def test_includes_devstral_publisher_prompt_files_as_supporting() -> None:
+    siblings = [
+        "config.json",
+        "tokenizer.json",
+        "model.safetensors.index.json",
+        "CHAT_SYSTEM_PROMPT.txt",
+        "VIBE_SYSTEM_PROMPT.txt",
+        "model-00001-of-00027.safetensors",
+        "model-00002-of-00027.safetensors",
+    ]
+    index = {
+        "weight_map": {
+            "a": "model-00001-of-00027.safetensors",
+            "b": "model-00002-of-00027.safetensors",
+        }
+    }
+    layout, _ = select_checkpoint_layout(
+        sibling_names=siblings,
+        index_blobs={"model.safetensors.index.json": index},
+        layout_hint="native",
+    )
+    assert layout is not None
+    bases = {p.split("/")[-1] for p in layout.supporting_paths}
+    assert "CHAT_SYSTEM_PROMPT.txt" in bases
+    assert "VIBE_SYSTEM_PROMPT.txt" in bases
