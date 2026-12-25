@@ -1,0 +1,69 @@
+# GPU and inference-runtime compatibility (operator verification required).
+sovereign_nine_gpu_profiles:
+  version: 1
+  profiles:
+    - profile_id: gpt_oss_120b_mxfp4_vllm
+      model_id: gpt_oss_120b
+      min_gpus: 2
+      min_vram_gb_per_gpu: 80
+      recommended_gpu_classes: [H100, H200, B200]
+      inference_runtime: vllm_mxfp4
+      runtime_status: candidate_unverified
+      tensor_parallel: 2
+      max_context_tokens: 131072
+      notes: "MXFP4 weights; confirm OpenAI serving guide and vLLM build with MXFP4 kernels before operator_approved."
+
+    - profile_id: mistral_small_4_fp8_vllm
+      model_id: mistral_small_4
+      min_gpus: 2
+      min_vram_gb_per_gpu: 80
+      recommended_gpu_classes: [H100, H200, A100-80GB]
+      inference_runtime: vllm_fp8
+      runtime_status: candidate_unverified
+      tensor_parallel: 2
+      max_context_tokens: 131072
+      notes: "FP8+BF16 mixed MoE; Mistral Tekken tokenizer/processor sidecars required."
+
+    - profile_id: devstral_2_fp8_vllm
+      model_id: devstral_2
+      min_gpus: 2
+      min_vram_gb_per_gpu: 80
+      recommended_gpu_classes: [H100, H200, A100-80GB]
+      inference_runtime: vllm_fp8
+      runtime_status: candidate_unverified
+      tensor_parallel: 2
+      max_context_tokens: 262144
+      notes: "Coding-agent stack; 27-shard safetensors; never execute publisher prompt tooling."
+
+    - profile_id: nemotron_3_super_bf16_vllm
+      model_id: nemotron_3_super
+      min_gpus: 2
+      min_vram_gb_per_gpu: 80
+      recommended_gpu_classes: [H100, H200, A100-80GB]
+      inference_runtime: vllm
+      runtime_status: candidate_unverified
+      tensor_parallel: 2
+      max_context_tokens: 131072
+      notes: "120B total / ~12B active MoE; NVIDIA Nemotron serving docs must be validated offline."
+
+    - profile_id: nemotron_3_ultra_bf16_vllm
+      model_id: nemotron_3_ultra
+      min_gpus: 8
+      min_vram_gb_per_gpu: 80
+      recommended_gpu_classes: [H100, H200]
+      inference_runtime: vllm
+      runtime_status: candidate_unverified
+      tensor_parallel: 8
+      max_context_tokens: 131072
+      notes: "Frontier tier; not in phase-1 integration priority."
+
+    - profile_id: llama_4_maverick_bf16_vllm
+      model_id: llama_4_maverick
+      min_gpus: 4
+      min_vram_gb_per_gpu: 80
+      recommended_gpu_classes: [H100, H200]
+      inference_runtime: vllm
+      runtime_status: candidate_unverified
+      tensor_parallel: 4
+      max_context_tokens: 1048576
+      notes: "Gated Meta weights; license workflow separate."

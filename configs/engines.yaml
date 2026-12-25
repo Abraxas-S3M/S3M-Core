@@ -261,6 +261,118 @@ engines:
     model_file: allam-7b-instruct-q4_k_m.gguf
     alias_of: interpreter
 
+  sovereign_gpt_oss_120b:
+    name: "Sovereign Nine — GPT-OSS 120B"
+    provider: "OpenAI"
+    family: "GPT-OSS"
+    parameters: "~116.8B"
+    tier: core
+    runtime: vllm
+    license: "Apache-2.0"
+    domain: reasoning
+    context_window: 131072
+    max_tokens: 4096
+    council_role: challenger
+    manifest_id: sovereign_gpt_oss_120b
+    model_file: ""
+    tools_enabled: true
+    status: quarantine
+    admission:
+      status: quarantine
+      format: safetensors
+      sha256_verified: false
+      scanner_passed: false
+      evals_passed: false
+      require_shard_inventory: true
+    sovereign_nine:
+      model_id: gpt_oss_120b
+      quarantine_r2: s3m-core-models/01-quarantine-original/gpt-oss-120b/
+      gpu_profile_id: gpt_oss_120b_mxfp4_vllm
+
+  sovereign_mistral_small_4:
+    name: "Sovereign Nine — Mistral Small 4"
+    provider: "Mistral AI"
+    family: "Mistral Small"
+    parameters: "~119B"
+    tier: core
+    runtime: vllm
+    license: "Apache-2.0"
+    domain: tactical
+    context_window: 131072
+    max_tokens: 4096
+    council_role: sentinel
+    manifest_id: sovereign_mistral_small_4
+    model_file: ""
+    tools_enabled: true
+    status: quarantine
+    admission:
+      status: quarantine
+      format: safetensors
+      sha256_verified: false
+      scanner_passed: false
+      evals_passed: false
+      require_shard_inventory: true
+    sovereign_nine:
+      model_id: mistral_small_4
+      quarantine_r2: s3m-core-models/01-quarantine-original/mistral-small-4/
+      gpu_profile_id: mistral_small_4_fp8_vllm
+
+  sovereign_devstral_2:
+    name: "Sovereign Nine — Devstral 2"
+    provider: "Mistral AI"
+    family: "Devstral"
+    parameters: "~123B"
+    tier: core
+    runtime: vllm
+    license: "Apache-2.0"
+    domain: planning
+    context_window: 262144
+    max_tokens: 8192
+    council_role: engineer
+    manifest_id: sovereign_devstral_2
+    model_file: ""
+    tools_enabled: true
+    status: quarantine
+    admission:
+      status: quarantine
+      format: safetensors
+      sha256_verified: false
+      scanner_passed: false
+      evals_passed: false
+      require_shard_inventory: true
+    sovereign_nine:
+      model_id: devstral_2
+      quarantine_r2: s3m-core-models/01-quarantine-original/devstral-2/
+      gpu_profile_id: devstral_2_fp8_vllm
+
+  sovereign_nemotron_3_super:
+    name: "Sovereign Nine — Nemotron 3 Super"
+    provider: "NVIDIA"
+    family: "Nemotron 3"
+    parameters: "~120B MoE"
+    tier: core
+    runtime: vllm
+    license: "NVIDIA Open Model"
+    domain: reasoning
+    context_window: 131072
+    max_tokens: 4096
+    council_role: strategist
+    manifest_id: sovereign_nemotron_3_super
+    model_file: ""
+    tools_enabled: true
+    status: quarantine
+    admission:
+      status: quarantine
+      format: safetensors
+      sha256_verified: false
+      scanner_passed: false
+      evals_passed: false
+      require_shard_inventory: true
+    sovereign_nine:
+      model_id: nemotron_3_super
+      quarantine_r2: s3m-core-models/01-quarantine-original/nemotron-3-super/
+      gpu_profile_id: nemotron_3_super_bf16_vllm
+
 manifest_aliases:
   phi3-mini: phi3_mini
   phi3-medium: phi3_medium

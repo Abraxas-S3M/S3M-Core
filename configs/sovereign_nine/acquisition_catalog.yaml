@@ -1,9 +1,9 @@
-# S3M Sovereign Nine — Phase 2 acquisition catalog (quarantine only; no inference).
-# Tactical context: nine distinct frontier families pinned to official Hugging Face publishers.
+# S3M Sovereign Nine — acquisition catalog with defined active-inference pathway.
+# Quarantine-original weights are preserved; Project Tigon remains isolated/forbidden.
 
 sovereign_nine_acquisition:
-  version: 2
-  stage: phase_2_quarantine
+  version: 3
+  stage: phase_3_active_integration_prep
   bucket: s3m-vault
   root_prefix: s3m-core-models/
   forbidden_destination_names:
@@ -13,6 +13,8 @@ sovereign_nine_acquisition:
     preserve_quarantine: true
     allow_model_execution: false
     allow_inference_routing: false
+    active_pathway_defined: true
+    active_integration_config: configs/sovereign_nine/active_engine_integration.yaml
   transfer_priority:
     - gpt_oss_120b
     - mistral_small_4
