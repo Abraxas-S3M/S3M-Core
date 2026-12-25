@@ -1,0 +1,40 @@
+# Sovereign Nine — acquisition-to-active pathway (inference OFF by default).
+# Project Tigon remains a separate program; paths here never reference tigon/.
+
+sovereign_nine_active_integration:
+  version: 1
+  project_tigon_isolated: true
+  inference_activation_gate: true
+  preserve_quarantine_original: true
+  default_version_tag: v1
+  local_active_storage_template: "/var/lib/s3m/active-models/{model_id}/{version_tag}/"
+  integration_priority:
+    - gpt_oss_120b
+    - mistral_small_4
+    - devstral_2
+    - nemotron_3_super
+  models:
+    - model_id: gpt_oss_120b
+      engine_id: sovereign_gpt_oss_120b
+      gpu_profile_id: gpt_oss_120b_mxfp4_vllm
+      inference_runtime: vllm_mxfp4
+      runtime_approval: pending_operator_verification
+      license_verified: false
+    - model_id: mistral_small_4
+      engine_id: sovereign_mistral_small_4
+      gpu_profile_id: mistral_small_4_fp8_vllm
+      inference_runtime: vllm_fp8
+      runtime_approval: pending_operator_verification
+      license_verified: false
+    - model_id: devstral_2
+      engine_id: sovereign_devstral_2
+      gpu_profile_id: devstral_2_fp8_vllm
+      inference_runtime: vllm_fp8
+      runtime_approval: pending_operator_verification
+      license_verified: false
+    - model_id: nemotron_3_super
+      engine_id: sovereign_nemotron_3_super
+      gpu_profile_id: nemotron_3_super_bf16_vllm
+      inference_runtime: vllm
+      runtime_approval: pending_operator_verification
+      license_verified: false

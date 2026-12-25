@@ -1,0 +1,13 @@
+# Logical Sovereign Nine bindings — inactive until admission + env gates.
+sovereign_nine_routing:
+  rollback_engine_id: mistral
+  s3m_applications:
+    reasoning_specialist: sovereign_gpt_oss_120b
+    fast_generalist: sovereign_mistral_small_4
+    coding_agent: sovereign_devstral_2
+    agentic_worker: sovereign_nemotron_3_super
+  cortex_defensive_agents:
+    challenger: sovereign_gpt_oss_120b
+    sentinel: sovereign_mistral_small_4
+    engineer: sovereign_devstral_2
+    strategist: sovereign_nemotron_3_super

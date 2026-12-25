@@ -1,9 +1,9 @@
 # Prepared Cortex admission registry — NOT ACTIVE (inference gated).
-# Tactical context: documents intended R2 locations without enabling routing.
+# Documents quarantine evidence + versioned approved/runtime prefixes (see active_engine_integration.yaml).
 
 sovereign_nine_model_registry:
-  version: 1
-  inference_activation_gate: false
+  version: 2
+  inference_activation_gate: true
   models:
     - model_id: gpt_oss_120b
       publisher: "OpenAI, United States"
@@ -12,9 +12,13 @@ sovereign_nine_model_registry:
       precision: mxfp4
       parameters_total: "~116.8B"
       parameters_active: ""
-      required_runtime: "vllm_candidate_unverified"
-      hardware_requirements: "Multi-GPU; confirm against publisher serving guide"
+      engine_id: sovereign_gpt_oss_120b
+      gpu_profile_id: gpt_oss_120b_mxfp4_vllm
+      required_runtime: vllm_mxfp4
+      hardware_requirements: "2x H100-class 80GB+; TP=2 per gpu_deployment_profiles.yaml"
       r2_quarantine_prefix: s3m-core-models/01-quarantine-original/gpt-oss-120b/
+      r2_approved_prefix: s3m-core-models/03-approved/gpt-oss-120b/v1/
+      r2_runtime_prefix: s3m-core-models/04-runtime/gpt-oss-120b/v1/
       integrity_status: not_verified
       security_approval_status: quarantine
       cortex_council_role: reasoning_specialist
@@ -25,7 +29,12 @@ sovereign_nine_model_registry:
       upstream_repo: mistralai/Mistral-Small-4-119B-2603
       precision: fp8_bf16_mixed
       parameters_total: "~119B"
+      engine_id: sovereign_mistral_small_4
+      gpu_profile_id: mistral_small_4_fp8_vllm
+      required_runtime: vllm_fp8
       r2_quarantine_prefix: s3m-core-models/01-quarantine-original/mistral-small-4/
+      r2_approved_prefix: s3m-core-models/03-approved/mistral-small-4/v1/
+      r2_runtime_prefix: s3m-core-models/04-runtime/mistral-small-4/v1/
       integrity_status: not_verified
       security_approval_status: quarantine
       cortex_council_role: fast_generalist
@@ -34,9 +43,14 @@ sovereign_nine_model_registry:
     - model_id: devstral_2
       publisher: "Mistral AI, France"
       upstream_repo: mistralai/Devstral-2-123B-Instruct-2512
-      precision: bf16
+      precision: fp8_bf16_mixed
       parameters_total: "~123B"
+      engine_id: sovereign_devstral_2
+      gpu_profile_id: devstral_2_fp8_vllm
+      required_runtime: vllm_fp8
       r2_quarantine_prefix: s3m-core-models/01-quarantine-original/devstral-2/
+      r2_approved_prefix: s3m-core-models/03-approved/devstral-2/v1/
+      r2_runtime_prefix: s3m-core-models/04-runtime/devstral-2/v1/
       integrity_status: not_verified
       security_approval_status: quarantine
       cortex_council_role: coding_agent
@@ -48,7 +62,12 @@ sovereign_nine_model_registry:
       precision: bf16
       parameters_total: "~120B"
       parameters_active: "~12B"
+      engine_id: sovereign_nemotron_3_super
+      gpu_profile_id: nemotron_3_super_bf16_vllm
+      required_runtime: vllm
       r2_quarantine_prefix: s3m-core-models/01-quarantine-original/nemotron-3-super/
+      r2_approved_prefix: s3m-core-models/03-approved/nemotron-3-super/v1/
+      r2_runtime_prefix: s3m-core-models/04-runtime/nemotron-3-super/v1/
       integrity_status: not_verified
       security_approval_status: quarantine
       cortex_council_role: agentic_worker
