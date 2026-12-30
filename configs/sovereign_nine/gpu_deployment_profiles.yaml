@@ -1,6 +1,6 @@
 # GPU and inference-runtime compatibility (operator verification required).
 sovereign_nine_gpu_profiles:
-  version: 1
+  version: 2
   profiles:
     - profile_id: gpt_oss_120b_mxfp4_vllm
       model_id: gpt_oss_120b
@@ -24,17 +24,6 @@ sovereign_nine_gpu_profiles:
       max_context_tokens: 131072
       notes: "FP8+BF16 mixed MoE; Mistral Tekken tokenizer/processor sidecars required."
 
-    - profile_id: devstral_2_fp8_vllm
-      model_id: devstral_2
-      min_gpus: 2
-      min_vram_gb_per_gpu: 80
-      recommended_gpu_classes: [H100, H200, A100-80GB]
-      inference_runtime: vllm_fp8
-      runtime_status: candidate_unverified
-      tensor_parallel: 2
-      max_context_tokens: 262144
-      notes: "Coding-agent stack; 27-shard safetensors; never execute publisher prompt tooling."
-
     - profile_id: nemotron_3_super_bf16_vllm
       model_id: nemotron_3_super
       min_gpus: 2
@@ -45,6 +34,39 @@ sovereign_nine_gpu_profiles:
       tensor_parallel: 2
       max_context_tokens: 131072
       notes: "120B total / ~12B active MoE; NVIDIA Nemotron serving docs must be validated offline."
+
+    - profile_id: grok_1_native_ckpt_vllm
+      model_id: grok_1
+      min_gpus: 8
+      min_vram_gb_per_gpu: 80
+      recommended_gpu_classes: [H100, H200]
+      inference_runtime: vllm
+      runtime_status: candidate_unverified
+      tensor_parallel: 8
+      max_context_tokens: 8192
+      notes: "xAI native ckpt-0/tensor layout; requires Grok acquisition adapter before weight promotion."
+
+    - profile_id: snowflake_arctic_bf16_vllm
+      model_id: snowflake_arctic
+      min_gpus: 8
+      min_vram_gb_per_gpu: 80
+      recommended_gpu_classes: [H100, H200]
+      inference_runtime: vllm
+      runtime_status: candidate_unverified
+      tensor_parallel: 8
+      max_context_tokens: 4096
+      notes: "480B MoE Arctic instruct; metadata preflight only until operator authorizes transfer."
+
+    - profile_id: mistral_large_3_bf16_vllm
+      model_id: mistral_large_3
+      min_gpus: 8
+      min_vram_gb_per_gpu: 80
+      recommended_gpu_classes: [H100, H200]
+      inference_runtime: vllm
+      runtime_status: candidate_unverified
+      tensor_parallel: 8
+      max_context_tokens: 131072
+      notes: "675B consolidated safetensors; metadata preflight only until operator authorizes transfer."
 
     - profile_id: nemotron_3_ultra_bf16_vllm
       model_id: nemotron_3_ultra
@@ -57,13 +79,13 @@ sovereign_nine_gpu_profiles:
       max_context_tokens: 131072
       notes: "Frontier tier; not in phase-1 integration priority."
 
-    - profile_id: llama_4_maverick_bf16_vllm
-      model_id: llama_4_maverick
-      min_gpus: 4
+    - profile_id: devstral_2_fp8_vllm
+      model_id: devstral_2
+      min_gpus: 2
       min_vram_gb_per_gpu: 80
-      recommended_gpu_classes: [H100, H200]
-      inference_runtime: vllm
+      recommended_gpu_classes: [H100, H200, A100-80GB]
+      inference_runtime: vllm_fp8
       runtime_status: candidate_unverified
-      tensor_parallel: 4
-      max_context_tokens: 1048576
-      notes: "Gated Meta weights; license workflow separate."
+      tensor_parallel: 2
+      max_context_tokens: 262144
+      notes: "Allied coding-agent stack; 27-shard safetensors; preserved outside core nine."

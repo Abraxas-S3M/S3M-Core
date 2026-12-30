@@ -13,7 +13,8 @@ Sovereign Nine is an **active multi-model engine architecture** with a defined p
 | Preserve quarantine originals | `preserve_quarantine_original`; `01-quarantine-original/` never overwritten |
 | Versioned active storage | `vault_layout.approved_version_prefix` / `runtime_version_prefix` |
 | GPU + runtime matrix | `configs/sovereign_nine/gpu_deployment_profiles.yaml` |
-| Priority integrations | GPT-OSS 120B, Mistral Small 4, Devstral 2, Nemotron 3 Super |
+| Priority integrations | GPT-OSS 120B, Mistral Small 4, Nemotron 3 Super, Grok-1 (metadata) |
+| Allied (outside core nine) | Devstral 2 — vault preserved; active path after approval |
 | S3M + Cortex routing | `configs/sovereign_nine/cortex_routing_map.yaml` + `src/integrations/sovereign_nine/` |
 | License / integrity / runtime approval | `active/gates.py`, `active/pathway.py` (fail-closed) |
 | Registry | `configs/engines.yaml` sovereign_* engines (quarantine), `model_admission_registry.yaml` v2 |

@@ -1,0 +1,73 @@
+# Preserved allied models — outside Sovereign Nine core nine, vault evidence retained.
+# Includes former core-nine members and retired Meta portfolio entries (no deletion).
+
+sovereign_nine_allied_models:
+  version: 1
+  stage: allied_preservation_non_meta_cutover
+  bucket: s3m-vault
+  root_prefix: s3m-core-models/
+  forbidden_destination_names:
+    - project-tigon
+    - tigon
+  admission:
+    preserve_quarantine: true
+    allow_model_execution: false
+    eligible_for_active_engine_after_approval: true
+    active_integration_config: configs/sovereign_nine/allied_active_engine_integration.yaml
+  models:
+    - model_id: devstral_2
+      display_name: "Mistral Devstral 2"
+      publisher: "Mistral AI, France"
+      parameters_total: "~123B"
+      parameters_active: ""
+      upstream_repo: mistralai/Devstral-2-123B-Instruct-2512
+      pinned_source_revision: 9e1ea36ef022e0eeee598f0edbd27a54b8e09334 # pragma: allowlist secret
+      native_precision: fp8_bf16_mixed
+      checkpoint_layout_hint: native
+      acquisition_mode: hf_download
+      gated: false
+      expected_license: other
+      expected_weight_shard_count: 27
+      required_supporting_files:
+        - LICENSE
+        - README.md
+        - CHAT_SYSTEM_PROMPT.txt
+        - VIBE_SYSTEM_PROMPT.txt
+        - chat_template.jinja
+        - config.json
+        - generation_config.json
+        - model.safetensors.index.json
+        - params.json
+        - tekken.json
+        - tokenizer.json
+        - tokenizer_config.json
+      r2_slug: devstral-2
+      retirement_note: "Moved outside core Sovereign Nine; quarantine + manifests preserved."
+
+    - model_id: llama_4_maverick
+      display_name: "Meta Llama 4 Maverick"
+      publisher: "Meta, United States"
+      parameters_total: "~402B"
+      parameters_active: "~17B"
+      upstream_repo: meta-llama/Llama-4-Maverick-17B-128E
+      native_precision: bf16
+      checkpoint_layout_hint: bf16
+      acquisition_mode: hf_download
+      gated: true
+      expected_license: other
+      r2_slug: llama-4-maverick
+      retirement_note: "Removed from active Sovereign Nine non-Meta portfolio; vault retained."
+
+    - model_id: muse_spark_open
+      display_name: "Meta Muse Spark Open"
+      publisher: "Meta, United States"
+      parameters_total: "~816B"
+      parameters_active: "~42B"
+      upstream_repo: meta-models/Muse-Spark-Open-816B-A42B
+      native_precision: bf16
+      checkpoint_layout_hint: bf16
+      acquisition_mode: hf_download
+      gated: true
+      expected_license: other
+      r2_slug: muse-spark-open
+      retirement_note: "Removed from active Sovereign Nine non-Meta portfolio; vault retained."

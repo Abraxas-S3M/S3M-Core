@@ -13,16 +13,19 @@ _DEFAULT_CATALOG = Path("configs/sovereign_nine/acquisition_catalog.yaml")
 _REQUIRED_MODEL_IDS = frozenset(
     {
         "mistral_large_4_le_chonk",
-        "muse_spark_open",
         "k_exaone_2",
+        "mistral_large_3",
         "nemotron_3_ultra",
-        "llama_4_maverick",
-        "devstral_2",
+        "snowflake_arctic",
+        "grok_1",
         "nemotron_3_super",
         "mistral_small_4",
         "gpt_oss_120b",
     }
 )
+
+# Approximate aggregate total parameters across the nine core families (~4.175T).
+_TARGET_AGGREGATE_PARAMETERS_B = 4_175.0
 
 
 @dataclass(frozen=True)
@@ -55,6 +58,7 @@ class SovereignNineModelEntry:
     required_supporting_files: Tuple[str, ...] = ()
     expected_weight_shard_count: int = 0
     r2_variants: Tuple[LeChonkR2Variant, ...] = ()
+    checkpoint_adapter: str = ""
 
     @property
     def destination_prefix(self) -> str:
@@ -63,6 +67,10 @@ class SovereignNineModelEntry:
     @property
     def requires_hf_download(self) -> bool:
         return self.acquisition_mode == "hf_download"
+
+    @property
+    def metadata_preflight_only(self) -> bool:
+        return self.acquisition_mode == "metadata_preflight"
 
     @property
     def integrity_only(self) -> bool:
@@ -150,6 +158,7 @@ def load_catalog(path: str | Path = _DEFAULT_CATALOG) -> SovereignNineCatalog:
                 ),
                 expected_weight_shard_count=int(row.get("expected_weight_shard_count") or 0),
                 r2_variants=tuple(variants),
+                checkpoint_adapter=str(row.get("checkpoint_adapter") or "").strip(),
             )
         )
 
@@ -205,6 +214,22 @@ def validate_destination_policy(catalog: SovereignNineCatalog) -> List[str]:
     return reasons
 
 
+def _parse_parameters_billions(label: str) -> float:
+    """Parse catalog strings like ~675B or ~1.05T into billions of parameters."""
+    text = (label or "").strip().lower().replace("~", "").replace(",", "")
+    if not text:
+        return 0.0
+    if text.endswith("t"):
+        return float(text[:-1]) * 1_000.0
+    if text.endswith("b"):
+        return float(text[:-1])
+    return 0.0
+
+
+def aggregate_parameters_billions(catalog: SovereignNineCatalog) -> float:
+    return sum(_parse_parameters_billions(m.parameters_total) for m in catalog.models)
+
+
 def catalog_summary(catalog: SovereignNineCatalog) -> Dict[str, Any]:
     return {
         "version": catalog.version,
@@ -213,6 +238,8 @@ def catalog_summary(catalog: SovereignNineCatalog) -> Dict[str, Any]:
         "root_prefix": catalog.root_prefix,
         "model_count": len(catalog.models),
         "transfer_priority": list(catalog.transfer_priority),
+        "aggregate_parameters_billions": round(aggregate_parameters_billions(catalog), 1),
+        "target_aggregate_parameters_billions": _TARGET_AGGREGATE_PARAMETERS_B,
     }
 
 

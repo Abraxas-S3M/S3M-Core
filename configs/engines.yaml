@@ -340,10 +340,38 @@ engines:
       scanner_passed: false
       evals_passed: false
       require_shard_inventory: true
-    sovereign_nine:
+    allied_models:
       model_id: devstral_2
       quarantine_r2: s3m-core-models/01-quarantine-original/devstral-2/
       gpu_profile_id: devstral_2_fp8_vllm
+      core_sovereign_nine: false
+
+  sovereign_grok_1:
+    name: "Sovereign Nine — Grok-1"
+    provider: "xAI"
+    family: "Grok"
+    parameters: "~314B"
+    tier: core
+    runtime: vllm
+    license: "Apache-2.0"
+    domain: adversary_reasoning
+    context_window: 8192
+    max_tokens: 4096
+    manifest_id: sovereign_grok_1
+    model_file: ""
+    tools_enabled: false
+    status: quarantine
+    admission:
+      status: quarantine
+      format: xai_grok_native
+      sha256_verified: false
+      scanner_passed: false
+      evals_passed: false
+      require_shard_inventory: true
+    sovereign_nine:
+      model_id: grok_1
+      quarantine_r2: s3m-core-models/01-quarantine-original/grok-1/
+      gpu_profile_id: grok_1_native_ckpt_vllm
 
   sovereign_nemotron_3_super:
     name: "Sovereign Nine — Nemotron 3 Super"

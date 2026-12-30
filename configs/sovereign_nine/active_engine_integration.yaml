@@ -2,7 +2,7 @@
 # Project Tigon remains a separate program; paths here never reference tigon/.
 
 sovereign_nine_active_integration:
-  version: 1
+  version: 2
   project_tigon_isolated: true
   inference_activation_gate: true
   preserve_quarantine_original: true
@@ -11,8 +11,8 @@ sovereign_nine_active_integration:
   integration_priority:
     - gpt_oss_120b
     - mistral_small_4
-    - devstral_2
     - nemotron_3_super
+    - grok_1
   models:
     - model_id: gpt_oss_120b
       engine_id: sovereign_gpt_oss_120b
@@ -26,15 +26,15 @@ sovereign_nine_active_integration:
       inference_runtime: vllm_fp8
       runtime_approval: pending_operator_verification
       license_verified: false
-    - model_id: devstral_2
-      engine_id: sovereign_devstral_2
-      gpu_profile_id: devstral_2_fp8_vllm
-      inference_runtime: vllm_fp8
-      runtime_approval: pending_operator_verification
-      license_verified: false
     - model_id: nemotron_3_super
       engine_id: sovereign_nemotron_3_super
       gpu_profile_id: nemotron_3_super_bf16_vllm
+      inference_runtime: vllm
+      runtime_approval: pending_operator_verification
+      license_verified: false
+    - model_id: grok_1
+      engine_id: sovereign_grok_1
+      gpu_profile_id: grok_1_native_ckpt_vllm
       inference_runtime: vllm
       runtime_approval: pending_operator_verification
       license_verified: false
