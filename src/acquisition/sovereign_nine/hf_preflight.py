@@ -13,6 +13,7 @@ from src.acquisition.sovereign_nine.checkpoint_layout import (
 )
 from src.acquisition.sovereign_nine.license_provenance import LicenseProvenance, resolve_license_provenance
 from src.acquisition.sovereign_nine.precision_inference import load_config_precision_from_path
+from src.acquisition.sovereign_nine.grok_checkpoint import select_grok_checkpoint_layout
 from src.acquisition.sovereign_nine.transfer.upstream_digest import _digest_from_row
 
 _INDEX_SUFFIXES = (
@@ -240,10 +241,116 @@ def _fetch_index_blobs(
     return blobs
 
 
+def _metadata_preflight_upstream(
+    entry: SovereignNineModelEntry,
+    client: HfClient,
+) -> UpstreamModelPreflight:
+    """Repo, license, revision, and inventory only — no weight byte transfer or digest sweep."""
+    reasons: List[str] = []
+    warnings: List[str] = ["metadata_preflight_only:no_large_transfer"]
+    revision = entry.pinned_source_revision or None
+    try:
+        info = client.repo_info(entry.upstream_repo, repo_type="model", revision=revision)
+    except Exception as exc:
+        return UpstreamModelPreflight(
+            model_id=entry.model_id,
+            upstream_repo=entry.upstream_repo,
+            source_revision="",
+            license="",
+            gated=entry.gated,
+            native_precision=entry.native_precision,
+            layout=None,
+            weight_shard_count=0,
+            weight_bytes=0,
+            supporting_file_count=0,
+            supporting_bytes=0,
+            total_selected_bytes=0,
+            verified=False,
+            reasons=[f"repo_unreachable:{type(exc).__name__}"],
+            skip_upstream_weight_enumeration=True,
+        )
+
+    siblings = getattr(info, "siblings", None) or []
+    names = _sibling_names(siblings)
+    resolved_revision = revision or str(getattr(info, "sha", "") or "")
+
+    layout: Optional[CheckpointLayout]
+    layout_notes: List[str]
+    if entry.checkpoint_adapter == "grok_native" or entry.checkpoint_layout_hint == "xai_grok_native":
+        layout, layout_notes = select_grok_checkpoint_layout(names)
+    else:
+        index_names = [n for n in names if n.endswith(_INDEX_SUFFIXES)]
+        index_blobs = _fetch_index_blobs(entry, client, index_names, resolved_revision) if index_names else {}
+        layout, layout_notes = select_checkpoint_layout(
+            sibling_names=names,
+            index_blobs=index_blobs,
+            layout_hint=entry.checkpoint_layout_hint,
+        )
+
+    gated = bool(getattr(info, "gated", False) or entry.gated)
+    license_provenance, license_blockers = resolve_license_provenance(
+        repo_info=info,
+        sibling_names=names,
+        expected_license=entry.expected_license,
+        publisher=entry.publisher,
+        repository=entry.upstream_repo,
+        source_revision=resolved_revision,
+    )
+    reasons.extend(license_blockers)
+
+    pinned = (entry.pinned_source_revision or "").strip()
+    if pinned and resolved_revision and pinned != resolved_revision:
+        reasons.append(f"revision_mismatch:pinned={pinned}:resolved={resolved_revision}")
+
+    if layout is None:
+        reasons.append("no_complete_checkpoint_layout")
+    elif not layout.weight_paths:
+        reasons.append("layout_has_no_weight_shards")
+    else:
+        if entry.expected_weight_shard_count > 0 and len(layout.weight_paths) != entry.expected_weight_shard_count:
+            reasons.append(
+                f"weight_shard_count_mismatch:expected={entry.expected_weight_shard_count}:"
+                f"got={len(layout.weight_paths)}"
+            )
+        present_bases = {n.split("/")[-1] for n in names}
+        missing_support = [f for f in entry.required_supporting_files if f not in present_bases]
+        if missing_support:
+            reasons.append(f"missing_required_supporting_files:{len(missing_support)}")
+
+    if gated and not entry.gated:
+        reasons.append("gated_repo_not_flagged_in_catalog")
+    if entry.gated and not gated:
+        reasons.append("catalog_gated_but_repo_public")
+
+    return UpstreamModelPreflight(
+        model_id=entry.model_id,
+        upstream_repo=entry.upstream_repo,
+        source_revision=resolved_revision,
+        license=license_provenance.spdx_id,
+        gated=gated,
+        native_precision=entry.native_precision,
+        layout=layout,
+        weight_shard_count=len(layout.weight_paths) if layout else 0,
+        weight_bytes=0,
+        supporting_file_count=len(layout.supporting_paths) if layout else 0,
+        supporting_bytes=0,
+        total_selected_bytes=0,
+        duplicate_layouts=list(layout.duplicate_layouts_detected) if layout else [],
+        layout_selection_notes=layout_notes,
+        warnings=warnings,
+        verified=len(reasons) == 0,
+        reasons=reasons,
+        license_provenance=license_provenance,
+        skip_upstream_weight_enumeration=True,
+    )
+
+
 def preflight_upstream_model(
     entry: SovereignNineModelEntry,
     client: HfClient,
 ) -> UpstreamModelPreflight:
+    if entry.metadata_preflight_only:
+        return _metadata_preflight_upstream(entry, client)
     if entry.integrity_only:
         return UpstreamModelPreflight(
             model_id=entry.model_id,

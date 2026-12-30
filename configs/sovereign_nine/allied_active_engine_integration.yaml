@@ -1,0 +1,15 @@
+# Allied models — staging path after operator approval (inference OFF by default).
+
+sovereign_nine_allied_active_integration:
+  version: 1
+  project_tigon_isolated: true
+  inference_activation_gate: true
+  preserve_quarantine_original: true
+  default_version_tag: v1
+  models:
+    - model_id: devstral_2
+      engine_id: sovereign_devstral_2
+      gpu_profile_id: devstral_2_fp8_vllm
+      inference_runtime: vllm_fp8
+      runtime_approval: pending_operator_verification
+      license_verified: false

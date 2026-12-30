@@ -7,7 +7,7 @@ import tempfile
 from dataclasses import dataclass, field
 from typing import Any, List, Optional, Sequence
 
-from src.acquisition.sovereign_nine.catalog import load_catalog
+from src.acquisition.sovereign_nine.allied_catalog import load_allied_catalog
 from src.acquisition.sovereign_nine.checkpoint_layout import select_checkpoint_layout
 from src.acquisition.sovereign_nine.hf_preflight import preflight_upstream_model
 from src.acquisition.sovereign_nine.license_provenance import resolve_license_provenance
@@ -183,7 +183,7 @@ def test_license_other_with_publisher_license_file() -> None:
 
 
 def test_blocking_when_publisher_prompt_files_missing() -> None:
-    entry = load_catalog().model_by_id("devstral_2")
+    entry = load_allied_catalog().model_by_id("devstral_2")
     assert entry is not None
     trimmed = [n for n in _devstral_siblings() if n not in {"CHAT_SYSTEM_PROMPT.txt", "VIBE_SYSTEM_PROMPT.txt"}]
 
@@ -233,7 +233,7 @@ def test_prefers_hf_twenty_seven_shard_layout_over_consolidated() -> None:
 
 
 def test_devstral_2_preflight_verifies() -> None:
-    entry = load_catalog().model_by_id("devstral_2")
+    entry = load_allied_catalog().model_by_id("devstral_2")
     assert entry is not None
     assert entry.pinned_source_revision == DEVSTRAL_REVISION
     assert entry.expected_weight_shard_count == 27

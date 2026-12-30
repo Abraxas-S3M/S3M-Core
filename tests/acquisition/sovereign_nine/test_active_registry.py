@@ -7,7 +7,7 @@ from src.acquisition.sovereign_nine.active.registry import load_active_registry
 
 def test_priority_models_have_engine_and_gpu_profile() -> None:
     reg = load_active_registry()
-    for mid in ("gpt_oss_120b", "mistral_small_4", "devstral_2", "nemotron_3_super"):
+    for mid in ("gpt_oss_120b", "mistral_small_4", "nemotron_3_super", "grok_1"):
         row = reg.model_by_id(mid)
         assert row is not None
         assert row.engine_id.startswith("sovereign_")

@@ -1,9 +1,10 @@
-# S3M Sovereign Nine — acquisition catalog with defined active-inference pathway.
-# Quarantine-original weights are preserved; Project Tigon remains isolated/forbidden.
+# S3M Sovereign Nine — non-Meta acquisition catalog (nine core families).
+# Quarantine-original weights are preserved; retired Meta entries live in allied_models_catalog.yaml.
+# Project Tigon remains isolated/forbidden.
 
 sovereign_nine_acquisition:
-  version: 3
-  stage: phase_3_active_integration_prep
+  version: 4
+  stage: phase_4_non_meta_portfolio
   bucket: s3m-vault
   root_prefix: s3m-core-models/
   forbidden_destination_names:
@@ -15,15 +16,16 @@ sovereign_nine_acquisition:
     allow_inference_routing: false
     active_pathway_defined: true
     active_integration_config: configs/sovereign_nine/active_engine_integration.yaml
+    allied_models_config: configs/sovereign_nine/allied_models_catalog.yaml
   transfer_priority:
     - gpt_oss_120b
     - mistral_small_4
-    - devstral_2
     - nemotron_3_super
-    - llama_4_maverick
+    - grok_1
+    - snowflake_arctic
+    - mistral_large_3
     - nemotron_3_ultra
     - k_exaone_2
-    - muse_spark_open
     - mistral_large_4_le_chonk
   models:
     - model_id: mistral_large_4_le_chonk
@@ -50,19 +52,6 @@ sovereign_nine_acquisition:
           existing_r2_prefix: mistral-le-chonk/01-quarantine-original/nvfp4/
           native_precision: nvfp4
 
-    - model_id: muse_spark_open
-      display_name: "Meta Muse Spark Open"
-      publisher: "Meta, United States"
-      parameters_total: "~816B"
-      parameters_active: "~42B"
-      upstream_repo: meta-models/Muse-Spark-Open-816B-A42B
-      native_precision: bf16
-      checkpoint_layout_hint: bf16
-      acquisition_mode: hf_download
-      gated: true
-      expected_license: other
-      r2_slug: muse-spark-open
-
     - model_id: k_exaone_2
       display_name: "LG K-EXAONE 2.0"
       publisher: "LG AI Research, South Korea"
@@ -75,6 +64,26 @@ sovereign_nine_acquisition:
       gated: false
       expected_license: apache-2.0
       r2_slug: k-exaone-2
+
+    - model_id: mistral_large_3
+      display_name: "Mistral Large 3"
+      publisher: "Mistral AI, France"
+      parameters_total: "~675B"
+      parameters_active: ""
+      upstream_repo: mistralai/mistral-large-3
+      pinned_source_revision: d40f4a01762df1a55ad689849582b3a3d2b21a7b # pragma: allowlist secret
+      native_precision: bf16
+      checkpoint_layout_hint: native
+      acquisition_mode: metadata_preflight
+      gated: false
+      expected_license: apache-2.0
+      expected_weight_shard_count: 272
+      required_supporting_files:
+        - README.md
+        - consolidated.safetensors.index.json
+        - params.json
+        - tekken.json
+      r2_slug: mistral-large-3
 
     - model_id: nemotron_3_ultra
       display_name: "NVIDIA Nemotron 3 Ultra"
@@ -89,46 +98,46 @@ sovereign_nine_acquisition:
       expected_license: other
       r2_slug: nemotron-3-ultra
 
-    - model_id: llama_4_maverick
-      display_name: "Meta Llama 4 Maverick"
-      publisher: "Meta, United States"
-      parameters_total: "~402B"
+    - model_id: snowflake_arctic
+      display_name: "Snowflake Arctic"
+      publisher: "Snowflake Inc., United States"
+      parameters_total: "~480B"
       parameters_active: "~17B"
-      upstream_repo: meta-llama/Llama-4-Maverick-17B-128E
+      upstream_repo: Snowflake/snowflake-arctic-instruct
+      pinned_source_revision: be318cae5aba5291208f27d30991a5150500887d # pragma: allowlist secret
       native_precision: bf16
       checkpoint_layout_hint: bf16
-      acquisition_mode: hf_download
-      gated: true
-      expected_license: other
-      r2_slug: llama-4-maverick
-
-    - model_id: devstral_2
-      display_name: "Mistral Devstral 2"
-      publisher: "Mistral AI, France"
-      parameters_total: "~123B"
-      parameters_active: ""
-      upstream_repo: mistralai/Devstral-2-123B-Instruct-2512
-      pinned_source_revision: 9e1ea36ef022e0eeee598f0edbd27a54b8e09334 # pragma: allowlist secret
-      native_precision: fp8_bf16_mixed
-      checkpoint_layout_hint: native
-      acquisition_mode: hf_download
+      acquisition_mode: metadata_preflight
       gated: false
-      expected_license: other
-      expected_weight_shard_count: 27
+      expected_license: apache-2.0
+      expected_weight_shard_count: 194
       required_supporting_files:
-        - LICENSE
         - README.md
-        - CHAT_SYSTEM_PROMPT.txt
-        - VIBE_SYSTEM_PROMPT.txt
-        - chat_template.jinja
         - config.json
         - generation_config.json
         - model.safetensors.index.json
-        - params.json
-        - tekken.json
         - tokenizer.json
         - tokenizer_config.json
-      r2_slug: devstral-2
+      r2_slug: snowflake-arctic
+
+    - model_id: grok_1
+      display_name: "xAI Grok-1"
+      publisher: "xAI, United States"
+      parameters_total: "~314B"
+      parameters_active: ""
+      upstream_repo: xai-org/grok-1
+      pinned_source_revision: 5de83eb225f49624b424f1c8aa74f96983b5885c # pragma: allowlist secret
+      native_precision: bf16
+      checkpoint_layout_hint: xai_grok_native
+      checkpoint_adapter: grok_native
+      acquisition_mode: metadata_preflight
+      gated: false
+      expected_license: apache-2.0
+      expected_weight_shard_count: 770
+      required_supporting_files:
+        - README.md
+        - RELEASE
+      r2_slug: grok-1
 
     - model_id: nemotron_3_super
       display_name: "NVIDIA Nemotron 3 Super"

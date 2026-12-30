@@ -2,7 +2,7 @@
 # Documents quarantine evidence + versioned approved/runtime prefixes (see active_engine_integration.yaml).
 
 sovereign_nine_model_registry:
-  version: 2
+  version: 3
   inference_activation_gate: true
   models:
     - model_id: gpt_oss_120b
@@ -40,22 +40,6 @@ sovereign_nine_model_registry:
       cortex_council_role: fast_generalist
       admission_state: READY_FOR_ACQUISITION
 
-    - model_id: devstral_2
-      publisher: "Mistral AI, France"
-      upstream_repo: mistralai/Devstral-2-123B-Instruct-2512
-      precision: fp8_bf16_mixed
-      parameters_total: "~123B"
-      engine_id: sovereign_devstral_2
-      gpu_profile_id: devstral_2_fp8_vllm
-      required_runtime: vllm_fp8
-      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/devstral-2/
-      r2_approved_prefix: s3m-core-models/03-approved/devstral-2/v1/
-      r2_runtime_prefix: s3m-core-models/04-runtime/devstral-2/v1/
-      integrity_status: not_verified
-      security_approval_status: quarantine
-      cortex_council_role: coding_agent
-      admission_state: READY_FOR_ACQUISITION
-
     - model_id: nemotron_3_super
       publisher: "NVIDIA, United States"
       upstream_repo: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 # pragma: allowlist secret
@@ -73,17 +57,54 @@ sovereign_nine_model_registry:
       cortex_council_role: agentic_worker
       admission_state: READY_FOR_ACQUISITION
 
-    - model_id: llama_4_maverick
-      publisher: "Meta, United States"
-      upstream_repo: meta-llama/Llama-4-Maverick-17B-128E
+    - model_id: grok_1
+      publisher: "xAI, United States"
+      upstream_repo: xai-org/grok-1
+      checkpoint_revision: 5de83eb225f49624b424f1c8aa74f96983b5885c # pragma: allowlist secret
       precision: bf16
-      parameters_total: "~402B"
-      parameters_active: "~17B"
-      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/llama-4-maverick/
-      integrity_status: not_verified
+      parameters_total: "~314B"
+      engine_id: sovereign_grok_1
+      gpu_profile_id: grok_1_native_ckpt_vllm
+      required_runtime: vllm
+      checkpoint_format: xai_grok_native
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/grok-1/
+      r2_approved_prefix: s3m-core-models/03-approved/grok-1/v1/
+      r2_runtime_prefix: s3m-core-models/04-runtime/grok-1/v1/
+      integrity_status: metadata_only
       security_approval_status: quarantine
-      cortex_council_role: multimodal_generalist
-      admission_state: READY_FOR_ACQUISITION
+      cortex_council_role: adversary_reasoning_oracle
+      admission_state: METADATA_PREFLIGHT
+
+    - model_id: snowflake_arctic
+      publisher: "Snowflake Inc., United States"
+      upstream_repo: Snowflake/snowflake-arctic-instruct
+      checkpoint_revision: be318cae5aba5291208f27d30991a5150500887d # pragma: allowlist secret
+      precision: bf16
+      parameters_total: "~480B"
+      parameters_active: "~17B"
+      engine_id: sovereign_snowflake_arctic
+      gpu_profile_id: snowflake_arctic_bf16_vllm
+      required_runtime: vllm
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/snowflake-arctic/
+      integrity_status: metadata_only
+      security_approval_status: quarantine
+      cortex_council_role: enterprise_reasoner
+      admission_state: METADATA_PREFLIGHT
+
+    - model_id: mistral_large_3
+      publisher: "Mistral AI, France"
+      upstream_repo: mistralai/mistral-large-3
+      checkpoint_revision: d40f4a01762df1a55ad689849582b3a3d2b21a7b # pragma: allowlist secret
+      precision: bf16
+      parameters_total: "~675B"
+      engine_id: sovereign_mistral_large_3
+      gpu_profile_id: mistral_large_3_bf16_vllm
+      required_runtime: vllm
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/mistral-large-3/
+      integrity_status: metadata_only
+      security_approval_status: quarantine
+      cortex_council_role: frontier_dense_moe
+      admission_state: METADATA_PREFLIGHT
 
     - model_id: nemotron_3_ultra
       publisher: "NVIDIA, United States"
@@ -91,6 +112,9 @@ sovereign_nine_model_registry:
       precision: bf16
       parameters_total: "~550B"
       parameters_active: "~55B"
+      engine_id: sovereign_nemotron_3_ultra
+      gpu_profile_id: nemotron_3_ultra_bf16_vllm
+      required_runtime: vllm
       r2_quarantine_prefix: s3m-core-models/01-quarantine-original/nemotron-3-ultra/
       integrity_status: not_verified
       security_approval_status: quarantine
@@ -107,18 +131,6 @@ sovereign_nine_model_registry:
       integrity_status: not_verified
       security_approval_status: quarantine
       cortex_council_role: multilingual_frontier
-      admission_state: READY_FOR_ACQUISITION
-
-    - model_id: muse_spark_open
-      publisher: "Meta, United States"
-      upstream_repo: meta-models/Muse-Spark-Open-816B-A42B
-      precision: bf16
-      parameters_total: "~816B"
-      parameters_active: "~42B"
-      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/muse-spark-open/
-      integrity_status: not_verified
-      security_approval_status: quarantine
-      cortex_council_role: multimodal_spark
       admission_state: READY_FOR_ACQUISITION
 
     - model_id: mistral_large_4_le_chonk

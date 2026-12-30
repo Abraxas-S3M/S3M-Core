@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import tempfile
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, List, Optional, Sequence
 
 from src.acquisition.sovereign_nine.catalog import load_catalog
@@ -21,10 +20,28 @@ def _load_mistral_small_stub() -> Any:
     return MistralSmall4StubHf()
 
 
-def _load_devstral_2_stub() -> Any:
-    from tests.acquisition.sovereign_nine.test_devstral_2_preflight import Devstral2StubHf
+def _load_mistral_large_3_stub() -> Any:
+    from tests.acquisition.sovereign_nine.test_mistral_large_3_preflight import MistralLarge3StubHf
 
-    return Devstral2StubHf()
+    return MistralLarge3StubHf()
+
+
+def _load_snowflake_stub() -> Any:
+    from tests.acquisition.sovereign_nine.test_snowflake_arctic_preflight import SnowflakeArcticStubHf
+
+    return SnowflakeArcticStubHf()
+
+
+def _load_grok_stub() -> Any:
+    from tests.acquisition.sovereign_nine.test_grok_1_preflight import Grok1StubHf
+
+    return Grok1StubHf()
+
+
+def _load_gpt_oss_stub() -> Any:
+    from tests.acquisition.sovereign_nine.test_hf_preflight_layouts import GptOssStubHf
+
+    return GptOssStubHf()
 
 
 @dataclass
@@ -54,20 +71,25 @@ class _PathInfo:
 
 class _StubHf:
     def __init__(self) -> None:
-        self._index_written: Optional[Path] = None
         self._mistral_small = _load_mistral_small_stub()
-        self._devstral_2 = _load_devstral_2_stub()
+        self._mistral_large_3 = _load_mistral_large_3_stub()
+        self._snowflake = _load_snowflake_stub()
+        self._grok = _load_grok_stub()
+        self._gpt_oss = _load_gpt_oss_stub()
 
     def repo_info(self, repo_id: str, *, repo_type: str = "model", revision: Optional[str] = None) -> Any:
+        if "gpt-oss-120b" in repo_id:
+            return self._gpt_oss.repo_info(repo_id, repo_type=repo_type, revision=revision)
         if "Mistral-Small-4-119B" in repo_id:
             return self._mistral_small.repo_info(repo_id, repo_type=repo_type, revision=revision)
-        if "Devstral-2" in repo_id:
-            return self._devstral_2.repo_info(repo_id, repo_type=repo_type, revision=revision)
+        if "mistral-large-3" in repo_id:
+            return self._mistral_large_3.repo_info(repo_id, repo_type=repo_type, revision=revision)
+        if "snowflake-arctic" in repo_id:
+            return self._snowflake.repo_info(repo_id, repo_type=repo_type, revision=revision)
+        if "grok-1" in repo_id:
+            return self._grok.repo_info(repo_id, repo_type=repo_type, revision=revision)
         gated = "meta-llama" in repo_id or "meta-models" in repo_id
-        if "nvidia/" in repo_id or "Mistral-Large-4" in repo_id or "Devstral" in repo_id or gated:
-            license_id = "other"
-        else:
-            license_id = "apache-2.0"
+        license_id = "other" if "nvidia/" in repo_id or "Mistral-Large-4" in repo_id or gated else "apache-2.0"
         siblings = [
             _Sibling("config.json"),
             _Sibling("tokenizer.json"),
@@ -92,12 +114,10 @@ class _StubHf:
         repo_type: str = "model",
         revision: Optional[str] = None,
     ) -> Sequence[Any]:
+        if "gpt-oss-120b" in repo_id:
+            return self._gpt_oss.get_paths_info(repo_id, paths, repo_type=repo_type, revision=revision)
         if "Mistral-Small-4-119B" in repo_id:
             return self._mistral_small.get_paths_info(
-                repo_id, paths, repo_type=repo_type, revision=revision
-            )
-        if "Devstral-2" in repo_id:
-            return self._devstral_2.get_paths_info(
                 repo_id, paths, repo_type=repo_type, revision=revision
             )
         return [_PathInfo(size=2048, path=p) for p in paths]
@@ -110,14 +130,22 @@ class _StubHf:
         repo_type: str = "model",
         revision: Optional[str] = None,
     ) -> str:
+        if "gpt-oss-120b" in repo_id:
+            return self._gpt_oss.hf_hub_download(
+                repo_id, filename, repo_type=repo_type, revision=revision
+            )
         if "Mistral-Small-4-119B" in repo_id:
             return self._mistral_small.hf_hub_download(
                 repo_id, filename, repo_type=repo_type, revision=revision
             )
-        if "Devstral-2" in repo_id:
-            return self._devstral_2.hf_hub_download(
+        if "mistral-large-3" in repo_id:
+            return self._mistral_large_3.hf_hub_download(
                 repo_id, filename, repo_type=repo_type, revision=revision
             )
+        if "snowflake-arctic" in repo_id:
+            return self._snowflake.hf_hub_download(repo_id, filename, repo_type=repo_type, revision=revision)
+        if "grok-1" in repo_id:
+            return self._grok.hf_hub_download(repo_id, filename, repo_type=repo_type, revision=revision)
         payload = {
             "metadata": {"format": "bf16"},
             "weight_map": {
@@ -137,6 +165,8 @@ def test_preflight_passes_with_stub_hf() -> None:
     assert len(report.upstream_models) == 9
     le_chonk = next(m for m in report.upstream_models if m["model_id"] == "mistral_large_4_le_chonk")
     assert le_chonk["skip_upstream_weight_enumeration"] is True
+    grok = next(m for m in report.upstream_models if m["model_id"] == "grok_1")
+    assert grok["skip_upstream_weight_enumeration"] is True
 
 
 def test_upstream_selects_index_layout_not_all_weights() -> None:
@@ -144,6 +174,6 @@ def test_upstream_selects_index_layout_not_all_weights() -> None:
     rows = preflight_catalog_upstream(catalog, _StubHf())
     gpt = next(r for r in rows if r.model_id == "gpt_oss_120b")
     assert gpt.layout is not None
-    assert gpt.weight_shard_count == 2
-    assert gpt.weight_bytes == 4096
-    assert "model-fp8" not in "".join(gpt.layout.weight_paths)
+    assert gpt.weight_shard_count == 15
+    assert gpt.weight_bytes > 0
+    assert "original/model" not in "".join(gpt.layout.weight_paths)

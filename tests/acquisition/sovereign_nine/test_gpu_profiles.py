@@ -7,7 +7,7 @@ from src.acquisition.sovereign_nine.active.gpu_profiles import load_gpu_profiles
 
 def test_priority_profiles_declare_multi_gpu_vllm() -> None:
     profiles = load_gpu_profiles()
-    for mid in ("gpt_oss_120b", "mistral_small_4", "devstral_2", "nemotron_3_super"):
+    for mid in ("gpt_oss_120b", "mistral_small_4", "nemotron_3_super", "grok_1"):
         prof = profile_for_model(profiles, model_id=mid)
         assert prof is not None
         assert prof.min_gpus >= 2

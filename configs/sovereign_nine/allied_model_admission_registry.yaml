@@ -1,0 +1,48 @@
+# Allied model admission — preserved vault + optional active-engine path after approval.
+
+sovereign_nine_allied_model_registry:
+  version: 1
+  inference_activation_gate: true
+  models:
+    - model_id: devstral_2
+      publisher: "Mistral AI, France"
+      upstream_repo: mistralai/Devstral-2-123B-Instruct-2512
+      precision: fp8_bf16_mixed
+      parameters_total: "~123B"
+      engine_id: sovereign_devstral_2
+      gpu_profile_id: devstral_2_fp8_vllm
+      required_runtime: vllm_fp8
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/devstral-2/
+      r2_approved_prefix: s3m-core-models/03-approved/devstral-2/v1/
+      r2_runtime_prefix: s3m-core-models/04-runtime/devstral-2/v1/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: coding_agent
+      admission_state: READY_FOR_ACQUISITION
+      allied: true
+
+    - model_id: llama_4_maverick
+      publisher: "Meta, United States"
+      upstream_repo: meta-llama/Llama-4-Maverick-17B-128E
+      precision: bf16
+      parameters_total: "~402B"
+      parameters_active: "~17B"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/llama-4-maverick/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: multimodal_generalist
+      admission_state: RETIRED_FROM_CORE_NINE
+      allied: true
+
+    - model_id: muse_spark_open
+      publisher: "Meta, United States"
+      upstream_repo: meta-models/Muse-Spark-Open-816B-A42B
+      precision: bf16
+      parameters_total: "~816B"
+      parameters_active: "~42B"
+      r2_quarantine_prefix: s3m-core-models/01-quarantine-original/muse-spark-open/
+      integrity_status: not_verified
+      security_approval_status: quarantine
+      cortex_council_role: multimodal_spark
+      admission_state: RETIRED_FROM_CORE_NINE
+      allied: true
